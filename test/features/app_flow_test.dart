@@ -96,4 +96,43 @@ void main() {
     expect(find.textContaining('Saved'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
+
+  testWidgets('leaving Grind right after turning keeps the position', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn();
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Grind'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Set up a grinder'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    // Turn, then leave before the debounced write fires.
+    final rect = tester.getRect(find.byType(GrinderDial));
+    final gesture = await tester.startGesture(
+      rect.topCenter + Offset(60, rect.height * 0.15),
+    );
+    for (var i = 0; i < 6; i++) {
+      await gesture.moveBy(const Offset(-10, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await gesture.up();
+    await tester.pump();
+    final turned = tester.widget<GrinderDial>(find.byType(GrinderDial)).clicks;
+    expect(turned, isNot(0));
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(GrindScreen), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    // The dial is where it was left.
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Grind'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<GrinderDial>(find.byType(GrinderDial)).clicks,
+      turned,
+    );
+    await tester.disposeDialIn(db);
+  });
 }

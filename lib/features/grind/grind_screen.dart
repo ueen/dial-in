@@ -13,6 +13,7 @@ import 'package:dial_in/core/widgets/number_stepper.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:dial_in/core/widgets/pressable.dart';
 import 'package:dial_in/data/providers.dart';
+import 'package:dial_in/data/repositories/repositories.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
@@ -78,6 +79,16 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
   Timer? _persist;
   ({int grinderId, int clicks})? _pending;
 
+  /// Held from the start: [dispose] flushes the last position, and `ref`
+  /// can no longer be used there.
+  late final GrinderRepository _grinders;
+
+  @override
+  void initState() {
+    super.initState();
+    _grinders = ref.read(grinderRepositoryProvider);
+  }
+
   @override
   void dispose() {
     _flush();
@@ -89,9 +100,7 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
     final p = _pending;
     _pending = null;
     if (p != null) {
-      unawaited(
-        ref.read(grinderRepositoryProvider).setPosition(p.grinderId, p.clicks),
-      );
+      unawaited(_grinders.setPosition(p.grinderId, p.clicks));
     }
   }
 
