@@ -1,0 +1,79 @@
+import 'dart:math' as math;
+
+import 'package:dial_in/core/theme/dial_in_colors.dart';
+import 'package:dial_in/core/theme/dial_in_theme.dart';
+import 'package:dial_in/core/widgets/chunky_surface.dart';
+import 'package:dial_in/core/widgets/pressable.dart';
+import 'package:flutter/material.dart';
+
+class PillOption<T> {
+  const PillOption(this.value, this.label);
+  final T value;
+  final String label;
+}
+
+/// A row of slightly rotated pills, one of which is selected (like the
+/// stickers on the cheat sheet). Wraps onto more lines when space is short.
+class PillToggle<T> extends StatelessWidget {
+  const PillToggle({
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+    this.selectedColor = DialInColors.lime,
+    super.key,
+  });
+
+  final List<PillOption<T>> options;
+  final T selected;
+  final ValueChanged<T>? onChanged;
+  final Color selectedColor;
+
+  /// Small alternating tilts, in degrees.
+  static const _tilts = [-2.5, 1.5, -1.0, 2.0];
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = Theme.of(context).colorScheme.surfaceContainerLowest;
+    return Wrap(
+      spacing: 6,
+      runSpacing: 10,
+      children: [
+        for (final (i, o) in options.indexed)
+          Transform.rotate(
+            angle: _tilts[i % _tilts.length] * math.pi / 180,
+            child: Pressable(
+              onPressed: onChanged == null ? null : () => onChanged!(o.value),
+              selected: o.value == selected,
+              semanticLabel: o.label,
+              builder: (context, pressed) {
+                final isSelected = o.value == selected;
+                return ChunkySurface(
+                  color: isSelected ? selectedColor : surface,
+                  radius: double.infinity,
+                  shadowOffset: isSelected
+                      ? const Offset(1, 1)
+                      : const Offset(3, 3),
+                  pressed: pressed,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 9,
+                  ),
+                  child: ExcludeSemantics(
+                    child: Text(
+                      o.label,
+                      style: const TextStyle(
+                        fontFamily: DialInFonts.display,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                        color: DialInColors.ink,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+}
