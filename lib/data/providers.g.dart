@@ -1,0 +1,326 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'providers.dart';
+
+// **************************************************************************
+// RiverpodGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// The app's single database. Tests override it with an in-memory one.
+
+@ProviderFor(appDatabase)
+final appDatabaseProvider = AppDatabaseProvider._();
+
+/// The app's single database. Tests override it with an in-memory one.
+
+final class AppDatabaseProvider
+    extends $FunctionalProvider<AppDatabase, AppDatabase, AppDatabase>
+    with $Provider<AppDatabase> {
+  /// The app's single database. Tests override it with an in-memory one.
+  AppDatabaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appDatabaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appDatabaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<AppDatabase> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AppDatabase create(Ref ref) {
+    return appDatabase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AppDatabase value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AppDatabase>(value),
+    );
+  }
+}
+
+String _$appDatabaseHash() => r'365ef3f215d780c29a21b6328f0b547a8363c6a6';
+
+@ProviderFor(beanRepository)
+final beanRepositoryProvider = BeanRepositoryProvider._();
+
+final class BeanRepositoryProvider
+    extends $FunctionalProvider<BeanRepository, BeanRepository, BeanRepository>
+    with $Provider<BeanRepository> {
+  BeanRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'beanRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$beanRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<BeanRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  BeanRepository create(Ref ref) {
+    return beanRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BeanRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BeanRepository>(value),
+    );
+  }
+}
+
+String _$beanRepositoryHash() => r'c5e35198fb3b0f19f52e55ee1c32602e5d4bcd4f';
+
+@ProviderFor(grinderRepository)
+final grinderRepositoryProvider = GrinderRepositoryProvider._();
+
+final class GrinderRepositoryProvider
+    extends
+        $FunctionalProvider<
+          GrinderRepository,
+          GrinderRepository,
+          GrinderRepository
+        >
+    with $Provider<GrinderRepository> {
+  GrinderRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'grinderRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$grinderRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<GrinderRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  GrinderRepository create(Ref ref) {
+    return grinderRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GrinderRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GrinderRepository>(value),
+    );
+  }
+}
+
+String _$grinderRepositoryHash() => r'50ac8d54f490757f8a6ed2aedce1cfd0cd9f1f3a';
+
+@ProviderFor(grindSettingRepository)
+final grindSettingRepositoryProvider = GrindSettingRepositoryProvider._();
+
+final class GrindSettingRepositoryProvider
+    extends
+        $FunctionalProvider<
+          GrindSettingRepository,
+          GrindSettingRepository,
+          GrindSettingRepository
+        >
+    with $Provider<GrindSettingRepository> {
+  GrindSettingRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'grindSettingRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$grindSettingRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<GrindSettingRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  GrindSettingRepository create(Ref ref) {
+    return grindSettingRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GrindSettingRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GrindSettingRepository>(value),
+    );
+  }
+}
+
+String _$grindSettingRepositoryHash() =>
+    r'3afc32a1cf77869d961878eacbc70792f71809f0';
+
+@ProviderFor(settingsRepository)
+final settingsRepositoryProvider = SettingsRepositoryProvider._();
+
+final class SettingsRepositoryProvider
+    extends
+        $FunctionalProvider<
+          SettingsRepository,
+          SettingsRepository,
+          SettingsRepository
+        >
+    with $Provider<SettingsRepository> {
+  SettingsRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'settingsRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$settingsRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<SettingsRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  SettingsRepository create(Ref ref) {
+    return settingsRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SettingsRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SettingsRepository>(value),
+    );
+  }
+}
+
+String _$settingsRepositoryHash() =>
+    r'0eda22c9c7a5e68c8661bf58b528d73264ef9a19';
+
+/// All beans, newest first.
+
+@ProviderFor(beans)
+final beansProvider = BeansProvider._();
+
+/// All beans, newest first.
+
+final class BeansProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Bean>>,
+          List<Bean>,
+          Stream<List<Bean>>
+        >
+    with $FutureModifier<List<Bean>>, $StreamProvider<List<Bean>> {
+  /// All beans, newest first.
+  BeansProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'beansProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$beansHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Bean>> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Bean>> create(Ref ref) {
+    return beans(ref);
+  }
+}
+
+String _$beansHash() => r'e6c8df8f0625b5b3e721997e6f26f0ff04bae655';
+
+/// All grinders in the order they were added.
+
+@ProviderFor(grinders)
+final grindersProvider = GrindersProvider._();
+
+/// All grinders in the order they were added.
+
+final class GrindersProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Grinder>>,
+          List<Grinder>,
+          Stream<List<Grinder>>
+        >
+    with $FutureModifier<List<Grinder>>, $StreamProvider<List<Grinder>> {
+  /// All grinders in the order they were added.
+  GrindersProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'grindersProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$grindersHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Grinder>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Grinder>> create(Ref ref) {
+    return grinders(ref);
+  }
+}
+
+String _$grindersHash() => r'bd4abe648e3a33046b4224e1dabd2cb8ecaf4565';

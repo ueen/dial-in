@@ -1,0 +1,143 @@
+import 'package:dial_in/app/state/work_context_controller.dart';
+import 'package:dial_in/data/local/app_database.dart';
+import 'package:dial_in/data/local/drift_repositories.dart';
+import 'package:dial_in/domain/beans/bean.dart';
+import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/grind/grinder.dart';
+import 'package:dial_in/domain/grind/grinder_scale.dart';
+import 'package:dial_in/domain/roast_level.dart';
+import 'package:dial_in/domain/session/work_context.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late AppDatabase db;
+
+  setUp(() => db = AppDatabase(NativeDatabase.memory(), seedDemoBean: false));
+  tearDown(() => db.close());
+
+  test('a fresh database seeds the demo bean', () async {
+    final seeded = AppDatabase(NativeDatabase.memory());
+    addTearDown(seeded.close);
+    final beans = await DriftBeanRepository(seeded).watchAll().first;
+    expect(beans, hasLength(1));
+    expect(beans.single.hasTitle, isTrue);
+  });
+
+  test('beans: add trims the title and lists newest first', () async {
+    final repo = DriftBeanRepository(db);
+    final a = await repo.add(
+      const NewBean(roastLevel: RoastLevel.light, title: '  '),
+    );
+    final b = await repo.add(
+      const NewBean(roastLevel: RoastLevel.dark, title: ' Kenya '),
+    );
+    expect(a.title, isNull);
+    expect(b.title, 'Kenya');
+    expect((await repo.watchAll().first).map((x) => x.id), [b.id, a.id]);
+    expect(await repo.byId(a.id), a);
+  });
+
+  group('grinders', () {
+    const scale = GrinderScale(allowNegative: true, maxTurns: 2);
+
+    test('save inserts, then updates, and clamps to the scale', () async {
+      final repo = DriftGrinderRepository(db);
+      final saved = await repo.save(
+        const Grinder(
+          id: Grinder.unsaved,
+          name: 'Hand',
+          scale: scale,
+          espressoHint: 5,
+          position: 999,
+        ),
+      );
+      expect(saved.isSaved, isTrue);
+      expect(saved.position, scale.maxClicks);
+      expect(saved.scale, scale);
+
+      await repo.save(saved.copyWith(name: 'Renamed', filterHint: () => -4));
+      final reread = await repo.byId(saved.id);
+      expect(reread?.name, 'Renamed');
+      expect(reread?.filterHint, -4);
+      expect(reread?.espressoHint, 5);
+
+      await repo.setPosition(saved.id, -7);
+      expect((await repo.byId(saved.id))?.position, -7);
+    });
+
+    test('delete removes the grinder and its saved settings', () async {
+      final grinders = DriftGrinderRepository(db);
+      final settings = DriftGrindSettingRepository(db);
+      final g = await grinders.save(
+        const Grinder(id: Grinder.unsaved, name: 'G', scale: scale),
+      );
+      await settings.add(
+        beanId: null,
+        grinderId: g.id,
+        method: BrewMethod.espresso,
+        clicks: 3,
+      );
+      await grinders.delete(g.id);
+      expect(await grinders.watchAll().first, isEmpty);
+      final left = await db.select(db.grindSettings).get();
+      expect(left, isEmpty);
+    });
+  });
+
+  test('grind settings: history per bean × grinder × method', () async {
+    final bean = await DriftBeanRepository(
+      db,
+    ).add(const NewBean(roastLevel: RoastLevel.medium));
+    final g = await DriftGrinderRepository(db).save(
+      const Grinder(id: Grinder.unsaved, name: 'G', scale: GrinderScale()),
+    );
+    final repo = DriftGrindSettingRepository(db);
+    Future<void> add(int? beanId, BrewMethod m, int clicks) => repo.add(
+      beanId: beanId,
+      grinderId: g.id,
+      method: m,
+      clicks: clicks,
+    );
+    await add(bean.id, BrewMethod.espresso, 5);
+    await add(bean.id, BrewMethod.espresso, 6);
+    await add(bean.id, BrewMethod.filter, 20);
+    await add(null, BrewMethod.espresso, 9);
+
+    Future<List<int>> history(int? beanId, BrewMethod m) async =>
+        (await repo
+                .watchHistory(beanId: beanId, grinderId: g.id, method: m)
+                .first)
+            .map((s) => s.clicks)
+            .toList();
+
+    expect(await history(bean.id, BrewMethod.espresso), [6, 5]);
+    expect(await history(bean.id, BrewMethod.filter), [20]);
+    expect(await history(null, BrewMethod.espresso), [9]);
+  });
+
+  test('settings + work context round trip', () async {
+    final settings = DriftSettingsRepository(db);
+    expect(await loadWorkContext(settings), const WorkContext());
+
+    await settings.write('k', 'v1');
+    await settings.write('k', 'v2');
+    expect(await settings.read('k'), 'v2');
+    await settings.write('k', null);
+    expect(await settings.read('k'), isNull);
+
+    await settings.write('work_context', 'not json');
+    expect(await loadWorkContext(settings), const WorkContext());
+
+    const ctx = WorkContext(
+      beanId: 3,
+      grinderId: 1,
+      method: BrewMethod.filter,
+    );
+    await settings.write(
+      'work_context',
+      '{"beanId":3,"grinderId":1,"method":"filter"}',
+    );
+    expect(await loadWorkContext(settings), ctx);
+  });
+}

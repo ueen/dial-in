@@ -1,0 +1,42 @@
+import 'package:dial_in/data/local/app_database.dart';
+import 'package:dial_in/data/local/drift_repositories.dart';
+import 'package:dial_in/data/repositories/repositories.dart';
+import 'package:dial_in/domain/beans/bean.dart';
+import 'package:dial_in/domain/grind/grinder.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'providers.g.dart';
+
+/// The app's single database. Tests override it with an in-memory one.
+@Riverpod(keepAlive: true)
+AppDatabase appDatabase(Ref ref) {
+  final db = AppDatabase.open();
+  ref.onDispose(db.close);
+  return db;
+}
+
+@Riverpod(keepAlive: true)
+BeanRepository beanRepository(Ref ref) =>
+    DriftBeanRepository(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+GrinderRepository grinderRepository(Ref ref) =>
+    DriftGrinderRepository(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+GrindSettingRepository grindSettingRepository(Ref ref) =>
+    DriftGrindSettingRepository(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+SettingsRepository settingsRepository(Ref ref) =>
+    DriftSettingsRepository(ref.watch(appDatabaseProvider));
+
+/// All beans, newest first.
+@Riverpod(keepAlive: true)
+Stream<List<Bean>> beans(Ref ref) =>
+    ref.watch(beanRepositoryProvider).watchAll();
+
+/// All grinders in the order they were added.
+@Riverpod(keepAlive: true)
+Stream<List<Grinder>> grinders(Ref ref) =>
+    ref.watch(grinderRepositoryProvider).watchAll();
