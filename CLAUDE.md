@@ -224,3 +224,16 @@ next to Drift later.
 6. **Style:** cheat-sheet palette + fonts are the **base, but explore further**: Material look with **early-iOS-style
    3D realism** mixed in, in a **comic** style. Phase 1 includes a style exploration (widget gallery screen) for owner review.
 7. Still pending: the **filter** taste-fix table (§7) needs owner review before Phase 6.
+
+## 12. Owner decisions, round 2 (2026-11-27): these override §11 where they differ
+
+1. **Style:** **Satin** surface depth ("flat with a little gloss") is the default. Flat, glossy and rich stay in the style lab.
+2. **Sub-steps (replaces §11.1):** "sub-steps" = clicks from one number to the next, so **3 → `9.0 · 9.1 · 9.2`**, then the
+   next number. The add-grinder dialog shows a **horizontal ruler** (first number ↔ last number, with every sub-step and
+   the wrap to the next turn) so the user can see what the notation means.
+3. **Negative settings** read like the physical dial, with a minus in front: one click below 0 is `−9.2`. After a full
+   turn below 0 is completed, the turn count goes in brackets: `−(1) 9.2`. Positive multi-turn stays `2.1 · turn 2`.
+4. **Workflows are independent.** Each workflow has a **bean selector at the top**, so the bean can be switched inside
+   the workflow. Beans, Brew and Taste & Fix also work **without a bean**.
+   **Exception: Grind requires a bean.** If no bean exists, Grind sends the user to the Beans screen. Until Phase 3, a
+   **mock bean** is seeded so Grind is usable.
