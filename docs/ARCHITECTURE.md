@@ -43,15 +43,21 @@ a **UI layer** (views + view models) on top of a **data layer** (repositories + 
 | Shared selection | `lib/app/state/` | `WorkContext` (bean?, grinder?, method), persisted as JSON in `app_settings`; `selectedBean/GrinderProvider` |
 
 **Grind settings are stored as signed clicks from zero** (ADR 0007). `GrinderScale` turns them into
-the dial's notation (`2.1`, `(1) 2.1`, `−9.2`, `−(1) 9.2`) and back.
+the dial's notation (`2.1`, `(1) 2.1`, `−9.2`, `−(1) 9.2`) and back. `higherIsFiner` says which way
+grinds finer; `finerSign` feeds the roast shift and the Finer/Coarser labels. Editing a grinder's
+numbers remaps its position and every saved setting by reading (`GrinderScale.remapTo`, in one
+transaction), so `2.1` stays `2.1` when the clicks per number change.
 
 **Grind suggestions are learned, not configured.** A grinder is only a name and its dial scale.
 `suggestGrind` (pure Dart) looks at the settings saved on that grinder × method: the newest one for this
 bean wins; otherwise it takes the latest setting of every other bean, shifts each by the roast difference
 and uses the median. With nothing saved yet there is no suggestion, and the screen says so.
+The saved settings of both methods are drawn on the dial as a shotgun plot (`DialMark`: espresso in the
+inner band, filter in the outer, with a range arc each), and a legend states the range as text.
 
 **Schema migrations** live in `AppDatabase.migration`. v2 dropped the grinder's type, negative switch,
 turns, cap colour and calibration hints (`TableMigration` rebuilds the table and keeps the rest).
+v3 added `grinders.higher_is_finer` (default false).
 
 **Workflows are independent.** Home and every workflow except Beans have a bean bar at the top. Beans is
 itself the selector: tapping a bean picks it and opens Brew. Beans, Brew and Taste work without a bean.

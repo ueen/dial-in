@@ -5,6 +5,7 @@ import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/number_stepper.dart';
+import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
@@ -15,7 +16,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Add a grinder, or edit [grinder]. The sheet only asks for what the dial
 /// looks like: a name, the first and last big number (either end of the
-/// ruler) and the clicks from one number to the next (below the ruler).
+/// ruler), the clicks from one number to the next (below the ruler) and
+/// which way grinds finer. Saved settings keep their reading when the
+/// numbers change.
 /// Where espresso or filter sits is learned from saved settings.
 Future<void> showGrinderSheet(BuildContext context, {Grinder? grinder}) =>
     showModalBottomSheet<void>(
@@ -183,6 +186,26 @@ class _GrinderSheetState extends ConsumerState<GrinderSheet> {
                     semanticLabel: l10n.grinderSteps,
                     onChanged: (v) =>
                         _set((s) => s.copyWith(stepsPerNumber: v)),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ExcludeSemantics(
+                  child: Text(
+                    l10n.grinderFinerAt,
+                    textAlign: TextAlign.center,
+                    style: text.titleSmall,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Semantics(
+                  label: l10n.grinderFinerAt,
+                  child: PillToggle<bool>(
+                    options: [
+                      PillOption(false, l10n.grinderFinerLower),
+                      PillOption(true, l10n.grinderFinerHigher),
+                    ],
+                    selected: s.higherIsFiner,
+                    onChanged: (v) => _set((s) => s.copyWith(higherIsFiner: v)),
                   ),
                 ),
                 const SizedBox(height: 20),

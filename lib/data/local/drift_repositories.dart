@@ -64,6 +64,7 @@ class DriftGrinderRepository implements GrinderRepository {
       firstNumber: r.firstNumber,
       lastNumber: r.lastNumber,
       stepsPerNumber: r.stepsPerNumber,
+      higherIsFiner: r.higherIsFiner,
     ),
     fixStepClicks: r.fixStepClicks,
     position: r.position,
@@ -74,6 +75,7 @@ class DriftGrinderRepository implements GrinderRepository {
     firstNumber: Value(g.scale.firstNumber),
     lastNumber: Value(g.scale.lastNumber),
     stepsPerNumber: Value(g.scale.stepsPerNumber),
+    higherIsFiner: Value(g.scale.higherIsFiner),
     fixStepClicks: Value(g.fixStepClicks),
     position: Value(g.position),
   );
@@ -90,19 +92,42 @@ class DriftGrinderRepository implements GrinderRepository {
 
   @override
   Future<Grinder> save(Grinder grinder) async {
-    final g = grinder.fitToScale();
-    if (!g.isSaved) {
+    if (!grinder.isSaved) {
       final row = await _db
           .into(_db.grinders)
           .insertReturning(
-            _toCompanion(g).copyWith(createdAt: Value(DateTime.now())),
+            _toCompanion(
+              grinder.fitToScale(),
+            ).copyWith(createdAt: Value(DateTime.now())),
           );
       return _toDomain(row);
     }
-    await (_db.update(
-      _db.grinders,
-    )..where((t) => t.id.equals(g.id))).write(_toCompanion(g));
-    return g;
+    return _db.transaction(() async {
+      final old = await byId(grinder.id);
+      var g = grinder;
+      if (old != null && !old.scale.sameNotation(g.scale)) {
+        // The dial's numbers changed: keep every stored setting at the
+        // same reading (2.1 stays 2.1), not at the same click count.
+        g = g.copyWith(position: old.scale.remapTo(old.position, g.scale));
+        final settings = await (_db.select(
+          _db.grindSettings,
+        )..where((t) => t.grinderId.equals(g.id))).get();
+        for (final s in settings) {
+          await (_db.update(
+            _db.grindSettings,
+          )..where((t) => t.id.equals(s.id))).write(
+            GrindSettingsCompanion(
+              clicks: Value(old.scale.remapTo(s.clicks, g.scale)),
+            ),
+          );
+        }
+      }
+      g = g.fitToScale();
+      await (_db.update(
+        _db.grinders,
+      )..where((t) => t.id.equals(g.id))).write(_toCompanion(g));
+      return g;
+    });
   }
 
   @override

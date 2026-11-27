@@ -101,4 +101,10 @@ void main() {
     const coarse = GrinderScale(stepsPerNumber: 1);
     expect(roastOffset(coarse, RoastLevel.medium, RoastLevel.light), -2);
   });
+
+  test('roast offset follows the finer direction', () {
+    const flipped = GrinderScale(higherIsFiner: true);
+    expect(roastOffset(flipped, RoastLevel.medium, RoastLevel.light), 2);
+    expect(roastOffset(flipped, RoastLevel.medium, RoastLevel.dark), -2);
+  });
 }

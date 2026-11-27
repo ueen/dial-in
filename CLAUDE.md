@@ -252,3 +252,13 @@ next to Drift later.
 4. **Bean selector:** Home has the bean selector on top. The Beans screen has none: the screen *is* the
    selector, and tapping a bean picks it and opens Brew (or returns to Grind if Grind sent you there).
 5. **Depth:** satin stays for buttons, cards and the dial; symbols (comic icons) and beans are drawn flat.
+
+## 14. Owner decisions, round 4 (2026-11-27)
+
+1. **Finer direction** is part of the grinder sheet: "Finer towards lower / higher numbers" (default lower).
+   It drives the Finer/Coarser labels on the − / + buttons and the roast shift in suggestions.
+2. **The grinder setup stays editable** after saving (tune button next to the grinder chip, and in its
+   menu). Changing the numbers keeps saved settings at the same reading (`2.1` stays `2.1`).
+3. **Shotgun plot:** saved settings are dots on the wheel, espresso (roast brown, inner band) and filter
+   (lime, outer band), with a translucent arc over each range. The legend under the dial gives the range
+   in the grinder's notation. The suggestion is a hollow ring across both bands.

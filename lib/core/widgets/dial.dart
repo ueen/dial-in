@@ -4,10 +4,35 @@ import 'dart:math' as math;
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/theme/dial_in_tokens.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
+
+/// A recorded value drawn on the face as a dot. Marks with the same [ring]
+/// share a colour band and a range arc, so many of them read like a
+/// shotgun pattern that shows where a method usually sits.
+@immutable
+class DialMark {
+  const DialMark(this.value, {required this.color, this.ring = 0});
+
+  final int value;
+  final Color color;
+
+  /// 0 = inner band, 1 = outer band.
+  final int ring;
+
+  @override
+  bool operator ==(Object other) =>
+      other is DialMark &&
+      other.value == value &&
+      other.color == color &&
+      other.ring == ring;
+
+  @override
+  int get hashCode => Object.hash(value, color, ring);
+}
 
 /// The grinder wheel: a big rotatable, knurled dial that snaps to clicks.
 ///
@@ -25,6 +50,7 @@ class Dial extends StatefulWidget {
     this.minValue,
     this.maxValue,
     this.ghostValue,
+    this.marks = const [],
     this.capColor = DialInColors.yellow,
     this.semanticLabel,
     this.semanticValueFor,
@@ -44,6 +70,9 @@ class Dial extends StatefulWidget {
 
   /// A suggested setting, shown as a ghost marker on the face.
   final int? ghostValue;
+
+  /// Recorded values, drawn as dots with a range arc per ring.
+  final List<DialMark> marks;
   final Color capColor;
   final String? semanticLabel;
 
@@ -212,6 +241,7 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
                   clicksPerLabel: widget.clicksPerLabel,
                   labelFor: widget.labelFor,
                   ghost: widget.ghostValue,
+                  marks: widget.marks,
                   capColor: widget.capColor,
                   ink: tokens.ink,
                   depth: tokens.depth,
@@ -259,6 +289,7 @@ class DialPainter extends CustomPainter {
     required this.ink,
     required this.depth,
     required this.radius,
+    this.marks = const [],
   });
 
   final double position;
@@ -266,6 +297,7 @@ class DialPainter extends CustomPainter {
   final int clicksPerLabel;
   final String Function(int labelIndex) labelFor;
   final int? ghost;
+  final List<DialMark> marks;
   final Color capColor;
   final Color ink;
   final SurfaceDepth depth;
@@ -416,24 +448,29 @@ class DialPainter extends CustomPainter {
       }
     }
 
-    // Ghost marker for the suggestion.
+    _paintMarks(canvas, faceR, stroke);
+
+    // Ghost marker for the suggestion: a ring around both mark bands.
     if (ghost != null) {
-      final a = (ghost! - 0) * 2 * math.pi / clicksPerTurn - math.pi / 2;
-      final dir = Offset(math.cos(a), math.sin(a));
-      final p = dir * (faceR * 0.50);
+      final a = ghost! * 2 * math.pi / clicksPerTurn - math.pi / 2;
+      final p = Offset(math.cos(a), math.sin(a)) * (faceR * _ghostBand);
+      final r = faceR * 0.085;
       canvas
         ..drawCircle(
           p,
-          faceR * 0.06,
-          Paint()..color = DialInColors.lime.withValues(alpha: 0.85),
+          r,
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.9)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = stroke * 2.6,
         )
         ..drawCircle(
           p,
-          faceR * 0.06,
+          r,
           Paint()
-            ..color = this.ink.withValues(alpha: 0.7)
+            ..color = this.ink
             ..style = PaintingStyle.stroke
-            ..strokeWidth = stroke * 0.8,
+            ..strokeWidth = stroke * 1.1,
         );
     }
 
@@ -506,12 +543,73 @@ class DialPainter extends CustomPainter {
       ..drawPath(pointer, outline);
   }
 
+  /// Radii of the mark bands and the ghost, as a share of the face.
+  static const _bands = [0.47, 0.57];
+  static const _ghostBand = 0.52;
+
+  /// Range arc per ring, then the dots. Dots of equal value scatter across
+  /// the band (deterministically) so repeated settings stay visible.
+  void _paintMarks(Canvas canvas, double faceR, double stroke) {
+    if (marks.isEmpty) return;
+    final step = 2 * math.pi / clicksPerTurn;
+    for (var ring = 0; ring < _bands.length; ring++) {
+      final inRing = [
+        for (final m in marks)
+          if (m.ring == ring) m,
+      ];
+      if (inRing.isEmpty) continue;
+      final r = faceR * _bands[ring];
+      final values = inRing.map((m) => m.value).toList()..sort();
+      final span = values.last - values.first;
+      if (span > 0 && span < clicksPerTurn) {
+        canvas.drawArc(
+          Rect.fromCircle(center: Offset.zero, radius: r),
+          values.first * step - math.pi / 2,
+          span * step,
+          false,
+          Paint()
+            ..color = inRing.first.color.withValues(alpha: 0.38)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = faceR * 0.085
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+      final seen = <int, int>{};
+      for (final m in inRing) {
+        final nth = seen[m.value] = (seen[m.value] ?? -1) + 1;
+        final a = m.value * step - math.pi / 2;
+        final p =
+            Offset(math.cos(a), math.sin(a)) * (r + _scatter(nth) * faceR);
+        final dot = faceR * 0.036;
+        canvas
+          ..drawCircle(p, dot, Paint()..color = m.color)
+          ..drawCircle(
+            p,
+            dot,
+            Paint()
+              ..color = ink
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = stroke * 0.55,
+          );
+      }
+    }
+  }
+
+  /// Radial offset of the n-th dot on the same value: 0, +, −, ++, −−, …
+  static double _scatter(int nth) {
+    if (nth == 0) return 0;
+    final k = (nth + 1) ~/ 2;
+    final side = nth.isOdd ? 1 : -1;
+    return side * math.min(k * 0.02, 0.04) + (k > 2 ? side * 0.005 : 0);
+  }
+
   @override
   bool shouldRepaint(DialPainter old) =>
       old.position != position ||
       old.clicksPerTurn != clicksPerTurn ||
       old.clicksPerLabel != clicksPerLabel ||
       old.ghost != ghost ||
+      !listEquals(old.marks, marks) ||
       old.capColor != capColor ||
       old.ink != ink ||
       old.depth != depth ||

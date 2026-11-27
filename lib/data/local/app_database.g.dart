@@ -471,6 +471,21 @@ class $GrindersTable extends Grinders
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _higherIsFinerMeta = const VerificationMeta(
+    'higherIsFiner',
+  );
+  @override
+  late final GeneratedColumn<bool> higherIsFiner = GeneratedColumn<bool>(
+    'higher_is_finer',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("higher_is_finer" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _fixStepClicksMeta = const VerificationMeta(
     'fixStepClicks',
   );
@@ -513,6 +528,7 @@ class $GrindersTable extends Grinders
     firstNumber,
     lastNumber,
     stepsPerNumber,
+    higherIsFiner,
     fixStepClicks,
     position,
     createdAt,
@@ -570,6 +586,15 @@ class $GrindersTable extends Grinders
     } else if (isInserting) {
       context.missing(_stepsPerNumberMeta);
     }
+    if (data.containsKey('higher_is_finer')) {
+      context.handle(
+        _higherIsFinerMeta,
+        higherIsFiner.isAcceptableOrUnknown(
+          data['higher_is_finer']!,
+          _higherIsFinerMeta,
+        ),
+      );
+    }
     if (data.containsKey('fix_step_clicks')) {
       context.handle(
         _fixStepClicksMeta,
@@ -622,6 +647,10 @@ class $GrindersTable extends Grinders
         DriftSqlType.int,
         data['${effectivePrefix}steps_per_number'],
       )!,
+      higherIsFiner: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}higher_is_finer'],
+      )!,
       fixStepClicks: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}fix_step_clicks'],
@@ -649,6 +678,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
   final int firstNumber;
   final int lastNumber;
   final int stepsPerNumber;
+  final bool higherIsFiner;
   final int fixStepClicks;
   final int position;
   final DateTime createdAt;
@@ -658,6 +688,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     required this.firstNumber,
     required this.lastNumber,
     required this.stepsPerNumber,
+    required this.higherIsFiner,
     required this.fixStepClicks,
     required this.position,
     required this.createdAt,
@@ -670,6 +701,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     map['first_number'] = Variable<int>(firstNumber);
     map['last_number'] = Variable<int>(lastNumber);
     map['steps_per_number'] = Variable<int>(stepsPerNumber);
+    map['higher_is_finer'] = Variable<bool>(higherIsFiner);
     map['fix_step_clicks'] = Variable<int>(fixStepClicks);
     map['position'] = Variable<int>(position);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -683,6 +715,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
       firstNumber: Value(firstNumber),
       lastNumber: Value(lastNumber),
       stepsPerNumber: Value(stepsPerNumber),
+      higherIsFiner: Value(higherIsFiner),
       fixStepClicks: Value(fixStepClicks),
       position: Value(position),
       createdAt: Value(createdAt),
@@ -700,6 +733,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
       firstNumber: serializer.fromJson<int>(json['firstNumber']),
       lastNumber: serializer.fromJson<int>(json['lastNumber']),
       stepsPerNumber: serializer.fromJson<int>(json['stepsPerNumber']),
+      higherIsFiner: serializer.fromJson<bool>(json['higherIsFiner']),
       fixStepClicks: serializer.fromJson<int>(json['fixStepClicks']),
       position: serializer.fromJson<int>(json['position']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -714,6 +748,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
       'firstNumber': serializer.toJson<int>(firstNumber),
       'lastNumber': serializer.toJson<int>(lastNumber),
       'stepsPerNumber': serializer.toJson<int>(stepsPerNumber),
+      'higherIsFiner': serializer.toJson<bool>(higherIsFiner),
       'fixStepClicks': serializer.toJson<int>(fixStepClicks),
       'position': serializer.toJson<int>(position),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -726,6 +761,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     int? firstNumber,
     int? lastNumber,
     int? stepsPerNumber,
+    bool? higherIsFiner,
     int? fixStepClicks,
     int? position,
     DateTime? createdAt,
@@ -735,6 +771,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     firstNumber: firstNumber ?? this.firstNumber,
     lastNumber: lastNumber ?? this.lastNumber,
     stepsPerNumber: stepsPerNumber ?? this.stepsPerNumber,
+    higherIsFiner: higherIsFiner ?? this.higherIsFiner,
     fixStepClicks: fixStepClicks ?? this.fixStepClicks,
     position: position ?? this.position,
     createdAt: createdAt ?? this.createdAt,
@@ -752,6 +789,9 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
       stepsPerNumber: data.stepsPerNumber.present
           ? data.stepsPerNumber.value
           : this.stepsPerNumber,
+      higherIsFiner: data.higherIsFiner.present
+          ? data.higherIsFiner.value
+          : this.higherIsFiner,
       fixStepClicks: data.fixStepClicks.present
           ? data.fixStepClicks.value
           : this.fixStepClicks,
@@ -768,6 +808,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
           ..write('firstNumber: $firstNumber, ')
           ..write('lastNumber: $lastNumber, ')
           ..write('stepsPerNumber: $stepsPerNumber, ')
+          ..write('higherIsFiner: $higherIsFiner, ')
           ..write('fixStepClicks: $fixStepClicks, ')
           ..write('position: $position, ')
           ..write('createdAt: $createdAt')
@@ -782,6 +823,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     firstNumber,
     lastNumber,
     stepsPerNumber,
+    higherIsFiner,
     fixStepClicks,
     position,
     createdAt,
@@ -795,6 +837,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
           other.firstNumber == this.firstNumber &&
           other.lastNumber == this.lastNumber &&
           other.stepsPerNumber == this.stepsPerNumber &&
+          other.higherIsFiner == this.higherIsFiner &&
           other.fixStepClicks == this.fixStepClicks &&
           other.position == this.position &&
           other.createdAt == this.createdAt);
@@ -806,6 +849,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
   final Value<int> firstNumber;
   final Value<int> lastNumber;
   final Value<int> stepsPerNumber;
+  final Value<bool> higherIsFiner;
   final Value<int> fixStepClicks;
   final Value<int> position;
   final Value<DateTime> createdAt;
@@ -815,6 +859,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     this.firstNumber = const Value.absent(),
     this.lastNumber = const Value.absent(),
     this.stepsPerNumber = const Value.absent(),
+    this.higherIsFiner = const Value.absent(),
     this.fixStepClicks = const Value.absent(),
     this.position = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -825,6 +870,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     required int firstNumber,
     required int lastNumber,
     required int stepsPerNumber,
+    this.higherIsFiner = const Value.absent(),
     this.fixStepClicks = const Value.absent(),
     this.position = const Value.absent(),
     required DateTime createdAt,
@@ -839,6 +885,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     Expression<int>? firstNumber,
     Expression<int>? lastNumber,
     Expression<int>? stepsPerNumber,
+    Expression<bool>? higherIsFiner,
     Expression<int>? fixStepClicks,
     Expression<int>? position,
     Expression<DateTime>? createdAt,
@@ -849,6 +896,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
       if (firstNumber != null) 'first_number': firstNumber,
       if (lastNumber != null) 'last_number': lastNumber,
       if (stepsPerNumber != null) 'steps_per_number': stepsPerNumber,
+      if (higherIsFiner != null) 'higher_is_finer': higherIsFiner,
       if (fixStepClicks != null) 'fix_step_clicks': fixStepClicks,
       if (position != null) 'position': position,
       if (createdAt != null) 'created_at': createdAt,
@@ -861,6 +909,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     Value<int>? firstNumber,
     Value<int>? lastNumber,
     Value<int>? stepsPerNumber,
+    Value<bool>? higherIsFiner,
     Value<int>? fixStepClicks,
     Value<int>? position,
     Value<DateTime>? createdAt,
@@ -871,6 +920,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
       firstNumber: firstNumber ?? this.firstNumber,
       lastNumber: lastNumber ?? this.lastNumber,
       stepsPerNumber: stepsPerNumber ?? this.stepsPerNumber,
+      higherIsFiner: higherIsFiner ?? this.higherIsFiner,
       fixStepClicks: fixStepClicks ?? this.fixStepClicks,
       position: position ?? this.position,
       createdAt: createdAt ?? this.createdAt,
@@ -895,6 +945,9 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     if (stepsPerNumber.present) {
       map['steps_per_number'] = Variable<int>(stepsPerNumber.value);
     }
+    if (higherIsFiner.present) {
+      map['higher_is_finer'] = Variable<bool>(higherIsFiner.value);
+    }
     if (fixStepClicks.present) {
       map['fix_step_clicks'] = Variable<int>(fixStepClicks.value);
     }
@@ -915,6 +968,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
           ..write('firstNumber: $firstNumber, ')
           ..write('lastNumber: $lastNumber, ')
           ..write('stepsPerNumber: $stepsPerNumber, ')
+          ..write('higherIsFiner: $higherIsFiner, ')
           ..write('fixStepClicks: $fixStepClicks, ')
           ..write('position: $position, ')
           ..write('createdAt: $createdAt')
@@ -1891,6 +1945,7 @@ typedef $$GrindersTableCreateCompanionBuilder =
       required int firstNumber,
       required int lastNumber,
       required int stepsPerNumber,
+      Value<bool> higherIsFiner,
       Value<int> fixStepClicks,
       Value<int> position,
       required DateTime createdAt,
@@ -1902,6 +1957,7 @@ typedef $$GrindersTableUpdateCompanionBuilder =
       Value<int> firstNumber,
       Value<int> lastNumber,
       Value<int> stepsPerNumber,
+      Value<bool> higherIsFiner,
       Value<int> fixStepClicks,
       Value<int> position,
       Value<DateTime> createdAt,
@@ -1961,6 +2017,11 @@ class $$GrindersTableFilterComposer
 
   ColumnFilters<int> get stepsPerNumber => $composableBuilder(
     column: $table.stepsPerNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get higherIsFiner => $composableBuilder(
+    column: $table.higherIsFiner,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2039,6 +2100,11 @@ class $$GrindersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get higherIsFiner => $composableBuilder(
+    column: $table.higherIsFiner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get fixStepClicks => $composableBuilder(
     column: $table.fixStepClicks,
     builder: (column) => ColumnOrderings(column),
@@ -2082,6 +2148,11 @@ class $$GrindersTableAnnotationComposer
 
   GeneratedColumn<int> get stepsPerNumber => $composableBuilder(
     column: $table.stepsPerNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get higherIsFiner => $composableBuilder(
+    column: $table.higherIsFiner,
     builder: (column) => column,
   );
 
@@ -2155,6 +2226,7 @@ class $$GrindersTableTableManager
                 Value<int> firstNumber = const Value.absent(),
                 Value<int> lastNumber = const Value.absent(),
                 Value<int> stepsPerNumber = const Value.absent(),
+                Value<bool> higherIsFiner = const Value.absent(),
                 Value<int> fixStepClicks = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -2164,6 +2236,7 @@ class $$GrindersTableTableManager
                 firstNumber: firstNumber,
                 lastNumber: lastNumber,
                 stepsPerNumber: stepsPerNumber,
+                higherIsFiner: higherIsFiner,
                 fixStepClicks: fixStepClicks,
                 position: position,
                 createdAt: createdAt,
@@ -2175,6 +2248,7 @@ class $$GrindersTableTableManager
                 required int firstNumber,
                 required int lastNumber,
                 required int stepsPerNumber,
+                Value<bool> higherIsFiner = const Value.absent(),
                 Value<int> fixStepClicks = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 required DateTime createdAt,
@@ -2184,6 +2258,7 @@ class $$GrindersTableTableManager
                 firstNumber: firstNumber,
                 lastNumber: lastNumber,
                 stepsPerNumber: stepsPerNumber,
+                higherIsFiner: higherIsFiner,
                 fixStepClicks: fixStepClicks,
                 position: position,
                 createdAt: createdAt,

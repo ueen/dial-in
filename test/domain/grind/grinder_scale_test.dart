@@ -108,4 +108,61 @@ void main() {
       }
     });
   });
+
+  group('finer direction', () {
+    const lowerFiner = GrinderScale();
+    const higherFiner = GrinderScale(higherIsFiner: true);
+
+    test('finer moves towards lower numbers by default', () {
+      expect(lowerFiner.finer(10), 9);
+      expect(lowerFiner.finer(10, -2), 12);
+    });
+
+    test('or towards higher numbers', () {
+      expect(higherFiner.finer(10), 11);
+      expect(higherFiner.finer(10, 2), 12);
+    });
+
+    test('finer stays inside the range', () {
+      expect(lowerFiner.finer(lowerFiner.minClicks), lowerFiner.minClicks);
+    });
+  });
+
+  group('remapping after the setup changed', () {
+    const old = GrinderScale(); // 0–9, 3 steps
+
+    test('a reading keeps its numbers', () {
+      const more = GrinderScale(stepsPerNumber: 5);
+      final c = old.clicksOf(const GrindReading(major: 2, minor: 1));
+      expect(more.format(old.remapTo(c, more)), '2.1');
+    });
+
+    test('sub-steps that are gone clamp to the last one', () {
+      const fewer = GrinderScale(stepsPerNumber: 2);
+      final c = old.clicksOf(const GrindReading(major: 4, minor: 2));
+      expect(fewer.format(old.remapTo(c, fewer)), '4.1');
+    });
+
+    test('numbers outside the new range clamp to its ends', () {
+      const short = GrinderScale(lastNumber: 5);
+      final c = old.clicksOf(const GrindReading(major: 8, minor: 1));
+      expect(short.format(old.remapTo(c, short)), '5.1');
+    });
+
+    test('turns and the sign are kept', () {
+      const more = GrinderScale(stepsPerNumber: 4);
+      for (final text in ['(1) 2.1', '−9.2', '−(1) 9.2']) {
+        final c = List.generate(
+          old.maxClicks - old.minClicks + 1,
+          (i) => old.minClicks + i,
+        ).firstWhere((c) => old.format(c) == text);
+        expect(more.format(old.remapTo(c, more)), text);
+      }
+    });
+
+    test('only the direction changed → clicks stay', () {
+      const flipped = GrinderScale(higherIsFiner: true);
+      expect(old.remapTo(17, flipped), 17);
+    });
+  });
 }

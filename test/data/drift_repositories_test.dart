@@ -65,6 +65,32 @@ void main() {
       expect((await repo.byId(saved.id))?.position, -7);
     });
 
+    test('editing the numbers keeps saved settings at their reading', () async {
+      final grinders = DriftGrinderRepository(db);
+      final settings = DriftGrindSettingRepository(db);
+      final g = await grinders.save(
+        const Grinder(id: Grinder.unsaved, name: 'G', scale: scale),
+      );
+      final at21 = scale.clicksOf(const GrindReading(major: 2, minor: 1));
+      await grinders.setPosition(g.id, at21);
+      await settings.add(
+        beanId: null,
+        grinderId: g.id,
+        method: BrewMethod.espresso,
+        clicks: at21,
+      );
+      const more = GrinderScale(stepsPerNumber: 6, higherIsFiner: true);
+      await grinders.save(g.copyWith(scale: more));
+
+      final reread = await grinders.byId(g.id);
+      expect(reread?.scale, more);
+      expect(more.format(reread!.position), '2.1');
+      final saved = await settings
+          .watchForGrinder(grinderId: g.id, method: BrewMethod.espresso)
+          .first;
+      expect(more.format(saved.single.clicks), '2.1');
+    });
+
     test('delete removes the grinder and its saved settings', () async {
       final grinders = DriftGrinderRepository(db);
       final settings = DriftGrindSettingRepository(db);

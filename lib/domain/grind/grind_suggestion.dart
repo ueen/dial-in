@@ -83,10 +83,11 @@ GrindSuggestion? suggestGrind({
 int _shift(GrinderScale scale, RoastLevel? from, RoastLevel? to) =>
     from == null || to == null ? 0 : roastOffset(scale, from, to);
 
-/// Clicks to move when going from a [from] roast to a [to] roast: negative
-/// (finer) towards lighter roasts. One roast stop is about a third of a
-/// number, at least one click.
+/// Clicks to move when going from a [from] roast to a [to] roast: finer
+/// towards lighter roasts, in whichever direction the grinder grinds finer.
+/// One roast stop is about a third of a number, at least one click.
 int roastOffset(GrinderScale scale, RoastLevel from, RoastLevel to) {
   final perStop = (scale.stepsPerNumber / 3).round();
-  return (to.index - from.index) * (perStop < 1 ? 1 : perStop);
+  final lighter = from.index - to.index;
+  return lighter * (perStop < 1 ? 1 : perStop) * scale.finerSign;
 }

@@ -1,5 +1,6 @@
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/dial.dart';
+import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -11,12 +12,16 @@ class GrinderDial extends StatelessWidget {
     required this.clicks,
     required this.onChanged,
     this.ghost,
+    this.marks = const [],
     super.key,
   });
 
   final Grinder grinder;
   final int clicks;
   final int? ghost;
+
+  /// Saved settings, drawn as a shotgun pattern per method.
+  final List<DialMark> marks;
   final ValueChanged<int>? onChanged;
 
   @override
@@ -31,6 +36,7 @@ class GrinderDial extends StatelessWidget {
       minValue: scale.minClicks,
       maxValue: scale.maxClicks,
       ghostValue: ghost,
+      marks: marks,
       capColor: grinderColor(grinder),
       semanticLabel: '${l10n.dialSemantics} ${grinder.name}',
       semanticValueFor: (v) => l10n.grind(scale, v),
@@ -38,6 +44,12 @@ class GrinderDial extends StatelessWidget {
     );
   }
 }
+
+/// Dot colour of saved settings per method on the dial and in its legend.
+Color methodMarkColor(BrewMethod method) => switch (method) {
+  BrewMethod.espresso => DialInColors.roast,
+  BrewMethod.filter => DialInColors.lime,
+};
 
 /// Each grinder gets its own cap colour, picked from its id, so grinders
 /// are easy to tell apart without setting anything up.

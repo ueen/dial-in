@@ -135,4 +135,45 @@ void main() {
     );
     await tester.disposeDialIn(db);
   });
+
+  testWidgets('finer direction, saved dots and editing the setup', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn();
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Grind'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Set up a grinder'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('higher numbers'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    // − is one click down, which grinds coarser on this dial.
+    final minus = tester.getCenter(find.byIcon(Icons.remove_rounded));
+    final coarser = tester.getCenter(find.text('Coarser'));
+    expect((minus.dx - coarser.dx).abs(), lessThan(40));
+
+    GrinderDial dial() => tester.widget<GrinderDial>(find.byType(GrinderDial));
+    expect(dial().marks, isEmpty);
+    await tester.tap(find.text('Save for these beans'));
+    await tester.pumpAndSettle();
+    expect(dial().marks, hasLength(1));
+    expect(find.text('Espresso 0.0'), findsOneWidget);
+
+    // The setup stays editable from the screen, direction included.
+    await tester.tap(find.byTooltip('Edit grinder'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit grinder'), findsWidgets);
+    await tester.tap(find.text('lower numbers'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Save'));
+    await tester.pumpAndSettle();
+    expect(dial().grinder.scale.higherIsFiner, isFalse);
+    expect(
+      (tester.getCenter(find.text('Finer')).dx - minus.dx).abs(),
+      lessThan(40),
+    );
+    await tester.disposeDialIn(db);
+  });
 }

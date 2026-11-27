@@ -21,6 +21,8 @@ class Grinders extends Table {
   IntColumn get firstNumber => integer()();
   IntColumn get lastNumber => integer()();
   IntColumn get stepsPerNumber => integer()();
+  BoolColumn get higherIsFiner =>
+      boolean().withDefault(const Constant(false))();
   IntColumn get fixStepClicks => integer().withDefault(const Constant(1))();
   IntColumn get position => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime()();
@@ -70,7 +72,7 @@ class AppDatabase extends _$AppDatabase {
   final bool seedDemoBean;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -93,6 +95,10 @@ class AppDatabase extends _$AppDatabase {
         // is Drift's documented way to drop columns on SQLite.
         // ignore: experimental_member_use
         await m.alterTable(TableMigration(grinders));
+      } else if (from < 3) {
+        // v3: which way the grinder grinds finer. (v1 → v2 rebuilds the
+        // table above, which already includes this column.)
+        await m.addColumn(grinders, grinders.higherIsFiner);
       }
     },
     beforeOpen: (details) async {

@@ -9,6 +9,7 @@ import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
+import 'package:dial_in/core/widgets/dial.dart';
 import 'package:dial_in/core/widgets/number_stepper.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:dial_in/core/widgets/pressable.dart';
@@ -19,6 +20,7 @@ import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
 import 'package:dial_in/domain/grind/grind_suggestion.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
+import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/grind/widgets/grinder_dial.dart';
 import 'package:dial_in/features/grind/widgets/grinder_sheet.dart';
@@ -79,6 +81,10 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
   Timer? _persist;
   ({int grinderId, int clicks})? _pending;
 
+  /// The scale each cached position belongs to: when a grinder's setup is
+  /// edited, the repository remaps its position, so the cache is dropped.
+  final _scales = <int, GrinderScale>{};
+
   /// Held from the start: [dispose] flushes the last position, and `ref`
   /// can no longer be used there.
   late final GrinderRepository _grinders;
@@ -111,6 +117,12 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
     _pending = (grinderId: g.id, clicks: c);
     _persist?.cancel();
     _persist = Timer(const Duration(milliseconds: 400), _flush);
+  }
+
+  /// Writes the dial position first, so the edit remaps the latest one.
+  void _edit(Grinder g) {
+    _flush();
+    unawaited(showGrinderSheet(context, grinder: g));
   }
 
   Future<void> _save(Grinder g, BrewMethod method, int clicks) async {
@@ -169,6 +181,10 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
       );
     }
 
+    if (_scales[grinder.id] != grinder.scale) {
+      _clicks.remove(grinder.id);
+      _scales[grinder.id] = grinder.scale;
+    }
     final clicks = grinder.scale.clamp(_clicks[grinder.id] ?? grinder.position);
     final history = ref
         .watch(
@@ -182,6 +198,25 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
     final learned = ref
         .watch(grinderHistoryProvider(grinderId: grinder.id, method: method))
         .value;
+    final saved = {
+      for (final m in BrewMethod.values)
+        m: m == method
+            ? learned ?? const <GrindSetting>[]
+            : ref
+                      .watch(
+                        grinderHistoryProvider(
+                          grinderId: grinder.id,
+                          method: m,
+                        ),
+                      )
+                      .value ??
+                  const <GrindSetting>[],
+    };
+    final marks = [
+      for (final m in BrewMethod.values)
+        for (final s in saved[m]!.take(_maxMarks))
+          DialMark(s.clicks, color: methodMarkColor(m), ring: m.index),
+    ];
     final beans = ref.watch(beansProvider).value ?? const <Bean>[];
     final suggestion = suggestGrind(
       scale: grinder.scale,
@@ -201,6 +236,16 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
               grinders: grinders,
               selected: grinder,
               onSelect: (g) => controller.selectGrinder(g.id),
+              onEdit: () => _edit(grinder),
+            ),
+            const SizedBox(width: 8),
+            Tooltip(
+              message: l10n.grindEditGrinder,
+              child: StepButton(
+                icon: Icons.tune_rounded,
+                label: l10n.grindEditGrinder,
+                onStep: () => _edit(grinder),
+              ),
             ),
           ],
         ),
@@ -227,10 +272,15 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
               grinder: grinder,
               clicks: clicks,
               ghost: suggestion?.clicks,
+              marks: marks,
               onChanged: (v) => _turn(grinder, v),
             ),
           ),
         ),
+        if (marks.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          _MarksLegend(grinder: grinder, saved: saved),
+        ],
         const SizedBox(height: 8),
         Row(
           children: [
@@ -257,6 +307,56 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
             ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+/// Enough dots to show a range without turning the face into noise.
+const _maxMarks = 40;
+
+/// What the dots on the dial mean: one entry per method with saved
+/// settings, with the range they span in the grinder's notation.
+class _MarksLegend extends StatelessWidget {
+  const _MarksLegend({required this.grinder, required this.saved});
+
+  final Grinder grinder;
+  final Map<BrewMethod, List<GrindSetting>> saved;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final style = Theme.of(context).textTheme.labelLarge;
+    String range(List<GrindSetting> list) {
+      final clicks = list.take(_maxMarks).map((s) => s.clicks).toList()..sort();
+      final from = l10n.grind(grinder.scale, clicks.first);
+      final to = l10n.grind(grinder.scale, clicks.last);
+      return from == to ? from : '$from – $to';
+    }
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 16,
+      runSpacing: 4,
+      children: [
+        for (final MapEntry(key: m, value: list) in saved.entries)
+          if (list.isNotEmpty)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: methodMarkColor(m),
+                    border: Border.all(color: DialInColors.ink, width: 1.5),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text('${l10n.methodName(m)} ${range(list)}', style: style),
+              ],
+            ),
       ],
     );
   }
@@ -297,7 +397,8 @@ class _NoGrinder extends StatelessWidget {
   }
 }
 
-/// The big setting with Finer / Coarser buttons on either side.
+/// The big setting with − / + buttons on either side, labelled Finer or
+/// Coarser depending on the grinder's direction.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.grinder,
@@ -314,6 +415,10 @@ class _Readout extends StatelessWidget {
     final l10n = context.l10n;
     final scale = grinder.scale;
     final small = Theme.of(context).textTheme.labelSmall;
+    // − is always one click down; which way that grinds depends on the dial.
+    final lowerIsFiner = scale.finerSign < 0;
+    final down = lowerIsFiner ? l10n.grindFiner : l10n.grindCoarser;
+    final up = lowerIsFiner ? l10n.grindCoarser : l10n.grindFiner;
     Widget step(IconData icon, String label, VoidCallback? onStep) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -326,7 +431,7 @@ class _Readout extends StatelessWidget {
       children: [
         step(
           Icons.remove_rounded,
-          l10n.grindFiner,
+          down,
           clicks > scale.minClicks ? () => onStep(-1) : null,
         ),
         Expanded(
@@ -341,7 +446,7 @@ class _Readout extends StatelessWidget {
         ),
         step(
           Icons.add_rounded,
-          l10n.grindCoarser,
+          up,
           clicks < scale.maxClicks ? () => onStep(1) : null,
         ),
       ],
@@ -457,11 +562,13 @@ class _GrinderMenu extends StatelessWidget {
     required this.grinders,
     required this.selected,
     required this.onSelect,
+    required this.onEdit,
   });
 
   final List<Grinder> grinders;
   final Grinder selected;
   final ValueChanged<Grinder> onSelect;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -480,8 +587,7 @@ class _GrinderMenu extends StatelessWidget {
         const Divider(),
         MenuItemButton(
           leadingIcon: const Icon(Icons.tune_rounded),
-          onPressed: () =>
-              unawaited(showGrinderSheet(context, grinder: selected)),
+          onPressed: onEdit,
           child: Text(l10n.grindEditGrinder),
         ),
         MenuItemButton(

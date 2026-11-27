@@ -9,6 +9,9 @@ import 'package:meta/meta.dart';
 /// positions read `9.0 · 9.1 · 9.2`, then the next number. After the last
 /// number the dial wraps to [firstNumber] again, one turn further. Every
 /// dial can also turn below zero (owner decision, CLAUDE.md §13).
+///
+/// [higherIsFiner] says which way grinds finer. Most dials grind finer
+/// towards lower numbers; some go the other way.
 @immutable
 class GrinderScale {
   const GrinderScale({
@@ -16,6 +19,7 @@ class GrinderScale {
     this.lastNumber = 9,
     this.stepsPerNumber = 3,
     this.maxTurns = defaultTurns,
+    this.higherIsFiner = false,
   }) : assert(lastNumber >= firstNumber, 'lastNumber < firstNumber'),
        assert(stepsPerNumber >= 1, 'stepsPerNumber must be ≥ 1'),
        assert(maxTurns >= 1, 'maxTurns must be ≥ 1');
@@ -37,6 +41,36 @@ class GrinderScale {
 
   /// Full turns possible from zero, in each direction.
   final int maxTurns;
+
+  /// `true` if higher numbers grind finer.
+  final bool higherIsFiner;
+
+  /// The click direction that grinds finer: −1 or +1.
+  int get finerSign => higherIsFiner ? 1 : -1;
+
+  /// [clicks] moved [by] clicks finer (negative [by] = coarser), clamped.
+  int finer(int clicks, [int by = 1]) => clamp(clicks + by * finerSign);
+
+  /// Same numbers and clicks, so stored click values keep their reading.
+  bool sameNotation(GrinderScale other) =>
+      other.firstNumber == firstNumber &&
+      other.lastNumber == lastNumber &&
+      other.stepsPerNumber == stepsPerNumber;
+
+  /// Moves a click value to the [to] scale so it keeps its reading
+  /// (`2.1` stays `2.1`) when a grinder's setup is edited. Numbers or
+  /// sub-steps that no longer exist are clamped to the nearest one.
+  int remapTo(int clicks, GrinderScale to) {
+    if (sameNotation(to)) return to.clamp(clicks);
+    final r = read(clicks);
+    final fitted = GrindReading(
+      major: r.major.clamp(to.firstNumber, to.lastNumber),
+      minor: r.minor.clamp(0, to.stepsPerNumber - 1),
+      turn: r.turn,
+      negative: r.negative,
+    );
+    return to.clamp(to.clicksOf(fitted));
+  }
 
   /// Big numbers printed on one turn.
   int get numbersPerTurn => lastNumber - firstNumber + 1;
@@ -89,11 +123,13 @@ class GrinderScale {
     int? lastNumber,
     int? stepsPerNumber,
     int? maxTurns,
+    bool? higherIsFiner,
   }) => GrinderScale(
     firstNumber: firstNumber ?? this.firstNumber,
     lastNumber: lastNumber ?? this.lastNumber,
     stepsPerNumber: stepsPerNumber ?? this.stepsPerNumber,
     maxTurns: maxTurns ?? this.maxTurns,
+    higherIsFiner: higherIsFiner ?? this.higherIsFiner,
   );
 
   @override
@@ -102,7 +138,8 @@ class GrinderScale {
       other.firstNumber == firstNumber &&
       other.lastNumber == lastNumber &&
       other.stepsPerNumber == stepsPerNumber &&
-      other.maxTurns == maxTurns;
+      other.maxTurns == maxTurns &&
+      other.higherIsFiner == higherIsFiner;
 
   @override
   int get hashCode => Object.hash(
@@ -110,12 +147,14 @@ class GrinderScale {
     lastNumber,
     stepsPerNumber,
     maxTurns,
+    higherIsFiner,
   );
 
   @override
   String toString() =>
       'GrinderScale($firstNumber–$lastNumber, '
-      '$stepsPerNumber steps, turns: $maxTurns)';
+      '$stepsPerNumber steps, turns: $maxTurns'
+      '${higherIsFiner ? ', higher is finer' : ''})';
 }
 
 /// A physical dial reading.
