@@ -5,7 +5,9 @@ import 'package:dial_in/core/theme/dial_in_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// Emoji-free, hand-drawn-looking icons in the comic style: chunky filled
-/// shapes with ink outlines and a glossy glint.
+/// shapes with ink outlines. Symbols and beans are always drawn flat (owner
+/// decision, CLAUDE.md §13); only buttons, cards and the dial follow the
+/// selected surface depth.
 enum ComicIconKind { bean, dial, cup, tasteGrid }
 
 class ComicIcon extends StatelessWidget {
@@ -27,25 +29,26 @@ class ComicIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = DialInTokens.of(context);
+    const depth = SurfaceDepth.flat;
     final painter = switch (kind) {
       ComicIconKind.bean => BeanPainter(
         color: color ?? DialInColors.roast,
         ink: tokens.ink,
-        depth: tokens.depth,
+        depth: depth,
       ),
       ComicIconKind.dial => _DialIconPainter(
         color: color ?? DialInColors.yellow,
         ink: tokens.ink,
-        depth: tokens.depth,
+        depth: depth,
       ),
       ComicIconKind.cup => _CupPainter(
         color: color ?? DialInColors.cream,
         ink: tokens.ink,
-        depth: tokens.depth,
+        depth: depth,
       ),
       ComicIconKind.tasteGrid => _TasteGridPainter(
         ink: tokens.ink,
-        depth: tokens.depth,
+        depth: depth,
       ),
     };
     return Semantics(
