@@ -129,11 +129,12 @@ class WorkflowTile extends StatelessWidget {
                     child: ComicIcon(workflow.icon, size: iconSize),
                   ),
                 ),
-                Text(
-                  title,
-                  style: text.titleLarge,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                // Long titles ("Schmecken & Fixen") shrink to fit
+                // instead of being cut off.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(title, style: text.titleLarge, maxLines: 1),
                 ),
                 const SizedBox(height: 2),
                 Text(
