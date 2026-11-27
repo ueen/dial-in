@@ -237,3 +237,18 @@ next to Drift later.
    the workflow. Beans, Brew and Taste & Fix also work **without a bean**.
    **Exception: Grind requires a bean.** If no bean exists, Grind sends the user to the Beans screen. Until Phase 3, a
    **mock bean** is seeded so Grind is usable.
+
+## 13. Owner decisions, round 3 (2026-11-27): these override §5.1, §11 and §12 where they differ
+
+1. **Grinder setup is a bottom sheet** with only: the name, the first and last big number (steppers left and
+   right of the ruler) and the clicks between two numbers (stepper below the ruler). Type, cap colour,
+   negative switch, turn count, presets and espresso/filter hints are gone. **Every dial goes below 0**
+   (5 turns each way internally).
+2. **Suggestions are learned in practice:** the last setting saved for this bean × grinder × method, else the
+   median of other beans' settings on that grinder × method, shifted for roast. No suggestion until something
+   was saved.
+3. **Turn notation `(turns) big.sub`:** the number in brackets is the completed turns, in either direction:
+   `2.1` → `(1) 2.1` after one full turn up, `−9.2` → `−(1) 9.2` after one full turn below 0.
+4. **Bean selector:** Home has the bean selector on top. The Beans screen has none: the screen *is* the
+   selector, and tapping a bean picks it and opens Brew (or returns to Grind if Grind sent you there).
+5. **Depth:** satin stays for buttons, cards and the dial; symbols (comic icons) and beans are drawn flat.

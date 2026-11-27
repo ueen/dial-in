@@ -43,11 +43,20 @@ a **UI layer** (views + view models) on top of a **data layer** (repositories + 
 | Shared selection | `lib/app/state/` | `WorkContext` (bean?, grinder?, method), persisted as JSON in `app_settings`; `selectedBean/GrinderProvider` |
 
 **Grind settings are stored as signed clicks from zero** (ADR 0007). `GrinderScale` turns them into
-the dial's notation (`2.1`, `2.1 · turn 2`, `−9.2`, `−(1) 9.2`) and back.
+the dial's notation (`2.1`, `(1) 2.1`, `−9.2`, `−(1) 9.2`) and back.
 
-**Workflows are independent.** Each one has a bean bar at the top. Beans, Brew and Taste work without a
-bean. Grind needs one: with no beans it redirects to `/beans?need=grind`. Until Phase 3 builds the real
-bean screen, a demo bean is seeded on first launch.
+**Grind suggestions are learned, not configured.** A grinder is only a name and its dial scale.
+`suggestGrind` (pure Dart) looks at the settings saved on that grinder × method: the newest one for this
+bean wins; otherwise it takes the latest setting of every other bean, shifts each by the roast difference
+and uses the median. With nothing saved yet there is no suggestion, and the screen says so.
+
+**Schema migrations** live in `AppDatabase.migration`. v2 dropped the grinder's type, negative switch,
+turns, cap colour and calibration hints (`TableMigration` rebuilds the table and keeps the rest).
+
+**Workflows are independent.** Home and every workflow except Beans have a bean bar at the top. Beans is
+itself the selector: tapping a bean picks it and opens Brew. Beans, Brew and Taste work without a bean.
+Grind needs one: with no beans it redirects to `/beans?need=grind`, and picking a bean there returns to
+Grind. Until Phase 3 builds the real bean screen, a demo bean is seeded on first launch.
 
 **Tests** use an in-memory `AppDatabase` (`test/helpers/pump_dial_in.dart`). Close it with
 `tester.runAsync(db.close)` after unmounting the tree; closing it under fake async hangs.
@@ -56,7 +65,8 @@ bean screen, a demo bean is seeded on first launch.
 
 `lib/core/theme` holds the tokens:
 - `DialInColors`: the cheat-sheet palette;
-- `DialInTokens`: a `ThemeExtension` for ink, outline width, radius, hard shadow and `SurfaceDepth`;
+- `DialInTokens`: a `ThemeExtension` for ink, outline width, radius, hard shadow and `SurfaceDepth`
+  (buttons, cards and the dial follow it; comic icons and beans are always drawn flat);
 - `DialInTheme`: the Material 3 theme.
 
 `lib/core/widgets` is the kit:
