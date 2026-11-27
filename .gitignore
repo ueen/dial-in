@@ -46,3 +46,8 @@ app.*.map.json
 
 # Claude Code local settings
 .claude/settings.local.json
+lib/l10n/gen/
+
+# Platform goldens (real text) are machine-specific; CI goldens are committed.
+**/goldens/macos/
+**/failures/
