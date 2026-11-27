@@ -7,6 +7,8 @@ environment:
   sdk: ^3.11.5
 
 dependencies:
+  drift: ^2.31.0
+  drift_flutter: ^0.2.8
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -16,11 +18,13 @@ dependencies:
   intl: ^0.20.2
   # Pinned: riverpod_generator >=4.0.6 needs Dart 3.12; 4.0.3 pairs with annotation 4.0.2.
   # Unpin when the Flutter SDK moves to Dart 3.12+.
+  meta: ^1.17.0
   riverpod_annotation: 4.0.2
 
 dev_dependencies:
   alchemist: ^0.14.1
   build_runner: ^2.15.1
+  drift_dev: ^2.31.0
   flutter_test:
     sdk: flutter
   riverpod_generator: 4.0.3
