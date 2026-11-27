@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/theme/dial_in_tokens.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
@@ -190,11 +191,19 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
             final side = constraints.biggest.shortestSide;
             _center = Offset(side / 2, side / 2);
             _radius = side / 2;
-            return GestureDetector(
+            return RawGestureDetector(
               excludeFromSemantics: true,
-              onPanStart: enabled ? _onPanStart : null,
-              onPanUpdate: enabled ? _onPanUpdate : null,
-              onPanEnd: enabled ? _onPanEnd : null,
+              gestures: {
+                if (enabled)
+                  _EagerPanRecognizer:
+                      GestureRecognizerFactoryWithHandlers<_EagerPanRecognizer>(
+                        () => _EagerPanRecognizer(debugOwner: this),
+                        (r) => r
+                          ..onStart = _onPanStart
+                          ..onUpdate = _onPanUpdate
+                          ..onEnd = _onPanEnd,
+                      ),
+              },
               child: CustomPaint(
                 size: Size.square(side),
                 painter: DialPainter(
@@ -215,6 +224,28 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// Starts tracking on pointer down, so the wheel wins against a scroll view
+/// it sits in: a finger on the dial always turns it.
+class _EagerPanRecognizer extends PanGestureRecognizer {
+  _EagerPanRecognizer({super.debugOwner});
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    resolve(GestureDisposition.accepted);
+  }
+}
+
+/// Every how many numbers a label is printed, so at most about 12 fit on
+/// one turn: 1, 2, 5, 10, 20, …
+@visibleForTesting
+int labelStride(int labelsPerTurn) {
+  for (final s in const [1, 2, 5, 10, 20, 50]) {
+    if (labelsPerTurn / s <= 12) return s;
+  }
+  return 100;
 }
 
 class DialPainter extends CustomPainter {
@@ -341,12 +372,17 @@ class DialPainter extends CustomPainter {
       }
     }
 
-    // Ticks and numbers.
-    final labelSize = math.max(12, faceR * 0.15).toDouble();
+    // Ticks and numbers. Dense scales (0–50) only print every n-th number.
+    final labels = clicksPerTurn ~/ clicksPerLabel;
+    final stride = labelStride(labels);
+    final labelSize = math
+        .max(12, faceR * (labels > 12 ? 0.12 : 0.15))
+        .toDouble();
     for (var i = 0; i < clicksPerTurn; i++) {
       final a = i * 2 * math.pi / clicksPerTurn - math.pi / 2;
       final dir = Offset(math.cos(a), math.sin(a));
       final major = i % clicksPerLabel == 0;
+      final printed = major && (i ~/ clicksPerLabel) % stride == 0;
       final tick = Paint()
         ..color = this.ink
         ..strokeWidth = major ? stroke * 1.4 : stroke * 0.8
@@ -356,7 +392,7 @@ class DialPainter extends CustomPainter {
         dir * (faceR - (major ? faceR * 0.13 : faceR * 0.07)),
         tick,
       );
-      if (major) {
+      if (printed) {
         final tp = TextPainter(
           text: TextSpan(
             text: labelFor(i ~/ clicksPerLabel),

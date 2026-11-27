@@ -1,13 +1,17 @@
 import 'package:dial_in/app/router.dart';
+import 'package:dial_in/app/state/selection.dart';
+import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/pressable.dart';
 import 'package:dial_in/domain/workflow.dart';
+import 'package:dial_in/features/beans/widgets/bean_bar.dart';
 import 'package:dial_in/features/workflow/workflow_style.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -48,27 +52,7 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  ChunkyCard(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                    child: Row(
-                      children: [
-                        const ComicIcon(ComicIconKind.bean, size: 36),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(l10n.homeNoSession, style: text.titleMedium),
-                              Text(
-                                l10n.homeNoSessionHint,
-                                style: text.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  const SessionCard(),
                   const SizedBox(height: 16),
                   Expanded(
                     child: LayoutBuilder(
@@ -96,6 +80,59 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The current "dialing in" context: bean · grinder setting · method.
+class SessionCard extends ConsumerWidget {
+  const SessionCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final bean = ref.watch(selectedBeanProvider);
+    final grinder = ref.watch(selectedGrinderProvider);
+    final method = ref.watch(workContextControllerProvider).method;
+    final hasSession = bean != null || grinder != null;
+    final detail = [
+      if (grinder != null)
+        '${grinder.name} ${l10n.grind(grinder.scale, grinder.position)}',
+      l10n.methodName(method),
+    ].join(' · ');
+    return ChunkyCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Row(
+        children: [
+          if (bean != null)
+            BeanSwatch(bean: bean, size: 36)
+          else
+            const ComicIcon(ComicIconKind.bean, size: 36),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  hasSession
+                      ? (bean == null ? l10n.beanNone : l10n.beanName(bean))
+                      : l10n.homeNoSession,
+                  style: text.titleMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  hasSession ? detail : l10n.homeNoSessionHint,
+                  style: text.bodySmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

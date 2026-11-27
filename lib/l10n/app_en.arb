@@ -16,19 +16,30 @@
   "nextTo": "Next: {target}",
   "@nextTo": {
     "description": "Big hand-off button at the end of a workflow.",
-    "placeholders": {"target": {"type": "String"}}
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
   },
   "comingInPhase": "This screen arrives in phase {phase}.",
   "@comingInPhase": {
-    "placeholders": {"phase": {"type": "int"}}
+    "placeholders": {
+      "phase": {
+        "type": "int"
+      }
+    }
   },
   "dialTurn": "turn {turn}",
   "@dialTurn": {
     "description": "Turn counter on multi-turn grinders, e.g. 2.1 · turn 2.",
-    "placeholders": {"turn": {"type": "int"}}
+    "placeholders": {
+      "turn": {
+        "type": "int"
+      }
+    }
   },
   "dialSemantics": "Grinder dial",
-  "dialPreviewHint": "Drag or fling the wheel. It snaps to every click.",
   "stylesTitle": "Style lab",
   "stylesIntro": "Pick the amount of 3D. Everything in the app follows this switch, so you can compare the looks.",
   "depthFlat": "Flat",
@@ -58,5 +69,143 @@
   "roastDark": "Dark",
   "roastExtremelyDark": "Extremely dark",
   "typeDisplay": "Dial it in.",
-  "typeBody": "One change per shot, small steps. Taste decides."
+  "typeBody": "One change per shot, small steps. Taste decides.",
+  "actionAdd": "Add",
+  "actionCancel": "Cancel",
+  "actionSave": "Save",
+  "actionDelete": "Delete",
+  "actionBack": "Back",
+  "stepperLess": "Less",
+  "stepperMore": "More",
+  "beanBarLabel": "Beans",
+  "beanNone": "Without beans",
+  "beanNoneHint": "This step works without beans too.",
+  "beanUntitled": "Bean #{id}",
+  "@beanUntitled": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "beanPickerTitle": "Which beans?",
+  "beanNew": "New bean",
+  "beanTitleField": "Title (optional)",
+  "beanTitleHint": "e.g. Ethiopia Guji",
+  "beanRoastField": "Roast level",
+  "beansNeededForGrind": "Grinding needs beans. Add a bean first, then it's on to the grinder.",
+  "beansCount": "{count, plural, =0{No beans yet} =1{1 bean} other{{count} beans}}",
+  "@beansCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "grindAddGrinder": "Grinder",
+  "grindNoGrinderTitle": "No grinder yet",
+  "grindNoGrinderBody": "Set up your grinder once: its numbers, the clicks in between and how many turns it makes.",
+  "grindSetUpGrinder": "Set up a grinder",
+  "grindSuggestion": "Suggestion {setting}",
+  "@grindSuggestion": {
+    "placeholders": {
+      "setting": {
+        "type": "String"
+      }
+    }
+  },
+  "grindSourceLastSaved": "last saved for these beans",
+  "grindSourceHint": "your calibration point, for {roast}",
+  "@grindSourceHint": {
+    "placeholders": {
+      "roast": {
+        "type": "String"
+      }
+    }
+  },
+  "grindSourceRange": "a typical starting point",
+  "grindApplySuggestion": "Set",
+  "grindOnSuggestion": "On the suggestion",
+  "grindSave": "Save for these beans",
+  "grindSaved": "Saved {setting} for {bean}",
+  "@grindSaved": {
+    "placeholders": {
+      "setting": {
+        "type": "String"
+      },
+      "bean": {
+        "type": "String"
+      }
+    }
+  },
+  "grindHistory": "History",
+  "grindHistoryEmpty": "Nothing saved yet for these beans on this grinder.",
+  "grindFiner": "Finer",
+  "grindCoarser": "Coarser",
+  "grindEditGrinder": "Edit grinder",
+  "grinderNewTitle": "New grinder",
+  "grinderEditTitle": "Edit grinder",
+  "grinderName": "Name",
+  "grinderNameHint": "e.g. My hand grinder",
+  "grinderDefaultName": "My grinder",
+  "grinderTypeHand": "Hand",
+  "grinderTypeElectric": "Electric",
+  "grinderPresets": "Start from",
+  "presetHandMultiTurn": "Hand · 0–9 · 3 turns",
+  "presetHandNegative": "Hand · goes below 0",
+  "presetElectricCollar": "Electric · 0–50 · half steps",
+  "presetElectricSteps": "Electric · 1–40",
+  "grinderNumbers": "Numbers on one turn",
+  "grinderFrom": "From",
+  "grinderTo": "To",
+  "grinderSteps": "Clicks from one number to the next",
+  "grinderTurns": "Full turns",
+  "grinderNegative": "Can go below 0",
+  "grinderNegativeHint": "Finer than the zero mark: one click below 0 reads −9.2.",
+  "grinderScaleTitle": "How your dial reads",
+  "grinderScaleRange": "From {min} to {max}",
+  "@grinderScaleRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "grinderScalePerTurn": "{clicks} clicks per turn",
+  "@grinderScalePerTurn": {
+    "placeholders": {
+      "clicks": {
+        "type": "int"
+      }
+    }
+  },
+  "grinderRulerWrap": "next turn",
+  "grinderRulerStop": "stop",
+  "grinderRulerBelowZero": "below 0",
+  "grinderPreview": "Try it",
+  "grinderHintsTitle": "Where do you usually grind?",
+  "grinderHintsBody": "Optional. Turn the dial to your usual setting and tap the method. It makes the first suggestion better.",
+  "grinderHintSet": "{method} is about here",
+  "@grinderHintSet": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "grinderCapColor": "Cap colour",
+  "grinderFixStep": "Clicks per taste fix",
+  "grinderFixStepHint": "How many clicks it takes before you taste a difference.",
+  "grinderDeleteTitle": "Delete {name}?",
+  "@grinderDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "grinderDeleteBody": "Its saved settings are deleted too."
 }

@@ -54,8 +54,13 @@ class ChunkyButton extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (leading != null) ...[leading!, const SizedBox(width: 10)],
+        // Long labels ("Weiter: Schmecken & Fixen") shrink instead of
+        // being cut off.
         Flexible(
-          child: Text(label, style: style, overflow: TextOverflow.ellipsis),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, style: style, maxLines: 1),
+          ),
         ),
         if (trailing != null) ...[const SizedBox(width: 10), trailing!],
       ],
