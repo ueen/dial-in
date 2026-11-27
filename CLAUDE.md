@@ -1,0 +1,226 @@
+# Dial In — Project Brief & Plan
+
+> **For Claude Code:** You are the lead engineer, and the user is the product owner.
+> **Before writing any code, ask the open questions in §10** (AskUserQuestion, max 4 per round, recommended option first).
+> After that, use your own judgment on details. Build in the phases in §9, commit per phase, and show the owner
+> a running build (web or emulator) at the end of each phase so they can steer.
+
+---
+
+## 0. Kickoff prompt (paste into a new Claude Code session on the MacBook)
+
+```
+mkdir -p ~/Projects/dial_in && cd ~/Projects/dial_in
+# then start Claude Code there and paste:
+Read ~/Downloads/dial-in-PLAN.md completely. It is the brief for a new Flutter app.
+Copy it into this folder as CLAUDE.md. Check that the Flutter SDK, Xcode and the Android SDK
+are installed (tell me what is missing) and that `gh auth status` works. Then ask me the
+open questions in section 10 before you scaffold anything. Version everything on GitHub
+as described in section 8.
+```
+
+---
+
+## 1. Product in one line
+A playful coffee companion that takes you from **a bag of beans** to **a dialed-in cup**: scan the beans → pick the roast → set the grinder → brew with a recipe → taste and get a fix.
+
+- **Platforms:** Flutter. Android + iOS first, and Flutter **web** as well (some features degrade there, see §8).
+- **Languages:** English + German (default; confirm).
+- **App ID:** proposed `de.ueen.dialin` (confirm).
+
+---
+
+## 2. Navigation model — four workflows, one flow
+
+The **home screen is a 2×2 grid** of big, tactile tiles. Each tile is a workflow you can **jump into at any time**:
+
+| Tile | Workflow | Main output |
+|---|---|---|
+| 1. **Beans** | Photo of the bag label → details → roast level | A `Bean` |
+| 2. **Grind** | Choose grinder → turn the dial → save setting for these beans | A `GrindSetting` per bean × grinder × method |
+| 3. **Brew** | Espresso (in/ratio/out) or filter (pulse guide + timer) | A `Brew` (recipe + actual values) |
+| 4. **Taste & Fix** | Tap what the cup tastes like → next action + new grind suggestion | A `TasteNote` + suggested change |
+
+They also **flow into each other**: each workflow ends with a big "Next →" button that hands its result to the next one (Beans → Grind → Brew → Taste → back to Grind/Brew with the suggested change applied). The whole loop is a **session** ("dialing in these beans"). The home grid shows the current session, for example "Ethiopia Guji · Comandante 2.1 · 16→32 g".
+
+Entering a workflow directly picks a sensible context (last used bean/grinder/recipe) that can be changed in the screen header.
+
+---
+
+## 3. Visual style
+
+**Material 3 as the base** (navigation, accessibility, motion, theming), **skinned with playful skeuomorphism**: depth and realism like early iOS (bevels, glossy highlights, inner shadows, textures such as brushed metal for the grinder), but **comic and exaggerated**, not photo-real. Think chunky toy-like controls with thick outlines.
+
+Use the existing **espresso cheat sheet** (the owner's Claude Design artifact "Espresso Taste Fix Cheat Sheet") as the brand base:
+- Background cream `#fff8ec`, ink `#1d1a17`, accent yellow `#ffd25e`, lime `#c8e35a`, orange `#ff7a1a`, coffee browns `#d6a56a` / `#8a5a36` / `#8c5524` / `#4a2c20`, bitter green-grey `#5d6b56`.
+- Type: **Bricolage Grotesque** (display, 800) + **Inter** (body), via `google_fonts` or bundled.
+- Shapes: 14 px radius cards, **2 px ink outlines, hard offset shadows (3–4 px, no blur)**, pills that are slightly rotated, emoji-free custom icons.
+- Add the skeuomorphic layer on top: gradients and specular highlights on the dials, knurled grinder rim, beans with a glossy sheen, a slight "squish" on press (scale + shadow shrink), and **haptics on every detent**.
+
+Make a `ThemeExtension` with the tokens above, plus a small widget kit (`ChunkyCard`, `ChunkyButton`, `PillToggle`, `Dial`). Dark mode: a warm espresso-dark variant (later phase).
+
+---
+
+## 4. Workflow 1 — Beans
+
+1. **Take a photo** of the label (camera, or pick from gallery) → it is stored as the bean's image.
+2. **Read the label** (OCR) and pre-fill: roaster, name/origin, process, roast date, tasting notes. The user can always edit. Default: **on-device OCR** (`google_mlkit_text_recognition`, Android/iOS) with simple rule-based parsing (dates, "washed/natural/honey", known origins). On web, use manual entry. See §10 for the AI option.
+3. **Pick the roast level** on a **colour spectrum**, extremely light → extremely dark. Use 7 stops (each stop shows a glossy bean in that colour):
+   `Extremely light · Light · Medium-light · Medium · Medium-dark · Dark · Extremely dark`
+   (Colours go from pale cinnamon to near black. Map them to the cheat sheet's Light/Medium/Dark bands for the recipe defaults.)
+4. Show **bean age** from the roast date, using the bands on the cheat sheet: < 7 days degassing · 7–42 days ideal · 6 wk+ fading (light roasts peak later).
+5. "Next → Grind".
+
+---
+
+## 5. Workflow 2 — Grind
+
+### 5.1 Grinder model (set up once per grinder, through a dialog)
+Grinders label their settings as **big numbers** (e.g. 0–9) with **sub-steps** in between. Settings are written `major.minor`, e.g. `2.2`, `3.1`, `−5.3`. A grinder may allow **negative** values and **several full turns** in both directions.
+
+```
+Grinder {
+  id, name, type: hand | electric, photo?/style (dial colour),
+  majorMin: int,            // e.g. 0
+  majorMax: int,            // e.g. 9   (numbers printed on one turn of the dial)
+  subSteps: int,            // marks between two numbers (e.g. 3) → see §10 Q on notation
+  allowNegative: bool,
+  maxTurns: int,            // how many full turns are possible (each way, if negative is allowed)
+  espressoHint?, filterHint?  // optional calibration points ("espresso is around 1.2")
+}
+```
+**Internal representation:** one **signed integer of clicks from zero** (`clicks`). Everything else (major, minor, turn) is derived for display. This makes maths, suggestions and "± n clicks" trivial and avoids float rounding errors. Write unit tests for the conversion in both directions, including negative values and turn boundaries.
+
+The setup dialog shows a live preview of the dial while the numbers are entered, plus presets for common grinders (just ranges and steps, no brand logos).
+
+### 5.2 Grinder screen
+- The selected grinder is drawn as a **big rotatable wheel** (`CustomPainter`): numbers around the rim, sub-step ticks, a fixed pointer, knurled rim, glossy cap. Drag or fling to rotate, with **snapping to each click**, a haptic tick per click, an optional click sound, and a turn counter for multi-turn grinders.
+- A big readout of the current setting (`−5.3`, plus the turn if needed, e.g. `2.1 · turn 2`).
+- **Suggested setting** shown as a ghost marker on the wheel, from (in order): the last saved setting for this bean × grinder × method → the grinder's espresso/filter hint, adjusted for roast level (lighter = finer by a few clicks, darker = coarser) → the middle of the range for the method, if there is no hint at all. Always shown as a suggestion, never applied silently.
+- A grinder switcher (chips/carousel) and "＋ Add grinder".
+- "Save for these beans" → stores `GrindSetting{beanId, grinderId, method, clicks, date}`, keeping a history.
+- "Next → Brew".
+
+---
+
+## 6. Workflow 3 — Brew
+
+The user selects **Espresso** or **Filter** here (this choice also drives Taste & Fix).
+
+### 6.1 Espresso: In · Ratio · Out
+Three big values: **In (g)**, **Ratio (1:x)**, **Out (g)**, with a **chain-link toggle** between In↔Ratio and Ratio↔Out. Exactly one link is active.
+
+- **In↔Ratio linked (default) — "keep the ratio":** edit In → Out = In × Ratio. Edit Out → In = Out ÷ Ratio. Edit Ratio → Out updates.
+- **Ratio↔Out linked — "keep the dose":** In stays fixed. Edit Out → Ratio = Out ÷ In. Edit Ratio → Out updates. Edit In → Out updates (keeping the ratio).
+- Defaults: **16 g in, ratio 2.0 → 32 g out**. The defaults depend on roast band (from the cheat sheet): Light 1:2.2–3 @ 94–96 °C, Medium 1:2 @ 92–94 °C, Dark 1:1.5–2 @ 90–92 °C. Target time 25–35 s, shown as a guide only ("taste decides").
+- Presets: ristretto 1:1–1.5, normale 1:2, lungo 1:3–4.
+- Input: steppers with long-press acceleration, plus tap to type. 0.1 g resolution for In and Out, 0.1 for ratio.
+- An optional shot timer, with actual yield/time recorded into the `Brew`.
+
+> The chain rules above are the engineer's reading of the brief. **Confirm with the owner (§10).**
+
+### 6.2 Filter: pulse brew guide
+Inspired by apps like Timer.Coffee (step-by-step timer with chimes, recipe sharing, saved grind per bag). **Don't copy their UI.** Our own simple way to show it:
+- A recipe is a **list of pours**: `Pour{atSeconds, targetCumulativeGrams, label (Bloom/Pulse n), note?}` plus `dose`, `ratio`, `water temp`, `grind`, `method` (V60, Kalita, Chemex, AeroPress, Origami, Switch, …).
+- **Visual:** one horizontal **staircase chart**, with cumulative water on the y axis and time on the x axis. Each pour is a step, and a playhead moves along it during the brew. Below it is one **big current-step card**: "Pulse 2 — pour to **150 g** by **0:45**", a countdown ring, and a preview of the next step. Chime + haptic at each step. The screen stays awake during the brew. The timer has to stay correct when the app is backgrounded (compute from the start timestamp, don't count ticks).
+- **Quick builder:** dose + ratio + "bloom ×2–3 for 45 s" + "N equal pulses every M s" → generates the pours, and each one can then be edited.
+- **Sharing:** a recipe serializes to compact JSON → base64url in a link (`https://<host>/r#<payload>` or `dialin://r/<payload>`) + **QR code** + a plain-text version that is readable in any messenger. Import from a link, QR or pasted text. No backend needed for this.
+
+---
+
+## 7. Workflow 4 — Taste & Fix
+
+Based on the owner's cheat sheet ("taste it, then fix it"). The **same 3×3 grid** is used as the main input:
+
+- Columns = **extraction**: SOUR (under) · BALANCED · BITTER (over)
+- Rows = **body / concentration**: THICK · SILKY · WATERY (= "too strong" … "too weak")
+
+| | Sour | Balanced | Bitter |
+|---|---|---|---|
+| **Thick** | Sour but syrupy → **Longer yield +4–6 g** | Nice, but too intense → **Longer yield +2–4 g** | Bitter, heavy, harsh → **Grind coarser** |
+| **Silky** | Sharp, tangy → **Grind finer** | Sweet, round, long finish → **Sweet spot ✓** | Bitter, drying finish → **Grind coarser** |
+| **Watery** | Sour and thin → **Grind finer** | Nice, but too watery → **Shorter yield −2–4 g** | Bitter but hollow → **Shorter yield −4–6 g** |
+
+Plus:
+- A **"Sour and bitter at once?"** chip → channeling: fix puck prep (break up clumps, level, tamp flat), **don't touch the grind**.
+- Help for telling them apart (from the sheet): sour comes first at the tip and sides, sharp, and is gone within 5 s. Bitter builds late at the back, is dry and ashy, and is still there after 5 s.
+- The rule **"One change per shot, small steps."**
+
+**Output:** a big result card with the one thing to do, and a concrete suggestion:
+- Grind change → the **new grinder setting** in the grinder's own notation (e.g. `2.2 → 2.1`). The step size is per grinder, default 1 click for espresso, editable ("my grinder needs 2 clicks to notice").
+- Yield change → the new Out value (the ratio updates).
+- Buttons: "Apply & go to Grind" / "Apply & brew again". Each round is logged, so the session shows the history ("Shot 1 sour/thin → finer → Shot 2 sweet spot ✓").
+
+**Filter** variant (same grid idea, different actions): sour/weak → finer / hotter / longer contact. Bitter/harsh → coarser / cooler / shorter. Too strong → higher ratio (more water). Too weak → lower ratio. Claude Code should write a matching table, then **show it to the owner for review** before implementing it.
+
+---
+
+## 8. Architecture (engineer's defaults)
+
+**Owner's rules: don't reinvent wheels, use modern best practices, build the architecture to scale and keep improving.**
+Use well-maintained pub.dev packages (check publisher, popularity, recent releases and platform support) before writing custom code.
+Custom code is reserved for what makes the product unique (the grinder dial, the brew staircase, the taste rules). Follow Flutter's
+official **app architecture guide** (UI layer with views + view models, data layer with repositories + services). Organise the code
+**feature-first**, with a pure-Dart domain layer that has no Flutter imports, so features (cloud sync, accounts, more brew methods,
+community recipes) can be added later without rewrites. Repositories sit behind interfaces, so a remote sync layer can be added
+next to Drift later.
+
+- **GitHub:** create a **private** repo `dial-in` (`gh repo create --private --source . --push`) after the scaffold. `main` is protected,
+  one PR per phase, Conventional Commits. **GitHub Actions:** `flutter analyze`, `dart format --set-exit-if-changed`, `flutter test`
+  (incl. goldens), build web + Android (and iOS on a macOS runner when signing is set up). Dependabot for pub + Actions. Tags `vX.Y.Z`.
+- **Docs:** README, `docs/ARCHITECTURE.md`, ADRs in `docs/adr/`.
+- **Flutter (stable), Dart 3**, null-safe, with strict lints (`very_good_analysis` or `flutter_lints` + strict mode). Use `freezed`/`json_serializable` for models.
+- **Flavors:** dev / prod from the start (`flutter_flavorizr` or `--dart-define`), with error reporting optional and off until the owner decides.
+- **State:** Riverpod (with codegen). **Routing:** go_router (deep links for shared recipes).
+- **Storage:** **Drift (SQLite)** for beans, grinders, settings, recipes, brews and sessions. Works on Android/iOS and on web via WASM. Images go in the app documents dir (on web: stored as blobs in IndexedDB, or skipped).
+- **Domain layer** in pure Dart (grind clicks maths, ratio linking, pour generator, taste → action rules) with **thorough unit tests**. UI is thin.
+- **Packages (expected):** camera/image_picker, google_mlkit_text_recognition (mobile only, behind an interface), wakelock_plus, flutter haptics/`HapticFeedback`, audioplayers or just_audio (chimes, clicks), qr_flutter + mobile_scanner, share_plus, google_fonts, intl/flutter_localizations.
+- **Web:** OCR off (manual entry), camera = file picker, haptics no-op, everything else the same.
+- **Offline-first, no account, no backend** in v1.
+- **Folder layout:** `lib/{app, core/theme, core/widgets, features/{beans,grind,brew,taste,home}, domain, data}`.
+- **CI-ready:** `flutter analyze`, `flutter test`, golden tests for the Dial and the cards.
+
+---
+
+## 9. Phases
+
+1. **Scaffold & design system:** project, theme tokens, widget kit, home 2×2 grid, routing, localisation EN/DE. → Show the owner the look on web/emulator. **Get the style approved before going further.**
+2. **Grind:** grinder model + setup dialog + **the wheel** (the signature screen), with persistence. Unit tests for click notation.
+3. **Beans:** photo, OCR, edit form, roast spectrum, bean age.
+4. **Brew – espresso:** In/Ratio/Out with chain links, roast-based defaults, shot timer, saving a brew.
+5. **Taste & Fix:** espresso grid → suggestion → apply → loop, plus session history.
+6. **Brew – filter:** pour model, quick builder, staircase + timer, chimes, share/import (link, QR, text). Filter taste grid (after owner review).
+7. **Polish:** dark mode, animations, accessibility (TalkBack/VoiceOver labels on the dial, large text), app icon, store listing drafts, privacy policy draft (camera use, everything local).
+
+---
+
+## 10. Open questions — ask the owner before Phase 1 (recommended option first)
+
+1. **Grinder notation:** with "3 sub-steps", is it (a) **3 marks between two numbers → positions .0 .1 .2 .3** (which allows the "−5.3" from the brief), or (b) 3 positions → .0 .1 .2? And how should **multiple turns** be written: `2.1 · turn 2`, `12.1` (continuous), or `+1 / 2.1`?
+2. **Ratio chain rules:** confirm the behaviour in §6.1, especially what happens when In is edited while Ratio↔Out is linked.
+3. **Label reading:** on-device OCR + manual edit (recommended: free, private, offline), or **AI vision** parsing for much better field extraction (needs an API key or a small backend, with cost per scan and a privacy note).
+4. **App ID & name:** `de.ueen.dialin`, display name "Dial In"? English + German at launch?
+5. **Web:** a full PWA at launch, or only a shareable recipe viewer/importer on web for v1?
+6. **Style check:** approve the cheat-sheet palette + fonts as the brand, or explore a separate look first?
+
+---
+
+## 11. Owner decisions (2026-11-27) — these override the sections above
+
+1. **Grinder notation:** set up per grinder in the "add grinder" dialog: a range of big numbers + the number of
+   sub-steps (marks) between two numbers, written `major.minor` (e.g. `5.2`). `subSteps` = marks between two
+   numbers → positions `.0 … .subSteps` (so 3 sub-steps → `2.0 2.1 2.2 2.3 3.0`, which allows `−5.3`). The dialog's
+   live preview shows the resulting positions so the owner can check each grinder. Internally it stays signed `clicks`.
+   **Multi-turn display:** `2.1 · turn 2`.
+2. **Ratio chain (replaces the rules in §6.1):** the **unlinked value is always the one that is calculated**, and the
+   ratio only changes when it is edited directly.
+   - In↔Ratio linked (default, "keep dose"): edit In → Out = In × R · edit Ratio → Out = In × R · edit Out → In = Out ÷ R
+   - Ratio↔Out linked ("keep yield"): edit Out → In = Out ÷ R · edit Ratio → In = Out ÷ R · edit In → Out = In × R
+3. **Beans (replaces OCR in §4 and §8):** **no OCR / no AI in v1.** Take or pick a photo, let the user **crop/resize a
+   square**, give the bean an internal ID and an **optional manually entered title**. Keep it simple. The roast-level
+   spectrum stays (it drives the brew defaults); the roast date / bean age is an optional field. Drop `google_mlkit_text_recognition`.
+4. **App ID / name / languages:** `de.ueen.dialin`, display name "Dial In", **German (default) + English** at launch.
+5. **Web:** **full PWA** in v1 (Drift WASM, images in IndexedDB, haptics as no-ops).
+6. **Style:** cheat-sheet palette + fonts are the **base, but explore further**: Material look with **early-iOS-style
+   3D realism** mixed in, in a **comic** style. Phase 1 includes a style exploration (widget gallery screen) for owner review.
+7. Still pending: the **filter** taste-fix table (§7) needs owner review before Phase 6.
