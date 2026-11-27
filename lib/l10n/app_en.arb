@@ -32,6 +32,7 @@
   "stylesTitle": "Style lab",
   "stylesIntro": "Pick the amount of 3D. Everything in the app follows this switch, so you can compare the looks.",
   "depthFlat": "Flat",
+  "depthSatin": "Satin",
   "depthGlossy": "Glossy",
   "depthRich": "Rich",
   "stylesButtons": "Buttons",

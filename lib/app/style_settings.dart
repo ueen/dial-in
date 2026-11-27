@@ -8,7 +8,7 @@ part 'style_settings.g.dart';
 @riverpod
 class SurfaceDepthSetting extends _$SurfaceDepthSetting {
   @override
-  SurfaceDepth build() => SurfaceDepth.glossy;
+  SurfaceDepth build() => SurfaceDepth.satin;
 
   // A setter-style method reads better at the call site than `state =`.
   // ignore: use_setters_to_change_properties

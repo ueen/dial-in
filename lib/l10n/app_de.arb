@@ -21,6 +21,7 @@
   "stylesTitle": "Stil-Labor",
   "stylesIntro": "Wähle, wie viel 3D es sein soll. Die ganze App folgt diesem Schalter, so kannst du die Looks vergleichen.",
   "depthFlat": "Flach",
+  "depthSatin": "Satin",
   "depthGlossy": "Glänzend",
   "depthRich": "Satt",
   "stylesButtons": "Buttons",

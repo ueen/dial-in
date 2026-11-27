@@ -69,24 +69,36 @@ Offset _shadowOf(Size size) {
   return Offset(d, d);
 }
 
-Shader _gloss(Rect r, Color c, SurfaceDepth depth) => depth == SurfaceDepth.flat
-    ? LinearGradient(colors: [c, c]).createShader(r)
-    : RadialGradient(
-        center: const Alignment(-0.4, -0.5),
-        radius: 1.05,
-        colors: [
-          Color.lerp(c, Colors.white, 0.45)!,
-          c,
-          Color.lerp(c, Colors.black, 0.3)!,
-        ],
-        stops: const [0, 0.5, 1],
-      ).createShader(r);
+Shader _gloss(Rect r, Color c, SurfaceDepth depth) => switch (depth) {
+  SurfaceDepth.flat => LinearGradient(colors: [c, c]).createShader(r),
+  SurfaceDepth.satin => RadialGradient(
+    center: const Alignment(-0.4, -0.5),
+    radius: 1.1,
+    colors: [Color.lerp(c, Colors.white, 0.22)!, c, c],
+    stops: const [0, 0.45, 1],
+  ).createShader(r),
+  _ => RadialGradient(
+    center: const Alignment(-0.4, -0.5),
+    radius: 1.05,
+    colors: [
+      Color.lerp(c, Colors.white, 0.45)!,
+      c,
+      Color.lerp(c, Colors.black, 0.3)!,
+    ],
+    stops: const [0, 0.5, 1],
+  ).createShader(r),
+};
 
 void _glint(Canvas canvas, Offset at, double w, double h, SurfaceDepth depth) {
   if (depth == SurfaceDepth.flat) return;
+  final satin = depth == SurfaceDepth.satin;
   canvas.drawOval(
-    Rect.fromCenter(center: at, width: w, height: h),
-    Paint()..color = Colors.white.withValues(alpha: 0.8),
+    Rect.fromCenter(
+      center: at,
+      width: satin ? w * 0.75 : w,
+      height: satin ? h * 0.75 : h,
+    ),
+    Paint()..color = Colors.white.withValues(alpha: satin ? 0.6 : 0.8),
   );
 }
 
@@ -263,7 +275,7 @@ class _CupPainter extends CustomPainter {
       ..drawPath(
         body,
         Paint()
-          ..shader = depth == SurfaceDepth.flat
+          ..shader = depth == SurfaceDepth.flat || depth == SurfaceDepth.satin
               ? LinearGradient(colors: [color, color]).createShader(bodyRect)
               : LinearGradient(
                   colors: [

@@ -40,6 +40,7 @@ class StyleLabScreen extends ConsumerWidget {
                 selectedColor: DialInColors.yellow,
                 options: [
                   PillOption(SurfaceDepth.flat, l10n.depthFlat),
+                  PillOption(SurfaceDepth.satin, l10n.depthSatin),
                   PillOption(SurfaceDepth.glossy, l10n.depthGlossy),
                   PillOption(SurfaceDepth.rich, l10n.depthRich),
                 ],

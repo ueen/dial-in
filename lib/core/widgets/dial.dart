@@ -331,7 +331,7 @@ class DialPainter extends CustomPainter {
           transform: GradientRotation(-faceAngle + math.pi / 8),
         ).createShader(faceRect),
     );
-    if (depth != SurfaceDepth.flat) {
+    if (depth == SurfaceDepth.glossy || depth == SurfaceDepth.rich) {
       final brush = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.6
@@ -414,20 +414,31 @@ class DialPainter extends CustomPainter {
         c,
         capR,
         Paint()
-          ..shader =
-              (depth == SurfaceDepth.flat
-                      ? LinearGradient(colors: [capColor, capColor])
-                      : RadialGradient(
-                          center: const Alignment(-0.35, -0.45),
-                          radius: 1.1,
-                          colors: [
-                            Color.lerp(capColor, Colors.white, 0.55)!,
-                            capColor,
-                            Color.lerp(capColor, Colors.black, 0.25)!,
-                          ],
-                          stops: const [0, 0.5, 1],
-                        ))
-                  .createShader(capRect),
+          ..shader = (switch (depth) {
+            SurfaceDepth.flat => LinearGradient(
+              colors: [capColor, capColor],
+            ),
+            SurfaceDepth.satin => RadialGradient(
+              center: const Alignment(-0.35, -0.45),
+              radius: 1.1,
+              colors: [
+                Color.lerp(capColor, Colors.white, 0.25)!,
+                capColor,
+                capColor,
+              ],
+              stops: const [0, 0.5, 1],
+            ),
+            _ => RadialGradient(
+              center: const Alignment(-0.35, -0.45),
+              radius: 1.1,
+              colors: [
+                Color.lerp(capColor, Colors.white, 0.55)!,
+                capColor,
+                Color.lerp(capColor, Colors.black, 0.25)!,
+              ],
+              stops: const [0, 0.5, 1],
+            ),
+          }).createShader(capRect),
       );
     if (depth != SurfaceDepth.flat) {
       canvas.drawOval(
@@ -436,7 +447,10 @@ class DialPainter extends CustomPainter {
           width: capR * 0.9,
           height: capR * 0.42,
         ),
-        Paint()..color = Colors.white.withValues(alpha: 0.7),
+        Paint()
+          ..color = Colors.white.withValues(
+            alpha: depth == SurfaceDepth.satin ? 0.45 : 0.7,
+          ),
       );
     }
     canvas.drawCircle(c, capR, outline);

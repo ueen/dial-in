@@ -50,9 +50,9 @@ a **UI layer** (views + view models) on top of a **data layer** (repositories + 
 | `Dial` | The grinder wheel: integer clicks, drag/fling with per-click snapping and haptics, slider semantics |
 | `ComicIcon`, `BeanPainter` | Custom painted icons (no emoji) |
 
-`SurfaceDepth` (`flat` / `glossy` / `rich`) switches the amount of skeuomorphism app-wide. It is
-exposed in the style lab (`/styles`) so the owner can compare the options. Once the style is chosen,
-the setting becomes a fixed default.
+`SurfaceDepth` (`flat` / `satin` / `glossy` / `rich`) switches the amount of skeuomorphism app-wide.
+The owner picked **satin** (flat with a little gloss) as the default; the style lab (`/styles`) still
+lets you compare all four.
 
 ## Flavors
 

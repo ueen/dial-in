@@ -141,6 +141,10 @@ void paintSkeuoFill(
     canvas.drawRRect(rrect, Paint()..color = color);
     return;
   }
+  if (depth == SurfaceDepth.satin) {
+    _paintSatin(canvas, rrect, color);
+    return;
+  }
 
   // Soft body shading, light from above.
   canvas
@@ -221,6 +225,53 @@ void paintSkeuoFill(
           ],
           stops: const [0, 0.4, 0.6, 1],
         ).createShader(bevel.outerRect),
+    );
+  }
+  canvas.restore();
+}
+
+/// Flat colour, a soft sheen fading out over the top third and a small glint.
+void _paintSatin(Canvas canvas, RRect rrect, Color color) {
+  final rect = rrect.outerRect;
+  canvas
+    ..drawRRect(rrect, Paint()..color = color)
+    ..save()
+    ..clipRRect(rrect);
+  final inset = math.max(rrect.tlRadiusX * 0.55, 6).toDouble();
+  final band = RRect.fromRectAndRadius(
+    Rect.fromLTRB(
+      rect.left + inset,
+      rect.top + 4,
+      rect.right - inset,
+      rect.top + math.max(rect.height * 0.38, 8),
+    ),
+    Radius.circular(math.max(rrect.tlRadiusX - 4, 4)),
+  );
+  canvas.drawRRect(
+    band,
+    Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Colors.white.withValues(alpha: 0.34),
+          Colors.white.withValues(alpha: 0),
+        ],
+      ).createShader(band.outerRect),
+  );
+  final glintH = math.min(rect.height * 0.11, 5).toDouble();
+  if (rect.width > 40 && glintH >= 3) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          rect.left + inset + 3,
+          rect.top + 7,
+          math.min(rect.width * 0.08, 14),
+          glintH,
+        ),
+        Radius.circular(glintH / 2),
+      ),
+      Paint()..color = Colors.white.withValues(alpha: 0.7),
     );
   }
   canvas.restore();
