@@ -7,12 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 /// The frame every workflow shares: app bar, the bean selector on top
-/// (CLAUDE.md §12.4), the body and the big "Next →" hand-off.
+/// (CLAUDE.md §12.4; not on Beans, §13), the body and the big "Next →"
+/// hand-off.
 class WorkflowScaffold extends StatelessWidget {
   const WorkflowScaffold({
     required this.workflow,
     required this.body,
     this.beanRequired = false,
+    this.showBeanBar = true,
     this.actions,
     super.key,
   });
@@ -22,6 +24,9 @@ class WorkflowScaffold extends StatelessWidget {
 
   /// Hides "Without beans" in the picker (Grind needs a bean).
   final bool beanRequired;
+
+  /// Beans is its own selector, so it has no bean bar.
+  final bool showBeanBar;
   final List<Widget>? actions;
 
   @override
@@ -43,8 +48,10 @@ class WorkflowScaffold extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  BeanBar(beanRequired: beanRequired),
-                  const SizedBox(height: 12),
+                  if (showBeanBar) ...[
+                    BeanBar(beanRequired: beanRequired),
+                    const SizedBox(height: 12),
+                  ],
                   Expanded(child: body),
                   const SizedBox(height: 12),
                   ChunkyButton.next(

@@ -16,12 +16,16 @@ import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The bean selector at the top of every workflow. Tapping it opens the
-/// picker; the choice is shared by all workflows.
+/// The bean selector at the top of Home and of every workflow except Beans
+/// (where the whole screen is the selector). Tapping it opens the picker;
+/// the choice is shared by all workflows.
 class BeanBar extends ConsumerWidget {
-  const BeanBar({this.beanRequired = false, super.key});
+  const BeanBar({this.beanRequired = false, this.detail, super.key});
 
   final bool beanRequired;
+
+  /// An extra line under the bean, e.g. the session on Home.
+  final String? detail;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,8 +33,12 @@ class BeanBar extends ConsumerWidget {
     final bean = ref.watch(selectedBeanProvider);
     final text = Theme.of(context).textTheme;
     final name = bean == null ? l10n.beanNone : l10n.beanName(bean);
+    final detail = this.detail;
     return Pressable(
-      semanticLabel: '${l10n.beanBarLabel}: $name',
+      semanticLabel: [
+        '${l10n.beanBarLabel}: $name',
+        ?detail,
+      ].join(', '),
       onPressed: () => unawaited(
         showBeanPicker(context, ref, beanRequired: beanRequired),
       ),
@@ -56,6 +64,13 @@ class BeanBar extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (detail != null)
+                      Text(
+                        detail,
+                        style: text.bodySmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                   ],
                 ),
               ),
@@ -92,7 +107,7 @@ class BeanSwatch extends StatelessWidget {
         painter: BeanPainter(
           color: b.roastLevel.color,
           ink: tokens.ink,
-          depth: tokens.depth,
+          depth: SurfaceDepth.flat,
         ),
       ),
     );

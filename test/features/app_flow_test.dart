@@ -1,4 +1,5 @@
 import 'package:dial_in/core/widgets/chunky_button.dart';
+import 'package:dial_in/features/beans/widgets/bean_bar.dart';
 import 'package:dial_in/features/grind/grind_screen.dart';
 import 'package:dial_in/features/grind/widgets/grinder_dial.dart';
 import 'package:dial_in/features/home/home_screen.dart';
@@ -14,8 +15,28 @@ void main() {
     final db = await tester.pumpDialIn(locale: const Locale('fr'));
     expect(find.byType(WorkflowTile), findsNWidgets(4));
     for (final t in ['Bohnen', 'Mahlen', 'Brühen', 'Schmecken & Fixen']) {
-      expect(find.text(t), findsOneWidget);
+      expect(find.widgetWithText(WorkflowTile, t), findsOneWidget);
     }
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('home has the bean selector on top', (tester) async {
+    final db = await tester.pumpDialIn();
+    expect(find.byType(BeanBar), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('Beans is the selector: tapping a bean opens Brew', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn();
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Beans'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BeanBar), findsNothing);
+    await tester.tap(find.text('Demo · Ethiopia Guji'));
+    await tester.pumpAndSettle();
+    expect(find.text('Next: Taste & Fix'), findsOneWidget);
+    expect(find.byType(BeanBar), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 
@@ -23,7 +44,7 @@ void main() {
     tester,
   ) async {
     final db = await tester.pumpDialIn();
-    await tester.tap(find.text('Beans'));
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Beans'));
     await tester.pumpAndSettle();
     expect(find.text('Next: Grind'), findsOneWidget);
 
@@ -39,7 +60,7 @@ void main() {
     tester,
   ) async {
     final db = await tester.pumpDialIn();
-    await tester.tap(find.text('Grind'));
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Grind'));
     await tester.pumpAndSettle();
     expect(find.byType(GrindScreen), findsOneWidget);
     expect(find.text('Demo · Ethiopia Guji'), findsOneWidget);
@@ -49,7 +70,7 @@ void main() {
 
   testWidgets('Grind without any bean sends you to Beans', (tester) async {
     final db = await tester.pumpDialIn(seedDemoBean: false);
-    await tester.tap(find.text('Grind'));
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Grind'));
     await tester.pumpAndSettle();
     expect(find.byType(GrindScreen), findsNothing);
     expect(find.textContaining('Grinding needs beans'), findsOneWidget);
@@ -60,7 +81,7 @@ void main() {
     tester,
   ) async {
     final db = await tester.pumpDialIn();
-    await tester.tap(find.text('Grind'));
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Grind'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Set up a grinder'));
     await tester.pumpAndSettle();

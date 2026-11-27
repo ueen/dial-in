@@ -19,6 +19,9 @@ import 'package:go_router/go_router.dart';
 
 /// Phase 2 stand-in for the Beans workflow: a list and "+ New bean", so
 /// Grind always has a bean to work with. Photo + crop arrive in phase 3.
+///
+/// The whole screen is the bean selector (CLAUDE.md §13): tapping a bean
+/// picks it and moves on to Brew, or back to Grind when Grind sent us here.
 class BeansScreen extends ConsumerWidget {
   const BeansScreen({this.needForGrind = false, super.key});
 
@@ -26,11 +29,17 @@ class BeansScreen extends ConsumerWidget {
   /// Grind once a bean exists.
   final bool needForGrind;
 
+  void _pick(BuildContext context, WidgetRef ref, Bean bean) {
+    ref.read(workContextControllerProvider.notifier).selectBean(bean.id);
+    context.go(
+      Routes.workflow(needForGrind ? Workflow.grind : Workflow.brew),
+    );
+  }
+
   Future<void> _add(BuildContext context, WidgetRef ref) async {
     final bean = await showNewBeanDialog(context, ref);
     if (bean == null || !context.mounted) return;
-    ref.read(workContextControllerProvider.notifier).selectBean(bean.id);
-    if (needForGrind) context.go(Routes.workflow(Workflow.grind));
+    _pick(context, ref, bean);
   }
 
   @override
@@ -41,6 +50,7 @@ class BeansScreen extends ConsumerWidget {
     final selected = ref.watch(selectedBeanProvider);
     return WorkflowScaffold(
       workflow: Workflow.beans,
+      showBeanBar: false,
       body: ListView(
         children: [
           if (needForGrind) ...[
@@ -52,15 +62,14 @@ class BeansScreen extends ConsumerWidget {
             const SizedBox(height: 12),
           ],
           Text(l10n.beansCount(beans.length), style: text.titleMedium),
+          if (beans.isNotEmpty) Text(l10n.beansTapHint, style: text.bodySmall),
           const SizedBox(height: 8),
           for (final b in beans) ...[
             ChunkyCard(
               color: b.id == selected?.id ? DialInColors.lime : null,
               semanticLabel: l10n.beanName(b),
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              onTap: () => ref
-                  .read(workContextControllerProvider.notifier)
-                  .selectBean(b.id),
+              onTap: () => _pick(context, ref, b),
               child: Row(
                 children: [
                   BeanSwatch(bean: b),
@@ -77,7 +86,10 @@ class BeansScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  if (b.id == selected?.id) const Icon(Icons.check_rounded),
+                  if (b.id == selected?.id)
+                    const Icon(Icons.check_rounded)
+                  else
+                    const Icon(Icons.chevron_right_rounded),
                 ],
               ),
             ),

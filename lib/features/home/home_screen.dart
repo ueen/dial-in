@@ -52,7 +52,7 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const SessionCard(),
+                  const SessionBar(),
                   const SizedBox(height: 16),
                   Expanded(
                     child: LayoutBuilder(
@@ -85,55 +85,22 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// The current "dialing in" context: bean · grinder setting · method.
-class SessionCard extends ConsumerWidget {
-  const SessionCard({super.key});
+/// The bean selector with the current "dialing in" context under it:
+/// grinder setting · method.
+class SessionBar extends ConsumerWidget {
+  const SessionBar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final bean = ref.watch(selectedBeanProvider);
     final grinder = ref.watch(selectedGrinderProvider);
     final method = ref.watch(workContextControllerProvider).method;
-    final hasSession = bean != null || grinder != null;
-    final detail = [
-      if (grinder != null)
-        '${grinder.name} ${l10n.grind(grinder.scale, grinder.position)}',
-      l10n.methodName(method),
-    ].join(' · ');
-    return ChunkyCard(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      child: Row(
-        children: [
-          if (bean != null)
-            BeanSwatch(bean: bean, size: 36)
-          else
-            const ComicIcon(ComicIconKind.bean, size: 36),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  hasSession
-                      ? (bean == null ? l10n.beanNone : l10n.beanName(bean))
-                      : l10n.homeNoSession,
-                  style: text.titleMedium,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  hasSession ? detail : l10n.homeNoSessionHint,
-                  style: text.bodySmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return BeanBar(
+      detail: [
+        if (grinder != null)
+          '${grinder.name} ${l10n.grind(grinder.scale, grinder.position)}',
+        l10n.methodName(method),
+      ].join(' · '),
     );
   }
 }
