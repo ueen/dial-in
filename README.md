@@ -10,8 +10,8 @@ Offline-first: no account, no backend.
 
 | Phase | Scope | State |
 |---|---|---|
-| 1 | Scaffold & design system, home grid, routing, EN/DE, style lab | in review |
-| 2 | Grind: grinder model, setup dialog, the wheel | — |
+| 1 | Scaffold & design system, home grid, routing, EN/DE, style lab | done (satin approved) |
+| 2 | Grind: grinder model, setup dialog, the wheel | in review |
 | 3 | Beans: photo + square crop, title, roast spectrum, bean age | — |
 | 4 | Brew – espresso: In · Ratio · Out with chain links, shot timer | — |
 | 5 | Taste & Fix: 3×3 grid → suggestion → loop | — |

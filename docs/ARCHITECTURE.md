@@ -32,6 +32,26 @@ a **UI layer** (views + view models) on top of a **data layer** (repositories + 
 - **go_router** owns navigation. Every workflow has its own route (`/beans`, `/grind`, `/brew`,
   `/taste`), so deep links (shared filter recipes, Phase 6) work.
 
+## Data layer (from Phase 2)
+
+| Piece | Where | What |
+|---|---|---|
+| Domain types | `lib/domain/{beans,grind,brew,session}` | Plain immutable classes (see ADR 0006) |
+| Repository interfaces | `lib/data/repositories/repositories.dart` | `BeanRepository`, `GrinderRepository`, `GrindSettingRepository`, `SettingsRepository` |
+| Drift implementation | `lib/data/local/` | `AppDatabase` (tables, migrations, demo-bean seed) + `Drift*Repository` |
+| Providers | `lib/data/providers.dart` | `appDatabaseProvider` (overridden in `main` and tests) + one provider per repository |
+| Shared selection | `lib/app/state/` | `WorkContext` (bean?, grinder?, method), persisted as JSON in `app_settings`; `selectedBean/GrinderProvider` |
+
+**Grind settings are stored as signed clicks from zero** (ADR 0007). `GrinderScale` turns them into
+the dial's notation (`2.1`, `2.1 · turn 2`, `−9.2`, `−(1) 9.2`) and back.
+
+**Workflows are independent.** Each one has a bean bar at the top. Beans, Brew and Taste work without a
+bean. Grind needs one: with no beans it redirects to `/beans?need=grind`. Until Phase 3 builds the real
+bean screen, a demo bean is seeded on first launch.
+
+**Tests** use an in-memory `AppDatabase` (`test/helpers/pump_dial_in.dart`). Close it with
+`tester.runAsync(db.close)` after unmounting the tree; closing it under fake async hangs.
+
 ## Design system
 
 `lib/core/theme` holds the tokens:
