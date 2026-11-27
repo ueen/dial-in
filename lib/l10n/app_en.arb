@@ -2,8 +2,6 @@
   "@@locale": "en",
   "appTitle": "Dial In",
   "homeTagline": "From a bag of beans to a dialed-in cup.",
-  "homeNoSession": "No session yet",
-  "homeNoSessionHint": "Start with your beans, or jump into any step.",
   "homeStyles": "Style lab",
   "workflowBeans": "Beans",
   "workflowGrind": "Grind",
@@ -26,15 +24,6 @@
   "@comingInPhase": {
     "placeholders": {
       "phase": {
-        "type": "int"
-      }
-    }
-  },
-  "dialTurn": "turn {turn}",
-  "@dialTurn": {
-    "description": "Turn counter on multi-turn grinders, e.g. 2.1 · turn 2.",
-    "placeholders": {
-      "turn": {
         "type": "int"
       }
     }
@@ -94,6 +83,7 @@
   "beanTitleHint": "e.g. Ethiopia Guji",
   "beanRoastField": "Roast level",
   "beansNeededForGrind": "Grinding needs beans. Add a bean first, then it's on to the grinder.",
+  "beansTapHint": "Tap a bean to brew with it.",
   "beansCount": "{count, plural, =0{No beans yet} =1{1 bean} other{{count} beans}}",
   "@beansCount": {
     "placeholders": {
@@ -104,7 +94,7 @@
   },
   "grindAddGrinder": "Grinder",
   "grindNoGrinderTitle": "No grinder yet",
-  "grindNoGrinderBody": "Set up your grinder once: its numbers, the clicks in between and how many turns it makes.",
+  "grindNoGrinderBody": "Set up your grinder once: its first and last number and the clicks in between.",
   "grindSetUpGrinder": "Set up a grinder",
   "grindSuggestion": "Suggestion {setting}",
   "@grindSuggestion": {
@@ -114,16 +104,6 @@
       }
     }
   },
-  "grindSourceLastSaved": "last saved for these beans",
-  "grindSourceHint": "your calibration point, for {roast}",
-  "@grindSourceHint": {
-    "placeholders": {
-      "roast": {
-        "type": "String"
-      }
-    }
-  },
-  "grindSourceRange": "a typical starting point",
   "grindApplySuggestion": "Set",
   "grindOnSuggestion": "On the suggestion",
   "grindSave": "Save for these beans",
@@ -148,57 +128,9 @@
   "grinderName": "Name",
   "grinderNameHint": "e.g. My hand grinder",
   "grinderDefaultName": "My grinder",
-  "grinderTypeHand": "Hand",
-  "grinderTypeElectric": "Electric",
-  "grinderPresets": "Start from",
-  "presetHandMultiTurn": "Hand · 0–9 · 3 turns",
-  "presetHandNegative": "Hand · goes below 0",
-  "presetElectricCollar": "Electric · 0–50 · half steps",
-  "presetElectricSteps": "Electric · 1–40",
-  "grinderNumbers": "Numbers on one turn",
-  "grinderFrom": "From",
-  "grinderTo": "To",
   "grinderSteps": "Clicks from one number to the next",
-  "grinderTurns": "Full turns",
-  "grinderNegative": "Can go below 0",
-  "grinderNegativeHint": "Finer than the zero mark: one click below 0 reads −9.2.",
-  "grinderScaleTitle": "How your dial reads",
-  "grinderScaleRange": "From {min} to {max}",
-  "@grinderScaleRange": {
-    "placeholders": {
-      "min": {
-        "type": "String"
-      },
-      "max": {
-        "type": "String"
-      }
-    }
-  },
-  "grinderScalePerTurn": "{clicks} clicks per turn",
-  "@grinderScalePerTurn": {
-    "placeholders": {
-      "clicks": {
-        "type": "int"
-      }
-    }
-  },
   "grinderRulerWrap": "next turn",
-  "grinderRulerStop": "stop",
   "grinderRulerBelowZero": "below 0",
-  "grinderPreview": "Try it",
-  "grinderHintsTitle": "Where do you usually grind?",
-  "grinderHintsBody": "Optional. Turn the dial to your usual setting and tap the method. It makes the first suggestion better.",
-  "grinderHintSet": "{method} is about here",
-  "@grinderHintSet": {
-    "placeholders": {
-      "method": {
-        "type": "String"
-      }
-    }
-  },
-  "grinderCapColor": "Cap colour",
-  "grinderFixStep": "Clicks per taste fix",
-  "grinderFixStepHint": "How many clicks it takes before you taste a difference.",
   "grinderDeleteTitle": "Delete {name}?",
   "@grinderDeleteTitle": {
     "placeholders": {
@@ -207,5 +139,18 @@
       }
     }
   },
-  "grinderDeleteBody": "Its saved settings are deleted too."
+  "grinderDeleteBody": "Its saved settings are deleted too.",
+  "grinderFirstNumber": "First number",
+  "grinderLastNumber": "Last number",
+  "grindLearnTitle": "No suggestion yet",
+  "grindLearnBody": "Save the settings that taste good. Dial In learns your grinder and suggests from them.",
+  "grindSourceThisBean": "last saved for these beans",
+  "grindSourceOtherBeans": "{count, plural, =1{from 1 other bean, adjusted for roast} other{from {count} other beans, adjusted for roast}}",
+  "@grindSourceOtherBeans": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

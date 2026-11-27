@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   // The owner's reference grinder: 0–9, 3 steps per number.
-  const hand = GrinderScale(allowNegative: true, maxTurns: 3);
+  const hand = GrinderScale(maxTurns: 3);
 
   group('GrinderScale ranges', () {
     test('clicks per turn = numbers × steps', () {
@@ -13,14 +13,15 @@ void main() {
       expect(hand.maxClicks, 89);
     });
 
-    test('without negative the range starts at zero', () {
-      const s = GrinderScale(maxTurns: 2);
-      expect(s.minClicks, 0);
-      expect(s.maxClicks, 59);
-      expect(s.clamp(-5), 0);
-      expect(s.clamp(99), 59);
-      expect(s.contains(59), isTrue);
-      expect(s.contains(60), isFalse);
+    test('every dial turns below zero, five turns each way by default', () {
+      const s = GrinderScale();
+      expect(s.minClicks, -150);
+      expect(s.maxClicks, 149);
+      const two = GrinderScale(maxTurns: 2);
+      expect(two.clamp(-99), -60);
+      expect(two.clamp(99), 59);
+      expect(two.contains(59), isTrue);
+      expect(two.contains(60), isFalse);
     });
   });
 
@@ -34,14 +35,10 @@ void main() {
       expect(hand.format(29), '9.2');
     });
 
-    test('after 9.2 the dial wraps to 0.0 on turn 2', () {
-      expect(hand.format(30), '0.0 · turn 2');
-      expect(hand.format(37), '2.1 · turn 2');
-      expect(hand.format(89), '9.2 · turn 3');
-    });
-
-    test('turn label is localisable', () {
-      expect(hand.format(37, turnLabel: (t) => 'Umdr. $t'), '2.1 · Umdr. 2');
+    test('after 9.2 the dial wraps; completed turns go in brackets', () {
+      expect(hand.format(30), '(1) 0.0');
+      expect(hand.format(37), '(1) 2.1');
+      expect(hand.format(89), '(2) 9.2');
     });
 
     test('a grinder without sub-steps shows whole numbers', () {
@@ -55,7 +52,7 @@ void main() {
       const s = GrinderScale(firstNumber: 1, lastNumber: 5, maxTurns: 2);
       expect(s.format(0), '1.0');
       expect(s.format(14), '5.2');
-      expect(s.format(15), '1.0 · turn 2');
+      expect(s.format(15), '(1) 1.0');
     });
   });
 
@@ -92,10 +89,9 @@ void main() {
         firstNumber: 1,
         lastNumber: 6,
         stepsPerNumber: 5,
-        allowNegative: true,
         maxTurns: 4,
       ),
-      GrinderScale(lastNumber: 0, stepsPerNumber: 7, allowNegative: true),
+      GrinderScale(lastNumber: 0, stepsPerNumber: 7),
     ];
     for (final s in scales) {
       test('$s', () {

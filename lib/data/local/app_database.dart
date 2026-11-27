@@ -18,15 +18,9 @@ class Beans extends Table {
 class Grinders extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
-  TextColumn get type => text()();
   IntColumn get firstNumber => integer()();
   IntColumn get lastNumber => integer()();
   IntColumn get stepsPerNumber => integer()();
-  BoolColumn get allowNegative => boolean()();
-  IntColumn get maxTurns => integer()();
-  IntColumn get capColor => integer()();
-  IntColumn get espressoHint => integer().nullable()();
-  IntColumn get filterHint => integer().nullable()();
   IntColumn get fixStepClicks => integer().withDefault(const Constant(1))();
   IntColumn get position => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime()();
@@ -76,7 +70,7 @@ class AppDatabase extends _$AppDatabase {
   final bool seedDemoBean;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -90,6 +84,15 @@ class AppDatabase extends _$AppDatabase {
             createdAt: DateTime.now(),
           ),
         );
+      }
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        // v2: grinder setup reduced to name + scale; type, turns, negative
+        // switch, cap colour and calibration hints are gone. TableMigration
+        // is Drift's documented way to drop columns on SQLite.
+        // ignore: experimental_member_use
+        await m.alterTable(TableMigration(grinders));
       }
     },
     beforeOpen: (details) async {

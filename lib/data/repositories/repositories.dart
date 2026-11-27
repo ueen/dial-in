@@ -40,6 +40,14 @@ abstract interface class GrindSettingRepository {
     int limit = 20,
   });
 
+  /// Saved settings on this grinder × method for every bean, newest first.
+  /// Suggestions are learned from these.
+  Stream<List<GrindSetting>> watchForGrinder({
+    required int grinderId,
+    required BrewMethod method,
+    int limit = 200,
+  });
+
   Future<GrindSetting> add({
     required int? beanId,
     required int grinderId,

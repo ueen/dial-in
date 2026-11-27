@@ -438,15 +438,6 @@ class $GrindersTable extends Grinders
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _typeMeta = const VerificationMeta('type');
-  @override
-  late final GeneratedColumn<String> type = GeneratedColumn<String>(
-    'type',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
   static const VerificationMeta _firstNumberMeta = const VerificationMeta(
     'firstNumber',
   );
@@ -479,64 +470,6 @@ class $GrindersTable extends Grinders
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-  );
-  static const VerificationMeta _allowNegativeMeta = const VerificationMeta(
-    'allowNegative',
-  );
-  @override
-  late final GeneratedColumn<bool> allowNegative = GeneratedColumn<bool>(
-    'allow_negative',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("allow_negative" IN (0, 1))',
-    ),
-  );
-  static const VerificationMeta _maxTurnsMeta = const VerificationMeta(
-    'maxTurns',
-  );
-  @override
-  late final GeneratedColumn<int> maxTurns = GeneratedColumn<int>(
-    'max_turns',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _capColorMeta = const VerificationMeta(
-    'capColor',
-  );
-  @override
-  late final GeneratedColumn<int> capColor = GeneratedColumn<int>(
-    'cap_color',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _espressoHintMeta = const VerificationMeta(
-    'espressoHint',
-  );
-  @override
-  late final GeneratedColumn<int> espressoHint = GeneratedColumn<int>(
-    'espresso_hint',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _filterHintMeta = const VerificationMeta(
-    'filterHint',
-  );
-  @override
-  late final GeneratedColumn<int> filterHint = GeneratedColumn<int>(
-    'filter_hint',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
   );
   static const VerificationMeta _fixStepClicksMeta = const VerificationMeta(
     'fixStepClicks',
@@ -577,15 +510,9 @@ class $GrindersTable extends Grinders
   List<GeneratedColumn> get $columns => [
     id,
     name,
-    type,
     firstNumber,
     lastNumber,
     stepsPerNumber,
-    allowNegative,
-    maxTurns,
-    capColor,
-    espressoHint,
-    filterHint,
     fixStepClicks,
     position,
     createdAt,
@@ -612,14 +539,6 @@ class $GrindersTable extends Grinders
       );
     } else if (isInserting) {
       context.missing(_nameMeta);
-    }
-    if (data.containsKey('type')) {
-      context.handle(
-        _typeMeta,
-        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_typeMeta);
     }
     if (data.containsKey('first_number')) {
       context.handle(
@@ -650,48 +569,6 @@ class $GrindersTable extends Grinders
       );
     } else if (isInserting) {
       context.missing(_stepsPerNumberMeta);
-    }
-    if (data.containsKey('allow_negative')) {
-      context.handle(
-        _allowNegativeMeta,
-        allowNegative.isAcceptableOrUnknown(
-          data['allow_negative']!,
-          _allowNegativeMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_allowNegativeMeta);
-    }
-    if (data.containsKey('max_turns')) {
-      context.handle(
-        _maxTurnsMeta,
-        maxTurns.isAcceptableOrUnknown(data['max_turns']!, _maxTurnsMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_maxTurnsMeta);
-    }
-    if (data.containsKey('cap_color')) {
-      context.handle(
-        _capColorMeta,
-        capColor.isAcceptableOrUnknown(data['cap_color']!, _capColorMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_capColorMeta);
-    }
-    if (data.containsKey('espresso_hint')) {
-      context.handle(
-        _espressoHintMeta,
-        espressoHint.isAcceptableOrUnknown(
-          data['espresso_hint']!,
-          _espressoHintMeta,
-        ),
-      );
-    }
-    if (data.containsKey('filter_hint')) {
-      context.handle(
-        _filterHintMeta,
-        filterHint.isAcceptableOrUnknown(data['filter_hint']!, _filterHintMeta),
-      );
     }
     if (data.containsKey('fix_step_clicks')) {
       context.handle(
@@ -733,10 +610,6 @@ class $GrindersTable extends Grinders
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
-      type: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}type'],
-      )!,
       firstNumber: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}first_number'],
@@ -749,26 +622,6 @@ class $GrindersTable extends Grinders
         DriftSqlType.int,
         data['${effectivePrefix}steps_per_number'],
       )!,
-      allowNegative: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}allow_negative'],
-      )!,
-      maxTurns: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}max_turns'],
-      )!,
-      capColor: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}cap_color'],
-      )!,
-      espressoHint: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}espresso_hint'],
-      ),
-      filterHint: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}filter_hint'],
-      ),
       fixStepClicks: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}fix_step_clicks'],
@@ -793,30 +646,18 @@ class $GrindersTable extends Grinders
 class GrinderRow extends DataClass implements Insertable<GrinderRow> {
   final int id;
   final String name;
-  final String type;
   final int firstNumber;
   final int lastNumber;
   final int stepsPerNumber;
-  final bool allowNegative;
-  final int maxTurns;
-  final int capColor;
-  final int? espressoHint;
-  final int? filterHint;
   final int fixStepClicks;
   final int position;
   final DateTime createdAt;
   const GrinderRow({
     required this.id,
     required this.name,
-    required this.type,
     required this.firstNumber,
     required this.lastNumber,
     required this.stepsPerNumber,
-    required this.allowNegative,
-    required this.maxTurns,
-    required this.capColor,
-    this.espressoHint,
-    this.filterHint,
     required this.fixStepClicks,
     required this.position,
     required this.createdAt,
@@ -826,19 +667,9 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
-    map['type'] = Variable<String>(type);
     map['first_number'] = Variable<int>(firstNumber);
     map['last_number'] = Variable<int>(lastNumber);
     map['steps_per_number'] = Variable<int>(stepsPerNumber);
-    map['allow_negative'] = Variable<bool>(allowNegative);
-    map['max_turns'] = Variable<int>(maxTurns);
-    map['cap_color'] = Variable<int>(capColor);
-    if (!nullToAbsent || espressoHint != null) {
-      map['espresso_hint'] = Variable<int>(espressoHint);
-    }
-    if (!nullToAbsent || filterHint != null) {
-      map['filter_hint'] = Variable<int>(filterHint);
-    }
     map['fix_step_clicks'] = Variable<int>(fixStepClicks);
     map['position'] = Variable<int>(position);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -849,19 +680,9 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     return GrindersCompanion(
       id: Value(id),
       name: Value(name),
-      type: Value(type),
       firstNumber: Value(firstNumber),
       lastNumber: Value(lastNumber),
       stepsPerNumber: Value(stepsPerNumber),
-      allowNegative: Value(allowNegative),
-      maxTurns: Value(maxTurns),
-      capColor: Value(capColor),
-      espressoHint: espressoHint == null && nullToAbsent
-          ? const Value.absent()
-          : Value(espressoHint),
-      filterHint: filterHint == null && nullToAbsent
-          ? const Value.absent()
-          : Value(filterHint),
       fixStepClicks: Value(fixStepClicks),
       position: Value(position),
       createdAt: Value(createdAt),
@@ -876,15 +697,9 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     return GrinderRow(
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
-      type: serializer.fromJson<String>(json['type']),
       firstNumber: serializer.fromJson<int>(json['firstNumber']),
       lastNumber: serializer.fromJson<int>(json['lastNumber']),
       stepsPerNumber: serializer.fromJson<int>(json['stepsPerNumber']),
-      allowNegative: serializer.fromJson<bool>(json['allowNegative']),
-      maxTurns: serializer.fromJson<int>(json['maxTurns']),
-      capColor: serializer.fromJson<int>(json['capColor']),
-      espressoHint: serializer.fromJson<int?>(json['espressoHint']),
-      filterHint: serializer.fromJson<int?>(json['filterHint']),
       fixStepClicks: serializer.fromJson<int>(json['fixStepClicks']),
       position: serializer.fromJson<int>(json['position']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -896,15 +711,9 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
-      'type': serializer.toJson<String>(type),
       'firstNumber': serializer.toJson<int>(firstNumber),
       'lastNumber': serializer.toJson<int>(lastNumber),
       'stepsPerNumber': serializer.toJson<int>(stepsPerNumber),
-      'allowNegative': serializer.toJson<bool>(allowNegative),
-      'maxTurns': serializer.toJson<int>(maxTurns),
-      'capColor': serializer.toJson<int>(capColor),
-      'espressoHint': serializer.toJson<int?>(espressoHint),
-      'filterHint': serializer.toJson<int?>(filterHint),
       'fixStepClicks': serializer.toJson<int>(fixStepClicks),
       'position': serializer.toJson<int>(position),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -914,30 +723,18 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
   GrinderRow copyWith({
     int? id,
     String? name,
-    String? type,
     int? firstNumber,
     int? lastNumber,
     int? stepsPerNumber,
-    bool? allowNegative,
-    int? maxTurns,
-    int? capColor,
-    Value<int?> espressoHint = const Value.absent(),
-    Value<int?> filterHint = const Value.absent(),
     int? fixStepClicks,
     int? position,
     DateTime? createdAt,
   }) => GrinderRow(
     id: id ?? this.id,
     name: name ?? this.name,
-    type: type ?? this.type,
     firstNumber: firstNumber ?? this.firstNumber,
     lastNumber: lastNumber ?? this.lastNumber,
     stepsPerNumber: stepsPerNumber ?? this.stepsPerNumber,
-    allowNegative: allowNegative ?? this.allowNegative,
-    maxTurns: maxTurns ?? this.maxTurns,
-    capColor: capColor ?? this.capColor,
-    espressoHint: espressoHint.present ? espressoHint.value : this.espressoHint,
-    filterHint: filterHint.present ? filterHint.value : this.filterHint,
     fixStepClicks: fixStepClicks ?? this.fixStepClicks,
     position: position ?? this.position,
     createdAt: createdAt ?? this.createdAt,
@@ -946,7 +743,6 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     return GrinderRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
-      type: data.type.present ? data.type.value : this.type,
       firstNumber: data.firstNumber.present
           ? data.firstNumber.value
           : this.firstNumber,
@@ -956,17 +752,6 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
       stepsPerNumber: data.stepsPerNumber.present
           ? data.stepsPerNumber.value
           : this.stepsPerNumber,
-      allowNegative: data.allowNegative.present
-          ? data.allowNegative.value
-          : this.allowNegative,
-      maxTurns: data.maxTurns.present ? data.maxTurns.value : this.maxTurns,
-      capColor: data.capColor.present ? data.capColor.value : this.capColor,
-      espressoHint: data.espressoHint.present
-          ? data.espressoHint.value
-          : this.espressoHint,
-      filterHint: data.filterHint.present
-          ? data.filterHint.value
-          : this.filterHint,
       fixStepClicks: data.fixStepClicks.present
           ? data.fixStepClicks.value
           : this.fixStepClicks,
@@ -980,15 +765,9 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     return (StringBuffer('GrinderRow(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('type: $type, ')
           ..write('firstNumber: $firstNumber, ')
           ..write('lastNumber: $lastNumber, ')
           ..write('stepsPerNumber: $stepsPerNumber, ')
-          ..write('allowNegative: $allowNegative, ')
-          ..write('maxTurns: $maxTurns, ')
-          ..write('capColor: $capColor, ')
-          ..write('espressoHint: $espressoHint, ')
-          ..write('filterHint: $filterHint, ')
           ..write('fixStepClicks: $fixStepClicks, ')
           ..write('position: $position, ')
           ..write('createdAt: $createdAt')
@@ -1000,15 +779,9 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
   int get hashCode => Object.hash(
     id,
     name,
-    type,
     firstNumber,
     lastNumber,
     stepsPerNumber,
-    allowNegative,
-    maxTurns,
-    capColor,
-    espressoHint,
-    filterHint,
     fixStepClicks,
     position,
     createdAt,
@@ -1019,15 +792,9 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
       (other is GrinderRow &&
           other.id == this.id &&
           other.name == this.name &&
-          other.type == this.type &&
           other.firstNumber == this.firstNumber &&
           other.lastNumber == this.lastNumber &&
           other.stepsPerNumber == this.stepsPerNumber &&
-          other.allowNegative == this.allowNegative &&
-          other.maxTurns == this.maxTurns &&
-          other.capColor == this.capColor &&
-          other.espressoHint == this.espressoHint &&
-          other.filterHint == this.filterHint &&
           other.fixStepClicks == this.fixStepClicks &&
           other.position == this.position &&
           other.createdAt == this.createdAt);
@@ -1036,30 +803,18 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
 class GrindersCompanion extends UpdateCompanion<GrinderRow> {
   final Value<int> id;
   final Value<String> name;
-  final Value<String> type;
   final Value<int> firstNumber;
   final Value<int> lastNumber;
   final Value<int> stepsPerNumber;
-  final Value<bool> allowNegative;
-  final Value<int> maxTurns;
-  final Value<int> capColor;
-  final Value<int?> espressoHint;
-  final Value<int?> filterHint;
   final Value<int> fixStepClicks;
   final Value<int> position;
   final Value<DateTime> createdAt;
   const GrindersCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
-    this.type = const Value.absent(),
     this.firstNumber = const Value.absent(),
     this.lastNumber = const Value.absent(),
     this.stepsPerNumber = const Value.absent(),
-    this.allowNegative = const Value.absent(),
-    this.maxTurns = const Value.absent(),
-    this.capColor = const Value.absent(),
-    this.espressoHint = const Value.absent(),
-    this.filterHint = const Value.absent(),
     this.fixStepClicks = const Value.absent(),
     this.position = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -1067,39 +822,23 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
   GrindersCompanion.insert({
     this.id = const Value.absent(),
     required String name,
-    required String type,
     required int firstNumber,
     required int lastNumber,
     required int stepsPerNumber,
-    required bool allowNegative,
-    required int maxTurns,
-    required int capColor,
-    this.espressoHint = const Value.absent(),
-    this.filterHint = const Value.absent(),
     this.fixStepClicks = const Value.absent(),
     this.position = const Value.absent(),
     required DateTime createdAt,
   }) : name = Value(name),
-       type = Value(type),
        firstNumber = Value(firstNumber),
        lastNumber = Value(lastNumber),
        stepsPerNumber = Value(stepsPerNumber),
-       allowNegative = Value(allowNegative),
-       maxTurns = Value(maxTurns),
-       capColor = Value(capColor),
        createdAt = Value(createdAt);
   static Insertable<GrinderRow> custom({
     Expression<int>? id,
     Expression<String>? name,
-    Expression<String>? type,
     Expression<int>? firstNumber,
     Expression<int>? lastNumber,
     Expression<int>? stepsPerNumber,
-    Expression<bool>? allowNegative,
-    Expression<int>? maxTurns,
-    Expression<int>? capColor,
-    Expression<int>? espressoHint,
-    Expression<int>? filterHint,
     Expression<int>? fixStepClicks,
     Expression<int>? position,
     Expression<DateTime>? createdAt,
@@ -1107,15 +846,9 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
-      if (type != null) 'type': type,
       if (firstNumber != null) 'first_number': firstNumber,
       if (lastNumber != null) 'last_number': lastNumber,
       if (stepsPerNumber != null) 'steps_per_number': stepsPerNumber,
-      if (allowNegative != null) 'allow_negative': allowNegative,
-      if (maxTurns != null) 'max_turns': maxTurns,
-      if (capColor != null) 'cap_color': capColor,
-      if (espressoHint != null) 'espresso_hint': espressoHint,
-      if (filterHint != null) 'filter_hint': filterHint,
       if (fixStepClicks != null) 'fix_step_clicks': fixStepClicks,
       if (position != null) 'position': position,
       if (createdAt != null) 'created_at': createdAt,
@@ -1125,15 +858,9 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
   GrindersCompanion copyWith({
     Value<int>? id,
     Value<String>? name,
-    Value<String>? type,
     Value<int>? firstNumber,
     Value<int>? lastNumber,
     Value<int>? stepsPerNumber,
-    Value<bool>? allowNegative,
-    Value<int>? maxTurns,
-    Value<int>? capColor,
-    Value<int?>? espressoHint,
-    Value<int?>? filterHint,
     Value<int>? fixStepClicks,
     Value<int>? position,
     Value<DateTime>? createdAt,
@@ -1141,15 +868,9 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     return GrindersCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
-      type: type ?? this.type,
       firstNumber: firstNumber ?? this.firstNumber,
       lastNumber: lastNumber ?? this.lastNumber,
       stepsPerNumber: stepsPerNumber ?? this.stepsPerNumber,
-      allowNegative: allowNegative ?? this.allowNegative,
-      maxTurns: maxTurns ?? this.maxTurns,
-      capColor: capColor ?? this.capColor,
-      espressoHint: espressoHint ?? this.espressoHint,
-      filterHint: filterHint ?? this.filterHint,
       fixStepClicks: fixStepClicks ?? this.fixStepClicks,
       position: position ?? this.position,
       createdAt: createdAt ?? this.createdAt,
@@ -1165,9 +886,6 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
-    if (type.present) {
-      map['type'] = Variable<String>(type.value);
-    }
     if (firstNumber.present) {
       map['first_number'] = Variable<int>(firstNumber.value);
     }
@@ -1176,21 +894,6 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     }
     if (stepsPerNumber.present) {
       map['steps_per_number'] = Variable<int>(stepsPerNumber.value);
-    }
-    if (allowNegative.present) {
-      map['allow_negative'] = Variable<bool>(allowNegative.value);
-    }
-    if (maxTurns.present) {
-      map['max_turns'] = Variable<int>(maxTurns.value);
-    }
-    if (capColor.present) {
-      map['cap_color'] = Variable<int>(capColor.value);
-    }
-    if (espressoHint.present) {
-      map['espresso_hint'] = Variable<int>(espressoHint.value);
-    }
-    if (filterHint.present) {
-      map['filter_hint'] = Variable<int>(filterHint.value);
     }
     if (fixStepClicks.present) {
       map['fix_step_clicks'] = Variable<int>(fixStepClicks.value);
@@ -1209,15 +912,9 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     return (StringBuffer('GrindersCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('type: $type, ')
           ..write('firstNumber: $firstNumber, ')
           ..write('lastNumber: $lastNumber, ')
           ..write('stepsPerNumber: $stepsPerNumber, ')
-          ..write('allowNegative: $allowNegative, ')
-          ..write('maxTurns: $maxTurns, ')
-          ..write('capColor: $capColor, ')
-          ..write('espressoHint: $espressoHint, ')
-          ..write('filterHint: $filterHint, ')
           ..write('fixStepClicks: $fixStepClicks, ')
           ..write('position: $position, ')
           ..write('createdAt: $createdAt')
@@ -2191,15 +1888,9 @@ typedef $$GrindersTableCreateCompanionBuilder =
     GrindersCompanion Function({
       Value<int> id,
       required String name,
-      required String type,
       required int firstNumber,
       required int lastNumber,
       required int stepsPerNumber,
-      required bool allowNegative,
-      required int maxTurns,
-      required int capColor,
-      Value<int?> espressoHint,
-      Value<int?> filterHint,
       Value<int> fixStepClicks,
       Value<int> position,
       required DateTime createdAt,
@@ -2208,15 +1899,9 @@ typedef $$GrindersTableUpdateCompanionBuilder =
     GrindersCompanion Function({
       Value<int> id,
       Value<String> name,
-      Value<String> type,
       Value<int> firstNumber,
       Value<int> lastNumber,
       Value<int> stepsPerNumber,
-      Value<bool> allowNegative,
-      Value<int> maxTurns,
-      Value<int> capColor,
-      Value<int?> espressoHint,
-      Value<int?> filterHint,
       Value<int> fixStepClicks,
       Value<int> position,
       Value<DateTime> createdAt,
@@ -2264,11 +1949,6 @@ class $$GrindersTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get type => $composableBuilder(
-    column: $table.type,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<int> get firstNumber => $composableBuilder(
     column: $table.firstNumber,
     builder: (column) => ColumnFilters(column),
@@ -2281,31 +1961,6 @@ class $$GrindersTableFilterComposer
 
   ColumnFilters<int> get stepsPerNumber => $composableBuilder(
     column: $table.stepsPerNumber,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get allowNegative => $composableBuilder(
-    column: $table.allowNegative,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get maxTurns => $composableBuilder(
-    column: $table.maxTurns,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get capColor => $composableBuilder(
-    column: $table.capColor,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get espressoHint => $composableBuilder(
-    column: $table.espressoHint,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get filterHint => $composableBuilder(
-    column: $table.filterHint,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2369,11 +2024,6 @@ class $$GrindersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get type => $composableBuilder(
-    column: $table.type,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<int> get firstNumber => $composableBuilder(
     column: $table.firstNumber,
     builder: (column) => ColumnOrderings(column),
@@ -2386,31 +2036,6 @@ class $$GrindersTableOrderingComposer
 
   ColumnOrderings<int> get stepsPerNumber => $composableBuilder(
     column: $table.stepsPerNumber,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get allowNegative => $composableBuilder(
-    column: $table.allowNegative,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get maxTurns => $composableBuilder(
-    column: $table.maxTurns,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get capColor => $composableBuilder(
-    column: $table.capColor,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get espressoHint => $composableBuilder(
-    column: $table.espressoHint,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get filterHint => $composableBuilder(
-    column: $table.filterHint,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2445,9 +2070,6 @@ class $$GrindersTableAnnotationComposer
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<String> get type =>
-      $composableBuilder(column: $table.type, builder: (column) => column);
-
   GeneratedColumn<int> get firstNumber => $composableBuilder(
     column: $table.firstNumber,
     builder: (column) => column,
@@ -2460,27 +2082,6 @@ class $$GrindersTableAnnotationComposer
 
   GeneratedColumn<int> get stepsPerNumber => $composableBuilder(
     column: $table.stepsPerNumber,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<bool> get allowNegative => $composableBuilder(
-    column: $table.allowNegative,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get maxTurns =>
-      $composableBuilder(column: $table.maxTurns, builder: (column) => column);
-
-  GeneratedColumn<int> get capColor =>
-      $composableBuilder(column: $table.capColor, builder: (column) => column);
-
-  GeneratedColumn<int> get espressoHint => $composableBuilder(
-    column: $table.espressoHint,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get filterHint => $composableBuilder(
-    column: $table.filterHint,
     builder: (column) => column,
   );
 
@@ -2551,30 +2152,18 @@ class $$GrindersTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
-                Value<String> type = const Value.absent(),
                 Value<int> firstNumber = const Value.absent(),
                 Value<int> lastNumber = const Value.absent(),
                 Value<int> stepsPerNumber = const Value.absent(),
-                Value<bool> allowNegative = const Value.absent(),
-                Value<int> maxTurns = const Value.absent(),
-                Value<int> capColor = const Value.absent(),
-                Value<int?> espressoHint = const Value.absent(),
-                Value<int?> filterHint = const Value.absent(),
                 Value<int> fixStepClicks = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => GrindersCompanion(
                 id: id,
                 name: name,
-                type: type,
                 firstNumber: firstNumber,
                 lastNumber: lastNumber,
                 stepsPerNumber: stepsPerNumber,
-                allowNegative: allowNegative,
-                maxTurns: maxTurns,
-                capColor: capColor,
-                espressoHint: espressoHint,
-                filterHint: filterHint,
                 fixStepClicks: fixStepClicks,
                 position: position,
                 createdAt: createdAt,
@@ -2583,30 +2172,18 @@ class $$GrindersTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String name,
-                required String type,
                 required int firstNumber,
                 required int lastNumber,
                 required int stepsPerNumber,
-                required bool allowNegative,
-                required int maxTurns,
-                required int capColor,
-                Value<int?> espressoHint = const Value.absent(),
-                Value<int?> filterHint = const Value.absent(),
                 Value<int> fixStepClicks = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 required DateTime createdAt,
               }) => GrindersCompanion.insert(
                 id: id,
                 name: name,
-                type: type,
                 firstNumber: firstNumber,
                 lastNumber: lastNumber,
                 stepsPerNumber: stepsPerNumber,
-                allowNegative: allowNegative,
-                maxTurns: maxTurns,
-                capColor: capColor,
-                espressoHint: espressoHint,
-                filterHint: filterHint,
                 fixStepClicks: fixStepClicks,
                 position: position,
                 createdAt: createdAt,

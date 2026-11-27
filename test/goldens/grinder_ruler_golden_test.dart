@@ -32,8 +32,8 @@ void main() {
           child: _ruler(const GrinderScale(maxTurns: 3), 4),
         ),
         GoldenTestScenario(
-          name: '0–9, 3 steps, negative',
-          child: _ruler(const GrinderScale(allowNegative: true), -1),
+          name: '0–9, 3 steps, below zero',
+          child: _ruler(const GrinderScale(), -1),
         ),
         GoldenTestScenario(
           name: '1–6, no sub-steps, one turn',

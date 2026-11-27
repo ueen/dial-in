@@ -47,7 +47,7 @@ class Dial extends StatefulWidget {
   final Color capColor;
   final String? semanticLabel;
 
-  /// Formats a click value for screen readers (e.g. "2.1 · turn 2").
+  /// Formats a click value for screen readers (e.g. "(1) 2.1").
   /// Defaults to the raw click count.
   final String Function(int value)? semanticValueFor;
 

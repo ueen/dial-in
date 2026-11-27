@@ -1,3 +1,4 @@
+import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/dial.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/l10n/l10n.dart';
@@ -30,10 +31,22 @@ class GrinderDial extends StatelessWidget {
       minValue: scale.minClicks,
       maxValue: scale.maxClicks,
       ghostValue: ghost,
-      capColor: Color(grinder.capColor),
+      capColor: grinderColor(grinder),
       semanticLabel: '${l10n.dialSemantics} ${grinder.name}',
       semanticValueFor: (v) => l10n.grind(scale, v),
       onChanged: onChanged,
     );
   }
 }
+
+/// Each grinder gets its own cap colour, picked from its id, so grinders
+/// are easy to tell apart without setting anything up.
+Color grinderColor(Grinder grinder) =>
+    _capColors[grinder.id.abs() % _capColors.length];
+
+const List<Color> _capColors = [
+  DialInColors.yellow,
+  DialInColors.lime,
+  DialInColors.orange,
+  DialInColors.latte,
+];

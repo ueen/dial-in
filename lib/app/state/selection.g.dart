@@ -204,3 +204,102 @@ final class GrindHistoryFamily extends $Family
   @override
   String toString() => r'grindHistoryProvider';
 }
+
+/// Saved settings on one grinder × method for every bean, newest first.
+
+@ProviderFor(grinderHistory)
+final grinderHistoryProvider = GrinderHistoryFamily._();
+
+/// Saved settings on one grinder × method for every bean, newest first.
+
+final class GrinderHistoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<GrindSetting>>,
+          List<GrindSetting>,
+          Stream<List<GrindSetting>>
+        >
+    with
+        $FutureModifier<List<GrindSetting>>,
+        $StreamProvider<List<GrindSetting>> {
+  /// Saved settings on one grinder × method for every bean, newest first.
+  GrinderHistoryProvider._({
+    required GrinderHistoryFamily super.from,
+    required ({int grinderId, BrewMethod method}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'grinderHistoryProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$grinderHistoryHash();
+
+  @override
+  String toString() {
+    return r'grinderHistoryProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<GrindSetting>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<GrindSetting>> create(Ref ref) {
+    final argument = this.argument as ({int grinderId, BrewMethod method});
+    return grinderHistory(
+      ref,
+      grinderId: argument.grinderId,
+      method: argument.method,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is GrinderHistoryProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$grinderHistoryHash() => r'7f76c0f75fe2e54e57024544d4e629eb4ca55ceb';
+
+/// Saved settings on one grinder × method for every bean, newest first.
+
+final class GrinderHistoryFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          Stream<List<GrindSetting>>,
+          ({int grinderId, BrewMethod method})
+        > {
+  GrinderHistoryFamily._()
+    : super(
+        retry: null,
+        name: r'grinderHistoryProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Saved settings on one grinder × method for every bean, newest first.
+
+  GrinderHistoryProvider call({
+    required int grinderId,
+    required BrewMethod method,
+  }) => GrinderHistoryProvider._(
+    argument: (grinderId: grinderId, method: method),
+    from: this,
+  );
+
+  @override
+  String toString() => r'grinderHistoryProvider';
+}

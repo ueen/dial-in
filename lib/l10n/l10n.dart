@@ -1,7 +1,5 @@
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
-import 'package:dial_in/domain/grind/grinder.dart';
-import 'package:dial_in/domain/grind/grinder_presets.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:dial_in/domain/workflow.dart';
@@ -45,23 +43,10 @@ extension WorkflowL10n on AppLocalizations {
     BrewMethod.filter => methodFilter,
   };
 
-  String grinderTypeName(GrinderType t) => switch (t) {
-    GrinderType.hand => grinderTypeHand,
-    GrinderType.electric => grinderTypeElectric,
-  };
-
-  String presetName(GrinderPreset p) => switch (p) {
-    GrinderPreset.handMultiTurn => presetHandMultiTurn,
-    GrinderPreset.handNegative => presetHandNegative,
-    GrinderPreset.electricCollar => presetElectricCollar,
-    GrinderPreset.electricSteps => presetElectricSteps,
-  };
-
   /// The bean's title, or "Bean #3" when it has none.
   String beanName(Bean bean) =>
       bean.hasTitle ? bean.title!.trim() : beanUntitled(bean.id);
 
-  /// A setting in the grinder's own notation, with a localised turn label.
-  String grind(GrinderScale scale, int clicks) =>
-      scale.format(clicks, turnLabel: dialTurn);
+  /// A setting in the grinder's own notation.
+  String grind(GrinderScale scale, int clicks) => scale.format(clicks);
 }

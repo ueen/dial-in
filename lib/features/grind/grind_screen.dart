@@ -20,6 +20,7 @@ import 'package:dial_in/domain/grind/grind_suggestion.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/grind/widgets/grinder_dial.dart';
+import 'package:dial_in/features/grind/widgets/grinder_sheet.dart';
 import 'package:dial_in/features/workflow/workflow_scaffold.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -169,11 +170,16 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
           ),
         )
         .value;
+    final learned = ref
+        .watch(grinderHistoryProvider(grinderId: grinder.id, method: method))
+        .value;
+    final beans = ref.watch(beansProvider).value ?? const <Bean>[];
     final suggestion = suggestGrind(
-      grinder: grinder,
-      method: method,
+      scale: grinder.scale,
+      history: learned ?? const [],
+      beanId: widget.bean.id,
       roast: widget.bean.roastLevel,
-      lastSavedClicks: history?.firstOrNull?.clicks,
+      roastOf: (id) => beans.where((b) => b.id == id).firstOrNull?.roastLevel,
     );
 
     return Column(
@@ -199,9 +205,10 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
         _SuggestionPill(
           grinder: grinder,
           suggestion: suggestion,
-          roastName: l10n.roastName(widget.bean.roastLevel),
-          onSuggestion: suggestion.clicks == clicks,
-          onApply: () => _turn(grinder, suggestion.clicks),
+          onSuggestion: suggestion?.clicks == clicks,
+          onApply: suggestion == null
+              ? null
+              : () => _turn(grinder, suggestion.clicks),
         ),
         const SizedBox(height: 8),
         Expanded(
@@ -210,7 +217,7 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
               key: ValueKey(grinder.id),
               grinder: grinder,
               clicks: clicks,
-              ghost: suggestion.clicks,
+              ghost: suggestion?.clicks,
               onChanged: (v) => _turn(grinder, v),
             ),
           ),
@@ -273,7 +280,7 @@ class _NoGrinder extends StatelessWidget {
             label: l10n.grindSetUpGrinder,
             color: DialInColors.cream,
             leading: const Icon(Icons.add_rounded),
-            onPressed: () => unawaited(context.push(Routes.newGrinder)),
+            onPressed: () => unawaited(showGrinderSheet(context)),
           ),
         ],
       ),
@@ -337,25 +344,50 @@ class _SuggestionPill extends StatelessWidget {
   const _SuggestionPill({
     required this.grinder,
     required this.suggestion,
-    required this.roastName,
     required this.onSuggestion,
     required this.onApply,
   });
 
   final Grinder grinder;
-  final GrindSuggestion suggestion;
-  final String roastName;
+
+  /// `null` until something was saved on this grinder × method.
+  final GrindSuggestion? suggestion;
   final bool onSuggestion;
-  final VoidCallback onApply;
+  final VoidCallback? onApply;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
+    final suggestion = this.suggestion;
+    if (suggestion == null) {
+      return ChunkySurface(
+        color: Theme.of(context).colorScheme.surfaceContainerLowest,
+        radius: 14,
+        shadowOffset: const Offset(2, 2),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        child: Row(
+          children: [
+            const Icon(Icons.auto_awesome_outlined, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.grindLearnTitle, style: text.titleSmall),
+                  Text(l10n.grindLearnBody, style: text.bodySmall),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     final source = switch (suggestion.source) {
-      SuggestionSource.lastSaved => l10n.grindSourceLastSaved,
-      SuggestionSource.grinderHint => l10n.grindSourceHint(roastName),
-      SuggestionSource.rangeGuess => l10n.grindSourceRange,
+      SuggestionSource.thisBean => l10n.grindSourceThisBean,
+      SuggestionSource.otherBeans => l10n.grindSourceOtherBeans(
+        suggestion.basedOn,
+      ),
     };
     return ChunkySurface(
       color: onSuggestion
@@ -440,12 +472,12 @@ class _GrinderMenu extends StatelessWidget {
         MenuItemButton(
           leadingIcon: const Icon(Icons.tune_rounded),
           onPressed: () =>
-              unawaited(context.push(Routes.editGrinder(selected.id))),
+              unawaited(showGrinderSheet(context, grinder: selected)),
           child: Text(l10n.grindEditGrinder),
         ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.add_rounded),
-          onPressed: () => unawaited(context.push(Routes.newGrinder)),
+          onPressed: () => unawaited(showGrinderSheet(context)),
           child: Text(l10n.grindAddGrinder),
         ),
       ],
@@ -453,7 +485,7 @@ class _GrinderMenu extends StatelessWidget {
         semanticLabel: selected.name,
         onPressed: () => menu.isOpen ? menu.close() : menu.open(),
         builder: (context, pressed) => ChunkySurface(
-          color: Color(selected.capColor),
+          color: grinderColor(selected),
           radius: double.infinity,
           shadowOffset: const Offset(3, 3),
           pressed: pressed,

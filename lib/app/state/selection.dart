@@ -36,3 +36,13 @@ Stream<List<GrindSetting>> grindHistory(
 }) => ref
     .watch(grindSettingRepositoryProvider)
     .watchHistory(beanId: beanId, grinderId: grinderId, method: method);
+
+/// Saved settings on one grinder × method for every bean, newest first.
+@riverpod
+Stream<List<GrindSetting>> grinderHistory(
+  Ref ref, {
+  required int grinderId,
+  required BrewMethod method,
+}) => ref
+    .watch(grindSettingRepositoryProvider)
+    .watchForGrinder(grinderId: grinderId, method: method);

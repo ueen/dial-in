@@ -39,7 +39,7 @@ void main() {
   });
 
   group('grinders', () {
-    const scale = GrinderScale(allowNegative: true, maxTurns: 2);
+    const scale = GrinderScale();
 
     test('save inserts, then updates, and clamps to the scale', () async {
       final repo = DriftGrinderRepository(db);
@@ -48,7 +48,6 @@ void main() {
           id: Grinder.unsaved,
           name: 'Hand',
           scale: scale,
-          espressoHint: 5,
           position: 999,
         ),
       );
@@ -56,11 +55,11 @@ void main() {
       expect(saved.position, scale.maxClicks);
       expect(saved.scale, scale);
 
-      await repo.save(saved.copyWith(name: 'Renamed', filterHint: () => -4));
+      const finer = GrinderScale(stepsPerNumber: 5);
+      await repo.save(saved.copyWith(name: 'Renamed', scale: finer));
       final reread = await repo.byId(saved.id);
       expect(reread?.name, 'Renamed');
-      expect(reread?.filterHint, -4);
-      expect(reread?.espressoHint, 5);
+      expect(reread?.scale, finer);
 
       await repo.setPosition(saved.id, -7);
       expect((await repo.byId(saved.id))?.position, -7);
@@ -114,6 +113,11 @@ void main() {
     expect(await history(bean.id, BrewMethod.espresso), [6, 5]);
     expect(await history(bean.id, BrewMethod.filter), [20]);
     expect(await history(null, BrewMethod.espresso), [9]);
+
+    final forGrinder = await repo
+        .watchForGrinder(grinderId: g.id, method: BrewMethod.espresso)
+        .first;
+    expect(forGrinder.map((s) => s.clicks), [9, 6, 5], reason: 'any bean');
   });
 
   test('settings + work context round trip', () async {

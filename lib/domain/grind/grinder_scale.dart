@@ -1,27 +1,33 @@
 import 'package:meta/meta.dart';
 
 /// How a grinder's dial is labelled, and the maths between the physical
-/// reading (`2.1`, `−9.2`, `−(1) 9.2`, `2.1 · turn 2`) and the single signed
+/// reading (`2.1`, `(1) 2.1`, `−9.2`, `−(1) 9.2`) and the single signed
 /// integer the app stores: **clicks from zero**.
 ///
 /// One turn of the dial shows the big numbers [firstNumber]…[lastNumber].
 /// [stepsPerNumber] clicks lead from one number to the next, so with 3 the
 /// positions read `9.0 · 9.1 · 9.2`, then the next number. After the last
-/// number the dial wraps to [firstNumber] again, one turn further.
+/// number the dial wraps to [firstNumber] again, one turn further. Every
+/// dial can also turn below zero (owner decision, CLAUDE.md §13).
 @immutable
 class GrinderScale {
   const GrinderScale({
     this.firstNumber = 0,
     this.lastNumber = 9,
     this.stepsPerNumber = 3,
-    this.allowNegative = false,
-    this.maxTurns = 1,
+    this.maxTurns = defaultTurns,
   }) : assert(lastNumber >= firstNumber, 'lastNumber < firstNumber'),
        assert(stepsPerNumber >= 1, 'stepsPerNumber must be ≥ 1'),
        assert(maxTurns >= 1, 'maxTurns must be ≥ 1');
 
   static const maxStepsPerNumber = 10;
-  static const maxTurnsLimit = 10;
+
+  /// Highest big number the setup offers.
+  static const maxNumber = 99;
+
+  /// Turns each way the dial allows. Not set up per grinder: generous
+  /// enough for multi-turn hand grinders, harmless for one-turn dials.
+  static const defaultTurns = 5;
 
   final int firstNumber;
   final int lastNumber;
@@ -29,10 +35,7 @@ class GrinderScale {
   /// Clicks from one big number to the next (1 = no sub-steps).
   final int stepsPerNumber;
 
-  /// Whether the dial can go below zero (finer than the zero mark).
-  final bool allowNegative;
-
-  /// Full turns possible from zero, in each allowed direction.
+  /// Full turns possible from zero, in each direction.
   final int maxTurns;
 
   /// Big numbers printed on one turn.
@@ -40,7 +43,7 @@ class GrinderScale {
 
   int get clicksPerTurn => numbersPerTurn * stepsPerNumber;
 
-  int get minClicks => allowNegative ? -maxTurns * clicksPerTurn : 0;
+  int get minClicks => -maxTurns * clicksPerTurn;
 
   int get maxClicks => maxTurns * clicksPerTurn - 1;
 
@@ -77,25 +80,19 @@ class GrinderScale {
     return -(r.turn * clicksPerTurn + rest);
   }
 
-  /// Short form without the positive turn suffix (the UI adds a localised
-  /// "· turn n"); see [GrindReading.format].
-  String format(int clicks, {String Function(int turn)? turnLabel}) =>
-      read(clicks).format(
-        showMinor: stepsPerNumber > 1,
-        turnLabel: turnLabel,
-      );
+  /// The reading as text; see [GrindReading.format].
+  String format(int clicks) =>
+      read(clicks).format(showMinor: stepsPerNumber > 1);
 
   GrinderScale copyWith({
     int? firstNumber,
     int? lastNumber,
     int? stepsPerNumber,
-    bool? allowNegative,
     int? maxTurns,
   }) => GrinderScale(
     firstNumber: firstNumber ?? this.firstNumber,
     lastNumber: lastNumber ?? this.lastNumber,
     stepsPerNumber: stepsPerNumber ?? this.stepsPerNumber,
-    allowNegative: allowNegative ?? this.allowNegative,
     maxTurns: maxTurns ?? this.maxTurns,
   );
 
@@ -105,7 +102,6 @@ class GrinderScale {
       other.firstNumber == firstNumber &&
       other.lastNumber == lastNumber &&
       other.stepsPerNumber == stepsPerNumber &&
-      other.allowNegative == allowNegative &&
       other.maxTurns == maxTurns;
 
   @override
@@ -113,21 +109,20 @@ class GrinderScale {
     firstNumber,
     lastNumber,
     stepsPerNumber,
-    allowNegative,
     maxTurns,
   );
 
   @override
   String toString() =>
       'GrinderScale($firstNumber–$lastNumber, '
-      '$stepsPerNumber steps, neg: $allowNegative, turns: $maxTurns)';
+      '$stepsPerNumber steps, turns: $maxTurns)';
 }
 
 /// A physical dial reading.
 ///
-/// For positive settings [turn] is the 0-based turn (shown as
-/// `2.1 · turn 2` when > 0). For [negative] settings it is the number of
-/// *completed* turns below zero (shown as `−(1) 9.2`).
+/// [turn] counts the *completed* full turns, above zero or (when
+/// [negative]) below it. Written `(turns) big.sub` (owner decision,
+/// CLAUDE.md §13): `(1) 2.1`, `−(1) 9.2`; no prefix on the first turn.
 @immutable
 class GrindReading {
   const GrindReading({
@@ -146,14 +141,11 @@ class GrindReading {
   String face({bool showMinor = true}) =>
       showMinor ? '$major.$minor' : '$major';
 
-  /// `2.1`, `2.1 · turn 2`, `−9.2` or `−(1) 9.2`. [turnLabel] localises the
-  /// positive turn suffix (receives the 1-based turn); defaults to `turn n`.
-  String format({bool showMinor = true, String Function(int turn)? turnLabel}) {
+  /// `2.1`, `(1) 2.1`, `−9.2` or `−(1) 9.2`.
+  String format({bool showMinor = true}) {
     final f = face(showMinor: showMinor);
-    if (negative) return turn == 0 ? '−$f' : '−($turn) $f';
-    if (turn == 0) return f;
-    final label = turnLabel ?? (t) => 'turn $t';
-    return '$f · ${label(turn + 1)}';
+    final sign = negative ? '−' : '';
+    return turn == 0 ? '$sign$f' : '$sign($turn) $f';
   }
 
   @override

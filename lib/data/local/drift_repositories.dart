@@ -60,32 +60,20 @@ class DriftGrinderRepository implements GrinderRepository {
   static Grinder _toDomain(GrinderRow r) => Grinder(
     id: r.id,
     name: r.name,
-    type: GrinderType.values.byName(r.type),
     scale: GrinderScale(
       firstNumber: r.firstNumber,
       lastNumber: r.lastNumber,
       stepsPerNumber: r.stepsPerNumber,
-      allowNegative: r.allowNegative,
-      maxTurns: r.maxTurns,
     ),
-    capColor: r.capColor,
-    espressoHint: r.espressoHint,
-    filterHint: r.filterHint,
     fixStepClicks: r.fixStepClicks,
     position: r.position,
   );
 
   static GrindersCompanion _toCompanion(Grinder g) => GrindersCompanion(
     name: Value(g.name),
-    type: Value(g.type.name),
     firstNumber: Value(g.scale.firstNumber),
     lastNumber: Value(g.scale.lastNumber),
     stepsPerNumber: Value(g.scale.stepsPerNumber),
-    allowNegative: Value(g.scale.allowNegative),
-    maxTurns: Value(g.scale.maxTurns),
-    capColor: Value(g.capColor),
-    espressoHint: Value(g.espressoHint),
-    filterHint: Value(g.filterHint),
     fixStepClicks: Value(g.fixStepClicks),
     position: Value(g.position),
   );
@@ -155,6 +143,24 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
             t.grinderId.equals(grinderId) &
             t.method.equals(method.name) &
             (beanId == null ? t.beanId.isNull() : t.beanId.equals(beanId)),
+      )
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.savedAt),
+        (t) => OrderingTerm.desc(t.id),
+      ])
+      ..limit(limit);
+    return q.map(_toDomain).watch();
+  }
+
+  @override
+  Stream<List<GrindSetting>> watchForGrinder({
+    required int grinderId,
+    required BrewMethod method,
+    int limit = 200,
+  }) {
+    final q = _db.select(_db.grindSettings)
+      ..where(
+        (t) => t.grinderId.equals(grinderId) & t.method.equals(method.name),
       )
       ..orderBy([
         (t) => OrderingTerm.desc(t.savedAt),

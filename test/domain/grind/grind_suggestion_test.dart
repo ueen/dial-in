@@ -1,69 +1,104 @@
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/grind/grind_setting.dart';
 import 'package:dial_in/domain/grind/grind_suggestion.dart';
-import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const grinder = Grinder(
-    id: 1,
-    name: 'Hand',
-    scale: GrinderScale(maxTurns: 3),
-    espressoHint: 12,
-  );
+  const scale = GrinderScale(); // 0–9, 3 steps → 30 clicks per turn
+  var nextId = 1;
+  GrindSetting saved(int? beanId, int clicks, {int daysAgo = 0}) =>
+      GrindSetting(
+        id: nextId++,
+        beanId: beanId,
+        grinderId: 1,
+        method: BrewMethod.espresso,
+        clicks: clicks,
+        savedAt: DateTime(2026, 11, 27).subtract(Duration(days: daysAgo)),
+      );
 
-  test('the last saved setting wins', () {
+  final roasts = {
+    1: RoastLevel.medium,
+    2: RoastLevel.light,
+    3: RoastLevel.dark,
+    4: RoastLevel.medium,
+  };
+  RoastLevel? roastOf(int? id) => roasts[id];
+
+  test('nothing saved yet → no suggestion', () {
     expect(
       suggestGrind(
-        grinder: grinder,
-        method: BrewMethod.espresso,
-        roast: RoastLevel.light,
-        lastSavedClicks: 20,
+        scale: scale,
+        history: const [],
+        beanId: 1,
+        roast: RoastLevel.medium,
       ),
-      const GrindSuggestion(20, SuggestionSource.lastSaved),
+      isNull,
     );
   });
 
-  test('then the grinder hint, adjusted for roast', () {
-    GrindSuggestion s(RoastLevel? r) =>
-        suggestGrind(grinder: grinder, method: BrewMethod.espresso, roast: r);
-    expect(s(null), const GrindSuggestion(12, SuggestionSource.grinderHint));
-    expect(s(RoastLevel.medium).clicks, 12);
-    expect(s(RoastLevel.light).clicks, 10, reason: 'lighter = finer');
-    expect(s(RoastLevel.extremelyDark).clicks, 15, reason: 'darker = coarser');
-  });
-
-  test('then a guess in the range per method', () {
-    final espresso = suggestGrind(grinder: grinder, method: BrewMethod.filter);
-    expect(espresso.source, SuggestionSource.rangeGuess);
-    expect(espresso.clicks, 54); // 60 % of 90 clicks
-    const noHint = Grinder(id: 2, name: 'E', scale: GrinderScale());
+  test('the newest setting for this bean wins', () {
+    final history = [saved(1, 7), saved(2, 3), saved(1, 9, daysAgo: 1)];
     expect(
-      suggestGrind(grinder: noHint, method: BrewMethod.espresso).clicks,
-      8, // 25 % of 30 clicks
+      suggestGrind(
+        scale: scale,
+        history: history,
+        beanId: 1,
+        roast: RoastLevel.medium,
+        roastOf: roastOf,
+      ),
+      const GrindSuggestion(7, SuggestionSource.thisBean),
     );
+  });
+
+  test('otherwise learned from other beans, adjusted for roast', () {
+    // Bean 4 (medium) is new. Bean 1 (medium) sat at 10, bean 2 (light)
+    // at 6 → as medium +2 = 8, bean 3 (dark) at 14 → as medium −2 = 12.
+    final history = [saved(1, 10), saved(2, 6), saved(3, 14), saved(1, 2)];
+    final s = suggestGrind(
+      scale: scale,
+      history: history,
+      beanId: 4,
+      roast: RoastLevel.medium,
+      roastOf: roastOf,
+    );
+    expect(
+      s,
+      const GrindSuggestion(10, SuggestionSource.otherBeans, basedOn: 3),
+    );
+  });
+
+  test('median of an even count is rounded', () {
+    final s = suggestGrind(
+      scale: scale,
+      history: [saved(1, 10), saved(4, 13)],
+      beanId: 2,
+      roastOf: roastOf,
+    );
+    // No roast for the new bean → no shift: median of 10 and 13.
+    expect(s?.clicks, 12);
+    expect(s?.basedOn, 2);
   });
 
   test('suggestions stay inside the range', () {
-    const g = Grinder(id: 3, name: 'X', scale: GrinderScale(), espressoHint: 0);
-    expect(
-      suggestGrind(
-        grinder: g,
-        method: BrewMethod.espresso,
-        roast: RoastLevel.extremelyLight,
-      ).clicks,
-      0,
+    const tiny = GrinderScale(maxTurns: 1); // −30 … 29
+    final s = suggestGrind(
+      scale: tiny,
+      history: [saved(3, -29)],
+      beanId: 2,
+      roast: RoastLevel.extremelyLight,
+      roastOf: roastOf,
     );
+    expect(s?.clicks, tiny.minClicks);
   });
 
   test('roast offset scales with the number of steps', () {
-    const fine = Grinder(
-      id: 4,
-      name: 'F',
-      scale: GrinderScale(stepsPerNumber: 9),
-    );
-    expect(roastOffset(fine, RoastLevel.dark), 6);
-    expect(roastOffset(grinder, RoastLevel.dark), 2);
+    const fine = GrinderScale(stepsPerNumber: 9);
+    expect(roastOffset(fine, RoastLevel.medium, RoastLevel.dark), 6);
+    expect(roastOffset(scale, RoastLevel.medium, RoastLevel.dark), 2);
+    expect(roastOffset(scale, RoastLevel.medium, RoastLevel.light), -2);
+    const coarse = GrinderScale(stepsPerNumber: 1);
+    expect(roastOffset(coarse, RoastLevel.medium, RoastLevel.light), -2);
   });
 }

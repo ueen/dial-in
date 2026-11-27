@@ -6,8 +6,7 @@ import 'package:flutter/material.dart';
 
 /// One turn of the dial unrolled into a straight line (CLAUDE.md §12.2):
 /// big numbers, a small `.1 .2` label for each click in between, a faded
-/// stretch below zero when the dial can go negative, and what happens after
-/// the last number (the next turn, or a stop).
+/// stretch below zero, and the wrap to the next turn after the last number.
 class GrinderRuler extends StatelessWidget {
   const GrinderRuler({required this.scale, this.highlight, super.key});
 
@@ -21,9 +20,7 @@ class GrinderRuler extends StatelessWidget {
   double get _spacing => scale.stepsPerNumber == 1 ? 34 : 28;
 
   /// Clicks shown below zero: one number's worth, at least three.
-  int get _below => scale.allowNegative
-      ? (scale.stepsPerNumber < 3 ? 3 : scale.stepsPerNumber)
-      : 0;
+  int get _below => scale.stepsPerNumber < 3 ? 3 : scale.stepsPerNumber;
 
   @override
   Widget build(BuildContext context) {
@@ -41,12 +38,8 @@ class GrinderRuler extends StatelessWidget {
             below: _below,
             highlight: highlight,
             belowLabel: l10n.grinderRulerBelowZero,
-            wrapLabel: scale.maxTurns > 1
-                ? '↻ ${l10n.grinderRulerWrap}'
-                : l10n.grinderRulerStop,
-            wrapReading: scale.maxTurns > 1
-                ? l10n.grind(scale, scale.clicksPerTurn)
-                : null,
+            wrapLabel: '↻ ${l10n.grinderRulerWrap}',
+            wrapReading: l10n.grind(scale, scale.clicksPerTurn),
           ),
         ),
       ),
@@ -61,7 +54,7 @@ class RulerPainter extends CustomPainter {
     required this.below,
     required this.belowLabel,
     required this.wrapLabel,
-    this.wrapReading,
+    required this.wrapReading,
     this.highlight,
   });
 
@@ -71,7 +64,7 @@ class RulerPainter extends CustomPainter {
   final int? highlight;
   final String belowLabel;
   final String wrapLabel;
-  final String? wrapReading;
+  final String wrapReading;
 
   static const _left = 24.0;
   static const _baseY = 52.0;
@@ -180,51 +173,28 @@ class RulerPainter extends CustomPainter {
 
     // What comes after the last click of the turn.
     final wx = _x(end);
-    if (wrapReading != null) {
-      final dash = Paint()
-        ..color = DialInColors.orange
-        ..strokeWidth = 2;
-      for (var y = 8.0; y < size.height - 6; y += 7) {
-        canvas.drawLine(Offset(wx, y), Offset(wx, y + 3.5), dash);
-      }
-      canvas.drawLine(
-        Offset(_x(end - 1), _baseY),
-        Offset(wx, _baseY),
-        fadedLine,
-      );
-      _text(
-        canvas,
-        wrapReading!,
-        Offset(wx, _baseY + 6),
-        size: 11,
-        weight: FontWeight.w700,
-        color: DialInColors.orange,
-      );
-      _text(
-        canvas,
-        wrapLabel,
-        Offset(wx, _baseY + 22),
-        size: 10,
-        color: DialInColors.orange,
-      );
-    } else {
-      final stopX = _x(end - 1) + spacing * 0.5;
-      canvas.drawLine(
-        Offset(stopX, _baseY - 22),
-        Offset(stopX, _baseY + 4),
-        Paint()
-          ..color = DialInColors.error
-          ..strokeWidth = 4
-          ..strokeCap = StrokeCap.round,
-      );
-      _text(
-        canvas,
-        wrapLabel,
-        Offset(stopX, _baseY + 22),
-        size: 10,
-        color: DialInColors.error,
-      );
+    final dash = Paint()
+      ..color = DialInColors.orange
+      ..strokeWidth = 2;
+    for (var y = 8.0; y < size.height - 6; y += 7) {
+      canvas.drawLine(Offset(wx, y), Offset(wx, y + 3.5), dash);
     }
+    canvas.drawLine(Offset(_x(end - 1), _baseY), Offset(wx, _baseY), fadedLine);
+    _text(
+      canvas,
+      wrapReading,
+      Offset(wx, _baseY + 6),
+      size: 11,
+      weight: FontWeight.w700,
+      color: DialInColors.orange,
+    );
+    _text(
+      canvas,
+      wrapLabel,
+      Offset(wx, _baseY + 22),
+      size: 10,
+      color: DialInColors.orange,
+    );
   }
 
   @override
@@ -233,5 +203,6 @@ class RulerPainter extends CustomPainter {
       old.highlight != highlight ||
       old.spacing != spacing ||
       old.wrapLabel != wrapLabel ||
+      old.wrapReading != wrapReading ||
       old.belowLabel != belowLabel;
 }

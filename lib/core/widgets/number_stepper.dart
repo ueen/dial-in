@@ -9,7 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 /// A chunky − value + stepper for small integers. Holding a button repeats,
-/// faster the longer it is held.
+/// faster the longer it is held. [Axis.vertical] stacks + value − (used on
+/// the ends of the grinder ruler).
 class NumberStepper extends StatelessWidget {
   const NumberStepper({
     required this.value,
@@ -18,6 +19,7 @@ class NumberStepper extends StatelessWidget {
     this.max = 100,
     this.format,
     this.semanticLabel,
+    this.direction = Axis.horizontal,
     super.key,
   });
 
@@ -27,6 +29,7 @@ class NumberStepper extends StatelessWidget {
   final ValueChanged<int>? onChanged;
   final String Function(int value)? format;
   final String? semanticLabel;
+  final Axis direction;
 
   void _by(int delta) {
     final next = (value + delta).clamp(min, max);
@@ -40,38 +43,46 @@ class NumberStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = (format ?? (v) => '$v')(value);
+    final vertical = direction == Axis.vertical;
+    final less = StepButton(
+      icon: Icons.remove,
+      label: l10n.stepperLess,
+      onStep: onChanged == null || value <= min ? null : () => _by(-1),
+    );
+    final more = StepButton(
+      icon: Icons.add,
+      label: l10n.stepperMore,
+      onStep: onChanged == null || value >= max ? null : () => _by(1),
+    );
+    final label = ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: 52,
+        minHeight: vertical ? 40 : 0,
+      ),
+      child: ExcludeSemantics(
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: DialInFonts.display,
+              fontWeight: FontWeight.w800,
+              fontSize: 22,
+              color: DialInColors.ink,
+            ),
+          ),
+        ),
+      ),
+    );
     return Semantics(
       label: semanticLabel,
       value: text,
-      child: Row(
+      child: Flex(
+        direction: direction,
         mainAxisSize: MainAxisSize.min,
-        children: [
-          StepButton(
-            icon: Icons.remove,
-            label: l10n.stepperLess,
-            onStep: onChanged == null || value <= min ? null : () => _by(-1),
-          ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 52),
-            child: ExcludeSemantics(
-              child: Text(
-                text,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: DialInFonts.display,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 22,
-                  color: DialInColors.ink,
-                ),
-              ),
-            ),
-          ),
-          StepButton(
-            icon: Icons.add,
-            label: l10n.stepperMore,
-            onStep: onChanged == null || value >= max ? null : () => _by(1),
-          ),
-        ],
+        children: vertical ? [more, label, less] : [less, label, more],
       ),
     );
   }
