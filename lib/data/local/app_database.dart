@@ -10,8 +10,20 @@ class Beans extends Table {
   TextColumn get title => text().nullable()();
   TextColumn get roastLevel => textEnum<RoastLevel>()();
   DateTimeColumn get roastDate => dateTime().nullable()();
-  TextColumn get imagePath => text().nullable()();
+  DateTimeColumn get photoAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime()();
+}
+
+/// The square label photo of a bean as JPEG bytes, kept apart from [Beans]
+/// so listing beans never loads images (ADR 0008).
+@DataClassName('BeanPhotoRow')
+class BeanPhotos extends Table {
+  IntColumn get beanId =>
+      integer().references(Beans, #id, onDelete: KeyAction.cascade)();
+  BlobColumn get jpeg => blob()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {beanId};
 }
 
 @DataClassName('GrinderRow')
@@ -52,9 +64,11 @@ class AppSettings extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [Beans, Grinders, GrindSettings, AppSettings])
+@DriftDatabase(
+  tables: [Beans, BeanPhotos, Grinders, GrindSettings, AppSettings],
+)
 class AppDatabase extends _$AppDatabase {
-  AppDatabase(super.e, {this.seedDemoBean = true});
+  AppDatabase(super.e);
 
   /// The app's on-device database (SQLite; WASM + OPFS/IndexedDB on web).
   factory AppDatabase.open() => AppDatabase(
@@ -67,27 +81,12 @@ class AppDatabase extends _$AppDatabase {
     ),
   );
 
-  /// Until the Beans workflow lands (Phase 3) a fresh install gets one demo
-  /// bean, so Grind (which needs a bean) is usable right away.
-  final bool seedDemoBean;
-
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) async {
-      await m.createAll();
-      if (seedDemoBean) {
-        await into(beans).insert(
-          BeansCompanion.insert(
-            title: const Value('Demo · Ethiopia Guji'),
-            roastLevel: RoastLevel.mediumLight,
-            createdAt: DateTime.now(),
-          ),
-        );
-      }
-    },
+    onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         // v2: grinder setup reduced to name + scale; type, turns, negative
@@ -99,6 +98,14 @@ class AppDatabase extends _$AppDatabase {
         // v3: which way the grinder grinds finer. (v1 → v2 rebuilds the
         // table above, which already includes this column.)
         await m.addColumn(grinders, grinders.higherIsFiner);
+      }
+      if (from < 4) {
+        // v4: bean photos live in their own table (also on web, where there
+        // is no file system); the unused image path column goes. The demo
+        // bean seeded until v3 stays, it's the user's data now.
+        await m.dropColumn(beans, 'image_path');
+        await m.addColumn(beans, beans.photoAt);
+        await m.createTable(beanPhotos);
       }
     },
     beforeOpen: (details) async {

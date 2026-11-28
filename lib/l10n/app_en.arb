@@ -177,5 +177,49 @@
         "type": "String"
       }
     }
-  }
+  },
+  "beanEditTitle": "Edit bean",
+  "beanPhotoCamera": "Camera",
+  "beanPhotoGallery": "Photos",
+  "beanPhotoRemove": "Remove photo",
+  "beanPhotoHint": "Snap the label, or pick a photo.",
+  "beanPhotoUnavailable": "No camera here. Pick a photo instead.",
+  "beanPhotoFailed": "That photo didn't work. Try another one.",
+  "cropTitle": "Crop the label",
+  "cropHint": "Drag and pinch until the label fills the square.",
+  "cropUse": "Use photo",
+  "beanRoastDateField": "Roast date (optional)",
+  "beanRoastDateSet": "Set roast date",
+  "beanRoastDateClear": "Clear roast date",
+  "beanAge": "{count, plural, =0{Roasted today} =1{1 day since roast} other{{count} days since roast}}",
+  "@beanAge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "beanAgeShort": "{count, plural, =0{today} =1{1 day} other{{count} days}}",
+  "@beanAgeShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freshnessResting": "Resting",
+  "freshnessRestingHint": "Still degassing. Shots run wild, give it a few more days.",
+  "freshnessIdeal": "Ideal",
+  "freshnessIdealHint": "Prime time to dial in.",
+  "freshnessFading": "Fading",
+  "freshnessFadingHint": "Past its best: flatter taste, less crema.",
+  "beanDeleteTitle": "Delete {name}?",
+  "@beanDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "beanDeleteBody": "Its photo and saved grind settings are deleted too."
 }

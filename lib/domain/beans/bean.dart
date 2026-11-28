@@ -2,7 +2,7 @@ import 'package:dial_in/domain/roast_level.dart';
 import 'package:meta/meta.dart';
 
 /// A bag of beans. Only the roast level is required; everything else is
-/// optional so adding a bean stays quick.
+/// optional so adding a bean stays quick (CLAUDE.md §11.3).
 @immutable
 class Bean {
   const Bean({
@@ -11,19 +11,28 @@ class Bean {
     required this.createdAt,
     this.title,
     this.roastDate,
-    this.imagePath,
+    this.photoAt,
   });
 
   final int id;
   final String? title;
   final RoastLevel roastLevel;
   final DateTime? roastDate;
-  final String? imagePath;
+
+  /// When the square label photo was last set; `null` without a photo.
+  /// The photo itself is loaded on demand (it is a few dozen KB).
+  final DateTime? photoAt;
   final DateTime createdAt;
 
   /// Whether the user gave this bean a title (otherwise the UI shows
   /// "Bean #id").
   bool get hasTitle => title != null && title!.trim().isNotEmpty;
+
+  bool get hasPhoto => photoAt != null;
+
+  /// The editable fields, to start an edit from.
+  BeanDraft get draft =>
+      BeanDraft(roastLevel: roastLevel, title: title, roastDate: roastDate);
 
   @override
   bool operator ==(Object other) =>
@@ -32,20 +41,32 @@ class Bean {
       other.title == title &&
       other.roastLevel == roastLevel &&
       other.roastDate == roastDate &&
-      other.imagePath == imagePath &&
+      other.photoAt == photoAt &&
       other.createdAt == createdAt;
 
   @override
   int get hashCode =>
-      Object.hash(id, title, roastLevel, roastDate, imagePath, createdAt);
+      Object.hash(id, title, roastLevel, roastDate, photoAt, createdAt);
 }
 
-/// What is needed to create a [Bean]; the repository assigns id and date.
+/// The fields a user edits on a [Bean]; the repository assigns id and dates.
 @immutable
-class NewBean {
-  const NewBean({required this.roastLevel, this.title, this.roastDate});
+class BeanDraft {
+  const BeanDraft({required this.roastLevel, this.title, this.roastDate});
 
   final String? title;
   final RoastLevel roastLevel;
   final DateTime? roastDate;
+
+  /// The title trimmed, or `null` when it is blank.
+  String? get cleanTitle {
+    final t = title?.trim();
+    return t == null || t.isEmpty ? null : t;
+  }
+
+  /// The roast date without its time of day.
+  DateTime? get cleanRoastDate {
+    final d = roastDate;
+    return d == null ? null : DateTime(d.year, d.month, d.day);
+  }
 }

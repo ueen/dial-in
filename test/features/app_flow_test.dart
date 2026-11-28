@@ -33,7 +33,7 @@ void main() {
     await tester.tap(find.widgetWithText(WorkflowTile, 'Beans'));
     await tester.pumpAndSettle();
     expect(find.byType(BeanBar), findsNothing);
-    await tester.tap(find.text('Demo · Ethiopia Guji'));
+    await tester.tap(find.text(testBean));
     await tester.pumpAndSettle();
     expect(find.text('Next: Taste & Fix'), findsOneWidget);
     expect(find.byType(BeanBar), findsOneWidget);
@@ -56,20 +56,20 @@ void main() {
     await tester.disposeDialIn(db);
   });
 
-  testWidgets('Grind picks the demo bean and asks for a grinder', (
+  testWidgets('Grind picks the only bean and asks for a grinder', (
     tester,
   ) async {
     final db = await tester.pumpDialIn();
     await tester.tap(find.widgetWithText(WorkflowTile, 'Grind'));
     await tester.pumpAndSettle();
     expect(find.byType(GrindScreen), findsOneWidget);
-    expect(find.text('Demo · Ethiopia Guji'), findsOneWidget);
+    expect(find.text(testBean), findsOneWidget);
     expect(find.text('No grinder yet'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 
   testWidgets('Grind without any bean sends you to Beans', (tester) async {
-    final db = await tester.pumpDialIn(seedDemoBean: false);
+    final db = await tester.pumpDialIn(withBean: false);
     await tester.tap(find.widgetWithText(WorkflowTile, 'Grind'));
     await tester.pumpAndSettle();
     expect(find.byType(GrindScreen), findsNothing);

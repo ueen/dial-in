@@ -50,15 +50,15 @@ class $BeansTable extends Beans with TableInfo<$BeansTable, BeanRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _imagePathMeta = const VerificationMeta(
-    'imagePath',
+  static const VerificationMeta _photoAtMeta = const VerificationMeta(
+    'photoAt',
   );
   @override
-  late final GeneratedColumn<String> imagePath = GeneratedColumn<String>(
-    'image_path',
+  late final GeneratedColumn<DateTime> photoAt = GeneratedColumn<DateTime>(
+    'photo_at',
     aliasedName,
     true,
-    type: DriftSqlType.string,
+    type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
@@ -78,7 +78,7 @@ class $BeansTable extends Beans with TableInfo<$BeansTable, BeanRow> {
     title,
     roastLevel,
     roastDate,
-    imagePath,
+    photoAt,
     createdAt,
   ];
   @override
@@ -108,10 +108,10 @@ class $BeansTable extends Beans with TableInfo<$BeansTable, BeanRow> {
         roastDate.isAcceptableOrUnknown(data['roast_date']!, _roastDateMeta),
       );
     }
-    if (data.containsKey('image_path')) {
+    if (data.containsKey('photo_at')) {
       context.handle(
-        _imagePathMeta,
-        imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
+        _photoAtMeta,
+        photoAt.isAcceptableOrUnknown(data['photo_at']!, _photoAtMeta),
       );
     }
     if (data.containsKey('created_at')) {
@@ -149,9 +149,9 @@ class $BeansTable extends Beans with TableInfo<$BeansTable, BeanRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}roast_date'],
       ),
-      imagePath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}image_path'],
+      photoAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}photo_at'],
       ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -174,14 +174,14 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
   final String? title;
   final RoastLevel roastLevel;
   final DateTime? roastDate;
-  final String? imagePath;
+  final DateTime? photoAt;
   final DateTime createdAt;
   const BeanRow({
     required this.id,
     this.title,
     required this.roastLevel,
     this.roastDate,
-    this.imagePath,
+    this.photoAt,
     required this.createdAt,
   });
   @override
@@ -199,8 +199,8 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
     if (!nullToAbsent || roastDate != null) {
       map['roast_date'] = Variable<DateTime>(roastDate);
     }
-    if (!nullToAbsent || imagePath != null) {
-      map['image_path'] = Variable<String>(imagePath);
+    if (!nullToAbsent || photoAt != null) {
+      map['photo_at'] = Variable<DateTime>(photoAt);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -216,9 +216,9 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
       roastDate: roastDate == null && nullToAbsent
           ? const Value.absent()
           : Value(roastDate),
-      imagePath: imagePath == null && nullToAbsent
+      photoAt: photoAt == null && nullToAbsent
           ? const Value.absent()
-          : Value(imagePath),
+          : Value(photoAt),
       createdAt: Value(createdAt),
     );
   }
@@ -235,7 +235,7 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
         serializer.fromJson<String>(json['roastLevel']),
       ),
       roastDate: serializer.fromJson<DateTime?>(json['roastDate']),
-      imagePath: serializer.fromJson<String?>(json['imagePath']),
+      photoAt: serializer.fromJson<DateTime?>(json['photoAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -249,7 +249,7 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
         $BeansTable.$converterroastLevel.toJson(roastLevel),
       ),
       'roastDate': serializer.toJson<DateTime?>(roastDate),
-      'imagePath': serializer.toJson<String?>(imagePath),
+      'photoAt': serializer.toJson<DateTime?>(photoAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -259,14 +259,14 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
     Value<String?> title = const Value.absent(),
     RoastLevel? roastLevel,
     Value<DateTime?> roastDate = const Value.absent(),
-    Value<String?> imagePath = const Value.absent(),
+    Value<DateTime?> photoAt = const Value.absent(),
     DateTime? createdAt,
   }) => BeanRow(
     id: id ?? this.id,
     title: title.present ? title.value : this.title,
     roastLevel: roastLevel ?? this.roastLevel,
     roastDate: roastDate.present ? roastDate.value : this.roastDate,
-    imagePath: imagePath.present ? imagePath.value : this.imagePath,
+    photoAt: photoAt.present ? photoAt.value : this.photoAt,
     createdAt: createdAt ?? this.createdAt,
   );
   BeanRow copyWithCompanion(BeansCompanion data) {
@@ -277,7 +277,7 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
           ? data.roastLevel.value
           : this.roastLevel,
       roastDate: data.roastDate.present ? data.roastDate.value : this.roastDate,
-      imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
+      photoAt: data.photoAt.present ? data.photoAt.value : this.photoAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -289,7 +289,7 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
           ..write('title: $title, ')
           ..write('roastLevel: $roastLevel, ')
           ..write('roastDate: $roastDate, ')
-          ..write('imagePath: $imagePath, ')
+          ..write('photoAt: $photoAt, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -297,7 +297,7 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
 
   @override
   int get hashCode =>
-      Object.hash(id, title, roastLevel, roastDate, imagePath, createdAt);
+      Object.hash(id, title, roastLevel, roastDate, photoAt, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -306,7 +306,7 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
           other.title == this.title &&
           other.roastLevel == this.roastLevel &&
           other.roastDate == this.roastDate &&
-          other.imagePath == this.imagePath &&
+          other.photoAt == this.photoAt &&
           other.createdAt == this.createdAt);
 }
 
@@ -315,14 +315,14 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
   final Value<String?> title;
   final Value<RoastLevel> roastLevel;
   final Value<DateTime?> roastDate;
-  final Value<String?> imagePath;
+  final Value<DateTime?> photoAt;
   final Value<DateTime> createdAt;
   const BeansCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.roastLevel = const Value.absent(),
     this.roastDate = const Value.absent(),
-    this.imagePath = const Value.absent(),
+    this.photoAt = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   BeansCompanion.insert({
@@ -330,7 +330,7 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
     this.title = const Value.absent(),
     required RoastLevel roastLevel,
     this.roastDate = const Value.absent(),
-    this.imagePath = const Value.absent(),
+    this.photoAt = const Value.absent(),
     required DateTime createdAt,
   }) : roastLevel = Value(roastLevel),
        createdAt = Value(createdAt);
@@ -339,7 +339,7 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
     Expression<String>? title,
     Expression<String>? roastLevel,
     Expression<DateTime>? roastDate,
-    Expression<String>? imagePath,
+    Expression<DateTime>? photoAt,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -347,7 +347,7 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
       if (title != null) 'title': title,
       if (roastLevel != null) 'roast_level': roastLevel,
       if (roastDate != null) 'roast_date': roastDate,
-      if (imagePath != null) 'image_path': imagePath,
+      if (photoAt != null) 'photo_at': photoAt,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -357,7 +357,7 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
     Value<String?>? title,
     Value<RoastLevel>? roastLevel,
     Value<DateTime?>? roastDate,
-    Value<String?>? imagePath,
+    Value<DateTime?>? photoAt,
     Value<DateTime>? createdAt,
   }) {
     return BeansCompanion(
@@ -365,7 +365,7 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
       title: title ?? this.title,
       roastLevel: roastLevel ?? this.roastLevel,
       roastDate: roastDate ?? this.roastDate,
-      imagePath: imagePath ?? this.imagePath,
+      photoAt: photoAt ?? this.photoAt,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -387,8 +387,8 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
     if (roastDate.present) {
       map['roast_date'] = Variable<DateTime>(roastDate.value);
     }
-    if (imagePath.present) {
-      map['image_path'] = Variable<String>(imagePath.value);
+    if (photoAt.present) {
+      map['photo_at'] = Variable<DateTime>(photoAt.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -403,8 +403,202 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
           ..write('title: $title, ')
           ..write('roastLevel: $roastLevel, ')
           ..write('roastDate: $roastDate, ')
-          ..write('imagePath: $imagePath, ')
+          ..write('photoAt: $photoAt, ')
           ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BeanPhotosTable extends BeanPhotos
+    with TableInfo<$BeanPhotosTable, BeanPhotoRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BeanPhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _beanIdMeta = const VerificationMeta('beanId');
+  @override
+  late final GeneratedColumn<int> beanId = GeneratedColumn<int>(
+    'bean_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES beans (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _jpegMeta = const VerificationMeta('jpeg');
+  @override
+  late final GeneratedColumn<Uint8List> jpeg = GeneratedColumn<Uint8List>(
+    'jpeg',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [beanId, jpeg];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bean_photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BeanPhotoRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('bean_id')) {
+      context.handle(
+        _beanIdMeta,
+        beanId.isAcceptableOrUnknown(data['bean_id']!, _beanIdMeta),
+      );
+    }
+    if (data.containsKey('jpeg')) {
+      context.handle(
+        _jpegMeta,
+        jpeg.isAcceptableOrUnknown(data['jpeg']!, _jpegMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jpegMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {beanId};
+  @override
+  BeanPhotoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BeanPhotoRow(
+      beanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bean_id'],
+      )!,
+      jpeg: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}jpeg'],
+      )!,
+    );
+  }
+
+  @override
+  $BeanPhotosTable createAlias(String alias) {
+    return $BeanPhotosTable(attachedDatabase, alias);
+  }
+}
+
+class BeanPhotoRow extends DataClass implements Insertable<BeanPhotoRow> {
+  final int beanId;
+  final Uint8List jpeg;
+  const BeanPhotoRow({required this.beanId, required this.jpeg});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['bean_id'] = Variable<int>(beanId);
+    map['jpeg'] = Variable<Uint8List>(jpeg);
+    return map;
+  }
+
+  BeanPhotosCompanion toCompanion(bool nullToAbsent) {
+    return BeanPhotosCompanion(beanId: Value(beanId), jpeg: Value(jpeg));
+  }
+
+  factory BeanPhotoRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BeanPhotoRow(
+      beanId: serializer.fromJson<int>(json['beanId']),
+      jpeg: serializer.fromJson<Uint8List>(json['jpeg']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'beanId': serializer.toJson<int>(beanId),
+      'jpeg': serializer.toJson<Uint8List>(jpeg),
+    };
+  }
+
+  BeanPhotoRow copyWith({int? beanId, Uint8List? jpeg}) =>
+      BeanPhotoRow(beanId: beanId ?? this.beanId, jpeg: jpeg ?? this.jpeg);
+  BeanPhotoRow copyWithCompanion(BeanPhotosCompanion data) {
+    return BeanPhotoRow(
+      beanId: data.beanId.present ? data.beanId.value : this.beanId,
+      jpeg: data.jpeg.present ? data.jpeg.value : this.jpeg,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BeanPhotoRow(')
+          ..write('beanId: $beanId, ')
+          ..write('jpeg: $jpeg')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(beanId, $driftBlobEquality.hash(jpeg));
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BeanPhotoRow &&
+          other.beanId == this.beanId &&
+          $driftBlobEquality.equals(other.jpeg, this.jpeg));
+}
+
+class BeanPhotosCompanion extends UpdateCompanion<BeanPhotoRow> {
+  final Value<int> beanId;
+  final Value<Uint8List> jpeg;
+  const BeanPhotosCompanion({
+    this.beanId = const Value.absent(),
+    this.jpeg = const Value.absent(),
+  });
+  BeanPhotosCompanion.insert({
+    this.beanId = const Value.absent(),
+    required Uint8List jpeg,
+  }) : jpeg = Value(jpeg);
+  static Insertable<BeanPhotoRow> custom({
+    Expression<int>? beanId,
+    Expression<Uint8List>? jpeg,
+  }) {
+    return RawValuesInsertable({
+      if (beanId != null) 'bean_id': beanId,
+      if (jpeg != null) 'jpeg': jpeg,
+    });
+  }
+
+  BeanPhotosCompanion copyWith({Value<int>? beanId, Value<Uint8List>? jpeg}) {
+    return BeanPhotosCompanion(
+      beanId: beanId ?? this.beanId,
+      jpeg: jpeg ?? this.jpeg,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (beanId.present) {
+      map['bean_id'] = Variable<int>(beanId.value);
+    }
+    if (jpeg.present) {
+      map['jpeg'] = Variable<Uint8List>(jpeg.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BeanPhotosCompanion(')
+          ..write('beanId: $beanId, ')
+          ..write('jpeg: $jpeg')
           ..write(')'))
         .toString();
   }
@@ -1590,6 +1784,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $BeansTable beans = $BeansTable(this);
+  late final $BeanPhotosTable beanPhotos = $BeanPhotosTable(this);
   late final $GrindersTable grinders = $GrindersTable(this);
   late final $GrindSettingsTable grindSettings = $GrindSettingsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
@@ -1599,12 +1794,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     beans,
+    beanPhotos,
     grinders,
     grindSettings,
     appSettings,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'beans',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('bean_photos', kind: UpdateKind.delete)],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'beans',
@@ -1628,7 +1831,7 @@ typedef $$BeansTableCreateCompanionBuilder =
       Value<String?> title,
       required RoastLevel roastLevel,
       Value<DateTime?> roastDate,
-      Value<String?> imagePath,
+      Value<DateTime?> photoAt,
       required DateTime createdAt,
     });
 typedef $$BeansTableUpdateCompanionBuilder =
@@ -1637,13 +1840,31 @@ typedef $$BeansTableUpdateCompanionBuilder =
       Value<String?> title,
       Value<RoastLevel> roastLevel,
       Value<DateTime?> roastDate,
-      Value<String?> imagePath,
+      Value<DateTime?> photoAt,
       Value<DateTime> createdAt,
     });
 
 final class $$BeansTableReferences
     extends BaseReferences<_$AppDatabase, $BeansTable, BeanRow> {
   $$BeansTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$BeanPhotosTable, List<BeanPhotoRow>>
+  _beanPhotosRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.beanPhotos,
+    aliasName: $_aliasNameGenerator(db.beans.id, db.beanPhotos.beanId),
+  );
+
+  $$BeanPhotosTableProcessedTableManager get beanPhotosRefs {
+    final manager = $$BeanPhotosTableTableManager(
+      $_db,
+      $_db.beanPhotos,
+    ).filter((f) => f.beanId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_beanPhotosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 
   static MultiTypedResultKey<$GrindSettingsTable, List<GrindSettingRow>>
   _grindSettingsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -1693,8 +1914,8 @@ class $$BeansTableFilterComposer extends Composer<_$AppDatabase, $BeansTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get imagePath => $composableBuilder(
-    column: $table.imagePath,
+  ColumnFilters<DateTime> get photoAt => $composableBuilder(
+    column: $table.photoAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1702,6 +1923,31 @@ class $$BeansTableFilterComposer extends Composer<_$AppDatabase, $BeansTable> {
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> beanPhotosRefs(
+    Expression<bool> Function($$BeanPhotosTableFilterComposer f) f,
+  ) {
+    final $$BeanPhotosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.beanPhotos,
+      getReferencedColumn: (t) => t.beanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BeanPhotosTableFilterComposer(
+            $db: $db,
+            $table: $db.beanPhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<bool> grindSettingsRefs(
     Expression<bool> Function($$GrindSettingsTableFilterComposer f) f,
@@ -1758,8 +2004,8 @@ class $$BeansTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get imagePath => $composableBuilder(
-    column: $table.imagePath,
+  ColumnOrderings<DateTime> get photoAt => $composableBuilder(
+    column: $table.photoAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -1793,11 +2039,36 @@ class $$BeansTableAnnotationComposer
   GeneratedColumn<DateTime> get roastDate =>
       $composableBuilder(column: $table.roastDate, builder: (column) => column);
 
-  GeneratedColumn<String> get imagePath =>
-      $composableBuilder(column: $table.imagePath, builder: (column) => column);
+  GeneratedColumn<DateTime> get photoAt =>
+      $composableBuilder(column: $table.photoAt, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> beanPhotosRefs<T extends Object>(
+    Expression<T> Function($$BeanPhotosTableAnnotationComposer a) f,
+  ) {
+    final $$BeanPhotosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.beanPhotos,
+      getReferencedColumn: (t) => t.beanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BeanPhotosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.beanPhotos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<T> grindSettingsRefs<T extends Object>(
     Expression<T> Function($$GrindSettingsTableAnnotationComposer a) f,
@@ -1838,7 +2109,7 @@ class $$BeansTableTableManager
           $$BeansTableUpdateCompanionBuilder,
           (BeanRow, $$BeansTableReferences),
           BeanRow,
-          PrefetchHooks Function({bool grindSettingsRefs})
+          PrefetchHooks Function({bool beanPhotosRefs, bool grindSettingsRefs})
         > {
   $$BeansTableTableManager(_$AppDatabase db, $BeansTable table)
     : super(
@@ -1857,14 +2128,14 @@ class $$BeansTableTableManager
                 Value<String?> title = const Value.absent(),
                 Value<RoastLevel> roastLevel = const Value.absent(),
                 Value<DateTime?> roastDate = const Value.absent(),
-                Value<String?> imagePath = const Value.absent(),
+                Value<DateTime?> photoAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => BeansCompanion(
                 id: id,
                 title: title,
                 roastLevel: roastLevel,
                 roastDate: roastDate,
-                imagePath: imagePath,
+                photoAt: photoAt,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -1873,14 +2144,14 @@ class $$BeansTableTableManager
                 Value<String?> title = const Value.absent(),
                 required RoastLevel roastLevel,
                 Value<DateTime?> roastDate = const Value.absent(),
-                Value<String?> imagePath = const Value.absent(),
+                Value<DateTime?> photoAt = const Value.absent(),
                 required DateTime createdAt,
               }) => BeansCompanion.insert(
                 id: id,
                 title: title,
                 roastLevel: roastLevel,
                 roastDate: roastDate,
-                imagePath: imagePath,
+                photoAt: photoAt,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -1889,37 +2160,63 @@ class $$BeansTableTableManager
                     (e.readTable(table), $$BeansTableReferences(db, table, e)),
               )
               .toList(),
-          prefetchHooksCallback: ({grindSettingsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (grindSettingsRefs) db.grindSettings,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (grindSettingsRefs)
-                    await $_getPrefetchedData<
-                      BeanRow,
-                      $BeansTable,
-                      GrindSettingRow
-                    >(
-                      currentTable: table,
-                      referencedTable: $$BeansTableReferences
-                          ._grindSettingsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$BeansTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).grindSettingsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.beanId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({beanPhotosRefs = false, grindSettingsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (beanPhotosRefs) db.beanPhotos,
+                    if (grindSettingsRefs) db.grindSettings,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (beanPhotosRefs)
+                        await $_getPrefetchedData<
+                          BeanRow,
+                          $BeansTable,
+                          BeanPhotoRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BeansTableReferences
+                              ._beanPhotosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BeansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).beanPhotosRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.beanId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (grindSettingsRefs)
+                        await $_getPrefetchedData<
+                          BeanRow,
+                          $BeansTable,
+                          GrindSettingRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BeansTableReferences
+                              ._grindSettingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BeansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).grindSettingsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.beanId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -1936,7 +2233,250 @@ typedef $$BeansTableProcessedTableManager =
       $$BeansTableUpdateCompanionBuilder,
       (BeanRow, $$BeansTableReferences),
       BeanRow,
-      PrefetchHooks Function({bool grindSettingsRefs})
+      PrefetchHooks Function({bool beanPhotosRefs, bool grindSettingsRefs})
+    >;
+typedef $$BeanPhotosTableCreateCompanionBuilder =
+    BeanPhotosCompanion Function({Value<int> beanId, required Uint8List jpeg});
+typedef $$BeanPhotosTableUpdateCompanionBuilder =
+    BeanPhotosCompanion Function({Value<int> beanId, Value<Uint8List> jpeg});
+
+final class $$BeanPhotosTableReferences
+    extends BaseReferences<_$AppDatabase, $BeanPhotosTable, BeanPhotoRow> {
+  $$BeanPhotosTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BeansTable _beanIdTable(_$AppDatabase db) => db.beans.createAlias(
+    $_aliasNameGenerator(db.beanPhotos.beanId, db.beans.id),
+  );
+
+  $$BeansTableProcessedTableManager get beanId {
+    final $_column = $_itemColumn<int>('bean_id')!;
+
+    final manager = $$BeansTableTableManager(
+      $_db,
+      $_db.beans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_beanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$BeanPhotosTableFilterComposer
+    extends Composer<_$AppDatabase, $BeanPhotosTable> {
+  $$BeanPhotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<Uint8List> get jpeg => $composableBuilder(
+    column: $table.jpeg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BeansTableFilterComposer get beanId {
+    final $$BeansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.beanId,
+      referencedTable: $db.beans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BeansTableFilterComposer(
+            $db: $db,
+            $table: $db.beans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BeanPhotosTableOrderingComposer
+    extends Composer<_$AppDatabase, $BeanPhotosTable> {
+  $$BeanPhotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<Uint8List> get jpeg => $composableBuilder(
+    column: $table.jpeg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BeansTableOrderingComposer get beanId {
+    final $$BeansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.beanId,
+      referencedTable: $db.beans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BeansTableOrderingComposer(
+            $db: $db,
+            $table: $db.beans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BeanPhotosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BeanPhotosTable> {
+  $$BeanPhotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<Uint8List> get jpeg =>
+      $composableBuilder(column: $table.jpeg, builder: (column) => column);
+
+  $$BeansTableAnnotationComposer get beanId {
+    final $$BeansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.beanId,
+      referencedTable: $db.beans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BeansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.beans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BeanPhotosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BeanPhotosTable,
+          BeanPhotoRow,
+          $$BeanPhotosTableFilterComposer,
+          $$BeanPhotosTableOrderingComposer,
+          $$BeanPhotosTableAnnotationComposer,
+          $$BeanPhotosTableCreateCompanionBuilder,
+          $$BeanPhotosTableUpdateCompanionBuilder,
+          (BeanPhotoRow, $$BeanPhotosTableReferences),
+          BeanPhotoRow,
+          PrefetchHooks Function({bool beanId})
+        > {
+  $$BeanPhotosTableTableManager(_$AppDatabase db, $BeanPhotosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BeanPhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BeanPhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BeanPhotosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> beanId = const Value.absent(),
+                Value<Uint8List> jpeg = const Value.absent(),
+              }) => BeanPhotosCompanion(beanId: beanId, jpeg: jpeg),
+          createCompanionCallback:
+              ({
+                Value<int> beanId = const Value.absent(),
+                required Uint8List jpeg,
+              }) => BeanPhotosCompanion.insert(beanId: beanId, jpeg: jpeg),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$BeanPhotosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({beanId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (beanId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.beanId,
+                                referencedTable: $$BeanPhotosTableReferences
+                                    ._beanIdTable(db),
+                                referencedColumn: $$BeanPhotosTableReferences
+                                    ._beanIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$BeanPhotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BeanPhotosTable,
+      BeanPhotoRow,
+      $$BeanPhotosTableFilterComposer,
+      $$BeanPhotosTableOrderingComposer,
+      $$BeanPhotosTableAnnotationComposer,
+      $$BeanPhotosTableCreateCompanionBuilder,
+      $$BeanPhotosTableUpdateCompanionBuilder,
+      (BeanPhotoRow, $$BeanPhotosTableReferences),
+      BeanPhotoRow,
+      PrefetchHooks Function({bool beanId})
     >;
 typedef $$GrindersTableCreateCompanionBuilder =
     GrindersCompanion Function({
@@ -2889,6 +3429,8 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$BeansTableTableManager get beans =>
       $$BeansTableTableManager(_db, _db.beans);
+  $$BeanPhotosTableTableManager get beanPhotos =>
+      $$BeanPhotosTableTableManager(_db, _db.beanPhotos);
   $$GrindersTableTableManager get grinders =>
       $$GrindersTableTableManager(_db, _db.grinders);
   $$GrindSettingsTableTableManager get grindSettings =>

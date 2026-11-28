@@ -38,7 +38,7 @@ a **UI layer** (views + view models) on top of a **data layer** (repositories + 
 |---|---|---|
 | Domain types | `lib/domain/{beans,grind,brew,session}` | Plain immutable classes (see ADR 0006) |
 | Repository interfaces | `lib/data/repositories/repositories.dart` | `BeanRepository`, `GrinderRepository`, `GrindSettingRepository`, `SettingsRepository` |
-| Drift implementation | `lib/data/local/` | `AppDatabase` (tables, migrations, demo-bean seed) + `Drift*Repository` |
+| Drift implementation | `lib/data/local/` | `AppDatabase` (tables, migrations) + `Drift*Repository` |
 | Providers | `lib/data/providers.dart` | `appDatabaseProvider` (overridden in `main` and tests) + one provider per repository |
 | Shared selection | `lib/app/state/` | `WorkContext` (bean?, grinder?, method), persisted as JSON in `app_settings`; `selectedBean/GrinderProvider` |
 
@@ -57,12 +57,21 @@ inner band, filter in the outer, with a range arc each), and a legend states the
 
 **Schema migrations** live in `AppDatabase.migration`. v2 dropped the grinder's type, negative switch,
 turns, cap colour and calibration hints (`TableMigration` rebuilds the table and keeps the rest).
-v3 added `grinders.higher_is_finer` (default false).
+v3 added `grinders.higher_is_finer` (default false). v4 added `beans.photo_at` and the `bean_photos`
+blob table, and dropped the unused image path. It also stopped seeding a demo bean (existing installs keep it).
 
 **Workflows are independent.** Home and every workflow except Beans have a bean bar at the top. Beans is
 itself the selector: tapping a bean picks it and opens Brew. Beans, Brew and Taste work without a bean.
 Grind needs one: with no beans it redirects to `/beans?need=grind`, and picking a bean there returns to
-Grind. Until Phase 3 builds the real bean screen, a demo bean is seeded on first launch.
+Grind. Grind only redirects when no bean is picked either, so a bean that was just saved (and whose stream
+update has not arrived yet) does not bounce the user back.
+
+**Beans (Phase 3).** `/beans` is a grid of `BeanCard`s plus "+ New bean". `/beans/new` and `/beans/:id`
+open `BeanEditorScreen`, which pops the saved `Bean`, so each caller decides what comes next: Beans picks
+it and opens Brew (or Grind), and the bean bar's picker selects it. A bean has an optional square photo
+(ADR 0008), an optional title (else "Bean #id"), a roast level and an optional roast date. `BeanAge`
+(pure Dart) turns the roast date into days and a `Freshness` band. The cheat sheet uses < 7 days resting
+and 7–42 days ideal; light roasts use 10–56 days.
 
 **Tests** use an in-memory `AppDatabase` (`test/helpers/pump_dial_in.dart`). Close it with
 `tester.runAsync(db.close)` after unmounting the tree; closing it under fake async hangs.

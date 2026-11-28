@@ -39,7 +39,12 @@ class GrindScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final beans = ref.watch(beansProvider);
     final list = beans.value;
-    if (list != null && list.isEmpty) {
+    // A bean that was just picked may not be in the list yet: only send the
+    // user to Beans when nothing is picked either.
+    final pickedId = ref.watch(
+      workContextControllerProvider.select((c) => c.beanId),
+    );
+    if (list != null && list.isEmpty && pickedId == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) context.go(Routes.beansForGrind);
       });

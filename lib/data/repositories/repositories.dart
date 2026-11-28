@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
@@ -12,7 +14,18 @@ abstract interface class BeanRepository {
 
   Future<Bean?> byId(int id);
 
-  Future<Bean> add(NewBean bean);
+  Future<Bean> add(BeanDraft bean);
+
+  Future<Bean> update(int id, BeanDraft bean);
+
+  /// Deletes the bean with its photo and saved grind settings.
+  Future<void> delete(int id);
+
+  /// The bean's square label photo (JPEG), `null` without one.
+  Stream<Uint8List?> watchPhoto(int beanId);
+
+  /// Sets the photo, or removes it with `null`.
+  Future<void> setPhoto(int beanId, Uint8List? jpeg);
 }
 
 abstract interface class GrinderRepository {

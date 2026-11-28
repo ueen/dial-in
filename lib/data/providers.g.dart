@@ -324,3 +324,86 @@ final class GrindersProvider
 }
 
 String _$grindersHash() => r'bd4abe648e3a33046b4224e1dabd2cb8ecaf4565';
+
+/// A bean's square label photo (JPEG bytes), `null` without one.
+
+@ProviderFor(beanPhoto)
+final beanPhotoProvider = BeanPhotoFamily._();
+
+/// A bean's square label photo (JPEG bytes), `null` without one.
+
+final class BeanPhotoProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Uint8List?>,
+          Uint8List?,
+          Stream<Uint8List?>
+        >
+    with $FutureModifier<Uint8List?>, $StreamProvider<Uint8List?> {
+  /// A bean's square label photo (JPEG bytes), `null` without one.
+  BeanPhotoProvider._({
+    required BeanPhotoFamily super.from,
+    required int super.argument,
+  }) : super(
+         retry: null,
+         name: r'beanPhotoProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$beanPhotoHash();
+
+  @override
+  String toString() {
+    return r'beanPhotoProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<Uint8List?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<Uint8List?> create(Ref ref) {
+    final argument = this.argument as int;
+    return beanPhoto(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is BeanPhotoProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$beanPhotoHash() => r'ba3a808284720c5b256aae36aae423a96d287e5d';
+
+/// A bean's square label photo (JPEG bytes), `null` without one.
+
+final class BeanPhotoFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<Uint8List?>, int> {
+  BeanPhotoFamily._()
+    : super(
+        retry: null,
+        name: r'beanPhotoProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// A bean's square label photo (JPEG bytes), `null` without one.
+
+  BeanPhotoProvider call(int beanId) =>
+      BeanPhotoProvider._(argument: beanId, from: this);
+
+  @override
+  String toString() => r'beanPhotoProvider';
+}

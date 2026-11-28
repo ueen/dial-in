@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/data/local/app_database.dart';
 import 'package:dial_in/data/local/drift_repositories.dart';
@@ -13,30 +15,91 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   late AppDatabase db;
 
-  setUp(() => db = AppDatabase(NativeDatabase.memory(), seedDemoBean: false));
+  setUp(() => db = AppDatabase(NativeDatabase.memory()));
   tearDown(() => db.close());
 
-  test('a fresh database seeds the demo bean', () async {
-    final seeded = AppDatabase(NativeDatabase.memory());
-    addTearDown(seeded.close);
-    final beans = await DriftBeanRepository(seeded).watchAll().first;
-    expect(beans, hasLength(1));
-    expect(beans.single.hasTitle, isTrue);
+  test('a fresh database has no beans', () async {
+    expect(await DriftBeanRepository(db).watchAll().first, isEmpty);
   });
 
   test('beans: add trims the title and lists newest first', () async {
     final repo = DriftBeanRepository(db);
     final a = await repo.add(
-      const NewBean(roastLevel: RoastLevel.light, title: '  '),
+      const BeanDraft(roastLevel: RoastLevel.light, title: '  '),
     );
     final b = await repo.add(
-      const NewBean(roastLevel: RoastLevel.dark, title: ' Kenya '),
+      const BeanDraft(roastLevel: RoastLevel.dark, title: ' Kenya '),
     );
     expect(a.title, isNull);
     expect(b.title, 'Kenya');
     expect((await repo.watchAll().first).map((x) => x.id), [b.id, a.id]);
     expect(await repo.byId(a.id), a);
   });
+
+  test('beans: update and delete', () async {
+    final repo = DriftBeanRepository(db);
+    final grinder = await DriftGrinderRepository(db).save(
+      const Grinder(id: Grinder.unsaved, name: 'G', scale: GrinderScale()),
+    );
+    final b = await repo.add(const BeanDraft(roastLevel: RoastLevel.light));
+    await DriftGrindSettingRepository(db).add(
+      beanId: b.id,
+      grinderId: grinder.id,
+      method: BrewMethod.espresso,
+      clicks: 4,
+    );
+    final roasted = DateTime(2026, 11, 20, 9, 15);
+    final u = await repo.update(
+      b.id,
+      BeanDraft(
+        roastLevel: RoastLevel.dark,
+        title: ' Brazil ',
+        roastDate: roasted,
+      ),
+    );
+    expect(u.title, 'Brazil');
+    expect(u.roastLevel, RoastLevel.dark);
+    expect(u.roastDate, DateTime(2026, 11, 20));
+    expect(u.createdAt, b.createdAt);
+    expect(await repo.byId(b.id), u);
+
+    await repo.update(b.id, const BeanDraft(roastLevel: RoastLevel.dark));
+    expect((await repo.byId(b.id))?.roastDate, isNull);
+
+    await repo.delete(b.id);
+    expect(await repo.byId(b.id), isNull);
+    expect(await db.select(db.grindSettings).get(), isEmpty);
+    await expectLater(
+      repo.update(b.id, const BeanDraft(roastLevel: RoastLevel.dark)),
+      throwsStateError,
+    );
+  });
+
+  test(
+    'beans: photo set, replaced, removed and deleted with the bean',
+    () async {
+      final repo = DriftBeanRepository(db);
+      final b = await repo.add(const BeanDraft(roastLevel: RoastLevel.medium));
+      expect(b.hasPhoto, isFalse);
+      expect(await repo.watchPhoto(b.id).first, isNull);
+
+      await repo.setPhoto(b.id, Uint8List.fromList([1, 2, 3]));
+      expect((await repo.byId(b.id))?.hasPhoto, isTrue);
+      expect(await repo.watchPhoto(b.id).first, [1, 2, 3]);
+
+      await repo.setPhoto(b.id, Uint8List.fromList([4]));
+      expect(await repo.watchPhoto(b.id).first, [4]);
+      expect(await db.select(db.beanPhotos).get(), hasLength(1));
+
+      await repo.setPhoto(b.id, null);
+      expect((await repo.byId(b.id))?.hasPhoto, isFalse);
+      expect(await repo.watchPhoto(b.id).first, isNull);
+
+      await repo.setPhoto(b.id, Uint8List.fromList([5]));
+      await repo.delete(b.id);
+      expect(await db.select(db.beanPhotos).get(), isEmpty);
+    },
+  );
 
   group('grinders', () {
     const scale = GrinderScale();
@@ -113,7 +176,7 @@ void main() {
   test('grind settings: history per bean × grinder × method', () async {
     final bean = await DriftBeanRepository(
       db,
-    ).add(const NewBean(roastLevel: RoastLevel.medium));
+    ).add(const BeanDraft(roastLevel: RoastLevel.medium));
     final g = await DriftGrinderRepository(db).save(
       const Grinder(id: Grinder.unsaved, name: 'G', scale: GrinderScale()),
     );

@@ -17,7 +17,7 @@ class DriftBeanRepository implements BeanRepository {
     title: r.title,
     roastLevel: r.roastLevel,
     roastDate: r.roastDate,
-    imagePath: r.imagePath,
+    photoAt: r.photoAt,
     createdAt: r.createdAt,
   );
 
@@ -36,20 +36,63 @@ class DriftBeanRepository implements BeanRepository {
   )..where((t) => t.id.equals(id))).map(_toDomain).getSingleOrNull();
 
   @override
-  Future<Bean> add(NewBean bean) async {
-    final title = bean.title?.trim();
+  Future<Bean> add(BeanDraft bean) async {
     final row = await _db
         .into(_db.beans)
         .insertReturning(
           BeansCompanion.insert(
-            title: Value(title == null || title.isEmpty ? null : title),
+            title: Value(bean.cleanTitle),
             roastLevel: bean.roastLevel,
-            roastDate: Value(bean.roastDate),
+            roastDate: Value(bean.cleanRoastDate),
             createdAt: DateTime.now(),
           ),
         );
     return _toDomain(row);
   }
+
+  @override
+  Future<Bean> update(int id, BeanDraft bean) async {
+    final rows = await (_db.update(_db.beans)..where((t) => t.id.equals(id)))
+        .writeReturning(
+          BeansCompanion(
+            title: Value(bean.cleanTitle),
+            roastLevel: Value(bean.roastLevel),
+            roastDate: Value(bean.cleanRoastDate),
+          ),
+        );
+    if (rows.isEmpty) throw StateError('No bean $id');
+    return _toDomain(rows.single);
+  }
+
+  @override
+  Future<void> delete(int id) =>
+      (_db.delete(_db.beans)..where((t) => t.id.equals(id))).go();
+
+  @override
+  Stream<Uint8List?> watchPhoto(int beanId) =>
+      (_db.select(_db.beanPhotos)..where((t) => t.beanId.equals(beanId)))
+          .map((r) => r.jpeg)
+          .watchSingleOrNull();
+
+  @override
+  Future<void> setPhoto(int beanId, Uint8List? jpeg) => _db.transaction(
+    () async {
+      if (jpeg == null) {
+        await (_db.delete(
+          _db.beanPhotos,
+        )..where((t) => t.beanId.equals(beanId))).go();
+      } else {
+        await _db
+            .into(_db.beanPhotos)
+            .insertOnConflictUpdate(
+              BeanPhotosCompanion.insert(beanId: Value(beanId), jpeg: jpeg),
+            );
+      }
+      await (_db.update(_db.beans)..where((t) => t.id.equals(beanId))).write(
+        BeansCompanion(photoAt: Value(jpeg == null ? null : DateTime.now())),
+      );
+    },
+  );
 }
 
 class DriftGrinderRepository implements GrinderRepository {

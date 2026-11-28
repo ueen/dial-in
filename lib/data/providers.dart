@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dial_in/data/local/app_database.dart';
 import 'package:dial_in/data/local/drift_repositories.dart';
 import 'package:dial_in/data/repositories/repositories.dart';
@@ -40,3 +42,8 @@ Stream<List<Bean>> beans(Ref ref) =>
 @Riverpod(keepAlive: true)
 Stream<List<Grinder>> grinders(Ref ref) =>
     ref.watch(grinderRepositoryProvider).watchAll();
+
+/// A bean's square label photo (JPEG bytes), `null` without one.
+@riverpod
+Stream<Uint8List?> beanPhoto(Ref ref, int beanId) =>
+    ref.watch(beanRepositoryProvider).watchPhoto(beanId);
