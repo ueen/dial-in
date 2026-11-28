@@ -91,7 +91,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(GrinderDial), findsOneWidget);
-    await tester.tap(find.text('Save for these beans'));
+    await tester.tap(find.text('Save for Espresso'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Saved'), findsOneWidget);
     await tester.disposeDialIn(db);
@@ -156,10 +156,10 @@ void main() {
 
     GrinderDial dial() => tester.widget<GrinderDial>(find.byType(GrinderDial));
     expect(dial().marks, isEmpty);
-    await tester.tap(find.text('Save for these beans'));
+    await tester.tap(find.text('Save for Espresso'));
     await tester.pumpAndSettle();
     expect(dial().marks, hasLength(1));
-    expect(find.text('Espresso 0.0'), findsOneWidget);
+    expect(find.text('Espresso 0'), findsOneWidget);
 
     // The setup stays editable from the screen, direction included.
     await tester.tap(find.byTooltip('Edit grinder'));

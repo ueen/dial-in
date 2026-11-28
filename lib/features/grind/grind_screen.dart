@@ -11,7 +11,6 @@ import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/dial.dart';
 import 'package:dial_in/core/widgets/number_stepper.dart';
-import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:dial_in/core/widgets/pressable.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/data/repositories/repositories.dart';
@@ -158,27 +157,11 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
     final method = ref.watch(workContextControllerProvider).method;
     final controller = ref.read(workContextControllerProvider.notifier);
 
-    final methodToggle = PillToggle<BrewMethod>(
-      options: [
-        for (final m in BrewMethod.values) PillOption(m, l10n.methodName(m)),
-      ],
-      selected: method,
-      onChanged: controller.selectMethod,
-    );
-
     if (grinders == null) {
       return const Center(child: CircularProgressIndicator());
     }
     if (grinder == null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          methodToggle,
-          const Spacer(),
-          const _NoGrinder(),
-          const Spacer(),
-        ],
-      );
+      return const Center(child: _NoGrinder());
     }
 
     if (_scales[grinder.id] != grinder.scale) {
@@ -229,9 +212,10 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Espresso or filter is picked in Brew; Grind saves for that one.
         Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Expanded(child: methodToggle),
             _GrinderMenu(
               grinders: grinders,
               selected: grinder,
@@ -286,8 +270,7 @@ class _GrindBodyState extends ConsumerState<_GrindBody> {
           children: [
             Expanded(
               child: ChunkyButton(
-                label: l10n.grindSave,
-                color: DialInColors.lime,
+                label: l10n.grindSave(l10n.methodName(method)),
                 leading: const Icon(Icons.bookmark_add_outlined),
                 onPressed: () => unawaited(_save(grinder, method, clicks)),
               ),
@@ -505,7 +488,7 @@ class _SuggestionPill extends StatelessWidget {
     };
     return ChunkySurface(
       color: onSuggestion
-          ? DialInColors.lime
+          ? DialInColors.yellow
           : Theme.of(context).colorScheme.surfaceContainerLowest,
       radius: 14,
       shadowOffset: const Offset(2, 2),

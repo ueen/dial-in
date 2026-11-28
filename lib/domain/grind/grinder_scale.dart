@@ -176,11 +176,12 @@ class GrindReading {
   final int turn;
   final bool negative;
 
-  /// The number on the dial face, e.g. `9.2`, or `9` without sub-steps.
+  /// The number on the dial face, e.g. `9.2`. Full numbers are round:
+  /// `9`, never `9.0`.
   String face({bool showMinor = true}) =>
-      showMinor ? '$major.$minor' : '$major';
+      showMinor && minor != 0 ? '$major.$minor' : '$major';
 
-  /// `2.1`, `(1) 2.1`, `−9.2` or `−(1) 9.2`.
+  /// `2.1`, `(1) 2`, `−9.2` or `−(1) 9.2`.
   String format({bool showMinor = true}) {
     final f = face(showMinor: showMinor);
     final sign = negative ? '−' : '';

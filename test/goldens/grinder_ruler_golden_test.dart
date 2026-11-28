@@ -8,14 +8,14 @@ import 'package:dial_in/features/grind/widgets/grinder_ruler.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
-Widget _ruler(GrinderScale scale, int highlight) => Localizations(
+Widget _ruler(GrinderScale scale) => Localizations(
   locale: const Locale('en'),
   delegates: AppLocalizations.localizationsDelegates,
   child: ColoredBox(
     color: DialInColors.cream,
     child: SizedBox(
       width: 420,
-      child: GrinderRuler(scale: scale, highlight: highlight),
+      child: GrinderRuler(scale: scale),
     ),
   ),
 );
@@ -28,23 +28,23 @@ void main() {
       columns: 1,
       children: [
         GoldenTestScenario(
-          name: '0–9, 3 steps, multi-turn',
-          child: _ruler(const GrinderScale(maxTurns: 3), 4),
+          name: '0–9, 3 clicks, finer towards lower',
+          child: _ruler(const GrinderScale()),
         ),
         GoldenTestScenario(
-          name: '0–9, 3 steps, below zero',
-          child: _ruler(const GrinderScale(), -1),
-        ),
-        GoldenTestScenario(
-          name: '1–6, no sub-steps, one turn',
+          name: '1–6, no sub-steps, finer towards higher',
           child: _ruler(
             const GrinderScale(
               firstNumber: 1,
               lastNumber: 6,
               stepsPerNumber: 1,
+              higherIsFiner: true,
             ),
-            2,
           ),
+        ),
+        GoldenTestScenario(
+          name: '0–40, 6 clicks: squeezed, every n-th number',
+          child: _ruler(const GrinderScale(lastNumber: 40, stepsPerNumber: 6)),
         ),
       ],
     ),

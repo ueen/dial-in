@@ -19,7 +19,7 @@ class PillToggle<T> extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onChanged,
-    this.selectedColor = DialInColors.lime,
+    this.selectedColor = DialInColors.yellow,
     super.key,
   });
 

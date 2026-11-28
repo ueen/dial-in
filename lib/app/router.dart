@@ -1,5 +1,6 @@
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/beans/beans_screen.dart';
+import 'package:dial_in/features/brew/brew_screen.dart';
 import 'package:dial_in/features/grind/grind_screen.dart';
 import 'package:dial_in/features/home/home_screen.dart';
 import 'package:dial_in/features/styles/style_lab_screen.dart';
@@ -37,14 +38,17 @@ GoRouter router(Ref ref) => GoRouter(
           path: Workflow.grind.name,
           builder: (context, state) => const GrindScreen(),
         ),
-        for (final w in [Workflow.brew, Workflow.taste])
-          GoRoute(
-            path: w.name,
-            builder: (context, state) => WorkflowScaffold(
-              workflow: w,
-              body: PlaceholderBody(workflow: w),
-            ),
+        GoRoute(
+          path: Workflow.brew.name,
+          builder: (context, state) => const BrewScreen(),
+        ),
+        GoRoute(
+          path: Workflow.taste.name,
+          builder: (context, state) => const WorkflowScaffold(
+            workflow: Workflow.taste,
+            body: PlaceholderBody(workflow: Workflow.taste),
           ),
+        ),
         GoRoute(
           path: Routes.styles.substring(1),
           builder: (context, state) => const StyleLabScreen(),

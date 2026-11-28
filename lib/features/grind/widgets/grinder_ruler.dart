@@ -4,43 +4,31 @@ import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
-/// One turn of the dial unrolled into a straight line (CLAUDE.md §12.2):
-/// big numbers, a small `.1 .2` label for each click in between, a faded
-/// stretch below zero, and the wrap to the next turn after the last number.
+/// The dial's numbers laid out straight (CLAUDE.md §12.2): from the first
+/// to the last big number, a small `.1 .2` mark for each click in between,
+/// and an arrow pointing the way that grinds finer.
 class GrinderRuler extends StatelessWidget {
-  const GrinderRuler({required this.scale, this.highlight, super.key});
+  const GrinderRuler({required this.scale, super.key});
 
   final GrinderScale scale;
 
-  /// A click to mark (e.g. the preview dial's position), if on this turn.
-  final int? highlight;
-
-  static const height = 92.0;
-
-  double get _spacing => scale.stepsPerNumber == 1 ? 34 : 28;
-
-  /// Clicks shown below zero: one number's worth, at least three.
-  int get _below => scale.stepsPerNumber < 3 ? 3 : scale.stepsPerNumber;
+  static const height = 96.0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final width = (_below + scale.clicksPerTurn + 1) * _spacing + 48;
-    return SizedBox(
-      height: height,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+    return Semantics(
+      label: l10n.grinderRulerSemantics(
+        scale.firstNumber,
+        scale.lastNumber,
+        scale.stepsPerNumber,
+        scale.higherIsFiner ? l10n.grinderFinerHigher : l10n.grinderFinerLower,
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        height: height,
         child: CustomPaint(
-          size: Size(width, height),
-          painter: RulerPainter(
-            scale: scale,
-            spacing: _spacing,
-            below: _below,
-            highlight: highlight,
-            belowLabel: l10n.grinderRulerBelowZero,
-            wrapLabel: '↻ ${l10n.grinderRulerWrap}',
-            wrapReading: l10n.grind(scale, scale.clicksPerTurn),
-          ),
+          painter: RulerPainter(scale: scale, finerLabel: l10n.grindFiner),
         ),
       ),
     );
@@ -48,36 +36,32 @@ class GrinderRuler extends StatelessWidget {
 }
 
 class RulerPainter extends CustomPainter {
-  RulerPainter({
-    required this.scale,
-    required this.spacing,
-    required this.below,
-    required this.belowLabel,
-    required this.wrapLabel,
-    required this.wrapReading,
-    this.highlight,
-  });
+  RulerPainter({required this.scale, required this.finerLabel});
 
   final GrinderScale scale;
-  final double spacing;
-  final int below;
-  final int? highlight;
-  final String belowLabel;
-  final String wrapLabel;
-  final String wrapReading;
+  final String finerLabel;
 
-  static const _left = 24.0;
-  static const _baseY = 52.0;
+  /// Room for a big number on either end.
+  static const _margin = 16.0;
 
-  double _x(int click) => _left + (click + below) * spacing;
+  static const _baseY = 46.0;
+  static const _arrowY = 86.0;
+
+  /// Room a sub-step label, a sub-step tick and a big number need. With
+  /// less, they are left out (or only every n-th number is labelled).
+  static const _minLabelSpacing = 18.0;
+  static const _minTickSpacing = 3.0;
+  static const _minNumberSpacing = 24.0;
+
+  int get _clicks =>
+      (scale.lastNumber - scale.firstNumber) * scale.stepsPerNumber;
 
   void _text(
     Canvas canvas,
     String s,
     Offset at, {
-    double size = 12,
+    double size = 11,
     FontWeight weight = FontWeight.w600,
-    Color color = DialInColors.ink,
     String? family,
   }) {
     final tp = TextPainter(
@@ -86,7 +70,7 @@ class RulerPainter extends CustomPainter {
         style: TextStyle(
           fontSize: size,
           fontWeight: weight,
-          color: color,
+          color: DialInColors.ink,
           fontFamily: family,
         ),
       ),
@@ -97,112 +81,92 @@ class RulerPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final faded = DialInColors.ink.withValues(alpha: 0.35);
+    const left = _margin;
+    final right = size.width - _margin;
+    final spacing = (right - left) / _clicks;
     final line = Paint()
       ..color = DialInColors.ink
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
-    final fadedLine = Paint()
-      ..color = faded
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
+    final steps = scale.stepsPerNumber;
+    final subTicks = spacing >= _minTickSpacing;
+    final subLabels = steps > 1 && spacing >= _minLabelSpacing;
+    // Label every n-th number (1, 2, 5, 10, …) when they would collide.
+    final need = _minNumberSpacing / (spacing * steps);
+    final every = const [1, 2, 5, 10, 20, 50].firstWhere(
+      (n) => n >= need,
+      orElse: () => 100,
+    );
+    final lastIndex = _clicks ~/ steps;
 
-    final end = scale.clicksPerTurn;
-
-    // Below-zero band.
-    if (below > 0) {
-      final band = Rect.fromLTRB(_x(-below) - 8, 4, _x(0) - 6, size.height);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(band, const Radius.circular(8)),
-        Paint()..color = DialInColors.bitter.withValues(alpha: 0.12),
+    canvas.drawLine(const Offset(left, _baseY), Offset(right, _baseY), line);
+    for (var c = 0; c <= _clicks; c++) {
+      final x = left + c * spacing;
+      final minor = c % steps;
+      final isNumber = minor == 0;
+      if (!isNumber && !subTicks) continue;
+      canvas.drawLine(
+        Offset(x, isNumber ? _baseY - 16 : _baseY - 8),
+        Offset(x, _baseY),
+        line,
       );
-      _text(
-        canvas,
-        belowLabel,
-        Offset(band.center.dx, 6),
-        size: 10,
-        color: faded,
-      );
-    }
-
-    // Baseline.
-    canvas
-      ..drawLine(Offset(_x(-below), _baseY), Offset(_x(0), _baseY), fadedLine)
-      ..drawLine(Offset(_x(0), _baseY), Offset(_x(end - 1), _baseY), line);
-
-    // Highlighted click.
-    final h = highlight;
-    if (h != null && h >= -below && h < end) {
-      canvas.drawCircle(
-        Offset(_x(h), _baseY),
-        11,
-        Paint()..color = DialInColors.yellow,
-      );
-    }
-
-    for (var c = -below; c < end; c++) {
-      final r = scale.read(c);
-      final isNumber = r.minor == 0;
-      final paint = c < 0 ? fadedLine : line;
-      final x = _x(c);
-      final top = isNumber ? _baseY - 18 : _baseY - 9;
-      canvas.drawLine(Offset(x, top), Offset(x, _baseY), paint);
-      final color = c < 0 ? faded : DialInColors.ink;
-      if (isNumber) {
+      final number = c ~/ steps;
+      final labelled =
+          number == lastIndex ||
+          (number % every == 0 && lastIndex - number >= every);
+      if (isNumber && labelled) {
         _text(
           canvas,
-          c < 0 ? '−${r.major}' : '${r.major}',
-          Offset(x, _baseY - 40),
+          '${scale.firstNumber + number}',
+          Offset(x, 4),
           size: 18,
           weight: FontWeight.w800,
-          color: color,
           family: DialInFonts.display,
         );
-      }
-      if (scale.stepsPerNumber > 1) {
-        _text(
-          canvas,
-          isNumber ? '${r.major}.0' : '.${r.minor}',
-          Offset(x, _baseY + 6),
-          size: isNumber ? 11 : 10,
-          weight: isNumber ? FontWeight.w700 : FontWeight.w500,
-          color: color,
-        );
+      } else if (subLabels) {
+        _text(canvas, '.$minor', Offset(x, _baseY + 5), size: 10);
       }
     }
 
-    // What comes after the last click of the turn.
-    final wx = _x(end);
-    final dash = Paint()
+    // Finer arrow, under the ruler, pointing the way that grinds finer.
+    final arrow = Paint()
       ..color = DialInColors.orange
-      ..strokeWidth = 2;
-    for (var y = 8.0; y < size.height - 6; y += 7) {
-      canvas.drawLine(Offset(wx, y), Offset(wx, y + 3.5), dash);
-    }
-    canvas.drawLine(Offset(_x(end - 1), _baseY), Offset(wx, _baseY), fadedLine);
-    _text(
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+    final tip = scale.higherIsFiner ? right : left;
+    final tail = scale.higherIsFiner ? left : right;
+    final dir = scale.higherIsFiner ? -1.0 : 1.0;
+    canvas
+      ..drawLine(Offset(tail, _arrowY), Offset(tip, _arrowY), arrow)
+      ..drawPath(
+        Path()
+          ..moveTo(tip + dir * 9, _arrowY - 7)
+          ..lineTo(tip, _arrowY)
+          ..lineTo(tip + dir * 9, _arrowY + 7),
+        arrow,
+      );
+    final label = TextPainter(
+      text: TextSpan(
+        text: finerLabel,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+          color: DialInColors.orange,
+          fontFamily: DialInFonts.display,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final mid = (left + right) / 2;
+    label.paint(
       canvas,
-      wrapReading,
-      Offset(wx, _baseY + 6),
-      size: 11,
-      weight: FontWeight.w700,
-      color: DialInColors.orange,
-    );
-    _text(
-      canvas,
-      wrapLabel,
-      Offset(wx, _baseY + 22),
-      size: 10,
-      color: DialInColors.orange,
+      Offset(mid - label.width / 2, _arrowY - 8 - label.height),
     );
   }
 
   @override
   bool shouldRepaint(RulerPainter old) =>
-      old.scale != scale ||
-      old.highlight != highlight ||
-      old.spacing != spacing ||
-      old.wrapLabel != wrapLabel ||
-      old.wrapReading != wrapReading ||
-      old.belowLabel != belowLabel;
+      old.scale != scale || old.finerLabel != finerLabel;
 }

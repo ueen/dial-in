@@ -106,7 +106,7 @@
   },
   "grindApplySuggestion": "Set",
   "grindOnSuggestion": "On the suggestion",
-  "grindSave": "Save for these beans",
+  "grindSave": "Save for {method}",
   "grindSaved": "Saved {setting} for {bean}",
   "@grindSaved": {
     "placeholders": {
@@ -132,8 +132,6 @@
   "grinderFinerAt": "Finer towards",
   "grinderFinerLower": "lower numbers",
   "grinderFinerHigher": "higher numbers",
-  "grinderRulerWrap": "next turn",
-  "grinderRulerBelowZero": "below 0",
   "grinderDeleteTitle": "Delete {name}?",
   "@grinderDeleteTitle": {
     "placeholders": {
@@ -153,6 +151,30 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "grinderRulerSemantics": "Ruler from {first} to {last}, {steps} clicks per number, finer towards {finer}",
+  "@grindSave": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "@grinderRulerSemantics": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      },
+      "steps": {
+        "type": "int"
+      },
+      "finer": {
+        "type": "String"
       }
     }
   }

@@ -262,3 +262,12 @@ next to Drift later.
 3. **Shotgun plot:** saved settings are dots on the wheel, espresso (roast brown, inner band) and filter
    (lime, outer band), with a translucent arc over each range. The legend under the dial gives the range
    in the grinder's notation. The suggestion is a hollow ring across both bands.
+
+## 15. Owner decisions, round 5 (2026-11-28)
+
+1. **Ruler:** only the first → last big number with the sub-step ticks (no negatives, no turn wrap), plus an
+   orange "Finer" arrow. Full numbers are round everywhere: `9`, never `9.0`.
+2. **Grind screen** has only the bean and grinder selectors (plus edit). **Espresso / filter is picked in Brew**;
+   Grind saves for the method chosen there.
+3. **Colours:** filter is water blue `#7CC6E8`. Sour lime and bitter green-grey are **taste colours**, reserved for
+   Taste & Fix; selected states and primary buttons use yellow, secondary is latte.

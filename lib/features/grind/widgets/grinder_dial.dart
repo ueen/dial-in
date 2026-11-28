@@ -48,7 +48,7 @@ class GrinderDial extends StatelessWidget {
 /// Dot colour of saved settings per method on the dial and in its legend.
 Color methodMarkColor(BrewMethod method) => switch (method) {
   BrewMethod.espresso => DialInColors.roast,
-  BrewMethod.filter => DialInColors.lime,
+  BrewMethod.filter => DialInColors.water,
 };
 
 /// Each grinder gets its own cap colour, picked from its id, so grinders
@@ -58,7 +58,7 @@ Color grinderColor(Grinder grinder) =>
 
 const List<Color> _capColors = [
   DialInColors.yellow,
-  DialInColors.lime,
   DialInColors.orange,
+  DialInColors.water,
   DialInColors.latte,
 ];

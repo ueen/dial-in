@@ -211,7 +211,6 @@ class _GrinderSheetState extends ConsumerState<GrinderSheet> {
                 const SizedBox(height: 20),
                 ChunkyButton(
                   label: l10n.actionSave,
-                  color: DialInColors.lime,
                   size: ChunkyButtonSize.large,
                   expand: true,
                   onPressed: () => unawaited(_save()),

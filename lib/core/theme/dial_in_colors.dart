@@ -5,7 +5,12 @@ abstract final class DialInColors {
   static const cream = Color(0xFFFFF8EC);
   static const ink = Color(0xFF1D1A17);
   static const yellow = Color(0xFFFFD25E);
+
+  /// The cheat sheet's "sour" green. Like [bitter], it is a taste colour:
+  /// keep it for Taste & Fix, and use yellow, orange or the browns for
+  /// everything else.
   static const lime = Color(0xFFC8E35A);
+
   static const orange = Color(0xFFFF7A1A);
 
   /// Coffee browns, light → dark.
@@ -14,7 +19,11 @@ abstract final class DialInColors {
   static const roast = Color(0xFF8C5524);
   static const espresso = Color(0xFF4A2C20);
 
-  /// The "bitter" green-grey from the cheat sheet.
+  /// Filter coffee: clear, water-like. Not in the cheat sheet, which is
+  /// espresso only.
+  static const water = Color(0xFF7CC6E8);
+
+  /// The cheat sheet's "bitter" green-grey: a taste colour, see [lime].
   static const bitter = Color(0xFF5D6B56);
 
   static const error = Color(0xFFD64545);

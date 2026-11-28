@@ -37,7 +37,6 @@ class StyleLabScreen extends ConsumerWidget {
               Text(l10n.stylesIntro),
               const SizedBox(height: 12),
               PillToggle<SurfaceDepth>(
-                selectedColor: DialInColors.yellow,
                 options: [
                   PillOption(SurfaceDepth.flat, l10n.depthFlat),
                   PillOption(SurfaceDepth.satin, l10n.depthSatin),
@@ -92,7 +91,7 @@ class _StyleLabBodyState extends State<StyleLabBody> {
             ChunkyButton(label: l10n.sampleButton, onPressed: () {}),
             ChunkyButton(
               label: l10n.sampleSecondary,
-              color: DialInColors.lime,
+              color: DialInColors.orange,
               onPressed: () {},
             ),
             ChunkyButton(label: l10n.sampleDisabled, onPressed: null),
@@ -113,7 +112,7 @@ class _StyleLabBodyState extends State<StyleLabBody> {
           children: [
             Expanded(
               child: ChunkyCard(
-                color: DialInColors.lime,
+                color: DialInColors.latte,
                 onTap: () {},
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,6 +197,7 @@ class _StyleLabBodyState extends State<StyleLabBody> {
             _Swatch(DialInColors.ink, 'ink'),
             _Swatch(DialInColors.yellow, 'yellow'),
             _Swatch(DialInColors.lime, 'lime'),
+            _Swatch(DialInColors.water, 'water'),
             _Swatch(DialInColors.orange, 'orange'),
             _Swatch(DialInColors.latte, 'latte'),
             _Swatch(DialInColors.caramel, 'caramel'),

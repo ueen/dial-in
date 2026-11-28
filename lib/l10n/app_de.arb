@@ -70,7 +70,7 @@
   "grindSuggestion": "Vorschlag {setting}",
   "grindApplySuggestion": "Einstellen",
   "grindOnSuggestion": "Auf dem Vorschlag",
-  "grindSave": "Für diese Bohnen speichern",
+  "grindSave": "Für {method} speichern",
   "grindSaved": "{setting} für {bean} gespeichert",
   "grindHistory": "Verlauf",
   "grindHistoryEmpty": "Für diese Bohnen ist auf dieser Mühle noch nichts gespeichert.",
@@ -86,8 +86,6 @@
   "grinderFinerAt": "Feiner bei",
   "grinderFinerLower": "kleineren Zahlen",
   "grinderFinerHigher": "größeren Zahlen",
-  "grinderRulerWrap": "nächste Umdrehung",
-  "grinderRulerBelowZero": "unter 0",
   "grinderDeleteTitle": "{name} löschen?",
   "grinderDeleteBody": "Die gespeicherten Einstellungen werden ebenfalls gelöscht.",
   "grinderFirstNumber": "Erste Zahl",
@@ -95,5 +93,6 @@
   "grindLearnTitle": "Noch kein Vorschlag",
   "grindLearnBody": "Speichere die Einstellungen, die gut schmecken. Dial In lernt deine Mühle und schlägt daraus vor.",
   "grindSourceThisBean": "zuletzt für diese Bohnen gespeichert",
-  "grindSourceOtherBeans": "{count, plural, =1{von 1 anderen Bohne, an die Röstung angepasst} other{von {count} anderen Bohnen, an die Röstung angepasst}}"
+  "grindSourceOtherBeans": "{count, plural, =1{von 1 anderen Bohne, an die Röstung angepasst} other{von {count} anderen Bohnen, an die Röstung angepasst}}",
+  "grinderRulerSemantics": "Skala von {first} bis {last}, {steps} Klicks pro Zahl, feiner bei {finer}"
 }

@@ -26,17 +26,17 @@ void main() {
   });
 
   group('reading positive settings', () {
-    test('sub-steps run .0 .1 .2, then the next number', () {
-      expect(hand.format(0), '0.0');
+    test('a full number is round, then .1 .2, then the next number', () {
+      expect(hand.format(0), '0');
       expect(hand.format(1), '0.1');
       expect(hand.format(2), '0.2');
-      expect(hand.format(3), '1.0');
+      expect(hand.format(3), '1');
       expect(hand.format(7), '2.1');
       expect(hand.format(29), '9.2');
     });
 
     test('after 9.2 the dial wraps; completed turns go in brackets', () {
-      expect(hand.format(30), '(1) 0.0');
+      expect(hand.format(30), '(1) 0');
       expect(hand.format(37), '(1) 2.1');
       expect(hand.format(89), '(2) 9.2');
     });
@@ -50,9 +50,9 @@ void main() {
 
     test('scales that do not start at zero', () {
       const s = GrinderScale(firstNumber: 1, lastNumber: 5, maxTurns: 2);
-      expect(s.format(0), '1.0');
+      expect(s.format(0), '1');
       expect(s.format(14), '5.2');
-      expect(s.format(15), '(1) 1.0');
+      expect(s.format(15), '(1) 1');
     });
   });
 
@@ -60,15 +60,15 @@ void main() {
     test('one click below zero reads −9.2', () {
       expect(hand.format(-1), '−9.2');
       expect(hand.format(-2), '−9.1');
-      expect(hand.format(-3), '−9.0');
+      expect(hand.format(-3), '−9');
       expect(hand.format(-29), '−0.1');
     });
 
     test('completed turns below zero go in brackets', () {
-      expect(hand.format(-30), '−(1) 0.0');
+      expect(hand.format(-30), '−(1) 0');
       expect(hand.format(-31), '−(1) 9.2');
       expect(hand.format(-61), '−(2) 9.2');
-      expect(hand.format(-90), '−(3) 0.0');
+      expect(hand.format(-90), '−(3) 0');
     });
 
     test('negative reading fields', () {
