@@ -173,8 +173,8 @@ class _GrindChange extends StatelessWidget {
         const SizedBox(height: 12),
         Row(
           children: [
-            Text(l10n.tasteStep, style: text.titleMedium),
-            const Spacer(),
+            Expanded(child: Text(l10n.tasteStep, style: text.titleMedium)),
+            const SizedBox(width: 8),
             NumberStepper(
               value: grinder.fixStepClicks,
               min: 1,
