@@ -91,6 +91,8 @@ void main() {
                   clicksPerLabel: 4,
                   labelFor: (i) => '$i',
                   ghostValue: 10,
+                  finerTurn: TurnDirection.counterclockwise,
+                  finerLabel: 'Finer',
                   marks: const [
                     DialMark(6, color: DialInColors.roast),
                     DialMark(7, color: DialInColors.roast),

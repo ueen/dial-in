@@ -633,14 +633,14 @@ class DialPainter extends CustomPainter {
       ..drawPath(pointer, outline);
   }
 
-  /// A curved arrow over the cap's top, pointing the way the wheel turns to
-  /// grind finer, with [finerLabel] under it.
+  /// A curved arrow along the cap's bottom, next to the pointer, showing
+  /// the way the wheel turns to grind finer, with [finerLabel] above it.
   void _paintFinerArrow(Canvas canvas, Offset c, double capR, double stroke) {
     final turn = finerTurn;
     if (turn == null) return;
     final r = capR * 0.62;
     const sweep = math.pi * 0.62;
-    const start = -math.pi / 2 - sweep / 2;
+    const start = math.pi / 2 - sweep / 2;
     final rect = Rect.fromCircle(center: c, radius: r);
     final arc = Paint()
       ..color = ink
@@ -693,7 +693,7 @@ class DialPainter extends CustomPainter {
       maxLines: 1,
       ellipsis: '…',
     )..layout(maxWidth: capR * 1.5);
-    tp.paint(canvas, c + Offset(-tp.width / 2, -r * 0.55));
+    tp.paint(canvas, c + Offset(-tp.width / 2, r * 0.55 - tp.height));
   }
 
   /// Radii of the mark bands and the ghost, as a share of the face.
