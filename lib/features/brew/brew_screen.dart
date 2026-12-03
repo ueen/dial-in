@@ -156,23 +156,23 @@ class _EspressoActions extends ConsumerWidget {
       children: [
         Expanded(
           child: ChunkyButton(
-            label: l10n.brewFixTaste,
-            color: DialInColors.latte,
-            size: ChunkyButtonSize.large,
-            expand: true,
-            onPressed: () =>
-                unawaited(_save(context, ref, BrewOutcome.tasting)),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: ChunkyButton(
             label: l10n.brewFinish,
             size: ChunkyButtonSize.large,
             expand: true,
             leading: const Icon(Icons.check_rounded),
             onPressed: () =>
                 unawaited(_save(context, ref, BrewOutcome.finished)),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: ChunkyButton(
+            label: l10n.brewFixTaste,
+            color: DialInColors.latte,
+            size: ChunkyButtonSize.large,
+            expand: true,
+            onPressed: () =>
+                unawaited(_save(context, ref, BrewOutcome.tasting)),
           ),
         ),
       ],

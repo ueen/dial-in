@@ -59,8 +59,8 @@ class EspressoController extends _$EspressoController {
   /// Saves the brew with the grinder's current position (CLAUDE.md §16.5).
   ///
   /// [BrewOutcome.finished] marks the grind good for this bean, so it
-  /// counts on the wheel, and closes the process. [BrewOutcome.tasting]
-  /// hands the brew to Taste & Fix.
+  /// counts on the wheel. [BrewOutcome.tasting] hands the brew to Taste &
+  /// Fix. Either way it becomes the current brew process.
   Future<Brew> save(BrewOutcome outcome, {Grinder? grinder}) async {
     final draft = state;
     final now = _now();
@@ -91,9 +91,10 @@ class EspressoController extends _$EspressoController {
             ticks: g.position,
           );
     }
-    ref
-        .read(workContextControllerProvider.notifier)
-        .selectBrew(outcome == BrewOutcome.tasting ? brew.id : null);
+    // The brew stays the current process after Finish too, so Taste & Fix
+    // can still look at it; only its clear button or the next brew
+    // replaces it.
+    ref.read(workContextControllerProvider.notifier).selectBrew(brew.id);
     state = EspressoDraft(recipe: draft.recipe, link: draft.link);
     return brew;
   }

@@ -26,8 +26,8 @@ class WorkContext {
   final int? grinderId;
   final BrewMethod method;
 
-  /// The brew handed to Taste & Fix ("Fix taste"); cleared on Finish or
-  /// with the clear button in Taste & Fix.
+  /// The last brew (after Finish or Fix taste), shown in Taste & Fix;
+  /// cleared with the clear button there.
   final int? brewId;
 
   Map<String, Object?> toJson() => {

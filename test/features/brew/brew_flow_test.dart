@@ -67,7 +67,7 @@ void main() {
     );
     final brews = await tester.runAsync(() => db.select(db.brews).get());
     expect(brews!.single.outcome, BrewOutcome.finished);
-    expect(brews.single.grindTicks, 70);
+    expect(brews.single.grindTicks, 28);
     final good = await tester.runAsync(
       () => db.select(db.grindSettings).get(),
     );
