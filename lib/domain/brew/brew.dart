@@ -1,5 +1,7 @@
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/brew_recipe.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
+import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:meta/meta.dart';
 
 /// How a brew process ended (CLAUDE.md §16.5).
@@ -34,14 +36,27 @@ class Brew {
 
   /// The grinder position used, in ticks; `null` without a grinder.
   final int? grindTicks;
-  final EspressoRecipe recipe;
 
-  /// Measured with the shot timer, if it ran.
+  /// An [EspressoRecipe] or a [FilterRecipe], by [method].
+  final BrewRecipe recipe;
+
+  /// Measured with the shot timer (espresso) or the brew guide (filter), if
+  /// it ran.
   final Duration? shotTime;
   final BrewOutcome? outcome;
   final DateTime brewedAt;
 
   bool get isGood => outcome == BrewOutcome.finished;
+
+  EspressoRecipe? get espresso => switch (recipe) {
+    final EspressoRecipe r => r,
+    _ => null,
+  };
+
+  FilterRecipe? get filter => switch (recipe) {
+    final FilterRecipe r => r,
+    _ => null,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -92,7 +107,7 @@ class BrewDraft {
   final int? grinderId;
   final BrewMethod method;
   final int? grindTicks;
-  final EspressoRecipe recipe;
+  final BrewRecipe recipe;
   final Duration? shotTime;
   final BrewOutcome outcome;
 }

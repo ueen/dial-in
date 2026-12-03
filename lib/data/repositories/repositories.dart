@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/filter_recipe.dart';
+import 'package:dial_in/domain/brew/saved_recipe.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/taste/taste_round.dart';
@@ -103,6 +105,17 @@ abstract interface class BrewRepository {
   });
 
   Future<void> setOutcome(int id, BrewOutcome outcome);
+}
+
+/// The filter recipe library.
+abstract interface class RecipeRepository {
+  /// Newest first.
+  Stream<List<SavedRecipe>> watchAll();
+
+  /// Adds [recipe], or replaces the one with [id].
+  Future<SavedRecipe> save(FilterRecipe recipe, {int? id});
+
+  Future<void> delete(int id);
 }
 
 abstract interface class TasteRepository {

@@ -1,5 +1,6 @@
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/brew_recipe.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
@@ -66,7 +67,7 @@ extension WorkflowL10n on AppLocalizations {
       NumberFormat('0.#', localeName).format(value / 10);
 
   /// `16 g → 32 g · 1:2`.
-  String recipeSummary(EspressoRecipe r) => brewSummary(
+  String recipeSummary(BrewRecipe r) => brewSummary(
     tenths(r.doseDg),
     tenths(r.yieldDg),
     tenths(r.ratioX10),

@@ -1,3 +1,4 @@
+import 'package:dial_in/domain/brew/brew_recipe.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:meta/meta.dart';
 
@@ -20,7 +21,7 @@ enum ChainLink {
 /// × 10), the resolution the UI offers, so no float drift builds up while
 /// values are chained back and forth.
 @immutable
-class EspressoRecipe {
+class EspressoRecipe implements BrewRecipe {
   /// Out follows from In × Ratio.
   factory EspressoRecipe({required int doseDg, required int ratioX10}) {
     final d = doseDg.clamp(minDoseDg, maxDoseDg);
@@ -53,8 +54,11 @@ class EspressoRecipe {
   static const minYieldDg = 15;
   static const maxYieldDg = 2400;
 
+  @override
   final int doseDg;
+  @override
   final int ratioX10;
+  @override
   final int yieldDg;
 
   double get dose => doseDg / 10;

@@ -85,6 +85,19 @@ class Brews extends Table {
   IntColumn get shotMillis => integer().nullable()();
   TextColumn get outcome => textEnum<BrewOutcome>().nullable()();
   DateTimeColumn get brewedAt => dateTime()();
+
+  /// The whole filter recipe (pours included) as a `RecipeCodec` payload;
+  /// `null` for espresso, whose recipe is the three numbers above.
+  TextColumn get recipeCode => text().nullable()();
+}
+
+/// The user's filter recipe library. `code` is a `RecipeCodec` payload,
+/// the same format a shared link carries.
+@DataClassName('FilterRecipeRow')
+class FilterRecipes extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get code => text()();
+  DateTimeColumn get updatedAt => dateTime()();
 }
 
 /// One round of Taste & Fix (CLAUDE.md §7). `taste` is `Taste.code`
@@ -133,6 +146,7 @@ class AppSettings extends Table {
     GrindSettings,
     Brews,
     TasteNotes,
+    FilterRecipes,
     AppSettings,
   ],
 )
@@ -151,7 +165,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -205,6 +219,13 @@ class AppDatabase extends _$AppDatabase {
       if (from < 7) {
         // v7: Taste & Fix rounds.
         await m.createTable(tasteNotes);
+      }
+      if (from < 8) {
+        // v8: filter brews keep their whole recipe; a recipe library.
+        // (Before v5 the brews table didn't exist; createTable above made
+        // it with this column already.)
+        if (from >= 5) await m.addColumn(brews, brews.recipeCode);
+        await m.createTable(filterRecipes);
       }
     },
     beforeOpen: (details) async {

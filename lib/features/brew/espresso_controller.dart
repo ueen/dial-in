@@ -28,13 +28,13 @@ class EspressoController extends _$EspressoController {
       method: BrewMethod.espresso,
     );
     ref.listen(latest, (_, next) {
-      final brew = next.value;
-      if (brew != null && !state.edited && state.timer.isIdle) {
-        state = EspressoDraft(recipe: brew.recipe, link: state.link);
+      final recipe = next.value?.espresso;
+      if (recipe != null && !state.edited && state.timer.isIdle) {
+        state = EspressoDraft(recipe: recipe, link: state.link);
       }
     });
-    final last = ref.read(latest).value;
-    if (last != null) return EspressoDraft(recipe: last.recipe);
+    final last = ref.read(latest).value?.espresso;
+    if (last != null) return EspressoDraft(recipe: last);
     final beans = ref.read(beansProvider).value ?? const <Bean>[];
     final roast = beans.where((b) => b.id == beanId).firstOrNull?.roastLevel;
     return EspressoDraft(recipe: RoastDefaults.of(roast?.band).recipe);

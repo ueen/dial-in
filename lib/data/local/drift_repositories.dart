@@ -3,7 +3,11 @@ import 'package:dial_in/data/repositories/repositories.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/brew_recipe.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
+import 'package:dial_in/domain/brew/filter_recipe.dart';
+import 'package:dial_in/domain/brew/recipe_codec.dart';
+import 'package:dial_in/domain/brew/saved_recipe.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
@@ -316,13 +320,27 @@ class DriftBrewRepository implements BrewRepository {
     grinderId: r.grinderId,
     method: BrewMethod.values.byName(r.method),
     grindTicks: r.grindTicks,
-    recipe: EspressoRecipe.exact(r.doseDg, r.ratioX10, r.yieldDg),
+    recipe: _recipe(r),
     shotTime: r.shotMillis == null
         ? null
         : Duration(milliseconds: r.shotMillis!),
     outcome: r.outcome,
     brewedAt: r.brewedAt,
   );
+
+  static BrewRecipe _recipe(BrewRow r) {
+    if (r.method != BrewMethod.filter.name) {
+      return EspressoRecipe.exact(r.doseDg, r.ratioX10, r.yieldDg);
+    }
+    final code = r.recipeCode;
+    final decoded = code == null ? null : RecipeCodec.decode(code);
+    return decoded ??
+        FilterRecipe(
+          doseDg: r.doseDg,
+          ratioX10: r.ratioX10,
+          pours: [Pour(atSeconds: 0, toGrams: r.yieldDg ~/ 10)],
+        );
+  }
 
   static List<OrderingTerm Function($BrewsTable)> get _newestFirst => [
     (t) => OrderingTerm.desc(t.brewedAt),
@@ -342,6 +360,10 @@ class DriftBrewRepository implements BrewRepository {
             doseDg: brew.recipe.doseDg,
             ratioX10: brew.recipe.ratioX10,
             yieldDg: brew.recipe.yieldDg,
+            recipeCode: Value(switch (brew.recipe) {
+              final FilterRecipe r => RecipeCodec.encode(r),
+              _ => null,
+            }),
             shotMillis: Value(brew.shotTime?.inMilliseconds),
             outcome: Value(brew.outcome),
             brewedAt: DateTime.now(),
@@ -489,4 +511,46 @@ class DriftSettingsRepository implements SettingsRepository {
           AppSettingsCompanion.insert(key: key, value: value),
         );
   }
+}
+
+class DriftRecipeRepository implements RecipeRepository {
+  DriftRecipeRepository(this._db);
+
+  final AppDatabase _db;
+
+  static SavedRecipe? _toDomain(FilterRecipeRow r) {
+    final recipe = RecipeCodec.decode(r.code);
+    return recipe == null
+        ? null
+        : SavedRecipe(id: r.id, recipe: recipe, updatedAt: r.updatedAt);
+  }
+
+  @override
+  Stream<List<SavedRecipe>> watchAll() =>
+      (_db.select(_db.filterRecipes)..orderBy([
+            (t) => OrderingTerm.desc(t.updatedAt),
+            (t) => OrderingTerm.desc(t.id),
+          ]))
+          .watch()
+          .map((rows) => [...rows.map(_toDomain).nonNulls]);
+
+  @override
+  Future<SavedRecipe> save(FilterRecipe recipe, {int? id}) async {
+    final row = FilterRecipesCompanion(
+      code: Value(RecipeCodec.encode(recipe)),
+      updatedAt: Value(DateTime.now()),
+    );
+    if (id != null) {
+      final updated = await (_db.update(
+        _db.filterRecipes,
+      )..where((t) => t.id.equals(id))).writeReturning(row);
+      if (updated.isNotEmpty) return _toDomain(updated.single)!;
+    }
+    final inserted = await _db.into(_db.filterRecipes).insertReturning(row);
+    return _toDomain(inserted)!;
+  }
+
+  @override
+  Future<void> delete(int id) =>
+      (_db.delete(_db.filterRecipes)..where((t) => t.id.equals(id))).go();
 }

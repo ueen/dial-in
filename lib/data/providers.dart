@@ -4,6 +4,7 @@ import 'package:dial_in/data/local/app_database.dart';
 import 'package:dial_in/data/local/drift_repositories.dart';
 import 'package:dial_in/data/repositories/repositories.dart';
 import 'package:dial_in/domain/beans/bean.dart';
+import 'package:dial_in/domain/brew/saved_recipe.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -36,6 +37,15 @@ BrewRepository brewRepository(Ref ref) =>
 @Riverpod(keepAlive: true)
 TasteRepository tasteRepository(Ref ref) =>
     DriftTasteRepository(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+RecipeRepository recipeRepository(Ref ref) =>
+    DriftRecipeRepository(ref.watch(appDatabaseProvider));
+
+/// The filter recipe library, newest first.
+@Riverpod(keepAlive: true)
+Stream<List<SavedRecipe>> savedRecipes(Ref ref) =>
+    ref.watch(recipeRepositoryProvider).watchAll();
 
 @Riverpod(keepAlive: true)
 SettingsRepository settingsRepository(Ref ref) =>

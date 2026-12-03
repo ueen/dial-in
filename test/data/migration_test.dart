@@ -1,12 +1,13 @@
 import 'package:dial_in/data/local/app_database.dart';
 import 'package:dial_in/data/local/drift_repositories.dart';
+import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('v3 → v7 keeps beans and grinders, settings move to ticks', () async {
+  test('v3 → v8 keeps beans and grinders, settings move to ticks', () async {
     final db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
@@ -91,5 +92,44 @@ void main() {
     expect(setting.good, isFalse);
     expect(await db.select(db.brews).get(), isEmpty);
     expect(await db.select(db.tasteNotes).get(), isEmpty);
+    expect(await db.select(db.filterRecipes).get(), isEmpty);
+  });
+
+  test('v7 → v8 keeps espresso brews and adds the recipe library', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw
+            ..execute('''
+              CREATE TABLE brews (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                bean_id INTEGER NULL,
+                grinder_id INTEGER NULL,
+                method TEXT NOT NULL,
+                grind_ticks INTEGER NULL,
+                dose_dg INTEGER NOT NULL,
+                ratio_x10 INTEGER NOT NULL,
+                yield_dg INTEGER NOT NULL,
+                shot_millis INTEGER NULL,
+                outcome TEXT NULL,
+                brewed_at INTEGER NOT NULL
+              )''')
+            ..execute(
+              'INSERT INTO brews (method, dose_dg, ratio_x10, yield_dg, '
+              'outcome, brewed_at) '
+              "VALUES ('espresso', 180, 20, 360, 'finished', 1795000000)",
+            )
+            ..userVersion = 7;
+        },
+      ),
+    );
+    addTearDown(db.close);
+
+    final brew = await DriftBrewRepository(
+      db,
+    ).watchLatest(beanId: null, method: BrewMethod.espresso).first;
+    expect(brew?.espresso?.yieldDg, 360);
+    expect((await db.select(db.brews).getSingle()).recipeCode, isNull);
+    expect(await DriftRecipeRepository(db).watchAll().first, isEmpty);
   });
 }

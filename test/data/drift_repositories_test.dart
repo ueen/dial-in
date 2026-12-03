@@ -7,6 +7,7 @@ import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
+import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
@@ -305,6 +306,45 @@ void main() {
     await repo.setOutcome(b.id, BrewOutcome.finished);
     expect((await good().first).map((x) => x.id), [b.id, a.id]);
     expect((await repo.watch(b.id).first)?.isGood, isTrue);
+  });
+
+  test('brews: a filter brew keeps its whole recipe', () async {
+    final repo = DriftBrewRepository(db);
+    final recipe = FilterTemplate.switchValve.recipe().copyWith(name: 'Mine');
+    final brew = await repo.add(
+      BrewDraft(
+        method: BrewMethod.filter,
+        recipe: recipe,
+        outcome: BrewOutcome.finished,
+        shotTime: const Duration(minutes: 3),
+      ),
+    );
+    expect(brew.filter, recipe);
+    expect(brew.espresso, isNull);
+    expect(brew.recipe.yieldDg, recipe.waterG * 10);
+    final latest = await repo
+        .watchLatest(beanId: null, method: BrewMethod.filter)
+        .first;
+    expect(latest?.filter, recipe);
+    expect(latest?.shotTime, const Duration(minutes: 3));
+  });
+
+  test('recipes: save, update, list newest first, delete', () async {
+    final repo = DriftRecipeRepository(db);
+    final a = await repo.save(FilterTemplate.v60.recipe());
+    final b = await repo.save(FilterTemplate.chemex.recipe());
+    expect((await repo.watchAll().first).map((r) => r.id), [b.id, a.id]);
+    final renamed = a.recipe.copyWith(name: 'Morning V60');
+    final updated = await repo.save(renamed, id: a.id);
+    expect(updated.id, a.id);
+    expect(updated.recipe, renamed);
+    final all = await repo.watchAll().first;
+    expect(all.singleWhere((r) => r.id == a.id).recipe.name, 'Morning V60');
+    // An id that is gone adds a new one instead.
+    await repo.delete(a.id);
+    final again = await repo.save(renamed, id: a.id);
+    expect(again.id, isNot(a.id));
+    expect(await repo.watchAll().first, hasLength(2));
   });
 
   test('taste rounds: history per bean × method, gone with the bean', () async {

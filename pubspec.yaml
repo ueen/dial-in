@@ -7,6 +7,7 @@ environment:
   sdk: ^3.11.5
 
 dependencies:
+  audioplayers: ^6.7.1
   crop_your_image: ^2.0.1
   drift: ^2.31.0
   drift_flutter: ^0.2.8
@@ -22,7 +23,11 @@ dependencies:
   # Pinned: riverpod_generator >=4.0.6 needs Dart 3.12; 4.0.3 pairs with annotation 4.0.2.
   # Unpin when the Flutter SDK moves to Dart 3.12+.
   meta: ^1.17.0
+  mobile_scanner: ^7.5.0
+  qr_flutter: ^4.1.0
   riverpod_annotation: 4.0.2
+  share_plus: ^13.3.1
+  wakelock_plus: ^1.7.0
 
 dev_dependencies:
   alchemist: ^0.14.1

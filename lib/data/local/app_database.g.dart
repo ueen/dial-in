@@ -1799,6 +1799,17 @@ class $BrewsTable extends Brews with TableInfo<$BrewsTable, BrewRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _recipeCodeMeta = const VerificationMeta(
+    'recipeCode',
+  );
+  @override
+  late final GeneratedColumn<String> recipeCode = GeneratedColumn<String>(
+    'recipe_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1812,6 +1823,7 @@ class $BrewsTable extends Brews with TableInfo<$BrewsTable, BrewRow> {
     shotMillis,
     outcome,
     brewedAt,
+    recipeCode,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1892,6 +1904,12 @@ class $BrewsTable extends Brews with TableInfo<$BrewsTable, BrewRow> {
     } else if (isInserting) {
       context.missing(_brewedAtMeta);
     }
+    if (data.containsKey('recipe_code')) {
+      context.handle(
+        _recipeCodeMeta,
+        recipeCode.isAcceptableOrUnknown(data['recipe_code']!, _recipeCodeMeta),
+      );
+    }
     return context;
   }
 
@@ -1947,6 +1965,10 @@ class $BrewsTable extends Brews with TableInfo<$BrewsTable, BrewRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}brewed_at'],
       )!,
+      recipeCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recipe_code'],
+      ),
     );
   }
 
@@ -1973,6 +1995,10 @@ class BrewRow extends DataClass implements Insertable<BrewRow> {
   final int? shotMillis;
   final BrewOutcome? outcome;
   final DateTime brewedAt;
+
+  /// The whole filter recipe (pours included) as a `RecipeCodec` payload;
+  /// `null` for espresso, whose recipe is the three numbers above.
+  final String? recipeCode;
   const BrewRow({
     required this.id,
     this.beanId,
@@ -1985,6 +2011,7 @@ class BrewRow extends DataClass implements Insertable<BrewRow> {
     this.shotMillis,
     this.outcome,
     required this.brewedAt,
+    this.recipeCode,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2012,6 +2039,9 @@ class BrewRow extends DataClass implements Insertable<BrewRow> {
       );
     }
     map['brewed_at'] = Variable<DateTime>(brewedAt);
+    if (!nullToAbsent || recipeCode != null) {
+      map['recipe_code'] = Variable<String>(recipeCode);
+    }
     return map;
   }
 
@@ -2038,6 +2068,9 @@ class BrewRow extends DataClass implements Insertable<BrewRow> {
           ? const Value.absent()
           : Value(outcome),
       brewedAt: Value(brewedAt),
+      recipeCode: recipeCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recipeCode),
     );
   }
 
@@ -2060,6 +2093,7 @@ class BrewRow extends DataClass implements Insertable<BrewRow> {
         serializer.fromJson<String?>(json['outcome']),
       ),
       brewedAt: serializer.fromJson<DateTime>(json['brewedAt']),
+      recipeCode: serializer.fromJson<String?>(json['recipeCode']),
     );
   }
   @override
@@ -2079,6 +2113,7 @@ class BrewRow extends DataClass implements Insertable<BrewRow> {
         $BrewsTable.$converteroutcomen.toJson(outcome),
       ),
       'brewedAt': serializer.toJson<DateTime>(brewedAt),
+      'recipeCode': serializer.toJson<String?>(recipeCode),
     };
   }
 
@@ -2094,6 +2129,7 @@ class BrewRow extends DataClass implements Insertable<BrewRow> {
     Value<int?> shotMillis = const Value.absent(),
     Value<BrewOutcome?> outcome = const Value.absent(),
     DateTime? brewedAt,
+    Value<String?> recipeCode = const Value.absent(),
   }) => BrewRow(
     id: id ?? this.id,
     beanId: beanId.present ? beanId.value : this.beanId,
@@ -2106,6 +2142,7 @@ class BrewRow extends DataClass implements Insertable<BrewRow> {
     shotMillis: shotMillis.present ? shotMillis.value : this.shotMillis,
     outcome: outcome.present ? outcome.value : this.outcome,
     brewedAt: brewedAt ?? this.brewedAt,
+    recipeCode: recipeCode.present ? recipeCode.value : this.recipeCode,
   );
   BrewRow copyWithCompanion(BrewsCompanion data) {
     return BrewRow(
@@ -2124,6 +2161,9 @@ class BrewRow extends DataClass implements Insertable<BrewRow> {
           : this.shotMillis,
       outcome: data.outcome.present ? data.outcome.value : this.outcome,
       brewedAt: data.brewedAt.present ? data.brewedAt.value : this.brewedAt,
+      recipeCode: data.recipeCode.present
+          ? data.recipeCode.value
+          : this.recipeCode,
     );
   }
 
@@ -2140,7 +2180,8 @@ class BrewRow extends DataClass implements Insertable<BrewRow> {
           ..write('yieldDg: $yieldDg, ')
           ..write('shotMillis: $shotMillis, ')
           ..write('outcome: $outcome, ')
-          ..write('brewedAt: $brewedAt')
+          ..write('brewedAt: $brewedAt, ')
+          ..write('recipeCode: $recipeCode')
           ..write(')'))
         .toString();
   }
@@ -2158,6 +2199,7 @@ class BrewRow extends DataClass implements Insertable<BrewRow> {
     shotMillis,
     outcome,
     brewedAt,
+    recipeCode,
   );
   @override
   bool operator ==(Object other) =>
@@ -2173,7 +2215,8 @@ class BrewRow extends DataClass implements Insertable<BrewRow> {
           other.yieldDg == this.yieldDg &&
           other.shotMillis == this.shotMillis &&
           other.outcome == this.outcome &&
-          other.brewedAt == this.brewedAt);
+          other.brewedAt == this.brewedAt &&
+          other.recipeCode == this.recipeCode);
 }
 
 class BrewsCompanion extends UpdateCompanion<BrewRow> {
@@ -2188,6 +2231,7 @@ class BrewsCompanion extends UpdateCompanion<BrewRow> {
   final Value<int?> shotMillis;
   final Value<BrewOutcome?> outcome;
   final Value<DateTime> brewedAt;
+  final Value<String?> recipeCode;
   const BrewsCompanion({
     this.id = const Value.absent(),
     this.beanId = const Value.absent(),
@@ -2200,6 +2244,7 @@ class BrewsCompanion extends UpdateCompanion<BrewRow> {
     this.shotMillis = const Value.absent(),
     this.outcome = const Value.absent(),
     this.brewedAt = const Value.absent(),
+    this.recipeCode = const Value.absent(),
   });
   BrewsCompanion.insert({
     this.id = const Value.absent(),
@@ -2213,6 +2258,7 @@ class BrewsCompanion extends UpdateCompanion<BrewRow> {
     this.shotMillis = const Value.absent(),
     this.outcome = const Value.absent(),
     required DateTime brewedAt,
+    this.recipeCode = const Value.absent(),
   }) : method = Value(method),
        doseDg = Value(doseDg),
        ratioX10 = Value(ratioX10),
@@ -2230,6 +2276,7 @@ class BrewsCompanion extends UpdateCompanion<BrewRow> {
     Expression<int>? shotMillis,
     Expression<String>? outcome,
     Expression<DateTime>? brewedAt,
+    Expression<String>? recipeCode,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2243,6 +2290,7 @@ class BrewsCompanion extends UpdateCompanion<BrewRow> {
       if (shotMillis != null) 'shot_millis': shotMillis,
       if (outcome != null) 'outcome': outcome,
       if (brewedAt != null) 'brewed_at': brewedAt,
+      if (recipeCode != null) 'recipe_code': recipeCode,
     });
   }
 
@@ -2258,6 +2306,7 @@ class BrewsCompanion extends UpdateCompanion<BrewRow> {
     Value<int?>? shotMillis,
     Value<BrewOutcome?>? outcome,
     Value<DateTime>? brewedAt,
+    Value<String?>? recipeCode,
   }) {
     return BrewsCompanion(
       id: id ?? this.id,
@@ -2271,6 +2320,7 @@ class BrewsCompanion extends UpdateCompanion<BrewRow> {
       shotMillis: shotMillis ?? this.shotMillis,
       outcome: outcome ?? this.outcome,
       brewedAt: brewedAt ?? this.brewedAt,
+      recipeCode: recipeCode ?? this.recipeCode,
     );
   }
 
@@ -2312,6 +2362,9 @@ class BrewsCompanion extends UpdateCompanion<BrewRow> {
     if (brewedAt.present) {
       map['brewed_at'] = Variable<DateTime>(brewedAt.value);
     }
+    if (recipeCode.present) {
+      map['recipe_code'] = Variable<String>(recipeCode.value);
+    }
     return map;
   }
 
@@ -2328,7 +2381,8 @@ class BrewsCompanion extends UpdateCompanion<BrewRow> {
           ..write('yieldDg: $yieldDg, ')
           ..write('shotMillis: $shotMillis, ')
           ..write('outcome: $outcome, ')
-          ..write('brewedAt: $brewedAt')
+          ..write('brewedAt: $brewedAt, ')
+          ..write('recipeCode: $recipeCode')
           ..write(')'))
         .toString();
   }
@@ -2936,6 +2990,255 @@ class TasteNotesCompanion extends UpdateCompanion<TasteNoteRow> {
   }
 }
 
+class $FilterRecipesTable extends FilterRecipes
+    with TableInfo<$FilterRecipesTable, FilterRecipeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FilterRecipesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, code, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'filter_recipes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FilterRecipeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FilterRecipeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FilterRecipeRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $FilterRecipesTable createAlias(String alias) {
+    return $FilterRecipesTable(attachedDatabase, alias);
+  }
+}
+
+class FilterRecipeRow extends DataClass implements Insertable<FilterRecipeRow> {
+  final int id;
+  final String code;
+  final DateTime updatedAt;
+  const FilterRecipeRow({
+    required this.id,
+    required this.code,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['code'] = Variable<String>(code);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  FilterRecipesCompanion toCompanion(bool nullToAbsent) {
+    return FilterRecipesCompanion(
+      id: Value(id),
+      code: Value(code),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory FilterRecipeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FilterRecipeRow(
+      id: serializer.fromJson<int>(json['id']),
+      code: serializer.fromJson<String>(json['code']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'code': serializer.toJson<String>(code),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  FilterRecipeRow copyWith({int? id, String? code, DateTime? updatedAt}) =>
+      FilterRecipeRow(
+        id: id ?? this.id,
+        code: code ?? this.code,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  FilterRecipeRow copyWithCompanion(FilterRecipesCompanion data) {
+    return FilterRecipeRow(
+      id: data.id.present ? data.id.value : this.id,
+      code: data.code.present ? data.code.value : this.code,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FilterRecipeRow(')
+          ..write('id: $id, ')
+          ..write('code: $code, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, code, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FilterRecipeRow &&
+          other.id == this.id &&
+          other.code == this.code &&
+          other.updatedAt == this.updatedAt);
+}
+
+class FilterRecipesCompanion extends UpdateCompanion<FilterRecipeRow> {
+  final Value<int> id;
+  final Value<String> code;
+  final Value<DateTime> updatedAt;
+  const FilterRecipesCompanion({
+    this.id = const Value.absent(),
+    this.code = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  FilterRecipesCompanion.insert({
+    this.id = const Value.absent(),
+    required String code,
+    required DateTime updatedAt,
+  }) : code = Value(code),
+       updatedAt = Value(updatedAt);
+  static Insertable<FilterRecipeRow> custom({
+    Expression<int>? id,
+    Expression<String>? code,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (code != null) 'code': code,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  FilterRecipesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? code,
+    Value<DateTime>? updatedAt,
+  }) {
+    return FilterRecipesCompanion(
+      id: id ?? this.id,
+      code: code ?? this.code,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FilterRecipesCompanion(')
+          ..write('id: $id, ')
+          ..write('code: $code, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AppSettingsTable extends AppSettings
     with TableInfo<$AppSettingsTable, SettingRow> {
   @override
@@ -3153,6 +3456,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $GrindSettingsTable grindSettings = $GrindSettingsTable(this);
   late final $BrewsTable brews = $BrewsTable(this);
   late final $TasteNotesTable tasteNotes = $TasteNotesTable(this);
+  late final $FilterRecipesTable filterRecipes = $FilterRecipesTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -3165,6 +3469,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     grindSettings,
     brews,
     tasteNotes,
+    filterRecipes,
     appSettings,
   ];
   @override
@@ -5129,6 +5434,7 @@ typedef $$BrewsTableCreateCompanionBuilder =
       Value<int?> shotMillis,
       Value<BrewOutcome?> outcome,
       required DateTime brewedAt,
+      Value<String?> recipeCode,
     });
 typedef $$BrewsTableUpdateCompanionBuilder =
     BrewsCompanion Function({
@@ -5143,6 +5449,7 @@ typedef $$BrewsTableUpdateCompanionBuilder =
       Value<int?> shotMillis,
       Value<BrewOutcome?> outcome,
       Value<DateTime> brewedAt,
+      Value<String?> recipeCode,
     });
 
 final class $$BrewsTableReferences
@@ -5253,6 +5560,11 @@ class $$BrewsTableFilterComposer extends Composer<_$AppDatabase, $BrewsTable> {
 
   ColumnFilters<DateTime> get brewedAt => $composableBuilder(
     column: $table.brewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recipeCode => $composableBuilder(
+    column: $table.recipeCode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5382,6 +5694,11 @@ class $$BrewsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get recipeCode => $composableBuilder(
+    column: $table.recipeCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$BeansTableOrderingComposer get beanId {
     final $$BeansTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5468,6 +5785,11 @@ class $$BrewsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get brewedAt =>
       $composableBuilder(column: $table.brewedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get recipeCode => $composableBuilder(
+    column: $table.recipeCode,
+    builder: (column) => column,
+  );
 
   $$BeansTableAnnotationComposer get beanId {
     final $$BeansTableAnnotationComposer composer = $composerBuilder(
@@ -5584,6 +5906,7 @@ class $$BrewsTableTableManager
                 Value<int?> shotMillis = const Value.absent(),
                 Value<BrewOutcome?> outcome = const Value.absent(),
                 Value<DateTime> brewedAt = const Value.absent(),
+                Value<String?> recipeCode = const Value.absent(),
               }) => BrewsCompanion(
                 id: id,
                 beanId: beanId,
@@ -5596,6 +5919,7 @@ class $$BrewsTableTableManager
                 shotMillis: shotMillis,
                 outcome: outcome,
                 brewedAt: brewedAt,
+                recipeCode: recipeCode,
               ),
           createCompanionCallback:
               ({
@@ -5610,6 +5934,7 @@ class $$BrewsTableTableManager
                 Value<int?> shotMillis = const Value.absent(),
                 Value<BrewOutcome?> outcome = const Value.absent(),
                 required DateTime brewedAt,
+                Value<String?> recipeCode = const Value.absent(),
               }) => BrewsCompanion.insert(
                 id: id,
                 beanId: beanId,
@@ -5622,6 +5947,7 @@ class $$BrewsTableTableManager
                 shotMillis: shotMillis,
                 outcome: outcome,
                 brewedAt: brewedAt,
+                recipeCode: recipeCode,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -6310,6 +6636,162 @@ typedef $$TasteNotesTableProcessedTableManager =
       TasteNoteRow,
       PrefetchHooks Function({bool brewId, bool beanId, bool grinderId})
     >;
+typedef $$FilterRecipesTableCreateCompanionBuilder =
+    FilterRecipesCompanion Function({
+      Value<int> id,
+      required String code,
+      required DateTime updatedAt,
+    });
+typedef $$FilterRecipesTableUpdateCompanionBuilder =
+    FilterRecipesCompanion Function({
+      Value<int> id,
+      Value<String> code,
+      Value<DateTime> updatedAt,
+    });
+
+class $$FilterRecipesTableFilterComposer
+    extends Composer<_$AppDatabase, $FilterRecipesTable> {
+  $$FilterRecipesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FilterRecipesTableOrderingComposer
+    extends Composer<_$AppDatabase, $FilterRecipesTable> {
+  $$FilterRecipesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FilterRecipesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FilterRecipesTable> {
+  $$FilterRecipesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$FilterRecipesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FilterRecipesTable,
+          FilterRecipeRow,
+          $$FilterRecipesTableFilterComposer,
+          $$FilterRecipesTableOrderingComposer,
+          $$FilterRecipesTableAnnotationComposer,
+          $$FilterRecipesTableCreateCompanionBuilder,
+          $$FilterRecipesTableUpdateCompanionBuilder,
+          (
+            FilterRecipeRow,
+            BaseReferences<_$AppDatabase, $FilterRecipesTable, FilterRecipeRow>,
+          ),
+          FilterRecipeRow,
+          PrefetchHooks Function()
+        > {
+  $$FilterRecipesTableTableManager(_$AppDatabase db, $FilterRecipesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FilterRecipesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FilterRecipesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FilterRecipesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> code = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => FilterRecipesCompanion(
+                id: id,
+                code: code,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String code,
+                required DateTime updatedAt,
+              }) => FilterRecipesCompanion.insert(
+                id: id,
+                code: code,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FilterRecipesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FilterRecipesTable,
+      FilterRecipeRow,
+      $$FilterRecipesTableFilterComposer,
+      $$FilterRecipesTableOrderingComposer,
+      $$FilterRecipesTableAnnotationComposer,
+      $$FilterRecipesTableCreateCompanionBuilder,
+      $$FilterRecipesTableUpdateCompanionBuilder,
+      (
+        FilterRecipeRow,
+        BaseReferences<_$AppDatabase, $FilterRecipesTable, FilterRecipeRow>,
+      ),
+      FilterRecipeRow,
+      PrefetchHooks Function()
+    >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
       required String key,
@@ -6465,6 +6947,8 @@ class $AppDatabaseManager {
       $$BrewsTableTableManager(_db, _db.brews);
   $$TasteNotesTableTableManager get tasteNotes =>
       $$TasteNotesTableTableManager(_db, _db.tasteNotes);
+  $$FilterRecipesTableTableManager get filterRecipes =>
+      $$FilterRecipesTableTableManager(_db, _db.filterRecipes);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
 }

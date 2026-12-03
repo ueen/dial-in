@@ -273,6 +273,98 @@ final class TasteRepositoryProvider
 
 String _$tasteRepositoryHash() => r'a2f3fdbd125d7484af732cc757c28725835ab739';
 
+@ProviderFor(recipeRepository)
+final recipeRepositoryProvider = RecipeRepositoryProvider._();
+
+final class RecipeRepositoryProvider
+    extends
+        $FunctionalProvider<
+          RecipeRepository,
+          RecipeRepository,
+          RecipeRepository
+        >
+    with $Provider<RecipeRepository> {
+  RecipeRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'recipeRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$recipeRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<RecipeRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  RecipeRepository create(Ref ref) {
+    return recipeRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RecipeRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RecipeRepository>(value),
+    );
+  }
+}
+
+String _$recipeRepositoryHash() => r'bf804706006f4fff734de390bf228dcff9c84af0';
+
+/// The filter recipe library, newest first.
+
+@ProviderFor(savedRecipes)
+final savedRecipesProvider = SavedRecipesProvider._();
+
+/// The filter recipe library, newest first.
+
+final class SavedRecipesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<SavedRecipe>>,
+          List<SavedRecipe>,
+          Stream<List<SavedRecipe>>
+        >
+    with
+        $FutureModifier<List<SavedRecipe>>,
+        $StreamProvider<List<SavedRecipe>> {
+  /// The filter recipe library, newest first.
+  SavedRecipesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'savedRecipesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$savedRecipesHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<SavedRecipe>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<SavedRecipe>> create(Ref ref) {
+    return savedRecipes(ref);
+  }
+}
+
+String _$savedRecipesHash() => r'6d0350c7b8f46925c4e99b576bdecc4749a01eba';
+
 @ProviderFor(settingsRepository)
 final settingsRepositoryProvider = SettingsRepositoryProvider._();
 
