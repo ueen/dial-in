@@ -56,7 +56,7 @@ class FixCard extends StatelessWidget {
               else if (FixBadge.hasBadge(fix))
                 Padding(
                   padding: const EdgeInsets.only(left: 8),
-                  child: FixBadge(fix: fix, scale: 1.4),
+                  child: FixBadge(fix: fix, size: 34),
                 ),
             ],
           ),

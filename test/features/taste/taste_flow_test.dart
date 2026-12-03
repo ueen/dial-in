@@ -37,7 +37,7 @@ void main() {
 
     await tester.tap(find.text('Sharp, tangy'));
     await tester.pumpAndSettle();
-    expect(find.text('Grind finer'), findsOneWidget);
+    expect(find.text('Grind finer'), findsWidgets);
     expect(find.text('2.1'), findsWidgets);
     expect(find.text('2'), findsOneWidget);
 
@@ -95,7 +95,10 @@ void main() {
 
     await tester.tap(find.text('Sour but syrupy'));
     await tester.pumpAndSettle();
-    expect(find.text('Longer yield'), findsOneWidget);
+    expect(
+      find.textContaining('Longer yield', findRichText: true),
+      findsWidgets,
+    );
     expect(find.text('Set & brew again'), findsNothing);
     await tester.tap(find.widgetWithText(ChunkyButton, 'Brew again'));
     await settleDrift(tester);

@@ -77,59 +77,64 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
       bottom: fix == null
           ? const SizedBox.shrink()
           : _FixActions(work: work, fix: fix),
-      body: ListView(
+      // Not lazy: the result card must be built for ensureVisible to reach
+      // it below the grid.
+      body: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 8),
-        children: [
-          const BrewProcessBar(),
-          const SizedBox(height: 14),
-          if (work.brew == null) ...[
-            PillToggle<BrewMethod>(
-              options: [
-                for (final m in BrewMethod.values)
-                  PillOption(m, l10n.methodName(m)),
-              ],
-              selected: method,
-              onChanged: ref
-                  .read(workContextControllerProvider.notifier)
-                  .selectMethod,
-            ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const BrewProcessBar(),
             const SizedBox(height: 14),
-          ],
-          Text(l10n.tasteRule, style: text.titleMedium),
-          const SizedBox(height: 12),
-          TasteGrid(method: method, selected: taste, onPick: _pick),
-          const SizedBox(height: 16),
-          Center(
-            child: PillToggle<Taste?>(
-              options: [PillOption(const Channeling(), l10n.tasteChanneling)],
-              selected: taste is Channeling ? taste : null,
-              onChanged: (_) => _pick(const Channeling()),
-            ),
-          ),
-          if (fix != null) ...[
+            if (work.brew == null) ...[
+              PillToggle<BrewMethod>(
+                options: [
+                  for (final m in BrewMethod.values)
+                    PillOption(m, l10n.methodName(m)),
+                ],
+                selected: method,
+                onChanged: ref
+                    .read(workContextControllerProvider.notifier)
+                    .selectMethod,
+              ),
+              const SizedBox(height: 14),
+            ],
+            Text(l10n.tasteRule, style: text.titleMedium),
+            const SizedBox(height: 12),
+            TasteGrid(method: method, selected: taste, onPick: _pick),
             const SizedBox(height: 16),
-            FixCard(
-              key: _fixKey,
-              work: work,
-              fix: fix,
-              onStep: (grinder, clicks) => unawaited(
-                ref
-                    .read(tasteControllerProvider.notifier)
-                    .setStep(grinder, clicks),
+            Center(
+              child: PillToggle<Taste?>(
+                options: [PillOption(const Channeling(), l10n.tasteChanneling)],
+                selected: taste is Channeling ? taste : null,
+                onChanged: (_) => _pick(const Channeling()),
               ),
             ),
-          ],
-          const SizedBox(height: 16),
-          const TasteHelpCard(),
-          if (rounds.isNotEmpty) ...[
+            if (fix != null) ...[
+              const SizedBox(height: 16),
+              FixCard(
+                key: _fixKey,
+                work: work,
+                fix: fix,
+                onStep: (grinder, clicks) => unawaited(
+                  ref
+                      .read(tasteControllerProvider.notifier)
+                      .setStep(grinder, clicks),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
-            TasteHistoryCard(
-              rounds: rounds.take(8).toList(),
-              method: method,
-              grinders: grinders,
-            ),
+            const TasteHelpCard(),
+            if (rounds.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              TasteHistoryCard(
+                rounds: rounds.take(8).toList(),
+                method: method,
+                grinders: grinders,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

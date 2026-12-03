@@ -419,13 +419,27 @@
   "tasteActionSweetSpot": "Sweet spot",
   "tasteActionPuckPrep": "Fix the puck prep",
   "tasteActionEvenBed": "Even out the bed",
-  "fixShortFiner": "Finer",
-  "fixShortCoarser": "Coarser",
   "fixShortRatio": "Ratio {step}",
   "@fixShortRatio": {
     "description": "Badge on a filter fix: the ratio change, e.g. 'Ratio +0.5'.",
-    "placeholders": {"step": {"type": "String"}}
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
   },
+  "tasteAxisExtraction": "Extraction",
+  "tasteUnderExtracted": "under-extracted",
+  "tasteOverExtracted": "over-extracted",
+  "tasteAxisBody": "Body concentration",
+  "tasteAxisStrength": "Strength",
+  "tasteLegendGrind": "Grind",
+  "tasteLegendGrindEspresso": "pulls extraction and body together",
+  "tasteLegendGrindFilter": "pulls extraction and strength together",
+  "tasteLegendYield": "Yield",
+  "tasteLegendYieldEspresso": "fine-tunes body",
+  "tasteLegendRatio": "Ratio",
+  "tasteLegendRatioFilter": "fine-tunes strength",
   "tasteLongerYieldBody": "Let {grams} g more run into the cup.",
   "@tasteLongerYieldBody": {
     "placeholders": {
