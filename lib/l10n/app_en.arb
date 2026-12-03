@@ -463,8 +463,8 @@
     }
   },
   "tasteSweetSpotBody": "Keep everything as it is. Saving marks this grind as good.",
-  "tastePuckPrepBody": "Break up clumps, level the bed, tamp flat. Leave the grind alone.",
-  "tasteEvenBedBody": "Swirl after the bloom, pour gently into the centre, check that the filter sits well. Leave the grind alone.",
+  "tastePuckPrepBody": "That is channeling: the water found a shortcut through the puck. Break up clumps, level the bed, tamp flat. Leave the grind alone.",
+  "tasteEvenBedBody": "That is channeling: the water found a shortcut through the bed. Swirl after the bloom, pour gently into the centre, check that the filter sits well. Leave the grind alone.",
   "tasteGrindBody": "On {grinder}. The grind is the only change.",
   "@tasteGrindBody": {
     "placeholders": {
