@@ -1,0 +1,129 @@
+import 'package:dial_in/core/widgets/chunky_button.dart';
+import 'package:dial_in/data/local/drift_repositories.dart';
+import 'package:dial_in/domain/brew/brew.dart';
+import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/features/brew/brew_screen.dart';
+import 'package:dial_in/features/grind/widgets/grind_panel.dart';
+import 'package:dial_in/features/home/home_screen.dart';
+import 'package:dial_in/features/taste/taste_screen.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/pump_dial_in.dart';
+
+/// Beans → tap the bean → Brew, with the bean picked.
+Future<void> openBrew(WidgetTester tester) async {
+  await tester.tap(find.widgetWithText(WorkflowTile, 'Beans'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(testBean));
+  await tester.pumpAndSettle();
+  expect(find.byType(BrewScreen), findsOneWidget);
+}
+
+void main() {
+  testWidgets('Brew starts from the roast defaults with the grind on top', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openBrew(tester);
+    // Medium-light is in the light band: 16 g at 1:2.5.
+    expect(find.text('16 g'), findsOneWidget);
+    expect(find.text('1:2.5'), findsOneWidget);
+    expect(find.text('40 g'), findsOneWidget);
+    expect(find.text('2.1'), findsOneWidget);
+    expect(find.text(testGrinder), findsOneWidget);
+
+    // The chain: keep dose, so + on In moves Out.
+    await tester.tap(find.bySemanticsLabel('In +'));
+    await tester.pump();
+    expect(find.text('16.1 g'), findsOneWidget);
+    expect(find.text('40.3 g'), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('the small wheel opens Grind as a sheet', (tester) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openBrew(tester);
+    await tester.tap(find.text(testGrinder));
+    await tester.pumpAndSettle();
+    expect(find.byType(GrindPanel), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('Finish saves a good brew and goes home', (tester) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openBrew(tester);
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Finish'));
+    // markGood runs a Drift transaction, which needs the real event loop.
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(
+      find.text('Saved. 2.1 is a good grind for $testBean.'),
+      findsOneWidget,
+    );
+    final brews = await tester.runAsync(() => db.select(db.brews).get());
+    expect(brews!.single.outcome, BrewOutcome.finished);
+    expect(brews.single.grindTicks, 70);
+    final good = await tester.runAsync(
+      () => db.select(db.grindSettings).get(),
+    );
+    expect(good!.single.good, isTrue, reason: 'it counts on the wheel');
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('Fix taste hands the brew to Taste & Fix; ✕ clears it', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openBrew(tester);
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TasteScreen), findsOneWidget);
+    expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
+    expect(find.textContaining('2.1 · $testGrinder'), findsOneWidget);
+    final settings = await tester.runAsync(
+      () => db.select(db.grindSettings).get(),
+    );
+    expect(settings, isEmpty, reason: 'a brew to fix is no good grind yet');
+
+    await tester.tap(find.byTooltip('Clear brew'));
+    await tester.pumpAndSettle();
+    expect(find.text('No brew yet'), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('without beans, Brew keeps only the recipe', (tester) async {
+    final db = await tester.pumpDialIn(withBean: false, withGrinder: true);
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Brew'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pick beans to grind'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Finish'));
+    await tester.pumpAndSettle();
+    expect(find.text('Brew saved.'), findsOneWidget);
+    final brews = await tester.runAsync(
+      () => DriftBrewRepository(db)
+          .watchGood(
+            beanId: null,
+            grinderId: 1,
+            method: BrewMethod.espresso,
+          )
+          .first,
+    );
+    expect(brews, isEmpty, reason: 'no grinder without beans');
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('Taste & Fix without a brew says so', (tester) async {
+    final db = await tester.pumpDialIn();
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Taste & Fix'));
+    await tester.pumpAndSettle();
+    expect(find.text('No brew yet'), findsOneWidget);
+    expect(find.text('Brew, then tap Fix taste.'), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+}

@@ -1,8 +1,10 @@
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/features/beans/widgets/bean_bar.dart';
+import 'package:dial_in/features/brew/brew_screen.dart';
 import 'package:dial_in/features/grind/grind_screen.dart';
 import 'package:dial_in/features/grind/widgets/grinder_dial.dart';
 import 'package:dial_in/features/home/home_screen.dart';
+import 'package:dial_in/features/taste/taste_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,7 +37,7 @@ void main() {
     expect(find.byType(BeanBar), findsNothing);
     await tester.tap(find.text(testBean));
     await tester.pumpAndSettle();
-    expect(find.text('Next: Taste & Fix'), findsOneWidget);
+    expect(find.byType(BrewScreen), findsOneWidget);
     expect(find.byType(BeanBar), findsOneWidget);
     await tester.disposeDialIn(db);
   });
@@ -48,11 +50,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Next: Grind'), findsOneWidget);
 
-    for (final next in ['Brew', 'Taste & Fix', 'Grind']) {
-      await tester.tap(find.textContaining('Next:'));
-      await tester.pumpAndSettle();
-      expect(find.text('Next: $next'), findsOneWidget);
-    }
+    await tester.tap(find.text('Next: Grind'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next: Brew'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BrewScreen), findsOneWidget);
+
+    // Brew hands the shot to Taste & Fix, which goes on to Grind.
+    await tester.tap(find.text('Fix taste'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TasteScreen), findsOneWidget);
+    await tester.tap(find.text('Next: Grind'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GrindScreen), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 

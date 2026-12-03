@@ -4,7 +4,10 @@ import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/data/local/app_database.dart';
 import 'package:dial_in/data/local/drift_repositories.dart';
 import 'package:dial_in/domain/beans/bean.dart';
+import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/espresso_recipe.dart';
+import 'package:dial_in/domain/grind/grind_setting.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
@@ -209,6 +212,96 @@ void main() {
         .watchForGrinder(grinderId: g.id, method: BrewMethod.espresso)
         .first;
     expect(forGrinder.map((s) => s.ticks), [9, 6, 5], reason: 'any bean');
+  });
+
+  test('grind settings: markGood upgrades the last try or adds one', () async {
+    final bean = await DriftBeanRepository(
+      db,
+    ).add(const BeanDraft(roastLevel: RoastLevel.medium));
+    final g = await DriftGrinderRepository(db).save(
+      const Grinder(id: Grinder.unsaved, name: 'G', scale: GrinderScale()),
+    );
+    final repo = DriftGrindSettingRepository(db);
+    final tryout = await repo.add(
+      beanId: bean.id,
+      grinderId: g.id,
+      method: BrewMethod.espresso,
+      ticks: 50,
+    );
+    expect(tryout.good, isFalse);
+
+    Future<GrindSetting> good(int ticks) => repo.markGood(
+      beanId: bean.id,
+      grinderId: g.id,
+      method: BrewMethod.espresso,
+      ticks: ticks,
+    );
+    final same = await good(50);
+    expect(same.id, tryout.id, reason: 'the try at that grind became good');
+    expect(same.good, isTrue);
+    expect((await good(50)).id, tryout.id, reason: 'no duplicate');
+
+    final moved = await good(60);
+    expect(moved.id, isNot(tryout.id));
+    final history = await repo
+        .watchHistory(
+          beanId: bean.id,
+          grinderId: g.id,
+          method: BrewMethod.espresso,
+        )
+        .first;
+    expect(history.map((s) => (s.ticks, s.good)), [(60, true), (50, true)]);
+  });
+
+  test('brews: latest, good ones and the outcome', () async {
+    final bean = await DriftBeanRepository(
+      db,
+    ).add(const BeanDraft(roastLevel: RoastLevel.medium));
+    final g = await DriftGrinderRepository(db).save(
+      const Grinder(id: Grinder.unsaved, name: 'G', scale: GrinderScale()),
+    );
+    final repo = DriftBrewRepository(db);
+    Future<Brew> add(BrewOutcome outcome, {int? ticks = 70, int? beanId}) =>
+        repo.add(
+          BrewDraft(
+            beanId: beanId ?? bean.id,
+            grinderId: g.id,
+            grindTicks: ticks,
+            method: BrewMethod.espresso,
+            recipe: EspressoRecipe.standard,
+            shotTime: const Duration(milliseconds: 28300),
+            outcome: outcome,
+          ),
+        );
+
+    final a = await add(BrewOutcome.finished);
+    expect(a.recipe, EspressoRecipe.standard);
+    expect(a.shotTime, const Duration(milliseconds: 28300));
+    expect(a.isGood, isTrue);
+    final b = await add(BrewOutcome.tasting);
+    await add(BrewOutcome.finished, ticks: null);
+
+    Stream<List<Brew>> good() => repo.watchGood(
+      beanId: bean.id,
+      grinderId: g.id,
+      method: BrewMethod.espresso,
+    );
+    expect((await good().first).map((x) => x.id), [a.id]);
+    expect(
+      (await repo
+              .watchLatest(beanId: bean.id, method: BrewMethod.espresso)
+              .first)
+          ?.id,
+      greaterThan(b.id),
+    );
+    expect(
+      await repo.watchLatest(beanId: null, method: BrewMethod.espresso).first,
+      isNull,
+    );
+
+    await repo.setOutcome(b.id, BrewOutcome.finished);
+    expect((await good().first).map((x) => x.id), [b.id, a.id]);
+    expect((await repo.watch(b.id).first)?.isGood, isTrue);
   });
 
   test('settings + work context round trip', () async {

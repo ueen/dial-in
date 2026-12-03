@@ -4,8 +4,7 @@ import 'package:dial_in/features/brew/brew_screen.dart';
 import 'package:dial_in/features/grind/grind_screen.dart';
 import 'package:dial_in/features/home/home_screen.dart';
 import 'package:dial_in/features/styles/style_lab_screen.dart';
-import 'package:dial_in/features/workflow/placeholder_body.dart';
-import 'package:dial_in/features/workflow/workflow_scaffold.dart';
+import 'package:dial_in/features/taste/taste_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -44,10 +43,7 @@ GoRouter router(Ref ref) => GoRouter(
         ),
         GoRoute(
           path: Workflow.taste.name,
-          builder: (context, state) => const WorkflowScaffold(
-            workflow: Workflow.taste,
-            body: PlaceholderBody(workflow: Workflow.taste),
-          ),
+          builder: (context, state) => const TasteScreen(),
         ),
         GoRoute(
           path: Routes.styles.substring(1),

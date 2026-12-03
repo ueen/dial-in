@@ -256,5 +256,117 @@
   "grinderContinuousHint": "Turns freely between clicks, like most electric grinders.",
   "grinderSteppedHint": "Snaps into each click.",
   "beanPhotoAdd": "Add a photo (optional)",
-  "beanPhotoChange": "Change photo"
+  "beanPhotoChange": "Change photo",
+  "brewIn": "In",
+  "brewRatio": "Ratio",
+  "brewOut": "Out",
+  "brewGrams": "{value} g",
+  "@brewGrams": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "brewRatioValue": "1:{value}",
+  "@brewRatioValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "brewKeepDose": "Keep dose: In and Ratio are linked, Out follows.",
+  "brewKeepYield": "Keep yield: Ratio and Out are linked, In follows.",
+  "brewLinkInRatio": "Link In and Ratio",
+  "brewLinkRatioOut": "Link Ratio and Out",
+  "brewLinked": "linked",
+  "brewPresetRistretto": "Ristretto",
+  "brewPresetNormale": "Normale",
+  "brewPresetLungo": "Lungo",
+  "brewPresetTurbo": "Turbo",
+  "brewGuide": "{temp} °C · {time} s · taste decides",
+  "@brewGuide": {
+    "placeholders": {
+      "temp": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "brewTurboHint": "Turbo: grind much coarser than a normale.",
+  "brewGrind": "Grind",
+  "brewGrindPickBean": "Pick beans to grind",
+  "brewGuess": "Guess for this recipe: {setting}",
+  "@brewGuess": {
+    "placeholders": {
+      "setting": {
+        "type": "String"
+      }
+    }
+  },
+  "brewGuessFrom": "from your good shot at {recipe}",
+  "@brewGuessFrom": {
+    "placeholders": {
+      "recipe": {
+        "type": "String"
+      }
+    }
+  },
+  "brewGuessLearned": "from your good shots of these beans",
+  "brewOnGuess": "On the guess",
+  "brewTimer": "Shot timer",
+  "brewTimerStart": "Start",
+  "brewTimerStop": "Stop",
+  "brewTimerReset": "Reset timer",
+  "brewSeconds": "{value} s",
+  "@brewSeconds": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "brewFinish": "Finish",
+  "brewFixTaste": "Fix taste",
+  "brewFinished": "Saved. {setting} is a good grind for {bean}.",
+  "@brewFinished": {
+    "placeholders": {
+      "setting": {
+        "type": "String"
+      },
+      "bean": {
+        "type": "String"
+      }
+    }
+  },
+  "brewFinishedPlain": "Brew saved.",
+  "brewEnterValue": "Enter {field}",
+  "@brewEnterValue": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "brewSummary": "{dose} g → {out} g · 1:{ratio}",
+  "@brewSummary": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      },
+      "out": {
+        "type": "String"
+      },
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "tasteProcess": "Brew to fix",
+  "tasteProcessNone": "No brew yet",
+  "tasteProcessNoneHint": "Brew, then tap Fix taste.",
+  "tasteProcessClear": "Clear brew"
 }

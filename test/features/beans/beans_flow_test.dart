@@ -44,7 +44,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Kenya Nyeri');
     await tapText(tester, 'Save');
 
-    expect(find.text('Next: Taste & Fix'), findsOneWidget); // on Brew
+    expect(find.text('Finish'), findsOneWidget); // on Brew
     expect(
       find.descendant(
         of: find.byType(BeanBar),

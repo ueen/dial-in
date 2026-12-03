@@ -4,6 +4,8 @@ import 'package:dial_in/data/local/drift_repositories.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/data/services/photo_picker.dart';
 import 'package:dial_in/domain/beans/bean.dart';
+import 'package:dial_in/domain/grind/grinder.dart';
+import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:dial_in/features/beans/photo/bean_photo_flow.dart';
 import 'package:drift/native.dart';
@@ -15,6 +17,10 @@ import 'package:image/image.dart' as img;
 
 /// The bean [PumpDialIn.pumpDialIn] adds unless `withBean: false`.
 const testBean = 'Ethiopia Guji';
+
+/// The grinder [PumpDialIn.pumpDialIn] adds with `withGrinder: true`, set
+/// to `2.1`.
+const testGrinder = 'Test grinder';
 
 /// A tiny caramel square, standing in for a photo of a bag.
 final Uint8List testPhoto = img.encodeJpg(
@@ -41,6 +47,7 @@ extension PumpDialIn on WidgetTester {
   Future<AppDatabase> pumpDialIn({
     Locale locale = const Locale('en'),
     bool withBean = true,
+    bool withGrinder = false,
     PhotoPicker? photoPicker,
   }) async {
     platformDispatcher.localesTestValue = [locale];
@@ -53,6 +60,18 @@ extension PumpDialIn on WidgetTester {
       await runAsync(
         () => DriftBeanRepository(db).add(
           const BeanDraft(roastLevel: RoastLevel.mediumLight, title: testBean),
+        ),
+      );
+    }
+    if (withGrinder) {
+      await runAsync(
+        () => DriftGrinderRepository(db).save(
+          const Grinder(
+            id: Grinder.unsaved,
+            name: testGrinder,
+            scale: GrinderScale(),
+            position: 70, // 2.1
+          ),
         ),
       );
     }

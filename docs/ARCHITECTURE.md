@@ -37,12 +37,13 @@ a **UI layer** (views + view models) on top of a **data layer** (repositories + 
 | Piece | Where | What |
 |---|---|---|
 | Domain types | `lib/domain/{beans,grind,brew,session}` | Plain immutable classes (see ADR 0006) |
-| Repository interfaces | `lib/data/repositories/repositories.dart` | `BeanRepository`, `GrinderRepository`, `GrindSettingRepository`, `SettingsRepository` |
+| Repository interfaces | `lib/data/repositories/repositories.dart` | `BeanRepository`, `GrinderRepository`, `GrindSettingRepository`, `BrewRepository`, `SettingsRepository` |
 | Drift implementation | `lib/data/local/` | `AppDatabase` (tables, migrations) + `Drift*Repository` |
 | Providers | `lib/data/providers.dart` | `appDatabaseProvider` (overridden in `main` and tests) + one provider per repository |
-| Shared selection | `lib/app/state/` | `WorkContext` (bean?, grinder?, method), persisted as JSON in `app_settings`; `selectedBean/GrinderProvider` |
+| Shared selection | `lib/app/state/` | `WorkContext` (bean?, grinder?, method, brew?), persisted as JSON in `app_settings`; `selectedBean/GrinderProvider` |
 
-**Grind settings are stored as signed clicks from zero** (ADR 0007). `GrinderScale` turns them into
+**Grind settings are stored as signed ticks from zero** (ADR 0007, ADR 0010: 10 ticks per click).
+Continuous grinders (the default) keep any tick and show `2.1·` between clicks; stepped grinders snap. `GrinderScale` turns them into
 the dial's notation (`2.1`, `(1) 2.1`, `−9.2`, `−(1) 9.2`) and back. `higherIsFiner` says which way
 grinds finer; `finerSign` feeds the roast shift and the Finer/Coarser labels. Editing a grinder's
 numbers remaps its position and every saved setting by reading (`GrinderScale.remapTo`, in one
@@ -58,7 +59,8 @@ inner band, filter in the outer, with a range arc each), and a legend states the
 **Schema migrations** live in `AppDatabase.migration`. v2 dropped the grinder's type, negative switch,
 turns, cap colour and calibration hints (`TableMigration` rebuilds the table and keeps the rest).
 v3 added `grinders.higher_is_finer` (default false). v4 added `beans.photo_at` and the `bean_photos`
-blob table, and dropped the unused image path. It also stopped seeding a demo bean (existing installs keep it).
+blob table, and dropped the unused image path. It also stopped seeding a demo bean (existing installs keep it). v5 moved positions to ticks (×10), added
+`grinders.continuous`, `grind_settings.good` and the `brews` table.
 
 **Workflows are independent.** Home and every workflow except Beans have a bean bar at the top. Beans is
 itself the selector: tapping a bean picks it and opens Brew. Beans, Brew and Taste work without a bean.
@@ -72,6 +74,22 @@ it and opens Brew (or Grind), and the bean bar's picker selects it. A bean has a
 (ADR 0008), an optional title (else "Bean #id"), a roast level and an optional roast date. `BeanAge`
 (pure Dart) turns the roast date into days and a `Freshness` band. The cheat sheet uses < 7 days resting
 and 7–42 days ideal; light roasts use 10–56 days.
+
+**Brew (Phase 4).** One brew process runs grind → brew → taste (CLAUDE.md §16.5). Brew picks espresso or
+filter; for espresso, `EspressoController` (keep-alive per bean) holds an `EspressoDraft`: the
+`EspressoRecipe` in tenths (dose, ratio, yield), the active `ChainLink`, an optional preset and the
+`ShotTimer`. The timer computes from its start timestamp, so it stays right in the background. Roast
+defaults come from `RoastDefaults.of(band)`. On top, `GrindRow` shows a small wheel that opens the Grind
+panel as a bottom sheet, and a grind guess for the current recipe (`guessGrind`, ADR 0009).
+Saving writes a `Brew` with the grinder's reading at that moment:
+- **Finish** marks the bean × grinder × method grind as good (`GrindSettingRepository.markGood` upgrades the
+  last try or adds a setting) and goes home.
+- **Fix taste** keeps the brew as `WorkContext.brewId`, and Taste & Fix shows it in a `BrewProcessBar`
+  with a button to clear it.
+
+Only good grinds count for the shotgun plot and for suggestions from other beans. Tries stay in the history,
+and a bean without a good grind picks up from its newest try. Espresso dots
+are coloured by the bean's roast level.
 
 **Tests** use an in-memory `AppDatabase` (`test/helpers/pump_dial_in.dart`). Close it with
 `tester.runAsync(db.close)` after unmounting the tree; closing it under fake async hangs.

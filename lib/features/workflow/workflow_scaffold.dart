@@ -8,7 +8,7 @@ import 'package:go_router/go_router.dart';
 
 /// The frame every workflow shares: app bar, the bean selector on top
 /// (CLAUDE.md §12.4; not on Beans, §13), the body and the big "Next →"
-/// hand-off.
+/// hand-off, or a [bottom] of its own.
 class WorkflowScaffold extends StatelessWidget {
   const WorkflowScaffold({
     required this.workflow,
@@ -16,6 +16,7 @@ class WorkflowScaffold extends StatelessWidget {
     this.beanRequired = false,
     this.showBeanBar = true,
     this.actions,
+    this.bottom,
     super.key,
   });
 
@@ -28,6 +29,9 @@ class WorkflowScaffold extends StatelessWidget {
   /// Beans is its own selector, so it has no bean bar.
   final bool showBeanBar;
   final List<Widget>? actions;
+
+  /// Replaces the "Next →" button, e.g. with Brew's Finish / Fix taste.
+  final Widget? bottom;
 
   @override
   Widget build(BuildContext context) {
@@ -54,10 +58,12 @@ class WorkflowScaffold extends StatelessWidget {
                   ],
                   Expanded(child: body),
                   const SizedBox(height: 12),
-                  ChunkyButton.next(
-                    label: l10n.nextTo(l10n.workflowTitle(workflow.next)),
-                    onPressed: () => context.go(Routes.workflow(workflow.next)),
-                  ),
+                  bottom ??
+                      ChunkyButton.next(
+                        label: l10n.nextTo(l10n.workflowTitle(workflow.next)),
+                        onPressed: () =>
+                            context.go(Routes.workflow(workflow.next)),
+                      ),
                 ],
               ),
             ),

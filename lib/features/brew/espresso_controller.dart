@@ -1,0 +1,104 @@
+import 'package:dial_in/app/state/selection.dart';
+import 'package:dial_in/app/state/work_context_controller.dart';
+import 'package:dial_in/data/providers.dart';
+import 'package:dial_in/domain/beans/bean.dart';
+import 'package:dial_in/domain/brew/brew.dart';
+import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/espresso_draft.dart';
+import 'package:dial_in/domain/brew/espresso_recipe.dart';
+import 'package:dial_in/domain/brew/shot_timer.dart';
+import 'package:dial_in/domain/grind/grinder.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'espresso_controller.g.dart';
+
+/// The espresso being prepared for a bean (`null` = without beans). Kept
+/// alive, so the recipe and a running shot timer survive leaving Brew.
+///
+/// Starts from the bean's last espresso, or the roast band's defaults
+/// (CLAUDE.md §6.1), until the user edits it.
+@Riverpod(keepAlive: true)
+class EspressoController extends _$EspressoController {
+  DateTime Function() get _now => ref.read(clockProvider);
+
+  @override
+  EspressoDraft build(int? beanId) {
+    final latest = latestBrewProvider(
+      beanId: beanId,
+      method: BrewMethod.espresso,
+    );
+    ref.listen(latest, (_, next) {
+      final brew = next.value;
+      if (brew != null && !state.edited && state.timer.isIdle) {
+        state = EspressoDraft(recipe: brew.recipe, link: state.link);
+      }
+    });
+    final last = ref.read(latest).value;
+    if (last != null) return EspressoDraft(recipe: last.recipe);
+    final beans = ref.read(beansProvider).value ?? const <Bean>[];
+    final roast = beans.where((b) => b.id == beanId).firstOrNull?.roastLevel;
+    return EspressoDraft(recipe: RoastDefaults.of(roast?.band).recipe);
+  }
+
+  void setDose(int doseDg) => state = state.withDose(doseDg);
+
+  void setRatio(int ratioX10) => state = state.withRatio(ratioX10);
+
+  void setYield(int yieldDg) => state = state.withYield(yieldDg);
+
+  void preset(EspressoPreset preset) => state = state.withPreset(preset);
+
+  void link(ChainLink link) => state = state.withLink(link);
+
+  void startTimer() => state = state.withTimer(state.timer.start(_now()));
+
+  void stopTimer() => state = state.withTimer(state.timer.stop(_now()));
+
+  void resetTimer() => state = state.withTimer(ShotTimer.idle);
+
+  /// Saves the brew with the grinder's current position (CLAUDE.md §16.5).
+  ///
+  /// [BrewOutcome.finished] marks the grind good for this bean, so it
+  /// counts on the wheel, and closes the process. [BrewOutcome.tasting]
+  /// hands the brew to Taste & Fix.
+  Future<Brew> save(BrewOutcome outcome, {Grinder? grinder}) async {
+    final draft = state;
+    final now = _now();
+    // The panel writes the dial a moment after it stops: read it fresh.
+    final g = grinder == null
+        ? null
+        : await ref.read(grinderRepositoryProvider).byId(grinder.id);
+    final brew = await ref
+        .read(brewRepositoryProvider)
+        .add(
+          BrewDraft(
+            beanId: beanId,
+            grinderId: g?.id,
+            grindTicks: g?.position,
+            method: BrewMethod.espresso,
+            recipe: draft.recipe,
+            shotTime: draft.timer.measured(now),
+            outcome: outcome,
+          ),
+        );
+    if (outcome == BrewOutcome.finished && g != null) {
+      await ref
+          .read(grindSettingRepositoryProvider)
+          .markGood(
+            beanId: beanId,
+            grinderId: g.id,
+            method: BrewMethod.espresso,
+            ticks: g.position,
+          );
+    }
+    ref
+        .read(workContextControllerProvider.notifier)
+        .selectBrew(outcome == BrewOutcome.tasting ? brew.id : null);
+    state = EspressoDraft(recipe: draft.recipe, link: draft.link);
+    return brew;
+  }
+}
+
+/// The time source, replaceable in tests.
+@Riverpod(keepAlive: true)
+DateTime Function() clock(Ref ref) => DateTime.now;
