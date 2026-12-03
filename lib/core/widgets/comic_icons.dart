@@ -224,11 +224,11 @@ class _DialIconPainter extends CustomPainter {
       capR * 0.35,
       depth,
     );
-    // Pointer.
+    // Pointer, at the bottom like on most grinders.
     final p = Path()
-      ..moveTo(c.dx, c.dy - r * 0.62)
-      ..lineTo(c.dx - r * 0.18, c.dy - r * 1.02)
-      ..lineTo(c.dx + r * 0.18, c.dy - r * 1.02)
+      ..moveTo(c.dx, c.dy + r * 0.62)
+      ..lineTo(c.dx - r * 0.18, c.dy + r * 1.02)
+      ..lineTo(c.dx + r * 0.18, c.dy + r * 1.02)
       ..close();
     canvas
       ..drawPath(p, Paint()..color = DialInColors.orange)

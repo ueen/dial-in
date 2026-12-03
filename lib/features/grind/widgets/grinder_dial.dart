@@ -40,7 +40,7 @@ class GrinderDial extends StatelessWidget {
       minValue: scale.minTicks,
       maxValue: scale.maxTicks,
       // Numbers grow clockwise on the face, and the face turns under a
-      // fixed pointer: turning it clockwise brings lower numbers up.
+      // fixed pointer: turning it clockwise brings lower numbers to it.
       finerTurn: scale.higherIsFiner
           ? TurnDirection.counterclockwise
           : TurnDirection.clockwise,

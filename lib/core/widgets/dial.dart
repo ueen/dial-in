@@ -42,7 +42,7 @@ enum TurnDirection { clockwise, counterclockwise }
 /// [clicksPerTurn] clicks make a full turn; every [clicksPerLabel]-th click
 /// gets a printed number from [labelFor] (given the label index within one
 /// turn), the clicks in between get small ticks. The pointer is fixed at
-/// the top; the face rotates.
+/// the bottom, where it sits on most grinders; the face rotates.
 ///
 /// Values (and [minValue], [maxValue], [ghostValue], [marks]) are signed
 /// **ticks**, [ticksPerClick] per click. A [continuous] wheel stops on any
@@ -361,6 +361,10 @@ class DialPainter extends CustomPainter {
 
   static const _teeth = 72;
 
+  /// Where value 0 sits on the face before it turns: at the bottom, under
+  /// the pointer.
+  static const double _zero = math.pi / 2;
+
   @override
   void paint(Canvas canvas, Size size) {
     final shadow = math.max(4, radius * 0.035).toDouble();
@@ -467,7 +471,7 @@ class DialPainter extends CustomPainter {
         .max(12, faceR * (labels > 12 ? 0.12 : 0.15))
         .toDouble();
     for (var i = 0; i < clicksPerTurn; i++) {
-      final a = i * 2 * math.pi / clicksPerTurn - math.pi / 2;
+      final a = i * 2 * math.pi / clicksPerTurn + _zero;
       final dir = Offset(math.cos(a), math.sin(a));
       final major = i % clicksPerLabel == 0;
       final printed = major && (i ~/ clicksPerLabel) % stride == 0;
@@ -498,7 +502,7 @@ class DialPainter extends CustomPainter {
         canvas
           ..save()
           ..translate(pos.dx, pos.dy)
-          ..rotate(a + math.pi / 2);
+          ..rotate(a - math.pi / 2);
         tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
         canvas.restore();
       }
@@ -508,7 +512,7 @@ class DialPainter extends CustomPainter {
 
     // Ghost marker for the suggestion: a ring around both mark bands.
     if (ghost != null) {
-      final a = ghost! * 2 * math.pi / clicksPerTurn - math.pi / 2;
+      final a = ghost! * 2 * math.pi / clicksPerTurn + _zero;
       final p = Offset(math.cos(a), math.sin(a)) * (faceR * _ghostBand);
       final r = faceR * 0.085;
       canvas
@@ -585,9 +589,9 @@ class DialPainter extends CustomPainter {
     canvas.drawCircle(c, capR, outline);
     _paintFinerArrow(canvas, c, capR, stroke);
 
-    // Fixed pointer at the top.
-    final tipY = c.dy - faceR + faceR * 0.16;
-    final baseY = c.dy - outer - shadow * 0.2;
+    // Fixed pointer at the bottom, pointing up into the face.
+    final tipY = c.dy + faceR - faceR * 0.16;
+    final baseY = c.dy + outer + shadow * 0.2;
     final w = faceR * 0.10;
     final pointer = Path()
       ..moveTo(c.dx, tipY)
@@ -685,7 +689,7 @@ class DialPainter extends CustomPainter {
       if (span > 0 && span < clicksPerTurn) {
         canvas.drawArc(
           Rect.fromCircle(center: Offset.zero, radius: r),
-          values.first * step - math.pi / 2,
+          values.first * step + _zero,
           span * step,
           false,
           Paint()
@@ -699,7 +703,7 @@ class DialPainter extends CustomPainter {
       for (final m in inRing) {
         final key = m.value.round();
         final nth = seen[key] = (seen[key] ?? -1) + 1;
-        final a = m.value * step - math.pi / 2;
+        final a = m.value * step + _zero;
         final p =
             Offset(math.cos(a), math.sin(a)) * (r + _scatter(nth) * faceR);
         final dot = faceR * 0.036;
