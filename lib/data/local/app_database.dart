@@ -87,6 +87,35 @@ class Brews extends Table {
   DateTimeColumn get brewedAt => dateTime()();
 }
 
+/// One round of Taste & Fix (CLAUDE.md §7). `taste` is `Taste.code`
+/// (`sour.strong`, `channeling`), `action` a `FixAction` name. They go
+/// with their bean, so they never show up as rounds without beans.
+@DataClassName('TasteNoteRow')
+class TasteNotes extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get brewId => integer().nullable().references(
+    Brews,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  IntColumn get beanId => integer().nullable().references(
+    Beans,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+  IntColumn get grinderId => integer().nullable().references(
+    Grinders,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get method => text()();
+  TextColumn get taste => text()();
+  TextColumn get action => text()();
+  IntColumn get fromTicks => integer().nullable()();
+  IntColumn get toTicks => integer().nullable()();
+  DateTimeColumn get tastedAt => dateTime()();
+}
+
 @DataClassName('SettingRow')
 class AppSettings extends Table {
   TextColumn get key => text()();
@@ -97,7 +126,15 @@ class AppSettings extends Table {
 }
 
 @DriftDatabase(
-  tables: [Beans, BeanPhotos, Grinders, GrindSettings, Brews, AppSettings],
+  tables: [
+    Beans,
+    BeanPhotos,
+    Grinders,
+    GrindSettings,
+    Brews,
+    TasteNotes,
+    AppSettings,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
@@ -114,7 +151,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -164,6 +201,10 @@ class AppDatabase extends _$AppDatabase {
             'WHERE $column IS NOT NULL',
           );
         }
+      }
+      if (from < 7) {
+        // v7: Taste & Fix rounds.
+        await m.createTable(tasteNotes);
       }
     },
     beforeOpen: (details) async {

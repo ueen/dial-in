@@ -1,0 +1,159 @@
+import 'package:dial_in/app/state/selection.dart';
+import 'package:dial_in/app/state/work_context_controller.dart';
+import 'package:dial_in/data/providers.dart';
+import 'package:dial_in/domain/brew/brew.dart';
+import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/grind/grinder.dart';
+import 'package:dial_in/domain/taste/taste.dart';
+import 'package:dial_in/domain/taste/taste_fix.dart';
+import 'package:dial_in/domain/taste/taste_round.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:meta/meta.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'taste_controller.g.dart';
+
+/// What Taste & Fix works on (CLAUDE.md §16.5): the brew process handed
+/// over by "Fix taste", or, without one, the current picks.
+@immutable
+class TasteContext {
+  const TasteContext({
+    required this.method,
+    this.brew,
+    this.beanId,
+    this.grinder,
+    this.ticks,
+  });
+
+  final BrewMethod method;
+  final Brew? brew;
+  final int? beanId;
+
+  /// The grinder the cup was ground on; `null` when there is none.
+  final Grinder? grinder;
+
+  /// The grind that was tasted.
+  final int? ticks;
+
+  /// The grind after [fix], in the grinder's step size; `null` when the fix
+  /// leaves the grind alone or there is no grinder.
+  int? grindAfter(TasteFix fix) {
+    final grinder = this.grinder;
+    final ticks = this.ticks;
+    if (grinder == null || ticks == null) return null;
+    return fix.grindAfter(
+      grinder.scale,
+      ticks,
+      stepClicks: grinder.fixStepClicks,
+    );
+  }
+}
+
+/// The brew's grinder and grind, or the picked grinder at its position.
+@riverpod
+TasteContext tasteContext(Ref ref) {
+  final brew = ref.watch(currentBrewProvider).value;
+  if (brew != null) {
+    final grinders = ref.watch(grindersProvider).value ?? const <Grinder>[];
+    final grinder = grinders.where((g) => g.id == brew.grinderId).firstOrNull;
+    return TasteContext(
+      method: brew.method,
+      brew: brew,
+      beanId: brew.beanId,
+      grinder: grinder,
+      ticks: grinder == null ? null : brew.grindTicks ?? grinder.position,
+    );
+  }
+  final grinder = ref.watch(selectedGrinderProvider);
+  return TasteContext(
+    method: ref.watch(workContextControllerProvider).method,
+    beanId: ref.watch(selectedBeanProvider)?.id,
+    grinder: grinder,
+    ticks: grinder?.position,
+  );
+}
+
+/// Taste & Fix rounds for a bean × method, newest first (the session's
+/// history, §7).
+@riverpod
+Stream<List<TasteRound>> tasteHistory(
+  Ref ref, {
+  required int? beanId,
+  required BrewMethod method,
+}) => ref
+    .watch(tasteRepositoryProvider)
+    .watchHistory(beanId: beanId, method: method);
+
+/// The taste picked on the grid (or channeling); `null` until one is
+/// tapped. A new brew process starts with nothing picked.
+@riverpod
+class TasteController extends _$TasteController {
+  @override
+  Taste? build() {
+    ref.listen(
+      workContextControllerProvider.select((w) => (w.brewId, w.method)),
+      (_, _) => state = null,
+    );
+    return null;
+  }
+
+  /// Picks [taste]; picking it again clears it.
+  void pick(Taste? taste) => state = taste == state ? null : taste;
+
+  /// Logs the round and applies the fix for the picked taste:
+  ///
+  /// * a grind fix turns the grinder to the new setting;
+  /// * the sweet spot finishes the brew and marks its grind good for the
+  ///   bean (§16.4);
+  /// * yield, ratio and channeling fixes are advice only (§16.7).
+  Future<TasteRound> apply(TasteContext c) async {
+    final taste = state!;
+    final fix = TasteFix.of(c.method, taste);
+    final grinder = c.grinder;
+    final to = c.grindAfter(fix);
+    final round = await ref
+        .read(tasteRepositoryProvider)
+        .add(
+          TasteRoundDraft(
+            brewId: c.brew?.id,
+            beanId: c.beanId,
+            grinderId: grinder?.id,
+            method: c.method,
+            taste: taste,
+            action: fix.action,
+            fromTicks: c.ticks,
+            toTicks: to,
+          ),
+        );
+    if (grinder != null && to != null) {
+      await ref.read(grinderRepositoryProvider).setPosition(grinder.id, to);
+    }
+    if (fix.action == FixAction.sweetSpot) {
+      final brew = c.brew;
+      if (brew != null) {
+        await ref
+            .read(brewRepositoryProvider)
+            .setOutcome(brew.id, BrewOutcome.finished);
+      }
+      final ticks = c.ticks;
+      // A grind belongs to beans, as in Brew.
+      if (c.beanId != null && grinder != null && ticks != null) {
+        await ref
+            .read(grindSettingRepositoryProvider)
+            .markGood(
+              beanId: c.beanId,
+              grinderId: grinder.id,
+              method: c.method,
+              ticks: ticks,
+            );
+      }
+    }
+    if (ref.mounted) state = null;
+    return round;
+  }
+
+  /// "My grinder needs 2 clicks to notice" (§7).
+  Future<void> setStep(Grinder grinder, int clicks) => ref
+      .read(grinderRepositoryProvider)
+      .save(grinder.copyWith(fixStepClicks: clicks));
+}

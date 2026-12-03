@@ -45,7 +45,7 @@ void main() {
   testWidgets('walks the loop Beans → Grind → Brew → Taste → Grind', (
     tester,
   ) async {
-    final db = await tester.pumpDialIn();
+    final db = await tester.pumpDialIn(withGrinder: true);
     await tester.tap(find.widgetWithText(WorkflowTile, 'Beans'));
     await tester.pumpAndSettle();
     expect(find.text('Next: Grind'), findsOneWidget);
@@ -56,11 +56,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BrewScreen), findsOneWidget);
 
-    // Brew hands the shot to Taste & Fix, which goes on to Grind.
+    // Brew hands the shot to Taste & Fix; a grind fix goes on to Grind.
     await tester.tap(find.text('Fix taste'));
     await tester.pumpAndSettle();
     expect(find.byType(TasteScreen), findsOneWidget);
-    await tester.tap(find.text('Next: Grind'));
+    await tester.tap(find.text('Sharp, tangy'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Set & grind'));
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+    }
     await tester.pumpAndSettle();
     expect(find.byType(GrindScreen), findsOneWidget);
     await tester.disposeDialIn(db);

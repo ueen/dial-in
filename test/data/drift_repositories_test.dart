@@ -12,6 +12,9 @@ import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:dial_in/domain/session/work_context.dart';
+import 'package:dial_in/domain/taste/taste.dart';
+import 'package:dial_in/domain/taste/taste_fix.dart';
+import 'package:dial_in/domain/taste/taste_round.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -302,6 +305,63 @@ void main() {
     await repo.setOutcome(b.id, BrewOutcome.finished);
     expect((await good().first).map((x) => x.id), [b.id, a.id]);
     expect((await repo.watch(b.id).first)?.isGood, isTrue);
+  });
+
+  test('taste rounds: history per bean × method, gone with the bean', () async {
+    final beans = DriftBeanRepository(db);
+    final bean = await beans.add(const BeanDraft(roastLevel: RoastLevel.dark));
+    final repo = DriftTasteRepository(db);
+    final first = await repo.add(
+      TasteRoundDraft(
+        beanId: bean.id,
+        method: BrewMethod.espresso,
+        taste: const CupTaste(Extraction.sour, Strength.weak),
+        action: FixAction.grindFiner,
+        fromTicks: 28,
+        toTicks: 24,
+      ),
+    );
+    expect(first.taste, const CupTaste(Extraction.sour, Strength.weak));
+    expect((first.fromTicks, first.toTicks), (28, 24));
+    final second = await repo.add(
+      TasteRoundDraft(
+        beanId: bean.id,
+        method: BrewMethod.espresso,
+        taste: const Channeling(),
+        action: FixAction.puckPrep,
+      ),
+    );
+    await repo.add(
+      TasteRoundDraft(
+        beanId: bean.id,
+        method: BrewMethod.filter,
+        taste: const CupTaste(Extraction.balanced, Strength.medium),
+        action: FixAction.sweetSpot,
+      ),
+    );
+    await repo.add(
+      const TasteRoundDraft(
+        method: BrewMethod.espresso,
+        taste: CupTaste(Extraction.bitter, Strength.medium),
+        action: FixAction.grindCoarser,
+      ),
+    );
+
+    Stream<List<TasteRound>> history(int? beanId) =>
+        repo.watchHistory(beanId: beanId, method: BrewMethod.espresso);
+    expect((await history(bean.id).first).map((r) => r.id), [
+      second.id,
+      first.id,
+    ]);
+    expect(await history(null).first, hasLength(1));
+
+    await beans.delete(bean.id);
+    expect(await history(bean.id).first, isEmpty);
+    expect(
+      await history(null).first,
+      hasLength(1),
+      reason: "a deleted bean's rounds do not become rounds without beans",
+    );
   });
 
   test('settings + work context round trip', () async {

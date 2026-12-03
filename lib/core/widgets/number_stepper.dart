@@ -54,11 +54,12 @@ class NumberStepper extends StatelessWidget {
       label: l10n.stepperMore,
       onStep: onChanged == null || value >= max ? null : () => _by(1),
     );
-    final label = ConstrainedBox(
+    final label = Container(
       constraints: BoxConstraints(
         minWidth: 52,
         minHeight: vertical ? 40 : 0,
       ),
+      padding: EdgeInsets.symmetric(horizontal: vertical ? 0 : 8),
       child: ExcludeSemantics(
         child: Center(
           widthFactor: 1,

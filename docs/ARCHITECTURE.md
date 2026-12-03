@@ -36,8 +36,8 @@ a **UI layer** (views + view models) on top of a **data layer** (repositories + 
 
 | Piece | Where | What |
 |---|---|---|
-| Domain types | `lib/domain/{beans,grind,brew,session}` | Plain immutable classes (see ADR 0006) |
-| Repository interfaces | `lib/data/repositories/repositories.dart` | `BeanRepository`, `GrinderRepository`, `GrindSettingRepository`, `BrewRepository`, `SettingsRepository` |
+| Domain types | `lib/domain/{beans,grind,brew,taste,session}` | Plain immutable classes (see ADR 0006) |
+| Repository interfaces | `lib/data/repositories/repositories.dart` | `BeanRepository`, `GrinderRepository`, `GrindSettingRepository`, `BrewRepository`, `TasteRepository`, `SettingsRepository` |
 | Drift implementation | `lib/data/local/` | `AppDatabase` (tables, migrations) + `Drift*Repository` |
 | Providers | `lib/data/providers.dart` | `appDatabaseProvider` (overridden in `main` and tests) + one provider per repository |
 | Shared selection | `lib/app/state/` | `WorkContext` (bean?, grinder?, method, brew?), persisted as JSON in `app_settings`; `selectedBean/GrinderProvider` |
@@ -62,6 +62,7 @@ turns, cap colour and calibration hints (`TableMigration` rebuilds the table and
 v3 added `grinders.higher_is_finer` (default false). v4 added `beans.photo_at` and the `bean_photos`
 blob table, and dropped the unused image path. It also stopped seeding a demo bean (existing installs keep it). v5 moved positions to ticks (×10), added
 `grinders.continuous`, `grind_settings.good` and the `brews` table. v6 went from 10 to 4 ticks per click (×0.4, rounded).
+v7 added the `taste_notes` table (one row per Taste & Fix round; it cascades with its bean).
 
 **Workflows are independent.** Home and every workflow except Beans have a bean bar at the top. Beans is
 itself the selector: tapping a bean picks it and opens Brew. Beans, Brew and Taste work without a bean.
@@ -91,6 +92,16 @@ Saving writes a `Brew` with the grinder's reading at that moment:
 Only good grinds count for the shotgun plot and for suggestions from other beans. Tries stay in the history,
 and a bean without a good grind picks up from its newest try. Espresso dots
 are coloured by the bean's roast level.
+
+**Taste & Fix (Phase 5).** The cheat sheet's 3×3 grid is pure Dart: a `Taste` is a `CupTaste(extraction,
+strength)` or `Channeling`, and `TasteFix.of(method, taste)` returns the one `FixAction`, a `FixSize`, and an
+optional `FixTip`. Espresso and filter have separate tables (CLAUDE.md §7, §16.7). Only the grind is
+computed: `TasteFix.grindAfter` moves it by the grinder's `fixStepClicks` in its finer direction.
+Yield and ratio advice is text, and Taste & Fix never edits the recipe. `TasteContext` is what the screen works on: the brew handed
+over by "Fix taste" (its grinder and the grind it was brewed at) or, without one, the current picks.
+`TasteController.apply` logs a `TasteRound` (`TasteRepository`), turns the grinder for a grind fix, and,
+for the sweet spot, finishes the brew and marks its grind good, as Finish in Brew does. The rounds for
+the bean × method appear as the session history under the grid.
 
 **Tests** use an in-memory `AppDatabase` (`test/helpers/pump_dial_in.dart`). Close it with
 `tester.runAsync(db.close)` after unmounting the tree; closing it under fake async hangs.

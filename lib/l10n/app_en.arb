@@ -368,5 +368,155 @@
   "tasteProcess": "Brew to fix",
   "tasteProcessNone": "No brew yet",
   "tasteProcessNoneHint": "Brew, then tap Fix taste.",
-  "tasteProcessClear": "Clear brew"
+  "tasteProcessClear": "Clear brew",
+  "tasteRule": "One change per shot, small steps.",
+  "tasteSour": "Sour",
+  "tasteBalanced": "Balanced",
+  "tasteBitter": "Bitter",
+  "tasteThick": "Thick",
+  "tasteSilky": "Silky",
+  "tasteWatery": "Watery",
+  "tasteStrong": "Strong",
+  "tasteMedium": "Medium",
+  "tasteWeak": "Weak",
+  "tasteEspressoSourThick": "Sour but syrupy",
+  "tasteEspressoBalancedThick": "Nice, but too intense",
+  "tasteEspressoBitterThick": "Bitter, heavy, harsh",
+  "tasteEspressoSourSilky": "Sharp, tangy",
+  "tasteEspressoBalancedSilky": "Sweet, round, long finish",
+  "tasteEspressoBitterSilky": "Bitter, drying finish",
+  "tasteEspressoSourWatery": "Sour and thin",
+  "tasteEspressoBalancedWatery": "Nice, but too watery",
+  "tasteEspressoBitterWatery": "Bitter but hollow",
+  "tasteFilterSourStrong": "Sour and heavy",
+  "tasteFilterBalancedStrong": "Nice, but too strong",
+  "tasteFilterBitterStrong": "Bitter and heavy",
+  "tasteFilterSourMedium": "Sharp, tangy",
+  "tasteFilterBalancedMedium": "Sweet, clear, balanced",
+  "tasteFilterBitterMedium": "Bitter, drying",
+  "tasteFilterSourWeak": "Sour and thin",
+  "tasteFilterBalancedWeak": "Nice, but thin",
+  "tasteFilterBitterWeak": "Bitter but hollow",
+  "tasteChanneling": "Sour and bitter at once?",
+  "tasteGridSemantics": "{taste}, {feel}",
+  "@tasteGridSemantics": {
+    "placeholders": {
+      "taste": {
+        "type": "String"
+      },
+      "feel": {
+        "type": "String"
+      }
+    }
+  },
+  "tasteFix": "The fix",
+  "tasteActionFiner": "Grind finer",
+  "tasteActionCoarser": "Grind coarser",
+  "tasteActionLongerYield": "Longer yield",
+  "tasteActionShorterYield": "Shorter yield",
+  "tasteActionMoreWater": "More water",
+  "tasteActionLessWater": "Less water",
+  "tasteActionSweetSpot": "Sweet spot",
+  "tasteActionPuckPrep": "Fix the puck prep",
+  "tasteActionEvenBed": "Even out the bed",
+  "tasteLongerYieldBody": "Let {grams} g more run into the cup.",
+  "@tasteLongerYieldBody": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "tasteShorterYieldBody": "Stop the shot {grams} g earlier.",
+  "@tasteShorterYieldBody": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "tasteYieldTarget": "{from} g → {to} g out",
+  "@tasteYieldTarget": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "tasteMoreWaterBody": "Ratio +{step}: more water per gram of coffee.",
+  "@tasteMoreWaterBody": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "tasteLessWaterBody": "Ratio −{step}: less water per gram of coffee.",
+  "@tasteLessWaterBody": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "tasteSweetSpotBody": "Keep everything as it is. Saving marks this grind as good.",
+  "tastePuckPrepBody": "Break up clumps, level the bed, tamp flat. Leave the grind alone.",
+  "tasteEvenBedBody": "Swirl after the bloom, pour gently into the centre, check that the filter sits well. Leave the grind alone.",
+  "tasteGrindBody": "On {grinder}. The grind is the only change.",
+  "@tasteGrindBody": {
+    "placeholders": {
+      "grinder": {
+        "type": "String"
+      }
+    }
+  },
+  "tasteNoGrinder": "Set up a grinder to get the new setting.",
+  "tasteStep": "Step",
+  "tasteStepClicks": "{count, plural, =1{1 click} other{{count} clicks}}",
+  "@tasteStepClicks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasteStepHint": "Bigger if your grinder needs more clicks to taste a change.",
+  "tasteTipHotterWater": "Hotter water helps too.",
+  "tasteTipCoolerWater": "Cooler water helps too.",
+  "tasteTipAlsoWeaker": "Coarser also makes the cup a little weaker.",
+  "tasteTipAlsoStronger": "Finer also makes the cup a little stronger.",
+  "tasteApplyGrind": "Set & grind",
+  "tasteApplyBrew": "Set & brew again",
+  "tasteBrewAgain": "Brew again",
+  "tasteSaveSweetSpot": "Save sweet spot",
+  "tasteSweetSpotSaved": "Sweet spot! {setting} is a good grind for {bean}.",
+  "@tasteSweetSpotSaved": {
+    "placeholders": {
+      "setting": {
+        "type": "String"
+      },
+      "bean": {
+        "type": "String"
+      }
+    }
+  },
+  "tasteSweetSpotSavedPlain": "Sweet spot! Saved.",
+  "tasteHelpTitle": "Sour or bitter?",
+  "tasteHelpSour": "Comes first, at the tip and sides. Sharp. Gone within 5 s.",
+  "tasteHelpBitter": "Builds late, at the back. Dry, ashy. Still there after 5 s.",
+  "tasteHistory": "Last rounds",
+  "tasteRoundTaste": "{extraction} · {strength}",
+  "@tasteRoundTaste": {
+    "placeholders": {
+      "extraction": {
+        "type": "String"
+      },
+      "strength": {
+        "type": "String"
+      }
+    }
+  }
 }

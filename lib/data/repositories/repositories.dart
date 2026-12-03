@@ -5,6 +5,7 @@ import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
+import 'package:dial_in/domain/taste/taste_round.dart';
 
 // Repository interfaces. Features only depend on these; v1 implements them
 // with Drift (lib/data/local), a sync layer can be added next to it later.
@@ -19,7 +20,8 @@ abstract interface class BeanRepository {
 
   Future<Bean> update(int id, BeanDraft bean);
 
-  /// Deletes the bean with its photo and saved grind settings.
+  /// Deletes the bean with its photo, saved grind settings and taste
+  /// rounds.
   Future<void> delete(int id);
 
   /// The bean's square label photo (JPEG), `null` without one.
@@ -101,6 +103,18 @@ abstract interface class BrewRepository {
   });
 
   Future<void> setOutcome(int id, BrewOutcome outcome);
+}
+
+abstract interface class TasteRepository {
+  Future<TasteRound> add(TasteRoundDraft round);
+
+  /// Rounds for this bean (or without one) × method, newest first: the
+  /// session's history.
+  Stream<List<TasteRound>> watchHistory({
+    required int? beanId,
+    required BrewMethod method,
+    int limit = 12,
+  });
 }
 
 /// Small key → value store for app state (current context, preferences).

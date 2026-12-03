@@ -34,6 +34,10 @@ BrewRepository brewRepository(Ref ref) =>
     DriftBrewRepository(ref.watch(appDatabaseProvider));
 
 @Riverpod(keepAlive: true)
+TasteRepository tasteRepository(Ref ref) =>
+    DriftTasteRepository(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
 SettingsRepository settingsRepository(Ref ref) =>
     DriftSettingsRepository(ref.watch(appDatabaseProvider));
 

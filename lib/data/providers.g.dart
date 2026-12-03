@@ -231,6 +231,48 @@ final class BrewRepositoryProvider
 
 String _$brewRepositoryHash() => r'386de056fd1cd6cb4dcd00b6b66dbf592ca62565';
 
+@ProviderFor(tasteRepository)
+final tasteRepositoryProvider = TasteRepositoryProvider._();
+
+final class TasteRepositoryProvider
+    extends
+        $FunctionalProvider<TasteRepository, TasteRepository, TasteRepository>
+    with $Provider<TasteRepository> {
+  TasteRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tasteRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tasteRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<TasteRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  TasteRepository create(Ref ref) {
+    return tasteRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TasteRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TasteRepository>(value),
+    );
+  }
+}
+
+String _$tasteRepositoryHash() => r'a2f3fdbd125d7484af732cc757c28725835ab739';
+
 @ProviderFor(settingsRepository)
 final settingsRepositoryProvider = SettingsRepositoryProvider._();
 

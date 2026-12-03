@@ -1,0 +1,114 @@
+import 'package:dial_in/core/widgets/chunky_button.dart';
+import 'package:dial_in/domain/brew/brew.dart';
+import 'package:dial_in/domain/taste/taste.dart';
+import 'package:dial_in/domain/taste/taste_fix.dart';
+import 'package:dial_in/features/brew/brew_screen.dart';
+import 'package:dial_in/features/home/home_screen.dart';
+import 'package:dial_in/features/taste/taste_screen.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/pump_dial_in.dart';
+import '../brew/brew_flow_test.dart' show openBrew;
+
+/// Brew → Fix taste, so Taste & Fix has a brew process.
+Future<void> openTaste(WidgetTester tester) async {
+  await openBrew(tester);
+  await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
+  await tester.pumpAndSettle();
+  expect(find.byType(TasteScreen), findsOneWidget);
+}
+
+/// Drift transactions need the real event loop.
+Future<void> settleDrift(WidgetTester tester) async {
+  for (var i = 0; i < 5; i++) {
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('sour + silky → grind finer: 2.1 → 2, set & brew again', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openTaste(tester);
+    expect(find.text('One change per shot, small steps.'), findsOneWidget);
+
+    await tester.tap(find.text('Sharp, tangy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Grind finer'), findsOneWidget);
+    expect(find.text('2.1'), findsWidgets);
+    expect(find.text('2'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Set & brew again'));
+    await settleDrift(tester);
+
+    expect(find.byType(BrewScreen), findsOneWidget);
+    final grinder = await tester.runAsync(
+      () => db.select(db.grinders).getSingle(),
+    );
+    expect(grinder!.position, 24, reason: 'one click finer');
+    final rounds = await tester.runAsync(() => db.select(db.tasteNotes).get());
+    expect(
+      rounds!.single.taste,
+      const CupTaste(
+        Extraction.sour,
+        Strength.medium,
+      ).code,
+    );
+    expect(rounds.single.action, FixAction.grindFiner.name);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('sweet spot marks the grind good and goes home', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openTaste(tester);
+
+    await tester.tap(find.text('Sweet, round, long finish'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Save sweet spot'));
+    await settleDrift(tester);
+
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(
+      find.text('Sweet spot! 2.1 is a good grind for $testBean.'),
+      findsOneWidget,
+    );
+    final brews = await tester.runAsync(() => db.select(db.brews).get());
+    expect(brews!.single.outcome, BrewOutcome.finished);
+    final settings = await tester.runAsync(
+      () => db.select(db.grindSettings).get(),
+    );
+    expect(settings!.single.good, isTrue);
+    expect(settings.single.ticks, 28);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('yield advice leaves the grind alone; history shows it', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openTaste(tester);
+
+    await tester.tap(find.text('Sour but syrupy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Longer yield'), findsOneWidget);
+    expect(find.text('Set & brew again'), findsNothing);
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Brew again'));
+    await settleDrift(tester);
+    expect(find.byType(BrewScreen), findsOneWidget);
+    final grinder = await tester.runAsync(
+      () => db.select(db.grinders).getSingle(),
+    );
+    expect(grinder!.position, 28);
+
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
+    await settleDrift(tester);
+    await tester.scrollUntilVisible(find.text('Last rounds'), 200);
+    expect(find.text('Sour · Thick'), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+}

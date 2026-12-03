@@ -3,6 +3,8 @@ import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
+import 'package:dial_in/domain/taste/taste.dart';
+import 'package:dial_in/domain/taste/taste_fix.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/l10n/gen/app_localizations.dart';
 import 'package:flutter/widgets.dart';
@@ -72,4 +74,91 @@ extension WorkflowL10n on AppLocalizations {
 
   /// `92–94`.
   String range(IntRange r) => r.min == r.max ? '${r.min}' : '${r.min}–${r.max}';
+
+  String extractionName(Extraction e) => switch (e) {
+    Extraction.sour => tasteSour,
+    Extraction.balanced => tasteBalanced,
+    Extraction.bitter => tasteBitter,
+  };
+
+  /// Espresso rows are about body, filter rows about strength.
+  String strengthName(BrewMethod m, Strength s) => switch ((m, s)) {
+    (BrewMethod.espresso, Strength.strong) => tasteThick,
+    (BrewMethod.espresso, Strength.medium) => tasteSilky,
+    (BrewMethod.espresso, Strength.weak) => tasteWatery,
+    (BrewMethod.filter, Strength.strong) => tasteStrong,
+    (BrewMethod.filter, Strength.medium) => tasteMedium,
+    (BrewMethod.filter, Strength.weak) => tasteWeak,
+  };
+
+  /// What a cell of the grid feels like ("Sweet, round, long finish").
+  String tasteFeel(BrewMethod m, CupTaste t) => switch ((
+    m,
+    t.extraction,
+    t.strength,
+  )) {
+    (BrewMethod.espresso, Extraction.sour, Strength.strong) =>
+      tasteEspressoSourThick,
+    (BrewMethod.espresso, Extraction.balanced, Strength.strong) =>
+      tasteEspressoBalancedThick,
+    (BrewMethod.espresso, Extraction.bitter, Strength.strong) =>
+      tasteEspressoBitterThick,
+    (BrewMethod.espresso, Extraction.sour, Strength.medium) =>
+      tasteEspressoSourSilky,
+    (BrewMethod.espresso, Extraction.balanced, Strength.medium) =>
+      tasteEspressoBalancedSilky,
+    (BrewMethod.espresso, Extraction.bitter, Strength.medium) =>
+      tasteEspressoBitterSilky,
+    (BrewMethod.espresso, Extraction.sour, Strength.weak) =>
+      tasteEspressoSourWatery,
+    (BrewMethod.espresso, Extraction.balanced, Strength.weak) =>
+      tasteEspressoBalancedWatery,
+    (BrewMethod.espresso, Extraction.bitter, Strength.weak) =>
+      tasteEspressoBitterWatery,
+    (BrewMethod.filter, Extraction.sour, Strength.strong) =>
+      tasteFilterSourStrong,
+    (BrewMethod.filter, Extraction.balanced, Strength.strong) =>
+      tasteFilterBalancedStrong,
+    (BrewMethod.filter, Extraction.bitter, Strength.strong) =>
+      tasteFilterBitterStrong,
+    (BrewMethod.filter, Extraction.sour, Strength.medium) =>
+      tasteFilterSourMedium,
+    (BrewMethod.filter, Extraction.balanced, Strength.medium) =>
+      tasteFilterBalancedMedium,
+    (BrewMethod.filter, Extraction.bitter, Strength.medium) =>
+      tasteFilterBitterMedium,
+    (BrewMethod.filter, Extraction.sour, Strength.weak) => tasteFilterSourWeak,
+    (BrewMethod.filter, Extraction.balanced, Strength.weak) =>
+      tasteFilterBalancedWeak,
+    (BrewMethod.filter, Extraction.bitter, Strength.weak) =>
+      tasteFilterBitterWeak,
+  };
+
+  /// "Sour · watery", or "Sour and bitter at once?".
+  String tasteName(BrewMethod m, Taste t) => switch (t) {
+    Channeling() => tasteChanneling,
+    CupTaste(:final extraction, :final strength) => tasteRoundTaste(
+      extractionName(extraction),
+      strengthName(m, strength),
+    ),
+  };
+
+  String fixActionName(FixAction a) => switch (a) {
+    FixAction.grindFiner => tasteActionFiner,
+    FixAction.grindCoarser => tasteActionCoarser,
+    FixAction.longerYield => tasteActionLongerYield,
+    FixAction.shorterYield => tasteActionShorterYield,
+    FixAction.moreWater => tasteActionMoreWater,
+    FixAction.lessWater => tasteActionLessWater,
+    FixAction.sweetSpot => tasteActionSweetSpot,
+    FixAction.puckPrep => tasteActionPuckPrep,
+    FixAction.evenBed => tasteActionEvenBed,
+  };
+
+  String fixTip(FixTip t) => switch (t) {
+    FixTip.hotterWater => tasteTipHotterWater,
+    FixTip.coolerWater => tasteTipCoolerWater,
+    FixTip.alsoWeaker => tasteTipAlsoWeaker,
+    FixTip.alsoStronger => tasteTipAlsoStronger,
+  };
 }

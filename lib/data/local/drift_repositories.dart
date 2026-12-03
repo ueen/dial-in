@@ -7,6 +7,9 @@ import 'package:dial_in/domain/brew/espresso_recipe.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
+import 'package:dial_in/domain/taste/taste.dart';
+import 'package:dial_in/domain/taste/taste_fix.dart';
+import 'package:dial_in/domain/taste/taste_round.dart';
 import 'package:drift/drift.dart';
 
 class DriftBeanRepository implements BeanRepository {
@@ -398,6 +401,67 @@ class DriftBrewRepository implements BrewRepository {
       (_db.update(_db.brews)..where((t) => t.id.equals(id))).write(
         BrewsCompanion(outcome: Value(outcome)),
       );
+}
+
+class DriftTasteRepository implements TasteRepository {
+  DriftTasteRepository(this._db);
+
+  final AppDatabase _db;
+
+  static TasteRound _toDomain(TasteNoteRow r) => TasteRound(
+    id: r.id,
+    brewId: r.brewId,
+    beanId: r.beanId,
+    grinderId: r.grinderId,
+    method: BrewMethod.values.byName(r.method),
+    taste: Taste.fromCode(r.taste),
+    action: FixAction.values.byName(r.action),
+    fromTicks: r.fromTicks,
+    toTicks: r.toTicks,
+    tastedAt: r.tastedAt,
+  );
+
+  @override
+  Future<TasteRound> add(TasteRoundDraft round) async {
+    final row = await _db
+        .into(_db.tasteNotes)
+        .insertReturning(
+          TasteNotesCompanion.insert(
+            brewId: Value(round.brewId),
+            beanId: Value(round.beanId),
+            grinderId: Value(round.grinderId),
+            method: round.method.name,
+            taste: round.taste.code,
+            action: round.action.name,
+            fromTicks: Value(round.fromTicks),
+            toTicks: Value(round.toTicks),
+            tastedAt: DateTime.now(),
+          ),
+        );
+    return _toDomain(row);
+  }
+
+  @override
+  Stream<List<TasteRound>> watchHistory({
+    required int? beanId,
+    required BrewMethod method,
+    int limit = 12,
+  }) =>
+      (_db.select(_db.tasteNotes)
+            ..where(
+              (t) =>
+                  t.method.equals(method.name) &
+                  (beanId == null
+                      ? t.beanId.isNull()
+                      : t.beanId.equals(beanId)),
+            )
+            ..orderBy([
+              (t) => OrderingTerm.desc(t.tastedAt),
+              (t) => OrderingTerm.desc(t.id),
+            ])
+            ..limit(limit))
+          .map(_toDomain)
+          .watch();
 }
 
 class DriftSettingsRepository implements SettingsRepository {

@@ -2334,6 +2334,608 @@ class BrewsCompanion extends UpdateCompanion<BrewRow> {
   }
 }
 
+class $TasteNotesTable extends TasteNotes
+    with TableInfo<$TasteNotesTable, TasteNoteRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TasteNotesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _brewIdMeta = const VerificationMeta('brewId');
+  @override
+  late final GeneratedColumn<int> brewId = GeneratedColumn<int>(
+    'brew_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES brews (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _beanIdMeta = const VerificationMeta('beanId');
+  @override
+  late final GeneratedColumn<int> beanId = GeneratedColumn<int>(
+    'bean_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES beans (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _grinderIdMeta = const VerificationMeta(
+    'grinderId',
+  );
+  @override
+  late final GeneratedColumn<int> grinderId = GeneratedColumn<int>(
+    'grinder_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES grinders (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _methodMeta = const VerificationMeta('method');
+  @override
+  late final GeneratedColumn<String> method = GeneratedColumn<String>(
+    'method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tasteMeta = const VerificationMeta('taste');
+  @override
+  late final GeneratedColumn<String> taste = GeneratedColumn<String>(
+    'taste',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+    'action',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fromTicksMeta = const VerificationMeta(
+    'fromTicks',
+  );
+  @override
+  late final GeneratedColumn<int> fromTicks = GeneratedColumn<int>(
+    'from_ticks',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _toTicksMeta = const VerificationMeta(
+    'toTicks',
+  );
+  @override
+  late final GeneratedColumn<int> toTicks = GeneratedColumn<int>(
+    'to_ticks',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tastedAtMeta = const VerificationMeta(
+    'tastedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> tastedAt = GeneratedColumn<DateTime>(
+    'tasted_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    brewId,
+    beanId,
+    grinderId,
+    method,
+    taste,
+    action,
+    fromTicks,
+    toTicks,
+    tastedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'taste_notes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TasteNoteRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('brew_id')) {
+      context.handle(
+        _brewIdMeta,
+        brewId.isAcceptableOrUnknown(data['brew_id']!, _brewIdMeta),
+      );
+    }
+    if (data.containsKey('bean_id')) {
+      context.handle(
+        _beanIdMeta,
+        beanId.isAcceptableOrUnknown(data['bean_id']!, _beanIdMeta),
+      );
+    }
+    if (data.containsKey('grinder_id')) {
+      context.handle(
+        _grinderIdMeta,
+        grinderId.isAcceptableOrUnknown(data['grinder_id']!, _grinderIdMeta),
+      );
+    }
+    if (data.containsKey('method')) {
+      context.handle(
+        _methodMeta,
+        method.isAcceptableOrUnknown(data['method']!, _methodMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_methodMeta);
+    }
+    if (data.containsKey('taste')) {
+      context.handle(
+        _tasteMeta,
+        taste.isAcceptableOrUnknown(data['taste']!, _tasteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tasteMeta);
+    }
+    if (data.containsKey('action')) {
+      context.handle(
+        _actionMeta,
+        action.isAcceptableOrUnknown(data['action']!, _actionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actionMeta);
+    }
+    if (data.containsKey('from_ticks')) {
+      context.handle(
+        _fromTicksMeta,
+        fromTicks.isAcceptableOrUnknown(data['from_ticks']!, _fromTicksMeta),
+      );
+    }
+    if (data.containsKey('to_ticks')) {
+      context.handle(
+        _toTicksMeta,
+        toTicks.isAcceptableOrUnknown(data['to_ticks']!, _toTicksMeta),
+      );
+    }
+    if (data.containsKey('tasted_at')) {
+      context.handle(
+        _tastedAtMeta,
+        tastedAt.isAcceptableOrUnknown(data['tasted_at']!, _tastedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tastedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TasteNoteRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TasteNoteRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      brewId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}brew_id'],
+      ),
+      beanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bean_id'],
+      ),
+      grinderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}grinder_id'],
+      ),
+      method: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method'],
+      )!,
+      taste: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}taste'],
+      )!,
+      action: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action'],
+      )!,
+      fromTicks: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}from_ticks'],
+      ),
+      toTicks: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}to_ticks'],
+      ),
+      tastedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}tasted_at'],
+      )!,
+    );
+  }
+
+  @override
+  $TasteNotesTable createAlias(String alias) {
+    return $TasteNotesTable(attachedDatabase, alias);
+  }
+}
+
+class TasteNoteRow extends DataClass implements Insertable<TasteNoteRow> {
+  final int id;
+  final int? brewId;
+  final int? beanId;
+  final int? grinderId;
+  final String method;
+  final String taste;
+  final String action;
+  final int? fromTicks;
+  final int? toTicks;
+  final DateTime tastedAt;
+  const TasteNoteRow({
+    required this.id,
+    this.brewId,
+    this.beanId,
+    this.grinderId,
+    required this.method,
+    required this.taste,
+    required this.action,
+    this.fromTicks,
+    this.toTicks,
+    required this.tastedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || brewId != null) {
+      map['brew_id'] = Variable<int>(brewId);
+    }
+    if (!nullToAbsent || beanId != null) {
+      map['bean_id'] = Variable<int>(beanId);
+    }
+    if (!nullToAbsent || grinderId != null) {
+      map['grinder_id'] = Variable<int>(grinderId);
+    }
+    map['method'] = Variable<String>(method);
+    map['taste'] = Variable<String>(taste);
+    map['action'] = Variable<String>(action);
+    if (!nullToAbsent || fromTicks != null) {
+      map['from_ticks'] = Variable<int>(fromTicks);
+    }
+    if (!nullToAbsent || toTicks != null) {
+      map['to_ticks'] = Variable<int>(toTicks);
+    }
+    map['tasted_at'] = Variable<DateTime>(tastedAt);
+    return map;
+  }
+
+  TasteNotesCompanion toCompanion(bool nullToAbsent) {
+    return TasteNotesCompanion(
+      id: Value(id),
+      brewId: brewId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(brewId),
+      beanId: beanId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(beanId),
+      grinderId: grinderId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grinderId),
+      method: Value(method),
+      taste: Value(taste),
+      action: Value(action),
+      fromTicks: fromTicks == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fromTicks),
+      toTicks: toTicks == null && nullToAbsent
+          ? const Value.absent()
+          : Value(toTicks),
+      tastedAt: Value(tastedAt),
+    );
+  }
+
+  factory TasteNoteRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TasteNoteRow(
+      id: serializer.fromJson<int>(json['id']),
+      brewId: serializer.fromJson<int?>(json['brewId']),
+      beanId: serializer.fromJson<int?>(json['beanId']),
+      grinderId: serializer.fromJson<int?>(json['grinderId']),
+      method: serializer.fromJson<String>(json['method']),
+      taste: serializer.fromJson<String>(json['taste']),
+      action: serializer.fromJson<String>(json['action']),
+      fromTicks: serializer.fromJson<int?>(json['fromTicks']),
+      toTicks: serializer.fromJson<int?>(json['toTicks']),
+      tastedAt: serializer.fromJson<DateTime>(json['tastedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'brewId': serializer.toJson<int?>(brewId),
+      'beanId': serializer.toJson<int?>(beanId),
+      'grinderId': serializer.toJson<int?>(grinderId),
+      'method': serializer.toJson<String>(method),
+      'taste': serializer.toJson<String>(taste),
+      'action': serializer.toJson<String>(action),
+      'fromTicks': serializer.toJson<int?>(fromTicks),
+      'toTicks': serializer.toJson<int?>(toTicks),
+      'tastedAt': serializer.toJson<DateTime>(tastedAt),
+    };
+  }
+
+  TasteNoteRow copyWith({
+    int? id,
+    Value<int?> brewId = const Value.absent(),
+    Value<int?> beanId = const Value.absent(),
+    Value<int?> grinderId = const Value.absent(),
+    String? method,
+    String? taste,
+    String? action,
+    Value<int?> fromTicks = const Value.absent(),
+    Value<int?> toTicks = const Value.absent(),
+    DateTime? tastedAt,
+  }) => TasteNoteRow(
+    id: id ?? this.id,
+    brewId: brewId.present ? brewId.value : this.brewId,
+    beanId: beanId.present ? beanId.value : this.beanId,
+    grinderId: grinderId.present ? grinderId.value : this.grinderId,
+    method: method ?? this.method,
+    taste: taste ?? this.taste,
+    action: action ?? this.action,
+    fromTicks: fromTicks.present ? fromTicks.value : this.fromTicks,
+    toTicks: toTicks.present ? toTicks.value : this.toTicks,
+    tastedAt: tastedAt ?? this.tastedAt,
+  );
+  TasteNoteRow copyWithCompanion(TasteNotesCompanion data) {
+    return TasteNoteRow(
+      id: data.id.present ? data.id.value : this.id,
+      brewId: data.brewId.present ? data.brewId.value : this.brewId,
+      beanId: data.beanId.present ? data.beanId.value : this.beanId,
+      grinderId: data.grinderId.present ? data.grinderId.value : this.grinderId,
+      method: data.method.present ? data.method.value : this.method,
+      taste: data.taste.present ? data.taste.value : this.taste,
+      action: data.action.present ? data.action.value : this.action,
+      fromTicks: data.fromTicks.present ? data.fromTicks.value : this.fromTicks,
+      toTicks: data.toTicks.present ? data.toTicks.value : this.toTicks,
+      tastedAt: data.tastedAt.present ? data.tastedAt.value : this.tastedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TasteNoteRow(')
+          ..write('id: $id, ')
+          ..write('brewId: $brewId, ')
+          ..write('beanId: $beanId, ')
+          ..write('grinderId: $grinderId, ')
+          ..write('method: $method, ')
+          ..write('taste: $taste, ')
+          ..write('action: $action, ')
+          ..write('fromTicks: $fromTicks, ')
+          ..write('toTicks: $toTicks, ')
+          ..write('tastedAt: $tastedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    brewId,
+    beanId,
+    grinderId,
+    method,
+    taste,
+    action,
+    fromTicks,
+    toTicks,
+    tastedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TasteNoteRow &&
+          other.id == this.id &&
+          other.brewId == this.brewId &&
+          other.beanId == this.beanId &&
+          other.grinderId == this.grinderId &&
+          other.method == this.method &&
+          other.taste == this.taste &&
+          other.action == this.action &&
+          other.fromTicks == this.fromTicks &&
+          other.toTicks == this.toTicks &&
+          other.tastedAt == this.tastedAt);
+}
+
+class TasteNotesCompanion extends UpdateCompanion<TasteNoteRow> {
+  final Value<int> id;
+  final Value<int?> brewId;
+  final Value<int?> beanId;
+  final Value<int?> grinderId;
+  final Value<String> method;
+  final Value<String> taste;
+  final Value<String> action;
+  final Value<int?> fromTicks;
+  final Value<int?> toTicks;
+  final Value<DateTime> tastedAt;
+  const TasteNotesCompanion({
+    this.id = const Value.absent(),
+    this.brewId = const Value.absent(),
+    this.beanId = const Value.absent(),
+    this.grinderId = const Value.absent(),
+    this.method = const Value.absent(),
+    this.taste = const Value.absent(),
+    this.action = const Value.absent(),
+    this.fromTicks = const Value.absent(),
+    this.toTicks = const Value.absent(),
+    this.tastedAt = const Value.absent(),
+  });
+  TasteNotesCompanion.insert({
+    this.id = const Value.absent(),
+    this.brewId = const Value.absent(),
+    this.beanId = const Value.absent(),
+    this.grinderId = const Value.absent(),
+    required String method,
+    required String taste,
+    required String action,
+    this.fromTicks = const Value.absent(),
+    this.toTicks = const Value.absent(),
+    required DateTime tastedAt,
+  }) : method = Value(method),
+       taste = Value(taste),
+       action = Value(action),
+       tastedAt = Value(tastedAt);
+  static Insertable<TasteNoteRow> custom({
+    Expression<int>? id,
+    Expression<int>? brewId,
+    Expression<int>? beanId,
+    Expression<int>? grinderId,
+    Expression<String>? method,
+    Expression<String>? taste,
+    Expression<String>? action,
+    Expression<int>? fromTicks,
+    Expression<int>? toTicks,
+    Expression<DateTime>? tastedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (brewId != null) 'brew_id': brewId,
+      if (beanId != null) 'bean_id': beanId,
+      if (grinderId != null) 'grinder_id': grinderId,
+      if (method != null) 'method': method,
+      if (taste != null) 'taste': taste,
+      if (action != null) 'action': action,
+      if (fromTicks != null) 'from_ticks': fromTicks,
+      if (toTicks != null) 'to_ticks': toTicks,
+      if (tastedAt != null) 'tasted_at': tastedAt,
+    });
+  }
+
+  TasteNotesCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? brewId,
+    Value<int?>? beanId,
+    Value<int?>? grinderId,
+    Value<String>? method,
+    Value<String>? taste,
+    Value<String>? action,
+    Value<int?>? fromTicks,
+    Value<int?>? toTicks,
+    Value<DateTime>? tastedAt,
+  }) {
+    return TasteNotesCompanion(
+      id: id ?? this.id,
+      brewId: brewId ?? this.brewId,
+      beanId: beanId ?? this.beanId,
+      grinderId: grinderId ?? this.grinderId,
+      method: method ?? this.method,
+      taste: taste ?? this.taste,
+      action: action ?? this.action,
+      fromTicks: fromTicks ?? this.fromTicks,
+      toTicks: toTicks ?? this.toTicks,
+      tastedAt: tastedAt ?? this.tastedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (brewId.present) {
+      map['brew_id'] = Variable<int>(brewId.value);
+    }
+    if (beanId.present) {
+      map['bean_id'] = Variable<int>(beanId.value);
+    }
+    if (grinderId.present) {
+      map['grinder_id'] = Variable<int>(grinderId.value);
+    }
+    if (method.present) {
+      map['method'] = Variable<String>(method.value);
+    }
+    if (taste.present) {
+      map['taste'] = Variable<String>(taste.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(action.value);
+    }
+    if (fromTicks.present) {
+      map['from_ticks'] = Variable<int>(fromTicks.value);
+    }
+    if (toTicks.present) {
+      map['to_ticks'] = Variable<int>(toTicks.value);
+    }
+    if (tastedAt.present) {
+      map['tasted_at'] = Variable<DateTime>(tastedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TasteNotesCompanion(')
+          ..write('id: $id, ')
+          ..write('brewId: $brewId, ')
+          ..write('beanId: $beanId, ')
+          ..write('grinderId: $grinderId, ')
+          ..write('method: $method, ')
+          ..write('taste: $taste, ')
+          ..write('action: $action, ')
+          ..write('fromTicks: $fromTicks, ')
+          ..write('toTicks: $toTicks, ')
+          ..write('tastedAt: $tastedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AppSettingsTable extends AppSettings
     with TableInfo<$AppSettingsTable, SettingRow> {
   @override
@@ -2550,6 +3152,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $GrindersTable grinders = $GrindersTable(this);
   late final $GrindSettingsTable grindSettings = $GrindSettingsTable(this);
   late final $BrewsTable brews = $BrewsTable(this);
+  late final $TasteNotesTable tasteNotes = $TasteNotesTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -2561,6 +3164,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     grinders,
     grindSettings,
     brews,
+    tasteNotes,
     appSettings,
   ];
   @override
@@ -2599,6 +3203,27 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('brews', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'brews',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('taste_notes', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'beans',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('taste_notes', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'grinders',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('taste_notes', kind: UpdateKind.update)],
     ),
   ]);
 }
@@ -2676,6 +3301,24 @@ final class $$BeansTableReferences
     ).filter((f) => f.beanId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_brewsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$TasteNotesTable, List<TasteNoteRow>>
+  _tasteNotesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.tasteNotes,
+    aliasName: $_aliasNameGenerator(db.beans.id, db.tasteNotes.beanId),
+  );
+
+  $$TasteNotesTableProcessedTableManager get tasteNotesRefs {
+    final manager = $$TasteNotesTableTableManager(
+      $_db,
+      $_db.tasteNotes,
+    ).filter((f) => f.beanId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_tasteNotesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2787,6 +3430,31 @@ class $$BeansTableFilterComposer extends Composer<_$AppDatabase, $BeansTable> {
           }) => $$BrewsTableFilterComposer(
             $db: $db,
             $table: $db.brews,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> tasteNotesRefs(
+    Expression<bool> Function($$TasteNotesTableFilterComposer f) f,
+  ) {
+    final $$TasteNotesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tasteNotes,
+      getReferencedColumn: (t) => t.beanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TasteNotesTableFilterComposer(
+            $db: $db,
+            $table: $db.tasteNotes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2941,6 +3609,31 @@ class $$BeansTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> tasteNotesRefs<T extends Object>(
+    Expression<T> Function($$TasteNotesTableAnnotationComposer a) f,
+  ) {
+    final $$TasteNotesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tasteNotes,
+      getReferencedColumn: (t) => t.beanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TasteNotesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tasteNotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BeansTableTableManager
@@ -2960,6 +3653,7 @@ class $$BeansTableTableManager
             bool beanPhotosRefs,
             bool grindSettingsRefs,
             bool brewsRefs,
+            bool tasteNotesRefs,
           })
         > {
   $$BeansTableTableManager(_$AppDatabase db, $BeansTable table)
@@ -3016,6 +3710,7 @@ class $$BeansTableTableManager
                 beanPhotosRefs = false,
                 grindSettingsRefs = false,
                 brewsRefs = false,
+                tasteNotesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -3023,6 +3718,7 @@ class $$BeansTableTableManager
                     if (beanPhotosRefs) db.beanPhotos,
                     if (grindSettingsRefs) db.grindSettings,
                     if (brewsRefs) db.brews,
+                    if (tasteNotesRefs) db.tasteNotes,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -3086,6 +3782,27 @@ class $$BeansTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (tasteNotesRefs)
+                        await $_getPrefetchedData<
+                          BeanRow,
+                          $BeansTable,
+                          TasteNoteRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BeansTableReferences
+                              ._tasteNotesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BeansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).tasteNotesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.beanId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -3110,6 +3827,7 @@ typedef $$BeansTableProcessedTableManager =
         bool beanPhotosRefs,
         bool grindSettingsRefs,
         bool brewsRefs,
+        bool tasteNotesRefs,
       })
     >;
 typedef $$BeanPhotosTableCreateCompanionBuilder =
@@ -3422,6 +4140,24 @@ final class $$GrindersTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$TasteNotesTable, List<TasteNoteRow>>
+  _tasteNotesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.tasteNotes,
+    aliasName: $_aliasNameGenerator(db.grinders.id, db.tasteNotes.grinderId),
+  );
+
+  $$TasteNotesTableProcessedTableManager get tasteNotesRefs {
+    final manager = $$TasteNotesTableTableManager(
+      $_db,
+      $_db.tasteNotes,
+    ).filter((f) => f.grinderId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_tasteNotesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$GrindersTableFilterComposer
@@ -3524,6 +4260,31 @@ class $$GrindersTableFilterComposer
           }) => $$BrewsTableFilterComposer(
             $db: $db,
             $table: $db.brews,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> tasteNotesRefs(
+    Expression<bool> Function($$TasteNotesTableFilterComposer f) f,
+  ) {
+    final $$TasteNotesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tasteNotes,
+      getReferencedColumn: (t) => t.grinderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TasteNotesTableFilterComposer(
+            $db: $db,
+            $table: $db.tasteNotes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3694,6 +4455,31 @@ class $$GrindersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> tasteNotesRefs<T extends Object>(
+    Expression<T> Function($$TasteNotesTableAnnotationComposer a) f,
+  ) {
+    final $$TasteNotesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tasteNotes,
+      getReferencedColumn: (t) => t.grinderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TasteNotesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tasteNotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$GrindersTableTableManager
@@ -3709,7 +4495,11 @@ class $$GrindersTableTableManager
           $$GrindersTableUpdateCompanionBuilder,
           (GrinderRow, $$GrindersTableReferences),
           GrinderRow,
-          PrefetchHooks Function({bool grindSettingsRefs, bool brewsRefs})
+          PrefetchHooks Function({
+            bool grindSettingsRefs,
+            bool brewsRefs,
+            bool tasteNotesRefs,
+          })
         > {
   $$GrindersTableTableManager(_$AppDatabase db, $GrindersTable table)
     : super(
@@ -3779,12 +4569,17 @@ class $$GrindersTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({grindSettingsRefs = false, brewsRefs = false}) {
+              ({
+                grindSettingsRefs = false,
+                brewsRefs = false,
+                tasteNotesRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (grindSettingsRefs) db.grindSettings,
                     if (brewsRefs) db.brews,
+                    if (tasteNotesRefs) db.tasteNotes,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -3831,6 +4626,27 @@ class $$GrindersTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (tasteNotesRefs)
+                        await $_getPrefetchedData<
+                          GrinderRow,
+                          $GrindersTable,
+                          TasteNoteRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GrindersTableReferences
+                              ._tasteNotesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GrindersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).tasteNotesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.grinderId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -3851,7 +4667,11 @@ typedef $$GrindersTableProcessedTableManager =
       $$GrindersTableUpdateCompanionBuilder,
       (GrinderRow, $$GrindersTableReferences),
       GrinderRow,
-      PrefetchHooks Function({bool grindSettingsRefs, bool brewsRefs})
+      PrefetchHooks Function({
+        bool grindSettingsRefs,
+        bool brewsRefs,
+        bool tasteNotesRefs,
+      })
     >;
 typedef $$GrindSettingsTableCreateCompanionBuilder =
     GrindSettingsCompanion Function({
@@ -4362,6 +5182,24 @@ final class $$BrewsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$TasteNotesTable, List<TasteNoteRow>>
+  _tasteNotesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.tasteNotes,
+    aliasName: $_aliasNameGenerator(db.brews.id, db.tasteNotes.brewId),
+  );
+
+  $$TasteNotesTableProcessedTableManager get tasteNotesRefs {
+    final manager = $$TasteNotesTableTableManager(
+      $_db,
+      $_db.tasteNotes,
+    ).filter((f) => f.brewId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_tasteNotesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$BrewsTableFilterComposer extends Composer<_$AppDatabase, $BrewsTable> {
@@ -4462,6 +5300,31 @@ class $$BrewsTableFilterComposer extends Composer<_$AppDatabase, $BrewsTable> {
           ),
     );
     return composer;
+  }
+
+  Expression<bool> tasteNotesRefs(
+    Expression<bool> Function($$TasteNotesTableFilterComposer f) f,
+  ) {
+    final $$TasteNotesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tasteNotes,
+      getReferencedColumn: (t) => t.brewId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TasteNotesTableFilterComposer(
+            $db: $db,
+            $table: $db.tasteNotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -4651,6 +5514,31 @@ class $$BrewsTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> tasteNotesRefs<T extends Object>(
+    Expression<T> Function($$TasteNotesTableAnnotationComposer a) f,
+  ) {
+    final $$TasteNotesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.tasteNotes,
+      getReferencedColumn: (t) => t.brewId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TasteNotesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tasteNotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BrewsTableTableManager
@@ -4666,7 +5554,11 @@ class $$BrewsTableTableManager
           $$BrewsTableUpdateCompanionBuilder,
           (BrewRow, $$BrewsTableReferences),
           BrewRow,
-          PrefetchHooks Function({bool beanId, bool grinderId})
+          PrefetchHooks Function({
+            bool beanId,
+            bool grinderId,
+            bool tasteNotesRefs,
+          })
         > {
   $$BrewsTableTableManager(_$AppDatabase db, $BrewsTable table)
     : super(
@@ -4737,60 +5629,83 @@ class $$BrewsTableTableManager
                     (e.readTable(table), $$BrewsTableReferences(db, table, e)),
               )
               .toList(),
-          prefetchHooksCallback: ({beanId = false, grinderId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (beanId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.beanId,
-                                referencedTable: $$BrewsTableReferences
-                                    ._beanIdTable(db),
-                                referencedColumn: $$BrewsTableReferences
-                                    ._beanIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
-                    if (grinderId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.grinderId,
-                                referencedTable: $$BrewsTableReferences
-                                    ._grinderIdTable(db),
-                                referencedColumn: $$BrewsTableReferences
-                                    ._grinderIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({beanId = false, grinderId = false, tasteNotesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [if (tasteNotesRefs) db.tasteNotes],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (beanId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.beanId,
+                                    referencedTable: $$BrewsTableReferences
+                                        ._beanIdTable(db),
+                                    referencedColumn: $$BrewsTableReferences
+                                        ._beanIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (grinderId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.grinderId,
+                                    referencedTable: $$BrewsTableReferences
+                                        ._grinderIdTable(db),
+                                    referencedColumn: $$BrewsTableReferences
+                                        ._grinderIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (tasteNotesRefs)
+                        await $_getPrefetchedData<
+                          BrewRow,
+                          $BrewsTable,
+                          TasteNoteRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BrewsTableReferences
+                              ._tasteNotesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BrewsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).tasteNotesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.brewId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -4807,7 +5722,593 @@ typedef $$BrewsTableProcessedTableManager =
       $$BrewsTableUpdateCompanionBuilder,
       (BrewRow, $$BrewsTableReferences),
       BrewRow,
-      PrefetchHooks Function({bool beanId, bool grinderId})
+      PrefetchHooks Function({bool beanId, bool grinderId, bool tasteNotesRefs})
+    >;
+typedef $$TasteNotesTableCreateCompanionBuilder =
+    TasteNotesCompanion Function({
+      Value<int> id,
+      Value<int?> brewId,
+      Value<int?> beanId,
+      Value<int?> grinderId,
+      required String method,
+      required String taste,
+      required String action,
+      Value<int?> fromTicks,
+      Value<int?> toTicks,
+      required DateTime tastedAt,
+    });
+typedef $$TasteNotesTableUpdateCompanionBuilder =
+    TasteNotesCompanion Function({
+      Value<int> id,
+      Value<int?> brewId,
+      Value<int?> beanId,
+      Value<int?> grinderId,
+      Value<String> method,
+      Value<String> taste,
+      Value<String> action,
+      Value<int?> fromTicks,
+      Value<int?> toTicks,
+      Value<DateTime> tastedAt,
+    });
+
+final class $$TasteNotesTableReferences
+    extends BaseReferences<_$AppDatabase, $TasteNotesTable, TasteNoteRow> {
+  $$TasteNotesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BrewsTable _brewIdTable(_$AppDatabase db) => db.brews.createAlias(
+    $_aliasNameGenerator(db.tasteNotes.brewId, db.brews.id),
+  );
+
+  $$BrewsTableProcessedTableManager? get brewId {
+    final $_column = $_itemColumn<int>('brew_id');
+    if ($_column == null) return null;
+    final manager = $$BrewsTableTableManager(
+      $_db,
+      $_db.brews,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_brewIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BeansTable _beanIdTable(_$AppDatabase db) => db.beans.createAlias(
+    $_aliasNameGenerator(db.tasteNotes.beanId, db.beans.id),
+  );
+
+  $$BeansTableProcessedTableManager? get beanId {
+    final $_column = $_itemColumn<int>('bean_id');
+    if ($_column == null) return null;
+    final manager = $$BeansTableTableManager(
+      $_db,
+      $_db.beans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_beanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $GrindersTable _grinderIdTable(_$AppDatabase db) =>
+      db.grinders.createAlias(
+        $_aliasNameGenerator(db.tasteNotes.grinderId, db.grinders.id),
+      );
+
+  $$GrindersTableProcessedTableManager? get grinderId {
+    final $_column = $_itemColumn<int>('grinder_id');
+    if ($_column == null) return null;
+    final manager = $$GrindersTableTableManager(
+      $_db,
+      $_db.grinders,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_grinderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$TasteNotesTableFilterComposer
+    extends Composer<_$AppDatabase, $TasteNotesTable> {
+  $$TasteNotesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taste => $composableBuilder(
+    column: $table.taste,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fromTicks => $composableBuilder(
+    column: $table.fromTicks,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get toTicks => $composableBuilder(
+    column: $table.toTicks,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get tastedAt => $composableBuilder(
+    column: $table.tastedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BrewsTableFilterComposer get brewId {
+    final $$BrewsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.brewId,
+      referencedTable: $db.brews,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BrewsTableFilterComposer(
+            $db: $db,
+            $table: $db.brews,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BeansTableFilterComposer get beanId {
+    final $$BeansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.beanId,
+      referencedTable: $db.beans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BeansTableFilterComposer(
+            $db: $db,
+            $table: $db.beans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GrindersTableFilterComposer get grinderId {
+    final $$GrindersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.grinderId,
+      referencedTable: $db.grinders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrindersTableFilterComposer(
+            $db: $db,
+            $table: $db.grinders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TasteNotesTableOrderingComposer
+    extends Composer<_$AppDatabase, $TasteNotesTable> {
+  $$TasteNotesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taste => $composableBuilder(
+    column: $table.taste,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fromTicks => $composableBuilder(
+    column: $table.fromTicks,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get toTicks => $composableBuilder(
+    column: $table.toTicks,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get tastedAt => $composableBuilder(
+    column: $table.tastedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BrewsTableOrderingComposer get brewId {
+    final $$BrewsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.brewId,
+      referencedTable: $db.brews,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BrewsTableOrderingComposer(
+            $db: $db,
+            $table: $db.brews,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BeansTableOrderingComposer get beanId {
+    final $$BeansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.beanId,
+      referencedTable: $db.beans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BeansTableOrderingComposer(
+            $db: $db,
+            $table: $db.beans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GrindersTableOrderingComposer get grinderId {
+    final $$GrindersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.grinderId,
+      referencedTable: $db.grinders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrindersTableOrderingComposer(
+            $db: $db,
+            $table: $db.grinders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TasteNotesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TasteNotesTable> {
+  $$TasteNotesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<String> get taste =>
+      $composableBuilder(column: $table.taste, builder: (column) => column);
+
+  GeneratedColumn<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<int> get fromTicks =>
+      $composableBuilder(column: $table.fromTicks, builder: (column) => column);
+
+  GeneratedColumn<int> get toTicks =>
+      $composableBuilder(column: $table.toTicks, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get tastedAt =>
+      $composableBuilder(column: $table.tastedAt, builder: (column) => column);
+
+  $$BrewsTableAnnotationComposer get brewId {
+    final $$BrewsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.brewId,
+      referencedTable: $db.brews,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BrewsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.brews,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BeansTableAnnotationComposer get beanId {
+    final $$BeansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.beanId,
+      referencedTable: $db.beans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BeansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.beans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GrindersTableAnnotationComposer get grinderId {
+    final $$GrindersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.grinderId,
+      referencedTable: $db.grinders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrindersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.grinders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TasteNotesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TasteNotesTable,
+          TasteNoteRow,
+          $$TasteNotesTableFilterComposer,
+          $$TasteNotesTableOrderingComposer,
+          $$TasteNotesTableAnnotationComposer,
+          $$TasteNotesTableCreateCompanionBuilder,
+          $$TasteNotesTableUpdateCompanionBuilder,
+          (TasteNoteRow, $$TasteNotesTableReferences),
+          TasteNoteRow,
+          PrefetchHooks Function({bool brewId, bool beanId, bool grinderId})
+        > {
+  $$TasteNotesTableTableManager(_$AppDatabase db, $TasteNotesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TasteNotesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TasteNotesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TasteNotesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> brewId = const Value.absent(),
+                Value<int?> beanId = const Value.absent(),
+                Value<int?> grinderId = const Value.absent(),
+                Value<String> method = const Value.absent(),
+                Value<String> taste = const Value.absent(),
+                Value<String> action = const Value.absent(),
+                Value<int?> fromTicks = const Value.absent(),
+                Value<int?> toTicks = const Value.absent(),
+                Value<DateTime> tastedAt = const Value.absent(),
+              }) => TasteNotesCompanion(
+                id: id,
+                brewId: brewId,
+                beanId: beanId,
+                grinderId: grinderId,
+                method: method,
+                taste: taste,
+                action: action,
+                fromTicks: fromTicks,
+                toTicks: toTicks,
+                tastedAt: tastedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> brewId = const Value.absent(),
+                Value<int?> beanId = const Value.absent(),
+                Value<int?> grinderId = const Value.absent(),
+                required String method,
+                required String taste,
+                required String action,
+                Value<int?> fromTicks = const Value.absent(),
+                Value<int?> toTicks = const Value.absent(),
+                required DateTime tastedAt,
+              }) => TasteNotesCompanion.insert(
+                id: id,
+                brewId: brewId,
+                beanId: beanId,
+                grinderId: grinderId,
+                method: method,
+                taste: taste,
+                action: action,
+                fromTicks: fromTicks,
+                toTicks: toTicks,
+                tastedAt: tastedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$TasteNotesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({brewId = false, beanId = false, grinderId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (brewId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.brewId,
+                                    referencedTable: $$TasteNotesTableReferences
+                                        ._brewIdTable(db),
+                                    referencedColumn:
+                                        $$TasteNotesTableReferences
+                                            ._brewIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (beanId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.beanId,
+                                    referencedTable: $$TasteNotesTableReferences
+                                        ._beanIdTable(db),
+                                    referencedColumn:
+                                        $$TasteNotesTableReferences
+                                            ._beanIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (grinderId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.grinderId,
+                                    referencedTable: $$TasteNotesTableReferences
+                                        ._grinderIdTable(db),
+                                    referencedColumn:
+                                        $$TasteNotesTableReferences
+                                            ._grinderIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$TasteNotesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TasteNotesTable,
+      TasteNoteRow,
+      $$TasteNotesTableFilterComposer,
+      $$TasteNotesTableOrderingComposer,
+      $$TasteNotesTableAnnotationComposer,
+      $$TasteNotesTableCreateCompanionBuilder,
+      $$TasteNotesTableUpdateCompanionBuilder,
+      (TasteNoteRow, $$TasteNotesTableReferences),
+      TasteNoteRow,
+      PrefetchHooks Function({bool brewId, bool beanId, bool grinderId})
     >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -4962,6 +6463,8 @@ class $AppDatabaseManager {
       $$GrindSettingsTableTableManager(_db, _db.grindSettings);
   $$BrewsTableTableManager get brews =>
       $$BrewsTableTableManager(_db, _db.brews);
+  $$TasteNotesTableTableManager get tasteNotes =>
+      $$TasteNotesTableTableManager(_db, _db.tasteNotes);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
 }

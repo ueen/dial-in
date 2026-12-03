@@ -6,7 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('v3 → v6 keeps beans and grinders, settings move to ticks', () async {
+  test('v3 → v7 keeps beans and grinders, settings move to ticks', () async {
     final db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
@@ -90,5 +90,6 @@ void main() {
     expect(setting.ticks, 7 * GrinderScale.ticksPerClick);
     expect(setting.good, isFalse);
     expect(await db.select(db.brews).get(), isEmpty);
+    expect(await db.select(db.tasteNotes).get(), isEmpty);
   });
 }
