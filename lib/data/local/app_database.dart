@@ -203,8 +203,8 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 6) {
         // v6 (ADR 0010): 4 ticks per click instead of 10. Three stops
-        // between clicks (¼ · ½ · ¾) are enough and make the wheel easier
-        // to set.
+        // between clicks are enough and make the wheel easier to set; they
+        // are kept internally and shown as a trailing dot (`2.1·`).
         for (final (table, column) in [
           ('grinders', 'position'),
           ('grind_settings', 'ticks'),

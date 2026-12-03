@@ -15,9 +15,9 @@ import 'package:meta/meta.dart';
 ///
 /// **Ticks** (CLAUDE.md §16.2, docs/adr/0010): stored positions are
 /// [ticksPerClick] ticks per click, so a [continuous] grinder (most
-/// electric ones) can sit between two clicks: just past one (`2.1¼`), half
-/// way (`2.1½`) or almost at the next (`2.1¾`). Stepped grinders snap to
-/// clicks.
+/// electric ones) can sit between two clicks (just past one, half way or
+/// almost at the next). The reading only shows that it is between clicks,
+/// with a trailing dot: `2.1·`. Stepped grinders snap to clicks.
 @immutable
 class GrinderScale {
   const GrinderScale({
@@ -37,7 +37,6 @@ class GrinderScale {
   static const ticksPerClick = 4;
 
   /// What a position past a click adds to the reading, by ticks past it.
-  static const _rests = ['', '¼', '½', '¾'];
 
   /// Highest big number the setup offers.
   static const maxNumber = 99;
@@ -123,10 +122,10 @@ class GrinderScale {
   int remapTicksTo(int ticks, GrinderScale to) =>
       to.snap(ticksOf(remapTo(clickOf(ticks), to)) + restOf(ticks));
 
-  /// The reading as text at a tick position: `2.1`, or `2.1¼`, `2.1½`,
-  /// `2.1¾` between clicks.
+  /// The reading as text at a tick position: `2.1`, or `2.1·` anywhere
+  /// between two clicks (the exact tick is only kept internally).
   String formatTicks(int ticks) =>
-      format(clickOf(ticks)) + _rests[restOf(ticks)];
+      format(clickOf(ticks)) + (restOf(ticks) == 0 ? '' : '·');
 
   /// Big numbers printed on one turn.
   int get numbersPerTurn => lastNumber - firstNumber + 1;

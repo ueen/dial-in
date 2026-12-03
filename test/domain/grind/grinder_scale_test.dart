@@ -179,16 +179,16 @@ void main() {
       expect(GrinderScale.restOf(-4), 0);
     });
 
-    test('shown down to the click, with ¼ ½ ¾ between clicks', () {
+    test('shown down to the click, with a dot between clicks', () {
       expect(hand.formatTicks(28), '2.1');
-      expect(hand.formatTicks(29), '2.1¼');
-      expect(hand.formatTicks(30), '2.1½');
-      expect(hand.formatTicks(31), '2.1¾');
+      expect(hand.formatTicks(29), '2.1·');
+      expect(hand.formatTicks(30), '2.1·');
+      expect(hand.formatTicks(31), '2.1·');
       expect(hand.formatTicks(32), '2.2');
       expect(hand.formatTicks(36), '3');
-      expect(hand.formatTicks(37), '3¼');
+      expect(hand.formatTicks(37), '3·');
       expect(hand.formatTicks(-4), '−9.2');
-      expect(hand.formatTicks(-2), '−9.2½');
+      expect(hand.formatTicks(-2), '−9.2·');
     });
 
     test('continuous keeps ticks, stepped snaps to the nearest click', () {
@@ -215,7 +215,7 @@ void main() {
       final at = GrinderScale.ticksOf(
         hand.clicksOf(const GrindReading(major: 2, minor: 1)),
       );
-      expect(more.formatTicks(hand.remapTicksTo(at + 2, more)), '2.1½');
+      expect(more.formatTicks(hand.remapTicksTo(at + 2, more)), '2.1·');
       const steppedMore = GrinderScale(stepsPerNumber: 5, continuous: false);
       expect(hand.remapTicksTo(at + 1, steppedMore) % 4, 0);
     });
