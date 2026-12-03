@@ -9,6 +9,7 @@ import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:dial_in/features/beans/photo/bean_photo_flow.dart';
+import 'package:dial_in/features/brew/espresso_controller.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -67,6 +68,7 @@ extension PumpDialIn on WidgetTester {
     bool withGrinder = false,
     PhotoPicker? photoPicker,
     BrewCues? brewCues,
+    DateTime Function()? clock,
   }) async {
     platformDispatcher.localesTestValue = [locale];
     addTearDown(platformDispatcher.clearLocalesTestValue);
@@ -104,6 +106,7 @@ extension PumpDialIn on WidgetTester {
           // under fake async: use the picked photo as it is.
           cropPhotoProvider.overrideWithValue((_, image) async => image),
           brewCuesProvider.overrideWithValue(brewCues ?? FakeBrewCues()),
+          if (clock != null) clockProvider.overrideWithValue(clock),
         ],
         child: const DialInApp(),
       ),
