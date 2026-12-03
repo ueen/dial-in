@@ -31,7 +31,7 @@ void main() {
     expect(
       guessGrind(
         scale: scale,
-        goodShots: [shot(1, 170, 20, 70)],
+        goodShots: [shot(1, 170, 20, 7 * tpc)],
         doseDg: 170,
         ratioX10: 20,
       ),
@@ -48,24 +48,24 @@ void main() {
       ratioX10: 20,
     )!;
     expect(g.basis, GuessBasis.model);
-    expect(g.ticks, (70 * 0.7276).round());
-    expect(g.ticks, lessThan(70));
+    expect(g.ticks, (7 * tpc * 0.7276).round());
+    expect(g.ticks, lessThan(7 * tpc));
   });
 
   test('a longer ratio grinds a little coarser', () {
     final g = guessGrind(
       scale: scale,
-      goodShots: [shot(1, 180, 20, 100)],
+      goodShots: [shot(1, 180, 20, 10 * tpc)],
       doseDg: 180,
       ratioX10: 30,
     )!;
-    expect(g.ticks, greaterThan(100));
-    expect(g.ticks, lessThan(115));
+    expect(g.ticks, greaterThan(10 * tpc));
+    expect(g.ticks, lessThan(11.5 * tpc));
   });
 
   test('direction follows the grinder: higher is finer', () {
     const up = GrinderScale(higherIsFiner: true);
-    final ref = up.ticksPerTurn - 70; // 7 clicks from the fine end
+    final ref = up.ticksPerTurn - 7 * tpc; // 7 clicks from the fine end
     final g = guessGrind(
       scale: up,
       goodShots: [shot(1, 170, 20, ref)],
@@ -79,7 +79,7 @@ void main() {
     const stepped = GrinderScale(continuous: false);
     final g = guessGrind(
       scale: stepped,
-      goodShots: [shot(1, 170, 20, 70)],
+      goodShots: [shot(1, 170, 20, 7 * tpc)],
       doseDg: 90,
       ratioX10: 20,
     )!;
@@ -89,19 +89,19 @@ void main() {
   test('two good doses fit a line through what this bean did', () {
     final g = guessGrind(
       scale: scale,
-      goodShots: [shot(2, 180, 20, 80), shot(1, 140, 20, 50)],
+      goodShots: [shot(2, 180, 20, 8 * tpc), shot(1, 140, 20, 5 * tpc)],
       doseDg: 160,
       ratioX10: 20,
     )!;
     expect(g.basis, GuessBasis.learned);
     expect(g.reference.id, 2, reason: 'the newest shot is the reference');
-    expect(g.ticks, inInclusiveRange(60, 70));
+    expect(g.ticks, inInclusiveRange(6 * tpc, 7 * tpc));
   });
 
   test('noisy data (bigger dose, finer grind) falls back to the model', () {
     final g = guessGrind(
       scale: scale,
-      goodShots: [shot(2, 180, 20, 50), shot(1, 140, 20, 80)],
+      goodShots: [shot(2, 180, 20, 5 * tpc), shot(1, 140, 20, 8 * tpc)],
       doseDg: 160,
       ratioX10: 20,
     )!;
@@ -112,7 +112,7 @@ void main() {
     expect(
       guessGrind(
         scale: scale,
-        goodShots: [shot(1, 170, 20, -30)],
+        goodShots: [shot(1, 170, 20, -3 * tpc)],
         doseDg: 90,
         ratioX10: 20,
       ),

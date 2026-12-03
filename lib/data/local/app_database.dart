@@ -39,7 +39,7 @@ class Grinders extends Table {
   BoolColumn get continuous => boolean().withDefault(const Constant(true))();
   IntColumn get fixStepClicks => integer().withDefault(const Constant(1))();
 
-  /// In ticks (10 per click) since v5.
+  /// In ticks (4 per click since v6, 10 in v5).
   IntColumn get position => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime()();
 }
@@ -56,7 +56,7 @@ class GrindSettings extends Table {
       integer().references(Grinders, #id, onDelete: KeyAction.cascade)();
   TextColumn get method => text()();
 
-  /// 10 per click (v5; was `clicks`).
+  /// Ticks, 4 per click since v6 (10 in v5; was `clicks`).
   IntColumn get ticks => integer()();
   BoolColumn get good => boolean().withDefault(const Constant(false))();
   DateTimeColumn get savedAt => dateTime()();
@@ -114,7 +114,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -149,6 +149,21 @@ class AppDatabase extends _$AppDatabase {
         await customStatement('UPDATE grinders SET position = position * 10');
         await customStatement('UPDATE grind_settings SET ticks = ticks * 10');
         await m.createTable(brews);
+      }
+      if (from < 6) {
+        // v6 (ADR 0010): 4 ticks per click instead of 10. Three stops
+        // between clicks (¼ · ½ · ¾) are enough and make the wheel easier
+        // to set.
+        for (final (table, column) in [
+          ('grinders', 'position'),
+          ('grind_settings', 'ticks'),
+          ('brews', 'grind_ticks'),
+        ]) {
+          await customStatement(
+            'UPDATE $table SET $column = CAST(ROUND($column * 0.4) AS INTEGER) '
+            'WHERE $column IS NOT NULL',
+          );
+        }
       }
     },
     beforeOpen: (details) async {

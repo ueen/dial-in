@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   const scale = GrinderScale(); // 0–9, 3 steps → 30 clicks per turn
+  const tpc = GrinderScale.ticksPerClick;
   var nextId = 1;
   // Written in clicks for readability, stored in ticks.
   GrindSetting saved(
@@ -54,7 +55,7 @@ void main() {
         roast: RoastLevel.medium,
         roastOf: roastOf,
       ),
-      const GrindSuggestion(70, SuggestionSource.thisBean),
+      const GrindSuggestion(7 * tpc, SuggestionSource.thisBean),
     );
   });
 
@@ -62,7 +63,7 @@ void main() {
     final history = [saved(1, 5, good: false), saved(1, 8, daysAgo: 1)];
     expect(
       suggestGrind(scale: scale, history: history, beanId: 1)?.ticks,
-      80,
+      8 * tpc,
     );
     expect(
       suggestGrind(
@@ -70,7 +71,7 @@ void main() {
         history: [saved(1, 5, good: false)],
         beanId: 1,
       )?.ticks,
-      50,
+      5 * tpc,
       reason: 'without a good one, pick up from the newest try',
     );
   });
@@ -96,7 +97,11 @@ void main() {
     );
     expect(
       s,
-      const GrindSuggestion(100, SuggestionSource.otherBeans, basedOn: 3),
+      const GrindSuggestion(
+        10 * tpc,
+        SuggestionSource.otherBeans,
+        basedOn: 3,
+      ),
     );
   });
 
@@ -109,14 +114,18 @@ void main() {
     );
     // No roast for the new bean → no shift: median of 10 and 13 clicks,
     // which a continuous grinder can sit at: 11.5 clicks.
-    expect(s?.ticks, 115);
+    expect(s?.ticks, 11.5 * tpc);
     final stepped = suggestGrind(
       scale: const GrinderScale(continuous: false),
       history: [saved(1, 10), saved(4, 13)],
       beanId: 2,
       roastOf: roastOf,
     );
-    expect(stepped?.ticks, 120, reason: 'a stepped grinder snaps to clicks');
+    expect(
+      stepped?.ticks,
+      12 * tpc,
+      reason: 'a stepped grinder snaps to clicks',
+    );
     expect(s?.basedOn, 2);
   });
 

@@ -166,45 +166,48 @@ void main() {
     });
   });
 
-  group('ticks (10 per click)', () {
+  group('ticks (4 per click)', () {
     const hand = GrinderScale(); // continuous by default
     const stepped = GrinderScale(continuous: false);
 
     test('click and rest, also below 0', () {
-      expect(GrinderScale.clickOf(73), 7);
-      expect(GrinderScale.restOf(73), 3);
+      expect(GrinderScale.clickOf(29), 7);
+      expect(GrinderScale.restOf(29), 1);
       expect(GrinderScale.clickOf(-1), -1);
-      expect(GrinderScale.restOf(-1), 9);
-      expect(GrinderScale.clickOf(-10), -1);
-      expect(GrinderScale.restOf(-10), 0);
+      expect(GrinderScale.restOf(-1), 3);
+      expect(GrinderScale.clickOf(-4), -1);
+      expect(GrinderScale.restOf(-4), 0);
     });
 
-    test('shown down to the click, with a dot when past it', () {
-      expect(hand.formatTicks(70), '2.1');
-      expect(hand.formatTicks(73), '2.1·');
-      expect(hand.formatTicks(79), '2.1·');
-      expect(hand.formatTicks(80), '2.2');
-      expect(hand.formatTicks(-10), '−9.2');
-      expect(hand.formatTicks(-5), '−9.2·');
+    test('shown down to the click, with ¼ ½ ¾ between clicks', () {
+      expect(hand.formatTicks(28), '2.1');
+      expect(hand.formatTicks(29), '2.1¼');
+      expect(hand.formatTicks(30), '2.1½');
+      expect(hand.formatTicks(31), '2.1¾');
+      expect(hand.formatTicks(32), '2.2');
+      expect(hand.formatTicks(36), '3');
+      expect(hand.formatTicks(37), '3¼');
+      expect(hand.formatTicks(-4), '−9.2');
+      expect(hand.formatTicks(-2), '−9.2½');
     });
 
     test('continuous keeps ticks, stepped snaps to the nearest click', () {
-      expect(hand.snap(73), 73);
-      expect(stepped.snap(73), 70);
-      expect(stepped.snap(75), 80);
-      expect(stepped.snap(-14), -10);
+      expect(hand.snap(29), 29);
+      expect(stepped.snap(29), 28);
+      expect(stepped.snap(30), 32);
+      expect(stepped.snap(-5), -4);
     });
 
     test('snap clamps to the range', () {
-      expect(hand.snap(hand.maxTicks + 7), hand.maxTicks);
-      expect(hand.snap(hand.minTicks - 7), hand.minTicks);
+      expect(hand.snap(hand.maxTicks + 3), hand.maxTicks);
+      expect(hand.snap(hand.minTicks - 3), hand.minTicks);
     });
 
     test('finer moves whole clicks in the finer direction', () {
-      expect(hand.finerTicks(73), 63);
-      expect(hand.finerTicks(73, -2), 93);
+      expect(hand.finerTicks(29), 25);
+      expect(hand.finerTicks(29, -2), 37);
       const flipped = GrinderScale(higherIsFiner: true);
-      expect(flipped.finerTicks(70), 80);
+      expect(flipped.finerTicks(28), 32);
     });
 
     test('remapping keeps the reading and the rest', () {
@@ -212,9 +215,9 @@ void main() {
       final at = GrinderScale.ticksOf(
         hand.clicksOf(const GrindReading(major: 2, minor: 1)),
       );
-      expect(more.formatTicks(hand.remapTicksTo(at + 4, more)), '2.1·');
+      expect(more.formatTicks(hand.remapTicksTo(at + 2, more)), '2.1½');
       const steppedMore = GrinderScale(stepsPerNumber: 5, continuous: false);
-      expect(hand.remapTicksTo(at + 4, steppedMore) % 10, 0);
+      expect(hand.remapTicksTo(at + 1, steppedMore) % 4, 0);
     });
   });
 }

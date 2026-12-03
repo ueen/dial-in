@@ -46,7 +46,9 @@ enum TurnDirection { clockwise, counterclockwise }
 ///
 /// Values (and [minValue], [maxValue], [ghostValue], [marks]) are signed
 /// **ticks**, [ticksPerClick] per click. A [continuous] wheel stops on any
-/// tick; otherwise it snaps to clicks. Haptics fire once per click.
+/// tick; otherwise it snaps to clicks. Clicks are magnetic: the wheel holds
+/// on a click for a bit before it follows the finger on. Haptics fire on
+/// every click.
 class Dial extends StatefulWidget {
   const Dial({
     required this.value,
@@ -111,7 +113,9 @@ class Dial extends StatefulWidget {
 class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
   /// Position in clicks (fractional while dragging, or between clicks on
   /// a continuous wheel).
-  late double _position = _clicksOf(widget.value);
+  ///
+  /// This is where the finger put it; the wheel shows [_magnet] of it.
+  late double _position = _unmagnet(_clicksOf(widget.value));
   late final AnimationController _motion;
   Offset _center = Offset.zero;
   double _radius = 1;
@@ -121,10 +125,35 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
 
   double _clicksOf(int ticks) => ticks / widget.ticksPerClick;
 
-  /// The value at a position: the nearest tick, or click when stepped.
-  int _valueAt(double position) => widget.continuous
-      ? (position * widget.ticksPerClick).round()
-      : position.round() * widget.ticksPerClick;
+  /// How far past a click (in clicks) the wheel holds on to it.
+  static const _hold = 0.15;
+
+  /// The shown position for a finger position: it sticks to a click while
+  /// within [_hold] of it and catches up in between, so clicks feel
+  /// magnetic without the wheel ever jumping.
+  static double _magnet(double p) {
+    final base = p.floorToDouble();
+    final f = p - base;
+    if (f <= _hold) return base;
+    if (f >= 1 - _hold) return base + 1;
+    return base + (f - _hold) / (1 - 2 * _hold);
+  }
+
+  /// Inverse of [_magnet] (a click maps to itself).
+  static double _unmagnet(double m) {
+    final base = m.floorToDouble();
+    final f = m - base;
+    return f == 0 ? base : base + _hold + f * (1 - 2 * _hold);
+  }
+
+  /// The value at a finger position: the nearest tick of the shown
+  /// position, or click when stepped.
+  int _valueAt(double position) {
+    final m = _magnet(position);
+    return widget.continuous
+        ? (m * widget.ticksPerClick).round()
+        : m.round() * widget.ticksPerClick;
+  }
 
   @override
   void initState() {
@@ -138,7 +167,7 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
     super.didUpdateWidget(old);
     final dragging = _lastAngle != null || _motion.isAnimating;
     if (!dragging && widget.value != _valueAt(_position)) {
-      _position = _clicksOf(widget.value);
+      _position = _unmagnet(_clicksOf(widget.value));
     }
   }
 
@@ -149,22 +178,21 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
   }
 
   double _clamp(double p) => p.clamp(
-    widget.minValue == null ? -1e9 : _clicksOf(widget.minValue!),
-    widget.maxValue == null ? 1e9 : _clicksOf(widget.maxValue!),
+    widget.minValue == null ? -1e9 : _unmagnet(_clicksOf(widget.minValue!)),
+    widget.maxValue == null ? 1e9 : _unmagnet(_clicksOf(widget.maxValue!)),
   );
 
   void _moveTo(double position) {
-    final before = _position;
+    final before = _valueAt(_position);
     final next = _clamp(position);
     setState(() => _position = next);
-    // A detent is felt when the wheel passes a click.
-    final clickBefore = widget.continuous ? before.floor() : before.round();
-    final clickAfter = widget.continuous ? next.floor() : next.round();
-    if (clickAfter != clickBefore) {
+    final after = _valueAt(next);
+    if (after == before) return;
+    // A detent is felt when the wheel lands on a click.
+    if (after % widget.ticksPerClick == 0) {
       unawaited(HapticFeedback.selectionClick());
     }
-    final after = _valueAt(next);
-    if (after != _valueAt(before)) widget.onChanged?.call(after);
+    widget.onChanged?.call(after);
   }
 
   void _onMotionTick() => _moveTo(_motion.value);
@@ -212,7 +240,7 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
   }
 
   void _snap() {
-    final target = _clamp(_clicksOf(_valueAt(_position)));
+    final target = _clamp(_unmagnet(_clicksOf(_valueAt(_position))));
     _motion.value = _position;
     unawaited(
       _motion.animateWith(
@@ -229,8 +257,9 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
   /// One click up or down (screen readers), from the click the wheel is on.
   void _step(int by) {
     _motion.stop();
-    final from = by > 0 ? _position.floorToDouble() : _position.ceilToDouble();
-    _moveTo(from + by);
+    final m = _magnet(_position);
+    final from = by > 0 ? m.floorToDouble() : m.ceilToDouble();
+    _moveTo(_unmagnet(from + by));
   }
 
   @override
@@ -277,7 +306,7 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
               child: CustomPaint(
                 size: Size.square(side),
                 painter: DialPainter(
-                  position: _position,
+                  position: _magnet(_position),
                   clicksPerTurn: widget.clicksPerTurn,
                   clicksPerLabel: widget.clicksPerLabel,
                   labelFor: widget.labelFor,

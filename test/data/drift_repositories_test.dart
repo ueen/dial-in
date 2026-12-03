@@ -261,7 +261,7 @@ void main() {
       const Grinder(id: Grinder.unsaved, name: 'G', scale: GrinderScale()),
     );
     final repo = DriftBrewRepository(db);
-    Future<Brew> add(BrewOutcome outcome, {int? ticks = 70, int? beanId}) =>
+    Future<Brew> add(BrewOutcome outcome, {int? ticks = 28, int? beanId}) =>
         repo.add(
           BrewDraft(
             beanId: beanId ?? bean.id,

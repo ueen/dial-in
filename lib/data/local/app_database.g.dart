@@ -902,7 +902,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
   final bool continuous;
   final int fixStepClicks;
 
-  /// In ticks (10 per click) since v5.
+  /// In ticks (4 per click since v6, 10 in v5).
   final int position;
   final DateTime createdAt;
   const GrinderRow({
@@ -1432,7 +1432,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
   final int grinderId;
   final String method;
 
-  /// 10 per click (v5; was `clicks`).
+  /// Ticks, 4 per click since v6 (10 in v5; was `clicks`).
   final int ticks;
   final bool good;
   final DateTime savedAt;

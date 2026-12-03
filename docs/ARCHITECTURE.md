@@ -42,8 +42,9 @@ a **UI layer** (views + view models) on top of a **data layer** (repositories + 
 | Providers | `lib/data/providers.dart` | `appDatabaseProvider` (overridden in `main` and tests) + one provider per repository |
 | Shared selection | `lib/app/state/` | `WorkContext` (bean?, grinder?, method, brew?), persisted as JSON in `app_settings`; `selectedBean/GrinderProvider` |
 
-**Grind settings are stored as signed ticks from zero** (ADR 0007, ADR 0010: 10 ticks per click).
-Continuous grinders (the default) keep any tick and show `2.1·` between clicks; stepped grinders snap. `GrinderScale` turns them into
+**Grind settings are stored as signed ticks from zero** (ADR 0007, ADR 0010: 4 ticks per click).
+Continuous grinders (the default) keep any tick and show `2.1¼ / 2.1½ / 2.1¾` between clicks; stepped grinders snap.
+The wheel holds magnetically on each click. `GrinderScale` turns them into
 the dial's notation (`2.1`, `(1) 2.1`, `−9.2`, `−(1) 9.2`) and back. `higherIsFiner` says which way
 grinds finer; `finerSign` feeds the roast shift and the Finer/Coarser labels. Editing a grinder's
 numbers remaps its position and every saved setting by reading (`GrinderScale.remapTo`, in one
@@ -60,7 +61,7 @@ inner band, filter in the outer, with a range arc each), and a legend states the
 turns, cap colour and calibration hints (`TableMigration` rebuilds the table and keeps the rest).
 v3 added `grinders.higher_is_finer` (default false). v4 added `beans.photo_at` and the `bean_photos`
 blob table, and dropped the unused image path. It also stopped seeding a demo bean (existing installs keep it). v5 moved positions to ticks (×10), added
-`grinders.continuous`, `grind_settings.good` and the `brews` table.
+`grinders.continuous`, `grind_settings.good` and the `brews` table. v6 went from 10 to 4 ticks per click (×0.4, rounded).
 
 **Workflows are independent.** Home and every workflow except Beans have a bean bar at the top. Beans is
 itself the selector: tapping a bean picks it and opens Brew. Beans, Brew and Taste work without a bean.

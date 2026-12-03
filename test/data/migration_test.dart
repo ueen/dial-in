@@ -1,11 +1,12 @@
 import 'package:dial_in/data/local/app_database.dart';
 import 'package:dial_in/data/local/drift_repositories.dart';
+import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('v3 → v5 keeps beans and grinders, settings move to ticks', () async {
+  test('v3 → v6 keeps beans and grinders, settings move to ticks', () async {
     final db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
@@ -80,13 +81,13 @@ void main() {
     expect(columns, contains('photo_at'));
     expect(await db.select(db.beanPhotos).get(), isEmpty);
 
-    // Clicks became ticks (10 per click); old settings were not rated.
+    // Clicks became ticks (4 per click); old settings were not rated.
     final grinder = await DriftGrinderRepository(db).byId(1);
-    expect(grinder?.position, 70);
+    expect(grinder?.position, 7 * GrinderScale.ticksPerClick);
     expect(grinder?.scale.continuous, isTrue);
     expect(grinder?.scale.formatTicks(grinder.position), '2.1');
     final setting = (await db.select(db.grindSettings).get()).single;
-    expect(setting.ticks, 70);
+    expect(setting.ticks, 7 * GrinderScale.ticksPerClick);
     expect(setting.good, isFalse);
     expect(await db.select(db.brews).get(), isEmpty);
   });

@@ -70,7 +70,7 @@ extension PumpDialIn on WidgetTester {
             id: Grinder.unsaved,
             name: testGrinder,
             scale: GrinderScale(),
-            position: 70, // 2.1
+            position: 28, // 2.1
           ),
         ),
       );
