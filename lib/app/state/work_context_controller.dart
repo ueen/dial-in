@@ -39,6 +39,9 @@ class WorkContextController extends _$WorkContextController {
 
   void selectMethod(BrewMethod method) => _set(state.copyWith(method: method));
 
+  /// The brew process Taste & Fix works on; `null` clears it.
+  void selectBrew(int? brewId) => _set(state.copyWith(brewId: () => brewId));
+
   void _set(WorkContext next) {
     if (next == state) return;
     state = next;

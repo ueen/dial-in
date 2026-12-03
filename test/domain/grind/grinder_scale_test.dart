@@ -165,4 +165,56 @@ void main() {
       expect(old.remapTo(17, flipped), 17);
     });
   });
+
+  group('ticks (10 per click)', () {
+    const hand = GrinderScale(); // continuous by default
+    const stepped = GrinderScale(continuous: false);
+
+    test('click and rest, also below 0', () {
+      expect(GrinderScale.clickOf(73), 7);
+      expect(GrinderScale.restOf(73), 3);
+      expect(GrinderScale.clickOf(-1), -1);
+      expect(GrinderScale.restOf(-1), 9);
+      expect(GrinderScale.clickOf(-10), -1);
+      expect(GrinderScale.restOf(-10), 0);
+    });
+
+    test('shown down to the click, with a dot when past it', () {
+      expect(hand.formatTicks(70), '2.1');
+      expect(hand.formatTicks(73), '2.1·');
+      expect(hand.formatTicks(79), '2.1·');
+      expect(hand.formatTicks(80), '2.2');
+      expect(hand.formatTicks(-10), '−9.2');
+      expect(hand.formatTicks(-5), '−9.2·');
+    });
+
+    test('continuous keeps ticks, stepped snaps to the nearest click', () {
+      expect(hand.snap(73), 73);
+      expect(stepped.snap(73), 70);
+      expect(stepped.snap(75), 80);
+      expect(stepped.snap(-14), -10);
+    });
+
+    test('snap clamps to the range', () {
+      expect(hand.snap(hand.maxTicks + 7), hand.maxTicks);
+      expect(hand.snap(hand.minTicks - 7), hand.minTicks);
+    });
+
+    test('finer moves whole clicks in the finer direction', () {
+      expect(hand.finerTicks(73), 63);
+      expect(hand.finerTicks(73, -2), 93);
+      const flipped = GrinderScale(higherIsFiner: true);
+      expect(flipped.finerTicks(70), 80);
+    });
+
+    test('remapping keeps the reading and the rest', () {
+      const more = GrinderScale(stepsPerNumber: 5);
+      final at = GrinderScale.ticksOf(
+        hand.clicksOf(const GrindReading(major: 2, minor: 1)),
+      );
+      expect(more.formatTicks(hand.remapTicksTo(at + 4, more)), '2.1·');
+      const steppedMore = GrinderScale(stepsPerNumber: 5, continuous: false);
+      expect(hand.remapTicksTo(at + 4, steppedMore) % 10, 0);
+    });
+  });
 }

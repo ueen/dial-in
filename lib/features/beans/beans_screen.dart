@@ -12,6 +12,7 @@ import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/beans/bean_age.dart';
 import 'package:dial_in/domain/workflow.dart';
+import 'package:dial_in/features/beans/bean_editor_sheet.dart';
 import 'package:dial_in/features/beans/widgets/bean_photo.dart';
 import 'package:dial_in/features/workflow/workflow_scaffold.dart';
 import 'package:dial_in/l10n/l10n.dart';
@@ -39,7 +40,7 @@ class BeansScreen extends ConsumerWidget {
   }
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {
-    final bean = await context.push<Bean>(Routes.beanNew);
+    final bean = await showBeanEditor(context);
     if (bean == null || !context.mounted) return;
     _pick(context, ref, bean);
   }
@@ -95,7 +96,7 @@ class BeansScreen extends ConsumerWidget {
                   now: now,
                 ),
                 onTap: () => _pick(context, ref, b),
-                onEdit: () => unawaited(context.push(Routes.beanEdit(b.id))),
+                onEdit: () => unawaited(showBeanEditor(context, beanId: b.id)),
               );
             },
           ),

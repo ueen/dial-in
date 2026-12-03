@@ -30,6 +30,10 @@ GrindSettingRepository grindSettingRepository(Ref ref) =>
     DriftGrindSettingRepository(ref.watch(appDatabaseProvider));
 
 @Riverpod(keepAlive: true)
+BrewRepository brewRepository(Ref ref) =>
+    DriftBrewRepository(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
 SettingsRepository settingsRepository(Ref ref) =>
     DriftSettingsRepository(ref.watch(appDatabaseProvider));
 

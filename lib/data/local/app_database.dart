@@ -1,3 +1,4 @@
+import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
@@ -35,7 +36,10 @@ class Grinders extends Table {
   IntColumn get stepsPerNumber => integer()();
   BoolColumn get higherIsFiner =>
       boolean().withDefault(const Constant(false))();
+  BoolColumn get continuous => boolean().withDefault(const Constant(true))();
   IntColumn get fixStepClicks => integer().withDefault(const Constant(1))();
+
+  /// In ticks (10 per click) since v5.
   IntColumn get position => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime()();
 }
@@ -51,8 +55,36 @@ class GrindSettings extends Table {
   IntColumn get grinderId =>
       integer().references(Grinders, #id, onDelete: KeyAction.cascade)();
   TextColumn get method => text()();
-  IntColumn get clicks => integer()();
+
+  /// 10 per click (v5; was `clicks`).
+  IntColumn get ticks => integer()();
+  BoolColumn get good => boolean().withDefault(const Constant(false))();
   DateTimeColumn get savedAt => dateTime()();
+}
+
+/// One brew of a brew process (Grind → Brew → Taste). Bean and grinder are
+/// kept as `null` when they are deleted, so the record stays.
+@DataClassName('BrewRow')
+class Brews extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get beanId => integer().nullable().references(
+    Beans,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  IntColumn get grinderId => integer().nullable().references(
+    Grinders,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get method => text()();
+  IntColumn get grindTicks => integer().nullable()();
+  IntColumn get doseDg => integer()();
+  IntColumn get ratioX10 => integer()();
+  IntColumn get yieldDg => integer()();
+  IntColumn get shotMillis => integer().nullable()();
+  TextColumn get outcome => textEnum<BrewOutcome>().nullable()();
+  DateTimeColumn get brewedAt => dateTime()();
 }
 
 @DataClassName('SettingRow')
@@ -65,7 +97,7 @@ class AppSettings extends Table {
 }
 
 @DriftDatabase(
-  tables: [Beans, BeanPhotos, Grinders, GrindSettings, AppSettings],
+  tables: [Beans, BeanPhotos, Grinders, GrindSettings, Brews, AppSettings],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
@@ -82,7 +114,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -106,6 +138,17 @@ class AppDatabase extends _$AppDatabase {
         await m.dropColumn(beans, 'image_path');
         await m.addColumn(beans, beans.photoAt);
         await m.createTable(beanPhotos);
+      }
+      if (from < 5) {
+        // v5 (ADR 0010): positions in ticks, 10 per click, so continuous
+        // grinders can sit between clicks. Settings can be marked good,
+        // and brews are recorded.
+        if (from >= 2) await m.addColumn(grinders, grinders.continuous);
+        await m.renameColumn(grindSettings, 'clicks', grindSettings.ticks);
+        await m.addColumn(grindSettings, grindSettings.good);
+        await customStatement('UPDATE grinders SET position = position * 10');
+        await customStatement('UPDATE grind_settings SET ticks = ticks * 10');
+        await m.createTable(brews);
       }
     },
     beforeOpen: (details) async {

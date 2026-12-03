@@ -1,5 +1,4 @@
 import 'package:dial_in/domain/workflow.dart';
-import 'package:dial_in/features/beans/bean_editor_screen.dart';
 import 'package:dial_in/features/beans/beans_screen.dart';
 import 'package:dial_in/features/brew/brew_screen.dart';
 import 'package:dial_in/features/grind/grind_screen.dart';
@@ -19,10 +18,6 @@ abstract final class Routes {
   /// Beans, opened by Grind because no bean exists yet.
   static const beansForGrind = '/beans?need=grind';
 
-  /// The bean editor, new or existing. Pops with the saved bean.
-  static const beanNew = '/beans/new';
-  static String beanEdit(int id) => '/beans/$id';
-
   static String workflow(Workflow w) => '/${w.name}';
 }
 
@@ -38,23 +33,6 @@ GoRouter router(Ref ref) => GoRouter(
           builder: (context, state) => BeansScreen(
             needForGrind: state.uri.queryParameters['need'] == 'grind',
           ),
-          routes: [
-            // Before `:id`, so "new" is not read as an id.
-            GoRoute(
-              path: 'new',
-              builder: (context, state) => const BeanEditorScreen(),
-            ),
-            GoRoute(
-              path: ':id',
-              redirect: (context, state) =>
-                  int.tryParse(state.pathParameters['id']!) == null
-                  ? Routes.workflow(Workflow.beans)
-                  : null,
-              builder: (context, state) => BeanEditorScreen(
-                beanId: int.parse(state.pathParameters['id']!),
-              ),
-            ),
-          ],
         ),
         GoRoute(
           path: Workflow.grind.name,

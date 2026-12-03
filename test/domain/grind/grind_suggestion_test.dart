@@ -8,15 +8,21 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const scale = GrinderScale(); // 0–9, 3 steps → 30 clicks per turn
   var nextId = 1;
-  GrindSetting saved(int? beanId, int clicks, {int daysAgo = 0}) =>
-      GrindSetting(
-        id: nextId++,
-        beanId: beanId,
-        grinderId: 1,
-        method: BrewMethod.espresso,
-        clicks: clicks,
-        savedAt: DateTime(2026, 11, 27).subtract(Duration(days: daysAgo)),
-      );
+  // Written in clicks for readability, stored in ticks.
+  GrindSetting saved(
+    int? beanId,
+    int clicks, {
+    int daysAgo = 0,
+    bool good = true,
+  }) => GrindSetting(
+    id: nextId++,
+    beanId: beanId,
+    grinderId: 1,
+    method: BrewMethod.espresso,
+    ticks: GrinderScale.ticksOf(clicks),
+    savedAt: DateTime(2026, 11, 27).subtract(Duration(days: daysAgo)),
+    good: good,
+  );
 
   final roasts = {
     1: RoastLevel.medium,
@@ -48,7 +54,32 @@ void main() {
         roast: RoastLevel.medium,
         roastOf: roastOf,
       ),
-      const GrindSuggestion(7, SuggestionSource.thisBean),
+      const GrindSuggestion(70, SuggestionSource.thisBean),
+    );
+  });
+
+  test("this bean's good setting beats a newer try", () {
+    final history = [saved(1, 5, good: false), saved(1, 8, daysAgo: 1)];
+    expect(
+      suggestGrind(scale: scale, history: history, beanId: 1)?.ticks,
+      80,
+    );
+    expect(
+      suggestGrind(
+        scale: scale,
+        history: [saved(1, 5, good: false)],
+        beanId: 1,
+      )?.ticks,
+      50,
+      reason: 'without a good one, pick up from the newest try',
+    );
+  });
+
+  test("other beans' tries do not count", () {
+    final history = [saved(1, 5, good: false), saved(2, 9, good: false)];
+    expect(
+      suggestGrind(scale: scale, history: history, beanId: 3),
+      isNull,
     );
   });
 
@@ -65,7 +96,7 @@ void main() {
     );
     expect(
       s,
-      const GrindSuggestion(10, SuggestionSource.otherBeans, basedOn: 3),
+      const GrindSuggestion(100, SuggestionSource.otherBeans, basedOn: 3),
     );
   });
 
@@ -76,8 +107,16 @@ void main() {
       beanId: 2,
       roastOf: roastOf,
     );
-    // No roast for the new bean → no shift: median of 10 and 13.
-    expect(s?.clicks, 12);
+    // No roast for the new bean → no shift: median of 10 and 13 clicks,
+    // which a continuous grinder can sit at: 11.5 clicks.
+    expect(s?.ticks, 115);
+    final stepped = suggestGrind(
+      scale: const GrinderScale(continuous: false),
+      history: [saved(1, 10), saved(4, 13)],
+      beanId: 2,
+      roastOf: roastOf,
+    );
+    expect(stepped?.ticks, 120, reason: 'a stepped grinder snaps to clicks');
     expect(s?.basedOn, 2);
   });
 
@@ -90,7 +129,7 @@ void main() {
       roast: RoastLevel.extremelyLight,
       roastOf: roastOf,
     );
-    expect(s?.clicks, tiny.minClicks);
+    expect(s?.ticks, tiny.minTicks);
   });
 
   test('roast offset scales with the number of steps', () {

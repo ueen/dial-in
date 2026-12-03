@@ -205,12 +205,14 @@ final class GrindHistoryFamily extends $Family
   String toString() => r'grindHistoryProvider';
 }
 
-/// Saved settings on one grinder × method for every bean, newest first.
+/// Saved settings on one grinder for every bean, newest first; one
+/// [method] only if given.
 
 @ProviderFor(grinderHistory)
 final grinderHistoryProvider = GrinderHistoryFamily._();
 
-/// Saved settings on one grinder × method for every bean, newest first.
+/// Saved settings on one grinder for every bean, newest first; one
+/// [method] only if given.
 
 final class GrinderHistoryProvider
     extends
@@ -222,10 +224,11 @@ final class GrinderHistoryProvider
     with
         $FutureModifier<List<GrindSetting>>,
         $StreamProvider<List<GrindSetting>> {
-  /// Saved settings on one grinder × method for every bean, newest first.
+  /// Saved settings on one grinder for every bean, newest first; one
+  /// [method] only if given.
   GrinderHistoryProvider._({
     required GrinderHistoryFamily super.from,
-    required ({int grinderId, BrewMethod method}) super.argument,
+    required ({int grinderId, BrewMethod? method}) super.argument,
   }) : super(
          retry: null,
          name: r'grinderHistoryProvider',
@@ -252,7 +255,7 @@ final class GrinderHistoryProvider
 
   @override
   Stream<List<GrindSetting>> create(Ref ref) {
-    final argument = this.argument as ({int grinderId, BrewMethod method});
+    final argument = this.argument as ({int grinderId, BrewMethod? method});
     return grinderHistory(
       ref,
       grinderId: argument.grinderId,
@@ -271,15 +274,16 @@ final class GrinderHistoryProvider
   }
 }
 
-String _$grinderHistoryHash() => r'7f76c0f75fe2e54e57024544d4e629eb4ca55ceb';
+String _$grinderHistoryHash() => r'bbae5276d2ffd7f4b98aa8b62e1c334a7682fc81';
 
-/// Saved settings on one grinder × method for every bean, newest first.
+/// Saved settings on one grinder for every bean, newest first; one
+/// [method] only if given.
 
 final class GrinderHistoryFamily extends $Family
     with
         $FunctionalFamilyOverride<
           Stream<List<GrindSetting>>,
-          ({int grinderId, BrewMethod method})
+          ({int grinderId, BrewMethod? method})
         > {
   GrinderHistoryFamily._()
     : super(
@@ -290,16 +294,237 @@ final class GrinderHistoryFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Saved settings on one grinder × method for every bean, newest first.
+  /// Saved settings on one grinder for every bean, newest first; one
+  /// [method] only if given.
 
-  GrinderHistoryProvider call({
+  GrinderHistoryProvider call({required int grinderId, BrewMethod? method}) =>
+      GrinderHistoryProvider._(
+        argument: (grinderId: grinderId, method: method),
+        from: this,
+      );
+
+  @override
+  String toString() => r'grinderHistoryProvider';
+}
+
+/// The brew process handed to Taste & Fix, if any.
+
+@ProviderFor(currentBrew)
+final currentBrewProvider = CurrentBrewProvider._();
+
+/// The brew process handed to Taste & Fix, if any.
+
+final class CurrentBrewProvider
+    extends $FunctionalProvider<AsyncValue<Brew?>, Brew?, Stream<Brew?>>
+    with $FutureModifier<Brew?>, $StreamProvider<Brew?> {
+  /// The brew process handed to Taste & Fix, if any.
+  CurrentBrewProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'currentBrewProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$currentBrewHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<Brew?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<Brew?> create(Ref ref) {
+    return currentBrew(ref);
+  }
+}
+
+String _$currentBrewHash() => r'07f70a5efc9431a6694ca12a38a873c935142b93';
+
+/// The newest brew for a bean × method, to start the next one from.
+
+@ProviderFor(latestBrew)
+final latestBrewProvider = LatestBrewFamily._();
+
+/// The newest brew for a bean × method, to start the next one from.
+
+final class LatestBrewProvider
+    extends $FunctionalProvider<AsyncValue<Brew?>, Brew?, Stream<Brew?>>
+    with $FutureModifier<Brew?>, $StreamProvider<Brew?> {
+  /// The newest brew for a bean × method, to start the next one from.
+  LatestBrewProvider._({
+    required LatestBrewFamily super.from,
+    required ({int? beanId, BrewMethod method}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'latestBrewProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$latestBrewHash();
+
+  @override
+  String toString() {
+    return r'latestBrewProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<Brew?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<Brew?> create(Ref ref) {
+    final argument = this.argument as ({int? beanId, BrewMethod method});
+    return latestBrew(ref, beanId: argument.beanId, method: argument.method);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LatestBrewProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$latestBrewHash() => r'3ff422a6b33e3a555d935c91f9352c73a42f33fb';
+
+/// The newest brew for a bean × method, to start the next one from.
+
+final class LatestBrewFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          Stream<Brew?>,
+          ({int? beanId, BrewMethod method})
+        > {
+  LatestBrewFamily._()
+    : super(
+        retry: null,
+        name: r'latestBrewProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The newest brew for a bean × method, to start the next one from.
+
+  LatestBrewProvider call({required int? beanId, required BrewMethod method}) =>
+      LatestBrewProvider._(
+        argument: (beanId: beanId, method: method),
+        from: this,
+      );
+
+  @override
+  String toString() => r'latestBrewProvider';
+}
+
+/// Finished brews that recorded their grind, newest first.
+
+@ProviderFor(goodBrews)
+final goodBrewsProvider = GoodBrewsFamily._();
+
+/// Finished brews that recorded their grind, newest first.
+
+final class GoodBrewsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Brew>>,
+          List<Brew>,
+          Stream<List<Brew>>
+        >
+    with $FutureModifier<List<Brew>>, $StreamProvider<List<Brew>> {
+  /// Finished brews that recorded their grind, newest first.
+  GoodBrewsProvider._({
+    required GoodBrewsFamily super.from,
+    required ({int? beanId, int grinderId, BrewMethod method}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'goodBrewsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$goodBrewsHash();
+
+  @override
+  String toString() {
+    return r'goodBrewsProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Brew>> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Brew>> create(Ref ref) {
+    final argument =
+        this.argument as ({int? beanId, int grinderId, BrewMethod method});
+    return goodBrews(
+      ref,
+      beanId: argument.beanId,
+      grinderId: argument.grinderId,
+      method: argument.method,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is GoodBrewsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$goodBrewsHash() => r'5d2de4edce4b9bf22d8e4c6068a0037211d07018';
+
+/// Finished brews that recorded their grind, newest first.
+
+final class GoodBrewsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          Stream<List<Brew>>,
+          ({int? beanId, int grinderId, BrewMethod method})
+        > {
+  GoodBrewsFamily._()
+    : super(
+        retry: null,
+        name: r'goodBrewsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Finished brews that recorded their grind, newest first.
+
+  GoodBrewsProvider call({
+    required int? beanId,
     required int grinderId,
     required BrewMethod method,
-  }) => GrinderHistoryProvider._(
-    argument: (grinderId: grinderId, method: method),
+  }) => GoodBrewsProvider._(
+    argument: (beanId: beanId, grinderId: grinderId, method: method),
     from: this,
   );
 
   @override
-  String toString() => r'grinderHistoryProvider';
+  String toString() => r'goodBrewsProvider';
 }

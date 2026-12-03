@@ -1,7 +1,9 @@
 import 'package:dial_in/data/local/app_database.dart';
 import 'package:dial_in/data/repositories/repositories.dart';
 import 'package:dial_in/domain/beans/bean.dart';
+import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/espresso_recipe.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
@@ -108,6 +110,7 @@ class DriftGrinderRepository implements GrinderRepository {
       lastNumber: r.lastNumber,
       stepsPerNumber: r.stepsPerNumber,
       higherIsFiner: r.higherIsFiner,
+      continuous: r.continuous,
     ),
     fixStepClicks: r.fixStepClicks,
     position: r.position,
@@ -119,6 +122,7 @@ class DriftGrinderRepository implements GrinderRepository {
     lastNumber: Value(g.scale.lastNumber),
     stepsPerNumber: Value(g.scale.stepsPerNumber),
     higherIsFiner: Value(g.scale.higherIsFiner),
+    continuous: Value(g.scale.continuous),
     fixStepClicks: Value(g.fixStepClicks),
     position: Value(g.position),
   );
@@ -151,7 +155,9 @@ class DriftGrinderRepository implements GrinderRepository {
       if (old != null && !old.scale.sameNotation(g.scale)) {
         // The dial's numbers changed: keep every stored setting at the
         // same reading (2.1 stays 2.1), not at the same click count.
-        g = g.copyWith(position: old.scale.remapTo(old.position, g.scale));
+        g = g.copyWith(
+          position: old.scale.remapTicksTo(old.position, g.scale),
+        );
         final settings = await (_db.select(
           _db.grindSettings,
         )..where((t) => t.grinderId.equals(g.id))).get();
@@ -160,7 +166,7 @@ class DriftGrinderRepository implements GrinderRepository {
             _db.grindSettings,
           )..where((t) => t.id.equals(s.id))).write(
             GrindSettingsCompanion(
-              clicks: Value(old.scale.remapTo(s.clicks, g.scale)),
+              ticks: Value(old.scale.remapTicksTo(s.ticks, g.scale)),
             ),
           );
         }
@@ -174,9 +180,9 @@ class DriftGrinderRepository implements GrinderRepository {
   }
 
   @override
-  Future<void> setPosition(int grinderId, int clicks) =>
+  Future<void> setPosition(int grinderId, int ticks) =>
       (_db.update(_db.grinders)..where((t) => t.id.equals(grinderId))).write(
-        GrindersCompanion(position: Value(clicks)),
+        GrindersCompanion(position: Value(ticks)),
       );
 
   @override
@@ -194,8 +200,9 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
     beanId: r.beanId,
     grinderId: r.grinderId,
     method: BrewMethod.values.byName(r.method),
-    clicks: r.clicks,
+    ticks: r.ticks,
     savedAt: r.savedAt,
+    good: r.good,
   );
 
   @override
@@ -223,12 +230,16 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
   @override
   Stream<List<GrindSetting>> watchForGrinder({
     required int grinderId,
-    required BrewMethod method,
+    BrewMethod? method,
     int limit = 200,
   }) {
     final q = _db.select(_db.grindSettings)
       ..where(
-        (t) => t.grinderId.equals(grinderId) & t.method.equals(method.name),
+        (t) =>
+            t.grinderId.equals(grinderId) &
+            (method == null
+                ? const Constant(true)
+                : t.method.equals(method.name)),
       )
       ..orderBy([
         (t) => OrderingTerm.desc(t.savedAt),
@@ -243,7 +254,8 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
     required int? beanId,
     required int grinderId,
     required BrewMethod method,
-    required int clicks,
+    required int ticks,
+    bool good = false,
   }) async {
     final row = await _db
         .into(_db.grindSettings)
@@ -252,12 +264,140 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
             beanId: Value(beanId),
             grinderId: grinderId,
             method: method.name,
-            clicks: clicks,
+            ticks: ticks,
+            good: Value(good),
             savedAt: DateTime.now(),
           ),
         );
     return _toDomain(row);
   }
+
+  @override
+  Future<GrindSetting> markGood({
+    required int? beanId,
+    required int grinderId,
+    required BrewMethod method,
+    required int ticks,
+  }) => _db.transaction(() async {
+    final newest = await watchHistory(
+      beanId: beanId,
+      grinderId: grinderId,
+      method: method,
+      limit: 1,
+    ).first;
+    final last = newest.firstOrNull;
+    if (last != null && last.ticks == ticks) {
+      if (last.good) return last;
+      await (_db.update(_db.grindSettings)..where((t) => t.id.equals(last.id)))
+          .write(const GrindSettingsCompanion(good: Value(true)));
+      return last.copyWith(good: true);
+    }
+    return add(
+      beanId: beanId,
+      grinderId: grinderId,
+      method: method,
+      ticks: ticks,
+      good: true,
+    );
+  });
+}
+
+class DriftBrewRepository implements BrewRepository {
+  DriftBrewRepository(this._db);
+
+  final AppDatabase _db;
+
+  static Brew _toDomain(BrewRow r) => Brew(
+    id: r.id,
+    beanId: r.beanId,
+    grinderId: r.grinderId,
+    method: BrewMethod.values.byName(r.method),
+    grindTicks: r.grindTicks,
+    recipe: EspressoRecipe.exact(r.doseDg, r.ratioX10, r.yieldDg),
+    shotTime: r.shotMillis == null
+        ? null
+        : Duration(milliseconds: r.shotMillis!),
+    outcome: r.outcome,
+    brewedAt: r.brewedAt,
+  );
+
+  static List<OrderingTerm Function($BrewsTable)> get _newestFirst => [
+    (t) => OrderingTerm.desc(t.brewedAt),
+    (t) => OrderingTerm.desc(t.id),
+  ];
+
+  @override
+  Future<Brew> add(BrewDraft brew) async {
+    final row = await _db
+        .into(_db.brews)
+        .insertReturning(
+          BrewsCompanion.insert(
+            beanId: Value(brew.beanId),
+            grinderId: Value(brew.grinderId),
+            method: brew.method.name,
+            grindTicks: Value(brew.grindTicks),
+            doseDg: brew.recipe.doseDg,
+            ratioX10: brew.recipe.ratioX10,
+            yieldDg: brew.recipe.yieldDg,
+            shotMillis: Value(brew.shotTime?.inMilliseconds),
+            outcome: Value(brew.outcome),
+            brewedAt: DateTime.now(),
+          ),
+        );
+    return _toDomain(row);
+  }
+
+  @override
+  Stream<Brew?> watch(int id) => (_db.select(
+    _db.brews,
+  )..where((t) => t.id.equals(id))).map(_toDomain).watchSingleOrNull();
+
+  @override
+  Stream<Brew?> watchLatest({
+    required int? beanId,
+    required BrewMethod method,
+  }) =>
+      (_db.select(_db.brews)
+            ..where(
+              (t) =>
+                  t.method.equals(method.name) &
+                  (beanId == null
+                      ? t.beanId.isNull()
+                      : t.beanId.equals(beanId)),
+            )
+            ..orderBy(_newestFirst)
+            ..limit(1))
+          .map(_toDomain)
+          .watchSingleOrNull();
+
+  @override
+  Stream<List<Brew>> watchGood({
+    required int? beanId,
+    required int grinderId,
+    required BrewMethod method,
+    int limit = 20,
+  }) =>
+      (_db.select(_db.brews)
+            ..where(
+              (t) =>
+                  t.grinderId.equals(grinderId) &
+                  t.method.equals(method.name) &
+                  t.outcome.equalsValue(BrewOutcome.finished) &
+                  t.grindTicks.isNotNull() &
+                  (beanId == null
+                      ? t.beanId.isNull()
+                      : t.beanId.equals(beanId)),
+            )
+            ..orderBy(_newestFirst)
+            ..limit(limit))
+          .map(_toDomain)
+          .watch();
+
+  @override
+  Future<void> setOutcome(int id, BrewOutcome outcome) =>
+      (_db.update(_db.brews)..where((t) => t.id.equals(id))).write(
+        BrewsCompanion(outcome: Value(outcome)),
+      );
 }
 
 class DriftSettingsRepository implements SettingsRepository {

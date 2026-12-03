@@ -1,6 +1,6 @@
 import 'package:dial_in/data/local/drift_repositories.dart';
 import 'package:dial_in/data/services/photo_picker.dart';
-import 'package:dial_in/features/beans/bean_editor_screen.dart';
+import 'package:dial_in/features/beans/bean_editor_sheet.dart';
 import 'package:dial_in/features/beans/beans_screen.dart';
 import 'package:dial_in/features/beans/widgets/bean_bar.dart';
 import 'package:dial_in/features/grind/grind_screen.dart';
@@ -16,6 +16,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> addPhotoFrom(WidgetTester tester, String source) async {
+    await tester.tap(find.bySemanticsLabel('Add a photo (optional)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(source));
+    await tester.pumpAndSettle();
+  }
+
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.tap(find.text(text));
     await tester.pumpAndSettle();
@@ -28,9 +35,9 @@ void main() {
     final db = await tester.pumpDialIn(withBean: false, photoPicker: picker);
     await openBeans(tester);
     await tapText(tester, 'New bean');
-    expect(find.byType(BeanEditorScreen), findsOneWidget);
+    expect(find.byType(BeanEditorSheet), findsOneWidget);
 
-    await tapText(tester, 'Photos');
+    await addPhotoFrom(tester, 'Photos');
     expect(picker.picked, [PhotoSource.gallery]);
     expect(find.bySemanticsLabel('Remove photo'), findsOneWidget);
 
@@ -62,7 +69,7 @@ void main() {
     final db = await tester.pumpDialIn(withBean: false, photoPicker: picker);
     await openBeans(tester);
     await tapText(tester, 'New bean');
-    await tapText(tester, 'Camera');
+    await addPhotoFrom(tester, 'Camera');
     expect(picker.picked, [PhotoSource.camera]);
     expect(find.bySemanticsLabel('Remove photo'), findsNothing);
     await tester.disposeDialIn(db);
@@ -76,7 +83,14 @@ void main() {
     await tester.tap(find.byTooltip('Edit bean'));
     await tester.pumpAndSettle();
     expect(find.text('Edit bean'), findsWidgets);
-    expect(find.text(testBean), findsOneWidget); // in the title field
+    expect(
+      find.descendant(
+        of: find.byType(BeanEditorSheet),
+        matching: find.text(testBean),
+      ),
+      findsOneWidget,
+      reason: 'in the title field',
+    );
 
     await tester.enterText(find.byType(TextField), 'Guji Natural');
     await tapText(tester, 'Save');
@@ -96,7 +110,7 @@ void main() {
     expect(find.text('Delete $testBean?'), findsOneWidget);
 
     await tapText(tester, 'Cancel');
-    expect(find.byType(BeanEditorScreen), findsOneWidget);
+    expect(find.byType(BeanEditorSheet), findsOneWidget);
 
     await tester.tap(find.byTooltip('Delete'));
     await tester.pumpAndSettle();
@@ -128,7 +142,7 @@ void main() {
     await tester.tap(find.byType(BeanBar));
     await tester.pumpAndSettle();
     await tapText(tester, 'New bean');
-    expect(find.byType(BeanEditorScreen), findsOneWidget);
+    expect(find.byType(BeanEditorSheet), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Colombia');
     await tapText(tester, 'Save');

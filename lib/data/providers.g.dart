@@ -190,6 +190,47 @@ final class GrindSettingRepositoryProvider
 String _$grindSettingRepositoryHash() =>
     r'3afc32a1cf77869d961878eacbc70792f71809f0';
 
+@ProviderFor(brewRepository)
+final brewRepositoryProvider = BrewRepositoryProvider._();
+
+final class BrewRepositoryProvider
+    extends $FunctionalProvider<BrewRepository, BrewRepository, BrewRepository>
+    with $Provider<BrewRepository> {
+  BrewRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'brewRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$brewRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<BrewRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  BrewRepository create(Ref ref) {
+    return brewRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BrewRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BrewRepository>(value),
+    );
+  }
+}
+
+String _$brewRepositoryHash() => r'386de056fd1cd6cb4dcd00b6b66dbf592ca62565';
+
 @ProviderFor(settingsRepository)
 final settingsRepositoryProvider = SettingsRepositoryProvider._();
 

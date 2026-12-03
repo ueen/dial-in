@@ -117,5 +117,20 @@
   "freshnessFading": "Lässt nach",
   "freshnessFadingHint": "Über dem Höhepunkt: flacher im Geschmack, weniger Crema.",
   "beanDeleteTitle": "{name} löschen?",
-  "beanDeleteBody": "Foto und gespeicherte Mahlgrade werden ebenfalls gelöscht."
+  "beanDeleteBody": "Foto und gespeicherte Mahlgrade werden ebenfalls gelöscht.",
+  "grinderBarLabel": "Mühle",
+  "grinderPickerTitle": "Mühle wählen",
+  "grinderSummary": "{first}–{last} · {steps, plural, =1{1 Klick} other{{steps} Klicks}} pro Zahl",
+  "grindReset": "Zurücksetzen",
+  "grindLearnLine": "Noch kein Vorschlag: Schließe einen guten Bezug ab, dann lernt Dial In daraus.",
+  "grindGood": "Guter Mahlgrad",
+  "grinderFlipFiner": "Umdrehen",
+  "grinderFlipFinerSemantics": "Umdrehen: feiner bei {numbers}",
+  "grinderMotion": "Verstellung",
+  "grinderContinuous": "Stufenlos",
+  "grinderStepped": "Gestuft",
+  "grinderContinuousHint": "Dreht frei zwischen den Klicks, wie die meisten elektrischen Mühlen.",
+  "grinderSteppedHint": "Rastet bei jedem Klick ein.",
+  "beanPhotoAdd": "Foto hinzufügen (optional)",
+  "beanPhotoChange": "Foto ändern"
 }

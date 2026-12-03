@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dial_in/domain/beans/bean.dart';
+import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
@@ -38,8 +39,9 @@ abstract interface class GrinderRepository {
   /// existing one. Returns the saved grinder.
   Future<Grinder> save(Grinder grinder);
 
-  /// Stores where the physical dial was left. Cheap, called often.
-  Future<void> setPosition(int grinderId, int clicks);
+  /// Stores where the physical dial was left, in ticks. Cheap, called
+  /// often.
+  Future<void> setPosition(int grinderId, int ticks);
 
   Future<void> delete(int grinderId);
 }
@@ -53,20 +55,52 @@ abstract interface class GrindSettingRepository {
     int limit = 20,
   });
 
-  /// Saved settings on this grinder × method for every bean, newest first.
-  /// Suggestions are learned from these.
+  /// Saved settings on this grinder for every bean, newest first; only one
+  /// [method] if given. Suggestions and the dial's marks come from these.
   Stream<List<GrindSetting>> watchForGrinder({
     required int grinderId,
-    required BrewMethod method,
+    BrewMethod? method,
     int limit = 200,
   });
 
+  /// Saves a try (or a good setting with [good]).
   Future<GrindSetting> add({
     required int? beanId,
     required int grinderId,
     required BrewMethod method,
-    required int clicks,
+    required int ticks,
+    bool good = false,
   });
+
+  /// Marks [ticks] as good for this bean × grinder × method: the newest
+  /// saved setting if it is at [ticks], else a new good one.
+  Future<GrindSetting> markGood({
+    required int? beanId,
+    required int grinderId,
+    required BrewMethod method,
+    required int ticks,
+  });
+}
+
+abstract interface class BrewRepository {
+  Future<Brew> add(BrewDraft brew);
+
+  Stream<Brew?> watch(int id);
+
+  /// The newest brew for this bean (or without one) × method, to start the
+  /// next one from its recipe.
+  Stream<Brew?> watchLatest({required int? beanId, required BrewMethod method});
+
+  /// Finished brews for this bean × grinder × method that recorded their
+  /// grind, newest first. The grind guess learns from these.
+  Stream<List<Brew>> watchGood({
+    required int? beanId,
+    required int grinderId,
+    required BrewMethod method,
+    int limit = 20,
+  });
+
+  Future<void> setOutcome(int id, BrewOutcome outcome);
 }
 
 /// Small key → value store for app state (current context, preferences).

@@ -1,20 +1,17 @@
 import 'dart:async';
 
-import 'package:dial_in/app/router.dart';
 import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
-import 'package:dial_in/core/theme/dial_in_theme.dart';
-import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
-import 'package:dial_in/core/widgets/pressable.dart';
+import 'package:dial_in/core/widgets/selector_bar.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
+import 'package:dial_in/features/beans/bean_editor_sheet.dart';
 import 'package:dial_in/features/beans/widgets/bean_photo.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// The bean selector at the top of Home and of every workflow except Beans
 /// (where the whole screen is the selector). Tapping it opens the picker;
@@ -31,53 +28,13 @@ class BeanBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final bean = ref.watch(selectedBeanProvider);
-    final text = Theme.of(context).textTheme;
-    final name = bean == null ? l10n.beanNone : l10n.beanName(bean);
-    final detail = this.detail;
-    return Pressable(
-      semanticLabel: [
-        '${l10n.beanBarLabel}: $name',
-        ?detail,
-      ].join(', '),
+    return SelectorBar(
+      leading: BeanSwatch(bean: bean, size: 34),
+      label: l10n.beanBarLabel,
+      title: bean == null ? l10n.beanNone : l10n.beanName(bean),
+      detail: detail,
       onPressed: () => unawaited(
         showBeanPicker(context, ref, beanRequired: beanRequired),
-      ),
-      builder: (context, pressed) => ChunkySurface(
-        color: Theme.of(context).colorScheme.surfaceContainerLowest,
-        radius: 14,
-        shadowOffset: const Offset(3, 3),
-        pressed: pressed,
-        padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
-        child: ExcludeSemantics(
-          child: Row(
-            children: [
-              BeanSwatch(bean: bean, size: 34),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.beanBarLabel, style: text.labelSmall),
-                    Text(
-                      name,
-                      style: text.titleMedium,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (detail != null)
-                      Text(
-                        detail,
-                        style: text.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.unfold_more_rounded, color: DialInColors.ink),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -127,7 +84,7 @@ Future<void> showBeanPicker(
     builder: (context) => _BeanPickerSheet(beanRequired: beanRequired),
   );
   if (addNew != true || !context.mounted) return;
-  final created = await context.push<Bean>(Routes.beanNew);
+  final created = await showBeanEditor(context);
   if (created == null || !context.mounted) return;
   ref.read(workContextControllerProvider.notifier).selectBean(created.id);
 }
@@ -160,7 +117,7 @@ class _BeanPickerSheet extends ConsumerWidget {
         children: [
           Text(l10n.beanPickerTitle, style: text.headlineSmall),
           const SizedBox(height: 12),
-          _PickerRow(
+          PickerRow(
             leading: const Icon(Icons.add_rounded, size: 28),
             title: l10n.beanNew,
             color: DialInColors.yellow,
@@ -168,7 +125,7 @@ class _BeanPickerSheet extends ConsumerWidget {
           ),
           if (!beanRequired) ...[
             const SizedBox(height: 10),
-            _PickerRow(
+            PickerRow(
               leading: const BeanSwatch(bean: null),
               title: l10n.beanNone,
               subtitle: l10n.beanNoneHint,
@@ -178,7 +135,7 @@ class _BeanPickerSheet extends ConsumerWidget {
           ],
           for (final b in beans) ...[
             const SizedBox(height: 10),
-            _PickerRow(
+            PickerRow(
               leading: BeanSwatch(bean: b),
               title: l10n.beanName(b),
               subtitle: l10n.roastName(b.roastLevel),
@@ -187,70 +144,6 @@ class _BeanPickerSheet extends ConsumerWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _PickerRow extends StatelessWidget {
-  const _PickerRow({
-    required this.leading,
-    required this.title,
-    required this.onTap,
-    this.subtitle,
-    this.selected = false,
-    this.color,
-  });
-
-  final Widget leading;
-  final String title;
-  final String? subtitle;
-  final bool selected;
-  final Color? color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Pressable(
-      onPressed: onTap,
-      selected: selected,
-      semanticLabel: title,
-      builder: (context, pressed) => ChunkySurface(
-        color: selected
-            ? DialInColors.yellow
-            : color ?? Theme.of(context).colorScheme.surfaceContainerLowest,
-        radius: 14,
-        shadowOffset: selected ? const Offset(1, 1) : const Offset(3, 3),
-        pressed: pressed,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: ExcludeSemantics(
-          child: Row(
-            children: [
-              SizedBox(width: 36, child: Center(child: leading)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontFamily: DialInFonts.display,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 17,
-                        color: DialInColors.ink,
-                      ),
-                    ),
-                    if (subtitle != null)
-                      Text(subtitle!, style: text.bodySmall),
-                  ],
-                ),
-              ),
-              if (selected) const Icon(Icons.check_rounded),
-            ],
-          ),
-        ),
       ),
     );
   }

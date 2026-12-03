@@ -1,6 +1,7 @@
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
+import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
@@ -37,12 +38,42 @@ Stream<List<GrindSetting>> grindHistory(
     .watch(grindSettingRepositoryProvider)
     .watchHistory(beanId: beanId, grinderId: grinderId, method: method);
 
-/// Saved settings on one grinder × method for every bean, newest first.
+/// Saved settings on one grinder for every bean, newest first; one
+/// [method] only if given.
 @riverpod
 Stream<List<GrindSetting>> grinderHistory(
   Ref ref, {
   required int grinderId,
-  required BrewMethod method,
+  BrewMethod? method,
 }) => ref
     .watch(grindSettingRepositoryProvider)
     .watchForGrinder(grinderId: grinderId, method: method);
+
+/// The brew process handed to Taste & Fix, if any.
+@riverpod
+Stream<Brew?> currentBrew(Ref ref) {
+  final id = ref.watch(workContextControllerProvider).brewId;
+  if (id == null) return Stream.value(null);
+  return ref.watch(brewRepositoryProvider).watch(id);
+}
+
+/// The newest brew for a bean × method, to start the next one from.
+@riverpod
+Stream<Brew?> latestBrew(
+  Ref ref, {
+  required int? beanId,
+  required BrewMethod method,
+}) => ref
+    .watch(brewRepositoryProvider)
+    .watchLatest(beanId: beanId, method: method);
+
+/// Finished brews that recorded their grind, newest first.
+@riverpod
+Stream<List<Brew>> goodBrews(
+  Ref ref, {
+  required int? beanId,
+  required int grinderId,
+  required BrewMethod method,
+}) => ref
+    .watch(brewRepositoryProvider)
+    .watchGood(beanId: beanId, grinderId: grinderId, method: method);

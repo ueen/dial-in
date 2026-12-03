@@ -271,3 +271,26 @@ next to Drift later.
    Grind saves for the method chosen there.
 3. **Colours:** filter is water blue `#7CC6E8`. Sour lime and bitter green-grey are **taste colours**, reserved for
    Taste & Fix; selected states and primary buttons use yellow, secondary is latte.
+
+## 16. Owner decisions, round 6 (2026-12-03)
+
+1. **Bean editor** is a compact bottom sheet (about half the screen). The photo square shows a big "+" when it is
+   empty, which signals that the photo is optional and how to add one.
+2. **Grinder sheet:** under the ruler's Finer arrow, a button with the opposite arrow flips the finer direction.
+   **Grinder setting** gets **continuous (default) or stepped**. Continuous positions are stored at **10 sub-ticks
+   per click** and shown down to the click, with a trailing dot when the position is between clicks: `2.1·`.
+   Stepped grinders snap to clicks.
+3. **Grind screen:** the grinder selector looks like the bean selector, with a settings button on each grinder row.
+   The suggestion box and the range legend go. One line under the wheel gives the suggestion, and the ranges stay on
+   the wheel. There are no −/+ buttons: the grind is set only by turning the wheel, with **Save** and **Reset**
+   buttons. The wheel shows which way to turn for finer.
+4. **Shotgun plot:** espresso dots are coloured by the bean's roast level, and **only good grinds count**.
+   A grind is good after **Finish** in Brew or **Sweet spot ✓** in Taste & Fix. Tries stay in the history.
+5. **Brew process** (one session): grind → brew → taste is persisted. Brew shows a small grind wheel on top that
+   opens Grind as a bottom sheet. After a brew: **Finish** (home, marks the grind good) or **Fix taste**. Taste &
+   Fix shows the previous brew process in a selector-like container at the top, with an icon button to clear it.
+6. **Grind guess:** Brew estimates a grind for a new dose/ratio from a good shot (see docs/adr/0009).
+7. **Taste & Fix:** the filter table is approved as proposed (Sour/Balanced/Bitter × Strong/Medium/Weak; grind for
+   extraction, ratio ±0.5/±1 for strength, temperature as a tip, channeling tips for sour + bitter).
+   **No recipe editing in Taste & Fix**: yield and ratio advice is text, and the only computed value is the
+   suggested grind setting. The sour/bitter help is a **tip card only**.

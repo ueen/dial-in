@@ -24,7 +24,8 @@ class Grinder {
   /// Clicks per taste-fix step ("my grinder needs 2 clicks to notice").
   final int fixStepClicks;
 
-  /// Where the physical dial was last left, in clicks.
+  /// Where the physical dial was last left, in ticks
+  /// ([GrinderScale.ticksPerClick] per click).
   final int position;
 
   bool get isSaved => id != unsaved;
@@ -44,7 +45,7 @@ class Grinder {
   );
 
   /// Keeps the position inside the scale after it changed.
-  Grinder fitToScale() => copyWith(position: scale.clamp(position));
+  Grinder fitToScale() => copyWith(position: scale.snap(position));
 
   @override
   bool operator ==(Object other) =>

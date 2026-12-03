@@ -221,5 +221,40 @@
       }
     }
   },
-  "beanDeleteBody": "Its photo and saved grind settings are deleted too."
+  "beanDeleteBody": "Its photo and saved grind settings are deleted too.",
+  "grinderBarLabel": "Grinder",
+  "grinderPickerTitle": "Pick a grinder",
+  "grinderSummary": "{first}–{last} · {steps, plural, =1{1 click} other{{steps} clicks}} per number",
+  "@grinderSummary": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      },
+      "steps": {
+        "type": "int"
+      }
+    }
+  },
+  "grindReset": "Reset",
+  "grindLearnLine": "No suggestion yet: finish a good brew and Dial In learns from it.",
+  "grindGood": "Good grind",
+  "grinderFlipFiner": "Flip",
+  "grinderFlipFinerSemantics": "Flip: finer towards {numbers}",
+  "@grinderFlipFinerSemantics": {
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "grinderMotion": "Grind adjustment",
+  "grinderContinuous": "Continuous",
+  "grinderStepped": "Stepped",
+  "grinderContinuousHint": "Turns freely between clicks, like most electric grinders.",
+  "grinderSteppedHint": "Snaps into each click.",
+  "beanPhotoAdd": "Add a photo (optional)",
+  "beanPhotoChange": "Change photo"
 }

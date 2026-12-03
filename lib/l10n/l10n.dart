@@ -48,5 +48,5 @@ extension WorkflowL10n on AppLocalizations {
       bean.hasTitle ? bean.title!.trim() : beanUntitled(bean.id);
 
   /// A setting in the grinder's own notation.
-  String grind(GrinderScale scale, int clicks) => scale.format(clicks);
+  String grind(GrinderScale scale, int ticks) => scale.formatTicks(ticks);
 }

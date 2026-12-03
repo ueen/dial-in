@@ -5,7 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('v3 → v4 keeps beans, drops the image path, adds photos', () async {
+  test('v3 → v5 keeps beans and grinders, settings move to ticks', () async {
     final db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
@@ -23,6 +23,43 @@ void main() {
               'INSERT INTO beans (title, roast_level, created_at) '
               "VALUES ('Demo · Ethiopia Guji', 'mediumLight', 1795000000)",
             )
+            ..execute('''
+              CREATE TABLE grinders (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                first_number INTEGER NOT NULL,
+                last_number INTEGER NOT NULL,
+                steps_per_number INTEGER NOT NULL,
+                higher_is_finer INTEGER NOT NULL DEFAULT 0,
+                fix_step_clicks INTEGER NOT NULL DEFAULT 1,
+                position INTEGER NOT NULL DEFAULT 0,
+                created_at INTEGER NOT NULL
+              )''')
+            ..execute(
+              'INSERT INTO grinders (name, first_number, last_number, '
+              'steps_per_number, position, created_at) '
+              "VALUES ('Hand', 0, 9, 3, 7, 1795000000)",
+            )
+            ..execute('''
+              CREATE TABLE grind_settings (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                bean_id INTEGER NULL REFERENCES beans (id) ON DELETE CASCADE,
+                grinder_id INTEGER NOT NULL
+                  REFERENCES grinders (id) ON DELETE CASCADE,
+                method TEXT NOT NULL,
+                clicks INTEGER NOT NULL,
+                saved_at INTEGER NOT NULL
+              )''')
+            ..execute(
+              'INSERT INTO grind_settings '
+              '(bean_id, grinder_id, method, clicks, saved_at) '
+              "VALUES (1, 1, 'espresso', 7, 1795000000)",
+            )
+            ..execute('''
+              CREATE TABLE app_settings (
+                key TEXT NOT NULL PRIMARY KEY,
+                value TEXT NOT NULL
+              )''')
             ..userVersion = 3;
         },
       ),
@@ -42,5 +79,15 @@ void main() {
     expect(columns, isNot(contains('image_path')));
     expect(columns, contains('photo_at'));
     expect(await db.select(db.beanPhotos).get(), isEmpty);
+
+    // Clicks became ticks (10 per click); old settings were not rated.
+    final grinder = await DriftGrinderRepository(db).byId(1);
+    expect(grinder?.position, 70);
+    expect(grinder?.scale.continuous, isTrue);
+    expect(grinder?.scale.formatTicks(grinder.position), '2.1');
+    final setting = (await db.select(db.grindSettings).get()).single;
+    expect(setting.ticks, 70);
+    expect(setting.good, isFalse);
+    expect(await db.select(db.brews).get(), isEmpty);
   });
 }

@@ -34,12 +34,19 @@ class DialMark {
   int get hashCode => Object.hash(value, color, ring);
 }
 
+/// Which way the wheel turns, seen from the front.
+enum TurnDirection { clockwise, counterclockwise }
+
 /// The grinder wheel: a big rotatable, knurled dial that snaps to clicks.
 ///
-/// The value is a signed number of **clicks**. [clicksPerTurn] clicks make a
-/// full turn; every [clicksPerLabel]-th click gets a printed number from
-/// [labelFor] (given the label index within one turn), the clicks in between
-/// get small ticks. The pointer is fixed at the top; the face rotates.
+/// [clicksPerTurn] clicks make a full turn; every [clicksPerLabel]-th click
+/// gets a printed number from [labelFor] (given the label index within one
+/// turn), the clicks in between get small ticks. The pointer is fixed at
+/// the top; the face rotates.
+///
+/// Values (and [minValue], [maxValue], [ghostValue], [marks]) are signed
+/// **ticks**, [ticksPerClick] per click. A [continuous] wheel stops on any
+/// tick; otherwise it snaps to clicks. Haptics fire once per click.
 class Dial extends StatefulWidget {
   const Dial({
     required this.value,
@@ -52,11 +59,16 @@ class Dial extends StatefulWidget {
     this.ghostValue,
     this.marks = const [],
     this.capColor = DialInColors.yellow,
+    this.ticksPerClick = 1,
+    this.continuous = false,
+    this.finerTurn,
+    this.finerLabel,
     this.semanticLabel,
     this.semanticValueFor,
     super.key,
   }) : assert(clicksPerTurn > 0, 'clicksPerTurn must be positive'),
-       assert(clicksPerLabel > 0, 'clicksPerLabel must be positive');
+       assert(clicksPerLabel > 0, 'clicksPerLabel must be positive'),
+       assert(ticksPerClick > 0, 'ticksPerClick must be positive');
 
   final int value;
   final int clicksPerTurn;
@@ -74,10 +86,22 @@ class Dial extends StatefulWidget {
   /// Recorded values, drawn as dots with a range arc per ring.
   final List<DialMark> marks;
   final Color capColor;
+
+  /// Resolution of the value: ticks per click.
+  final int ticksPerClick;
+
+  /// Stops between clicks instead of snapping to them.
+  final bool continuous;
+
+  /// Draws a curved arrow on the cap showing which way grinds finer.
+  final TurnDirection? finerTurn;
+
+  /// Printed under the [finerTurn] arrow.
+  final String? finerLabel;
   final String? semanticLabel;
 
-  /// Formats a click value for screen readers (e.g. "(1) 2.1").
-  /// Defaults to the raw click count.
+  /// Formats a value for screen readers (e.g. "(1) 2.1").
+  /// Defaults to the raw value.
   final String Function(int value)? semanticValueFor;
 
   @override
@@ -85,14 +109,22 @@ class Dial extends StatefulWidget {
 }
 
 class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
-  /// Continuous position in clicks (fractional while dragging).
-  late double _position = widget.value.toDouble();
+  /// Position in clicks (fractional while dragging, or between clicks on
+  /// a continuous wheel).
+  late double _position = _clicksOf(widget.value);
   late final AnimationController _motion;
   Offset _center = Offset.zero;
   double _radius = 1;
   double? _lastAngle;
 
   double get _clickAngle => 2 * math.pi / widget.clicksPerTurn;
+
+  double _clicksOf(int ticks) => ticks / widget.ticksPerClick;
+
+  /// The value at a position: the nearest tick, or click when stepped.
+  int _valueAt(double position) => widget.continuous
+      ? (position * widget.ticksPerClick).round()
+      : position.round() * widget.ticksPerClick;
 
   @override
   void initState() {
@@ -105,8 +137,8 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
   void didUpdateWidget(Dial old) {
     super.didUpdateWidget(old);
     final dragging = _lastAngle != null || _motion.isAnimating;
-    if (!dragging && widget.value != _position.round()) {
-      _position = widget.value.toDouble();
+    if (!dragging && widget.value != _valueAt(_position)) {
+      _position = _clicksOf(widget.value);
     }
   }
 
@@ -117,19 +149,22 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
   }
 
   double _clamp(double p) => p.clamp(
-    (widget.minValue ?? -1 << 30).toDouble(),
-    (widget.maxValue ?? 1 << 30).toDouble(),
+    widget.minValue == null ? -1e9 : _clicksOf(widget.minValue!),
+    widget.maxValue == null ? 1e9 : _clicksOf(widget.maxValue!),
   );
 
   void _moveTo(double position) {
-    final before = _position.round();
+    final before = _position;
     final next = _clamp(position);
     setState(() => _position = next);
-    final after = next.round();
-    if (after != before) {
+    // A detent is felt when the wheel passes a click.
+    final clickBefore = widget.continuous ? before.floor() : before.round();
+    final clickAfter = widget.continuous ? next.floor() : next.round();
+    if (clickAfter != clickBefore) {
       unawaited(HapticFeedback.selectionClick());
-      widget.onChanged?.call(after);
     }
+    final after = _valueAt(next);
+    if (after != _valueAt(before)) widget.onChanged?.call(after);
   }
 
   void _onMotionTick() => _moveTo(_motion.value);
@@ -177,7 +212,7 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
   }
 
   void _snap() {
-    final target = _clamp(_position.roundToDouble());
+    final target = _clamp(_clicksOf(_valueAt(_position)));
     _motion.value = _position;
     unawaited(
       _motion.animateWith(
@@ -191,9 +226,11 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
     );
   }
 
+  /// One click up or down (screen readers), from the click the wheel is on.
   void _step(int by) {
     _motion.stop();
-    _moveTo(_position.roundToDouble() + by);
+    final from = by > 0 ? _position.floorToDouble() : _position.ceilToDouble();
+    _moveTo(from + by);
   }
 
   @override
@@ -202,14 +239,18 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
     final enabled = widget.onChanged != null;
     final format = widget.semanticValueFor ?? (v) => '$v';
     final v = widget.value;
+    final tpc = widget.ticksPerClick;
     final canUp = enabled && (widget.maxValue == null || v < widget.maxValue!);
     final canDown =
         enabled && (widget.minValue == null || v > widget.minValue!);
+    // The click above / below, where the screen reader's steps land.
+    final up = ((v / tpc).floor() + 1) * tpc;
+    final down = ((v / tpc).ceil() - 1) * tpc;
     return Semantics(
       label: widget.semanticLabel,
       value: format(v),
-      increasedValue: canUp ? format(v + 1) : null,
-      decreasedValue: canDown ? format(v - 1) : null,
+      increasedValue: canUp ? format(up) : null,
+      decreasedValue: canDown ? format(down) : null,
       onIncrease: canUp ? () => _step(1) : null,
       onDecrease: canDown ? () => _step(-1) : null,
       slider: true,
@@ -240,9 +281,16 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
                   clicksPerTurn: widget.clicksPerTurn,
                   clicksPerLabel: widget.clicksPerLabel,
                   labelFor: widget.labelFor,
-                  ghost: widget.ghostValue,
-                  marks: widget.marks,
+                  ghost: widget.ghostValue == null
+                      ? null
+                      : _clicksOf(widget.ghostValue!),
+                  marks: [
+                    for (final m in widget.marks)
+                      (value: _clicksOf(m.value), color: m.color, ring: m.ring),
+                  ],
                   capColor: widget.capColor,
+                  finerTurn: widget.finerTurn,
+                  finerLabel: widget.finerLabel,
                   ink: tokens.ink,
                   depth: tokens.depth,
                   radius: _radius,
@@ -278,6 +326,9 @@ int labelStride(int labelsPerTurn) {
   return 100;
 }
 
+/// A [DialMark] in clicks, as the painter draws it.
+typedef PaintedMark = ({double value, Color color, int ring});
+
 class DialPainter extends CustomPainter {
   DialPainter({
     required this.position,
@@ -290,14 +341,19 @@ class DialPainter extends CustomPainter {
     required this.depth,
     required this.radius,
     this.marks = const [],
+    this.finerTurn,
+    this.finerLabel,
   });
 
+  /// In clicks, like [ghost] and [marks].
   final double position;
   final int clicksPerTurn;
   final int clicksPerLabel;
   final String Function(int labelIndex) labelFor;
-  final int? ghost;
-  final List<DialMark> marks;
+  final double? ghost;
+  final List<PaintedMark> marks;
+  final TurnDirection? finerTurn;
+  final String? finerLabel;
   final Color capColor;
   final Color ink;
   final SurfaceDepth depth;
@@ -527,6 +583,7 @@ class DialPainter extends CustomPainter {
       );
     }
     canvas.drawCircle(c, capR, outline);
+    _paintFinerArrow(canvas, c, capR, stroke);
 
     // Fixed pointer at the top.
     final tipY = c.dy - faceR + faceR * 0.16;
@@ -541,6 +598,69 @@ class DialPainter extends CustomPainter {
       ..drawPath(pointer.shift(Offset(shadow * 0.6, shadow * 0.6)), ink)
       ..drawPath(pointer, Paint()..color = DialInColors.orange)
       ..drawPath(pointer, outline);
+  }
+
+  /// A curved arrow over the cap's top, pointing the way the wheel turns to
+  /// grind finer, with [finerLabel] under it.
+  void _paintFinerArrow(Canvas canvas, Offset c, double capR, double stroke) {
+    final turn = finerTurn;
+    if (turn == null) return;
+    final r = capR * 0.62;
+    const sweep = math.pi * 0.62;
+    const start = -math.pi / 2 - sweep / 2;
+    final rect = Rect.fromCircle(center: c, radius: r);
+    final arc = Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke * 1.3
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, start, sweep, false, arc);
+    final cw = turn == TurnDirection.clockwise;
+    final end = cw ? start + sweep : start;
+    final tip = c + Offset(math.cos(end), math.sin(end)) * r;
+    // Tangent at the tip, in the direction of travel.
+    final t = Offset(-math.sin(end), math.cos(end)) * (cw ? 1 : -1);
+    final n = Offset(math.cos(end), math.sin(end));
+    final head = capR * 0.2;
+    final tri = Path()
+      ..moveTo(tip.dx + t.dx * head * 0.6, tip.dy + t.dy * head * 0.6)
+      ..lineTo(
+        tip.dx - t.dx * head * 0.5 + n.dx * head * 0.6,
+        tip.dy - t.dy * head * 0.5 + n.dy * head * 0.6,
+      )
+      ..lineTo(
+        tip.dx - t.dx * head * 0.5 - n.dx * head * 0.6,
+        tip.dy - t.dy * head * 0.5 - n.dy * head * 0.6,
+      )
+      ..close();
+    canvas
+      ..drawPath(tri, Paint()..color = DialInColors.orange)
+      ..drawPath(
+        tri,
+        Paint()
+          ..color = ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke * 0.8
+          ..strokeJoin = StrokeJoin.round,
+      );
+    final label = finerLabel;
+    if (label == null) return;
+    final tp = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: TextStyle(
+          fontFamily: DialInFonts.display,
+          fontWeight: FontWeight.w800,
+          fontSize: math.max(10, capR * 0.24).toDouble(),
+          color: ink,
+          height: 1,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+      ellipsis: '…',
+    )..layout(maxWidth: capR * 1.5);
+    tp.paint(canvas, c + Offset(-tp.width / 2, -r * 0.55));
   }
 
   /// Radii of the mark bands and the ghost, as a share of the face.
@@ -560,6 +680,7 @@ class DialPainter extends CustomPainter {
       if (inRing.isEmpty) continue;
       final r = faceR * _bands[ring];
       final values = inRing.map((m) => m.value).toList()..sort();
+      // Dots on the same click scatter, whatever their ticks.
       final span = values.last - values.first;
       if (span > 0 && span < clicksPerTurn) {
         canvas.drawArc(
@@ -576,7 +697,8 @@ class DialPainter extends CustomPainter {
       }
       final seen = <int, int>{};
       for (final m in inRing) {
-        final nth = seen[m.value] = (seen[m.value] ?? -1) + 1;
+        final key = m.value.round();
+        final nth = seen[key] = (seen[key] ?? -1) + 1;
         final a = m.value * step - math.pi / 2;
         final p =
             Offset(math.cos(a), math.sin(a)) * (r + _scatter(nth) * faceR);
@@ -611,6 +733,8 @@ class DialPainter extends CustomPainter {
       old.ghost != ghost ||
       !listEquals(old.marks, marks) ||
       old.capColor != capColor ||
+      old.finerTurn != finerTurn ||
+      old.finerLabel != finerLabel ||
       old.ink != ink ||
       old.depth != depth ||
       old.radius != radius;

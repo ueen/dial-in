@@ -12,6 +12,11 @@ import 'package:meta/meta.dart';
 ///
 /// [higherIsFiner] says which way grinds finer. Most dials grind finer
 /// towards lower numbers; some go the other way.
+///
+/// **Ticks** (CLAUDE.md §16.2): stored positions are [ticksPerClick] ticks
+/// per click, so a [continuous] grinder (most electric ones) can sit
+/// between two clicks. Readings only show the click, plus a trailing `·`
+/// when the position is past it: `2.1·`. Stepped grinders snap to clicks.
 @immutable
 class GrinderScale {
   const GrinderScale({
@@ -20,11 +25,15 @@ class GrinderScale {
     this.stepsPerNumber = 3,
     this.maxTurns = defaultTurns,
     this.higherIsFiner = false,
+    this.continuous = true,
   }) : assert(lastNumber >= firstNumber, 'lastNumber < firstNumber'),
        assert(stepsPerNumber >= 1, 'stepsPerNumber must be ≥ 1'),
        assert(maxTurns >= 1, 'maxTurns must be ≥ 1');
 
   static const maxStepsPerNumber = 10;
+
+  /// Stored resolution: ticks per click.
+  static const ticksPerClick = 10;
 
   /// Highest big number the setup offers.
   static const maxNumber = 99;
@@ -44,6 +53,9 @@ class GrinderScale {
 
   /// `true` if higher numbers grind finer.
   final bool higherIsFiner;
+
+  /// `true` if the dial turns freely between clicks; `false` if it snaps.
+  final bool continuous;
 
   /// The click direction that grinds finer: −1 or +1.
   int get finerSign => higherIsFiner ? 1 : -1;
@@ -71,6 +83,46 @@ class GrinderScale {
     );
     return to.clamp(to.clicksOf(fitted));
   }
+
+  // ── Ticks: the stored positions ──────────────────────────────────────
+
+  int get ticksPerTurn => clicksPerTurn * ticksPerClick;
+
+  int get minTicks => minClicks * ticksPerClick;
+
+  /// The last click; a continuous dial cannot go past it either.
+  int get maxTicks => maxClicks * ticksPerClick;
+
+  /// The click a tick position is at or just past (floors, also below 0).
+  static int clickOf(int ticks) =>
+      (ticks - ticks % ticksPerClick) ~/ ticksPerClick;
+
+  /// Ticks past [clickOf], 0…9.
+  static int restOf(int ticks) => ticks % ticksPerClick;
+
+  static int ticksOf(int clicks) => clicks * ticksPerClick;
+
+  /// Clamped, and rounded to the nearest click on a stepped dial.
+  int snap(int ticks) {
+    final t = continuous
+        ? ticks
+        : ((ticks / ticksPerClick).round() * ticksPerClick);
+    return t.clamp(minTicks, maxTicks);
+  }
+
+  /// [ticks] moved [byClicks] clicks finer (negative = coarser), snapped.
+  int finerTicks(int ticks, [int byClicks = 1]) =>
+      snap(ticks + byClicks * finerSign * ticksPerClick);
+
+  /// [remapTo] for tick positions: the reading of the click is kept, and so
+  /// are the ticks past it when the new dial is continuous.
+  int remapTicksTo(int ticks, GrinderScale to) =>
+      to.snap(ticksOf(remapTo(clickOf(ticks), to)) + restOf(ticks));
+
+  /// The reading as text at a tick position: `2.1`, or `2.1·` when it is
+  /// past the click.
+  String formatTicks(int ticks) =>
+      format(clickOf(ticks)) + (restOf(ticks) == 0 ? '' : '·');
 
   /// Big numbers printed on one turn.
   int get numbersPerTurn => lastNumber - firstNumber + 1;
@@ -124,12 +176,14 @@ class GrinderScale {
     int? stepsPerNumber,
     int? maxTurns,
     bool? higherIsFiner,
+    bool? continuous,
   }) => GrinderScale(
     firstNumber: firstNumber ?? this.firstNumber,
     lastNumber: lastNumber ?? this.lastNumber,
     stepsPerNumber: stepsPerNumber ?? this.stepsPerNumber,
     maxTurns: maxTurns ?? this.maxTurns,
     higherIsFiner: higherIsFiner ?? this.higherIsFiner,
+    continuous: continuous ?? this.continuous,
   );
 
   @override
@@ -139,7 +193,8 @@ class GrinderScale {
       other.lastNumber == lastNumber &&
       other.stepsPerNumber == stepsPerNumber &&
       other.maxTurns == maxTurns &&
-      other.higherIsFiner == higherIsFiner;
+      other.higherIsFiner == higherIsFiner &&
+      other.continuous == continuous;
 
   @override
   int get hashCode => Object.hash(
@@ -148,13 +203,15 @@ class GrinderScale {
     stepsPerNumber,
     maxTurns,
     higherIsFiner,
+    continuous,
   );
 
   @override
   String toString() =>
       'GrinderScale($firstNumber–$lastNumber, '
       '$stepsPerNumber steps, turns: $maxTurns'
-      '${higherIsFiner ? ', higher is finer' : ''})';
+      '${higherIsFiner ? ', higher is finer' : ''}'
+      '${continuous ? '' : ', stepped'})';
 }
 
 /// A physical dial reading.

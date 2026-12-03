@@ -680,6 +680,21 @@ class $GrindersTable extends Grinders
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _continuousMeta = const VerificationMeta(
+    'continuous',
+  );
+  @override
+  late final GeneratedColumn<bool> continuous = GeneratedColumn<bool>(
+    'continuous',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("continuous" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _fixStepClicksMeta = const VerificationMeta(
     'fixStepClicks',
   );
@@ -723,6 +738,7 @@ class $GrindersTable extends Grinders
     lastNumber,
     stepsPerNumber,
     higherIsFiner,
+    continuous,
     fixStepClicks,
     position,
     createdAt,
@@ -789,6 +805,12 @@ class $GrindersTable extends Grinders
         ),
       );
     }
+    if (data.containsKey('continuous')) {
+      context.handle(
+        _continuousMeta,
+        continuous.isAcceptableOrUnknown(data['continuous']!, _continuousMeta),
+      );
+    }
     if (data.containsKey('fix_step_clicks')) {
       context.handle(
         _fixStepClicksMeta,
@@ -845,6 +867,10 @@ class $GrindersTable extends Grinders
         DriftSqlType.bool,
         data['${effectivePrefix}higher_is_finer'],
       )!,
+      continuous: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}continuous'],
+      )!,
       fixStepClicks: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}fix_step_clicks'],
@@ -873,7 +899,10 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
   final int lastNumber;
   final int stepsPerNumber;
   final bool higherIsFiner;
+  final bool continuous;
   final int fixStepClicks;
+
+  /// In ticks (10 per click) since v5.
   final int position;
   final DateTime createdAt;
   const GrinderRow({
@@ -883,6 +912,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     required this.lastNumber,
     required this.stepsPerNumber,
     required this.higherIsFiner,
+    required this.continuous,
     required this.fixStepClicks,
     required this.position,
     required this.createdAt,
@@ -896,6 +926,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     map['last_number'] = Variable<int>(lastNumber);
     map['steps_per_number'] = Variable<int>(stepsPerNumber);
     map['higher_is_finer'] = Variable<bool>(higherIsFiner);
+    map['continuous'] = Variable<bool>(continuous);
     map['fix_step_clicks'] = Variable<int>(fixStepClicks);
     map['position'] = Variable<int>(position);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -910,6 +941,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
       lastNumber: Value(lastNumber),
       stepsPerNumber: Value(stepsPerNumber),
       higherIsFiner: Value(higherIsFiner),
+      continuous: Value(continuous),
       fixStepClicks: Value(fixStepClicks),
       position: Value(position),
       createdAt: Value(createdAt),
@@ -928,6 +960,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
       lastNumber: serializer.fromJson<int>(json['lastNumber']),
       stepsPerNumber: serializer.fromJson<int>(json['stepsPerNumber']),
       higherIsFiner: serializer.fromJson<bool>(json['higherIsFiner']),
+      continuous: serializer.fromJson<bool>(json['continuous']),
       fixStepClicks: serializer.fromJson<int>(json['fixStepClicks']),
       position: serializer.fromJson<int>(json['position']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -943,6 +976,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
       'lastNumber': serializer.toJson<int>(lastNumber),
       'stepsPerNumber': serializer.toJson<int>(stepsPerNumber),
       'higherIsFiner': serializer.toJson<bool>(higherIsFiner),
+      'continuous': serializer.toJson<bool>(continuous),
       'fixStepClicks': serializer.toJson<int>(fixStepClicks),
       'position': serializer.toJson<int>(position),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -956,6 +990,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     int? lastNumber,
     int? stepsPerNumber,
     bool? higherIsFiner,
+    bool? continuous,
     int? fixStepClicks,
     int? position,
     DateTime? createdAt,
@@ -966,6 +1001,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     lastNumber: lastNumber ?? this.lastNumber,
     stepsPerNumber: stepsPerNumber ?? this.stepsPerNumber,
     higherIsFiner: higherIsFiner ?? this.higherIsFiner,
+    continuous: continuous ?? this.continuous,
     fixStepClicks: fixStepClicks ?? this.fixStepClicks,
     position: position ?? this.position,
     createdAt: createdAt ?? this.createdAt,
@@ -986,6 +1022,9 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
       higherIsFiner: data.higherIsFiner.present
           ? data.higherIsFiner.value
           : this.higherIsFiner,
+      continuous: data.continuous.present
+          ? data.continuous.value
+          : this.continuous,
       fixStepClicks: data.fixStepClicks.present
           ? data.fixStepClicks.value
           : this.fixStepClicks,
@@ -1003,6 +1042,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
           ..write('lastNumber: $lastNumber, ')
           ..write('stepsPerNumber: $stepsPerNumber, ')
           ..write('higherIsFiner: $higherIsFiner, ')
+          ..write('continuous: $continuous, ')
           ..write('fixStepClicks: $fixStepClicks, ')
           ..write('position: $position, ')
           ..write('createdAt: $createdAt')
@@ -1018,6 +1058,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
     lastNumber,
     stepsPerNumber,
     higherIsFiner,
+    continuous,
     fixStepClicks,
     position,
     createdAt,
@@ -1032,6 +1073,7 @@ class GrinderRow extends DataClass implements Insertable<GrinderRow> {
           other.lastNumber == this.lastNumber &&
           other.stepsPerNumber == this.stepsPerNumber &&
           other.higherIsFiner == this.higherIsFiner &&
+          other.continuous == this.continuous &&
           other.fixStepClicks == this.fixStepClicks &&
           other.position == this.position &&
           other.createdAt == this.createdAt);
@@ -1044,6 +1086,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
   final Value<int> lastNumber;
   final Value<int> stepsPerNumber;
   final Value<bool> higherIsFiner;
+  final Value<bool> continuous;
   final Value<int> fixStepClicks;
   final Value<int> position;
   final Value<DateTime> createdAt;
@@ -1054,6 +1097,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     this.lastNumber = const Value.absent(),
     this.stepsPerNumber = const Value.absent(),
     this.higherIsFiner = const Value.absent(),
+    this.continuous = const Value.absent(),
     this.fixStepClicks = const Value.absent(),
     this.position = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -1065,6 +1109,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     required int lastNumber,
     required int stepsPerNumber,
     this.higherIsFiner = const Value.absent(),
+    this.continuous = const Value.absent(),
     this.fixStepClicks = const Value.absent(),
     this.position = const Value.absent(),
     required DateTime createdAt,
@@ -1080,6 +1125,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     Expression<int>? lastNumber,
     Expression<int>? stepsPerNumber,
     Expression<bool>? higherIsFiner,
+    Expression<bool>? continuous,
     Expression<int>? fixStepClicks,
     Expression<int>? position,
     Expression<DateTime>? createdAt,
@@ -1091,6 +1137,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
       if (lastNumber != null) 'last_number': lastNumber,
       if (stepsPerNumber != null) 'steps_per_number': stepsPerNumber,
       if (higherIsFiner != null) 'higher_is_finer': higherIsFiner,
+      if (continuous != null) 'continuous': continuous,
       if (fixStepClicks != null) 'fix_step_clicks': fixStepClicks,
       if (position != null) 'position': position,
       if (createdAt != null) 'created_at': createdAt,
@@ -1104,6 +1151,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     Value<int>? lastNumber,
     Value<int>? stepsPerNumber,
     Value<bool>? higherIsFiner,
+    Value<bool>? continuous,
     Value<int>? fixStepClicks,
     Value<int>? position,
     Value<DateTime>? createdAt,
@@ -1115,6 +1163,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
       lastNumber: lastNumber ?? this.lastNumber,
       stepsPerNumber: stepsPerNumber ?? this.stepsPerNumber,
       higherIsFiner: higherIsFiner ?? this.higherIsFiner,
+      continuous: continuous ?? this.continuous,
       fixStepClicks: fixStepClicks ?? this.fixStepClicks,
       position: position ?? this.position,
       createdAt: createdAt ?? this.createdAt,
@@ -1142,6 +1191,9 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
     if (higherIsFiner.present) {
       map['higher_is_finer'] = Variable<bool>(higherIsFiner.value);
     }
+    if (continuous.present) {
+      map['continuous'] = Variable<bool>(continuous.value);
+    }
     if (fixStepClicks.present) {
       map['fix_step_clicks'] = Variable<int>(fixStepClicks.value);
     }
@@ -1163,6 +1215,7 @@ class GrindersCompanion extends UpdateCompanion<GrinderRow> {
           ..write('lastNumber: $lastNumber, ')
           ..write('stepsPerNumber: $stepsPerNumber, ')
           ..write('higherIsFiner: $higherIsFiner, ')
+          ..write('continuous: $continuous, ')
           ..write('fixStepClicks: $fixStepClicks, ')
           ..write('position: $position, ')
           ..write('createdAt: $createdAt')
@@ -1225,14 +1278,27 @@ class $GrindSettingsTable extends GrindSettings
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _clicksMeta = const VerificationMeta('clicks');
+  static const VerificationMeta _ticksMeta = const VerificationMeta('ticks');
   @override
-  late final GeneratedColumn<int> clicks = GeneratedColumn<int>(
-    'clicks',
+  late final GeneratedColumn<int> ticks = GeneratedColumn<int>(
+    'ticks',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _goodMeta = const VerificationMeta('good');
+  @override
+  late final GeneratedColumn<bool> good = GeneratedColumn<bool>(
+    'good',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("good" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
   );
   static const VerificationMeta _savedAtMeta = const VerificationMeta(
     'savedAt',
@@ -1251,7 +1317,8 @@ class $GrindSettingsTable extends GrindSettings
     beanId,
     grinderId,
     method,
-    clicks,
+    ticks,
+    good,
     savedAt,
   ];
   @override
@@ -1291,13 +1358,19 @@ class $GrindSettingsTable extends GrindSettings
     } else if (isInserting) {
       context.missing(_methodMeta);
     }
-    if (data.containsKey('clicks')) {
+    if (data.containsKey('ticks')) {
       context.handle(
-        _clicksMeta,
-        clicks.isAcceptableOrUnknown(data['clicks']!, _clicksMeta),
+        _ticksMeta,
+        ticks.isAcceptableOrUnknown(data['ticks']!, _ticksMeta),
       );
     } else if (isInserting) {
-      context.missing(_clicksMeta);
+      context.missing(_ticksMeta);
+    }
+    if (data.containsKey('good')) {
+      context.handle(
+        _goodMeta,
+        good.isAcceptableOrUnknown(data['good']!, _goodMeta),
+      );
     }
     if (data.containsKey('saved_at')) {
       context.handle(
@@ -1332,9 +1405,13 @@ class $GrindSettingsTable extends GrindSettings
         DriftSqlType.string,
         data['${effectivePrefix}method'],
       )!,
-      clicks: attachedDatabase.typeMapping.read(
+      ticks: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}clicks'],
+        data['${effectivePrefix}ticks'],
+      )!,
+      good: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}good'],
       )!,
       savedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -1354,14 +1431,18 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
   final int? beanId;
   final int grinderId;
   final String method;
-  final int clicks;
+
+  /// 10 per click (v5; was `clicks`).
+  final int ticks;
+  final bool good;
   final DateTime savedAt;
   const GrindSettingRow({
     required this.id,
     this.beanId,
     required this.grinderId,
     required this.method,
-    required this.clicks,
+    required this.ticks,
+    required this.good,
     required this.savedAt,
   });
   @override
@@ -1373,7 +1454,8 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
     }
     map['grinder_id'] = Variable<int>(grinderId);
     map['method'] = Variable<String>(method);
-    map['clicks'] = Variable<int>(clicks);
+    map['ticks'] = Variable<int>(ticks);
+    map['good'] = Variable<bool>(good);
     map['saved_at'] = Variable<DateTime>(savedAt);
     return map;
   }
@@ -1386,7 +1468,8 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
           : Value(beanId),
       grinderId: Value(grinderId),
       method: Value(method),
-      clicks: Value(clicks),
+      ticks: Value(ticks),
+      good: Value(good),
       savedAt: Value(savedAt),
     );
   }
@@ -1401,7 +1484,8 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
       beanId: serializer.fromJson<int?>(json['beanId']),
       grinderId: serializer.fromJson<int>(json['grinderId']),
       method: serializer.fromJson<String>(json['method']),
-      clicks: serializer.fromJson<int>(json['clicks']),
+      ticks: serializer.fromJson<int>(json['ticks']),
+      good: serializer.fromJson<bool>(json['good']),
       savedAt: serializer.fromJson<DateTime>(json['savedAt']),
     );
   }
@@ -1413,7 +1497,8 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
       'beanId': serializer.toJson<int?>(beanId),
       'grinderId': serializer.toJson<int>(grinderId),
       'method': serializer.toJson<String>(method),
-      'clicks': serializer.toJson<int>(clicks),
+      'ticks': serializer.toJson<int>(ticks),
+      'good': serializer.toJson<bool>(good),
       'savedAt': serializer.toJson<DateTime>(savedAt),
     };
   }
@@ -1423,14 +1508,16 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
     Value<int?> beanId = const Value.absent(),
     int? grinderId,
     String? method,
-    int? clicks,
+    int? ticks,
+    bool? good,
     DateTime? savedAt,
   }) => GrindSettingRow(
     id: id ?? this.id,
     beanId: beanId.present ? beanId.value : this.beanId,
     grinderId: grinderId ?? this.grinderId,
     method: method ?? this.method,
-    clicks: clicks ?? this.clicks,
+    ticks: ticks ?? this.ticks,
+    good: good ?? this.good,
     savedAt: savedAt ?? this.savedAt,
   );
   GrindSettingRow copyWithCompanion(GrindSettingsCompanion data) {
@@ -1439,7 +1526,8 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
       beanId: data.beanId.present ? data.beanId.value : this.beanId,
       grinderId: data.grinderId.present ? data.grinderId.value : this.grinderId,
       method: data.method.present ? data.method.value : this.method,
-      clicks: data.clicks.present ? data.clicks.value : this.clicks,
+      ticks: data.ticks.present ? data.ticks.value : this.ticks,
+      good: data.good.present ? data.good.value : this.good,
       savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
     );
   }
@@ -1451,7 +1539,8 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
           ..write('beanId: $beanId, ')
           ..write('grinderId: $grinderId, ')
           ..write('method: $method, ')
-          ..write('clicks: $clicks, ')
+          ..write('ticks: $ticks, ')
+          ..write('good: $good, ')
           ..write('savedAt: $savedAt')
           ..write(')'))
         .toString();
@@ -1459,7 +1548,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
 
   @override
   int get hashCode =>
-      Object.hash(id, beanId, grinderId, method, clicks, savedAt);
+      Object.hash(id, beanId, grinderId, method, ticks, good, savedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1468,7 +1557,8 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
           other.beanId == this.beanId &&
           other.grinderId == this.grinderId &&
           other.method == this.method &&
-          other.clicks == this.clicks &&
+          other.ticks == this.ticks &&
+          other.good == this.good &&
           other.savedAt == this.savedAt);
 }
 
@@ -1477,14 +1567,16 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
   final Value<int?> beanId;
   final Value<int> grinderId;
   final Value<String> method;
-  final Value<int> clicks;
+  final Value<int> ticks;
+  final Value<bool> good;
   final Value<DateTime> savedAt;
   const GrindSettingsCompanion({
     this.id = const Value.absent(),
     this.beanId = const Value.absent(),
     this.grinderId = const Value.absent(),
     this.method = const Value.absent(),
-    this.clicks = const Value.absent(),
+    this.ticks = const Value.absent(),
+    this.good = const Value.absent(),
     this.savedAt = const Value.absent(),
   });
   GrindSettingsCompanion.insert({
@@ -1492,18 +1584,20 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
     this.beanId = const Value.absent(),
     required int grinderId,
     required String method,
-    required int clicks,
+    required int ticks,
+    this.good = const Value.absent(),
     required DateTime savedAt,
   }) : grinderId = Value(grinderId),
        method = Value(method),
-       clicks = Value(clicks),
+       ticks = Value(ticks),
        savedAt = Value(savedAt);
   static Insertable<GrindSettingRow> custom({
     Expression<int>? id,
     Expression<int>? beanId,
     Expression<int>? grinderId,
     Expression<String>? method,
-    Expression<int>? clicks,
+    Expression<int>? ticks,
+    Expression<bool>? good,
     Expression<DateTime>? savedAt,
   }) {
     return RawValuesInsertable({
@@ -1511,7 +1605,8 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
       if (beanId != null) 'bean_id': beanId,
       if (grinderId != null) 'grinder_id': grinderId,
       if (method != null) 'method': method,
-      if (clicks != null) 'clicks': clicks,
+      if (ticks != null) 'ticks': ticks,
+      if (good != null) 'good': good,
       if (savedAt != null) 'saved_at': savedAt,
     });
   }
@@ -1521,7 +1616,8 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
     Value<int?>? beanId,
     Value<int>? grinderId,
     Value<String>? method,
-    Value<int>? clicks,
+    Value<int>? ticks,
+    Value<bool>? good,
     Value<DateTime>? savedAt,
   }) {
     return GrindSettingsCompanion(
@@ -1529,7 +1625,8 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
       beanId: beanId ?? this.beanId,
       grinderId: grinderId ?? this.grinderId,
       method: method ?? this.method,
-      clicks: clicks ?? this.clicks,
+      ticks: ticks ?? this.ticks,
+      good: good ?? this.good,
       savedAt: savedAt ?? this.savedAt,
     );
   }
@@ -1549,8 +1646,11 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
     if (method.present) {
       map['method'] = Variable<String>(method.value);
     }
-    if (clicks.present) {
-      map['clicks'] = Variable<int>(clicks.value);
+    if (ticks.present) {
+      map['ticks'] = Variable<int>(ticks.value);
+    }
+    if (good.present) {
+      map['good'] = Variable<bool>(good.value);
     }
     if (savedAt.present) {
       map['saved_at'] = Variable<DateTime>(savedAt.value);
@@ -1565,8 +1665,670 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
           ..write('beanId: $beanId, ')
           ..write('grinderId: $grinderId, ')
           ..write('method: $method, ')
-          ..write('clicks: $clicks, ')
+          ..write('ticks: $ticks, ')
+          ..write('good: $good, ')
           ..write('savedAt: $savedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BrewsTable extends Brews with TableInfo<$BrewsTable, BrewRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BrewsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _beanIdMeta = const VerificationMeta('beanId');
+  @override
+  late final GeneratedColumn<int> beanId = GeneratedColumn<int>(
+    'bean_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES beans (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _grinderIdMeta = const VerificationMeta(
+    'grinderId',
+  );
+  @override
+  late final GeneratedColumn<int> grinderId = GeneratedColumn<int>(
+    'grinder_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES grinders (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _methodMeta = const VerificationMeta('method');
+  @override
+  late final GeneratedColumn<String> method = GeneratedColumn<String>(
+    'method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _grindTicksMeta = const VerificationMeta(
+    'grindTicks',
+  );
+  @override
+  late final GeneratedColumn<int> grindTicks = GeneratedColumn<int>(
+    'grind_ticks',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _doseDgMeta = const VerificationMeta('doseDg');
+  @override
+  late final GeneratedColumn<int> doseDg = GeneratedColumn<int>(
+    'dose_dg',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ratioX10Meta = const VerificationMeta(
+    'ratioX10',
+  );
+  @override
+  late final GeneratedColumn<int> ratioX10 = GeneratedColumn<int>(
+    'ratio_x10',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _yieldDgMeta = const VerificationMeta(
+    'yieldDg',
+  );
+  @override
+  late final GeneratedColumn<int> yieldDg = GeneratedColumn<int>(
+    'yield_dg',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shotMillisMeta = const VerificationMeta(
+    'shotMillis',
+  );
+  @override
+  late final GeneratedColumn<int> shotMillis = GeneratedColumn<int>(
+    'shot_millis',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<BrewOutcome?, String> outcome =
+      GeneratedColumn<String>(
+        'outcome',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<BrewOutcome?>($BrewsTable.$converteroutcomen);
+  static const VerificationMeta _brewedAtMeta = const VerificationMeta(
+    'brewedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> brewedAt = GeneratedColumn<DateTime>(
+    'brewed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    beanId,
+    grinderId,
+    method,
+    grindTicks,
+    doseDg,
+    ratioX10,
+    yieldDg,
+    shotMillis,
+    outcome,
+    brewedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'brews';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BrewRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('bean_id')) {
+      context.handle(
+        _beanIdMeta,
+        beanId.isAcceptableOrUnknown(data['bean_id']!, _beanIdMeta),
+      );
+    }
+    if (data.containsKey('grinder_id')) {
+      context.handle(
+        _grinderIdMeta,
+        grinderId.isAcceptableOrUnknown(data['grinder_id']!, _grinderIdMeta),
+      );
+    }
+    if (data.containsKey('method')) {
+      context.handle(
+        _methodMeta,
+        method.isAcceptableOrUnknown(data['method']!, _methodMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_methodMeta);
+    }
+    if (data.containsKey('grind_ticks')) {
+      context.handle(
+        _grindTicksMeta,
+        grindTicks.isAcceptableOrUnknown(data['grind_ticks']!, _grindTicksMeta),
+      );
+    }
+    if (data.containsKey('dose_dg')) {
+      context.handle(
+        _doseDgMeta,
+        doseDg.isAcceptableOrUnknown(data['dose_dg']!, _doseDgMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_doseDgMeta);
+    }
+    if (data.containsKey('ratio_x10')) {
+      context.handle(
+        _ratioX10Meta,
+        ratioX10.isAcceptableOrUnknown(data['ratio_x10']!, _ratioX10Meta),
+      );
+    } else if (isInserting) {
+      context.missing(_ratioX10Meta);
+    }
+    if (data.containsKey('yield_dg')) {
+      context.handle(
+        _yieldDgMeta,
+        yieldDg.isAcceptableOrUnknown(data['yield_dg']!, _yieldDgMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_yieldDgMeta);
+    }
+    if (data.containsKey('shot_millis')) {
+      context.handle(
+        _shotMillisMeta,
+        shotMillis.isAcceptableOrUnknown(data['shot_millis']!, _shotMillisMeta),
+      );
+    }
+    if (data.containsKey('brewed_at')) {
+      context.handle(
+        _brewedAtMeta,
+        brewedAt.isAcceptableOrUnknown(data['brewed_at']!, _brewedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_brewedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BrewRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BrewRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      beanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bean_id'],
+      ),
+      grinderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}grinder_id'],
+      ),
+      method: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method'],
+      )!,
+      grindTicks: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}grind_ticks'],
+      ),
+      doseDg: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}dose_dg'],
+      )!,
+      ratioX10: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ratio_x10'],
+      )!,
+      yieldDg: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}yield_dg'],
+      )!,
+      shotMillis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}shot_millis'],
+      ),
+      outcome: $BrewsTable.$converteroutcomen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}outcome'],
+        ),
+      ),
+      brewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}brewed_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BrewsTable createAlias(String alias) {
+    return $BrewsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<BrewOutcome, String, String> $converteroutcome =
+      const EnumNameConverter<BrewOutcome>(BrewOutcome.values);
+  static JsonTypeConverter2<BrewOutcome?, String?, String?> $converteroutcomen =
+      JsonTypeConverter2.asNullable($converteroutcome);
+}
+
+class BrewRow extends DataClass implements Insertable<BrewRow> {
+  final int id;
+  final int? beanId;
+  final int? grinderId;
+  final String method;
+  final int? grindTicks;
+  final int doseDg;
+  final int ratioX10;
+  final int yieldDg;
+  final int? shotMillis;
+  final BrewOutcome? outcome;
+  final DateTime brewedAt;
+  const BrewRow({
+    required this.id,
+    this.beanId,
+    this.grinderId,
+    required this.method,
+    this.grindTicks,
+    required this.doseDg,
+    required this.ratioX10,
+    required this.yieldDg,
+    this.shotMillis,
+    this.outcome,
+    required this.brewedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || beanId != null) {
+      map['bean_id'] = Variable<int>(beanId);
+    }
+    if (!nullToAbsent || grinderId != null) {
+      map['grinder_id'] = Variable<int>(grinderId);
+    }
+    map['method'] = Variable<String>(method);
+    if (!nullToAbsent || grindTicks != null) {
+      map['grind_ticks'] = Variable<int>(grindTicks);
+    }
+    map['dose_dg'] = Variable<int>(doseDg);
+    map['ratio_x10'] = Variable<int>(ratioX10);
+    map['yield_dg'] = Variable<int>(yieldDg);
+    if (!nullToAbsent || shotMillis != null) {
+      map['shot_millis'] = Variable<int>(shotMillis);
+    }
+    if (!nullToAbsent || outcome != null) {
+      map['outcome'] = Variable<String>(
+        $BrewsTable.$converteroutcomen.toSql(outcome),
+      );
+    }
+    map['brewed_at'] = Variable<DateTime>(brewedAt);
+    return map;
+  }
+
+  BrewsCompanion toCompanion(bool nullToAbsent) {
+    return BrewsCompanion(
+      id: Value(id),
+      beanId: beanId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(beanId),
+      grinderId: grinderId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grinderId),
+      method: Value(method),
+      grindTicks: grindTicks == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grindTicks),
+      doseDg: Value(doseDg),
+      ratioX10: Value(ratioX10),
+      yieldDg: Value(yieldDg),
+      shotMillis: shotMillis == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shotMillis),
+      outcome: outcome == null && nullToAbsent
+          ? const Value.absent()
+          : Value(outcome),
+      brewedAt: Value(brewedAt),
+    );
+  }
+
+  factory BrewRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BrewRow(
+      id: serializer.fromJson<int>(json['id']),
+      beanId: serializer.fromJson<int?>(json['beanId']),
+      grinderId: serializer.fromJson<int?>(json['grinderId']),
+      method: serializer.fromJson<String>(json['method']),
+      grindTicks: serializer.fromJson<int?>(json['grindTicks']),
+      doseDg: serializer.fromJson<int>(json['doseDg']),
+      ratioX10: serializer.fromJson<int>(json['ratioX10']),
+      yieldDg: serializer.fromJson<int>(json['yieldDg']),
+      shotMillis: serializer.fromJson<int?>(json['shotMillis']),
+      outcome: $BrewsTable.$converteroutcomen.fromJson(
+        serializer.fromJson<String?>(json['outcome']),
+      ),
+      brewedAt: serializer.fromJson<DateTime>(json['brewedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'beanId': serializer.toJson<int?>(beanId),
+      'grinderId': serializer.toJson<int?>(grinderId),
+      'method': serializer.toJson<String>(method),
+      'grindTicks': serializer.toJson<int?>(grindTicks),
+      'doseDg': serializer.toJson<int>(doseDg),
+      'ratioX10': serializer.toJson<int>(ratioX10),
+      'yieldDg': serializer.toJson<int>(yieldDg),
+      'shotMillis': serializer.toJson<int?>(shotMillis),
+      'outcome': serializer.toJson<String?>(
+        $BrewsTable.$converteroutcomen.toJson(outcome),
+      ),
+      'brewedAt': serializer.toJson<DateTime>(brewedAt),
+    };
+  }
+
+  BrewRow copyWith({
+    int? id,
+    Value<int?> beanId = const Value.absent(),
+    Value<int?> grinderId = const Value.absent(),
+    String? method,
+    Value<int?> grindTicks = const Value.absent(),
+    int? doseDg,
+    int? ratioX10,
+    int? yieldDg,
+    Value<int?> shotMillis = const Value.absent(),
+    Value<BrewOutcome?> outcome = const Value.absent(),
+    DateTime? brewedAt,
+  }) => BrewRow(
+    id: id ?? this.id,
+    beanId: beanId.present ? beanId.value : this.beanId,
+    grinderId: grinderId.present ? grinderId.value : this.grinderId,
+    method: method ?? this.method,
+    grindTicks: grindTicks.present ? grindTicks.value : this.grindTicks,
+    doseDg: doseDg ?? this.doseDg,
+    ratioX10: ratioX10 ?? this.ratioX10,
+    yieldDg: yieldDg ?? this.yieldDg,
+    shotMillis: shotMillis.present ? shotMillis.value : this.shotMillis,
+    outcome: outcome.present ? outcome.value : this.outcome,
+    brewedAt: brewedAt ?? this.brewedAt,
+  );
+  BrewRow copyWithCompanion(BrewsCompanion data) {
+    return BrewRow(
+      id: data.id.present ? data.id.value : this.id,
+      beanId: data.beanId.present ? data.beanId.value : this.beanId,
+      grinderId: data.grinderId.present ? data.grinderId.value : this.grinderId,
+      method: data.method.present ? data.method.value : this.method,
+      grindTicks: data.grindTicks.present
+          ? data.grindTicks.value
+          : this.grindTicks,
+      doseDg: data.doseDg.present ? data.doseDg.value : this.doseDg,
+      ratioX10: data.ratioX10.present ? data.ratioX10.value : this.ratioX10,
+      yieldDg: data.yieldDg.present ? data.yieldDg.value : this.yieldDg,
+      shotMillis: data.shotMillis.present
+          ? data.shotMillis.value
+          : this.shotMillis,
+      outcome: data.outcome.present ? data.outcome.value : this.outcome,
+      brewedAt: data.brewedAt.present ? data.brewedAt.value : this.brewedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BrewRow(')
+          ..write('id: $id, ')
+          ..write('beanId: $beanId, ')
+          ..write('grinderId: $grinderId, ')
+          ..write('method: $method, ')
+          ..write('grindTicks: $grindTicks, ')
+          ..write('doseDg: $doseDg, ')
+          ..write('ratioX10: $ratioX10, ')
+          ..write('yieldDg: $yieldDg, ')
+          ..write('shotMillis: $shotMillis, ')
+          ..write('outcome: $outcome, ')
+          ..write('brewedAt: $brewedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    beanId,
+    grinderId,
+    method,
+    grindTicks,
+    doseDg,
+    ratioX10,
+    yieldDg,
+    shotMillis,
+    outcome,
+    brewedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BrewRow &&
+          other.id == this.id &&
+          other.beanId == this.beanId &&
+          other.grinderId == this.grinderId &&
+          other.method == this.method &&
+          other.grindTicks == this.grindTicks &&
+          other.doseDg == this.doseDg &&
+          other.ratioX10 == this.ratioX10 &&
+          other.yieldDg == this.yieldDg &&
+          other.shotMillis == this.shotMillis &&
+          other.outcome == this.outcome &&
+          other.brewedAt == this.brewedAt);
+}
+
+class BrewsCompanion extends UpdateCompanion<BrewRow> {
+  final Value<int> id;
+  final Value<int?> beanId;
+  final Value<int?> grinderId;
+  final Value<String> method;
+  final Value<int?> grindTicks;
+  final Value<int> doseDg;
+  final Value<int> ratioX10;
+  final Value<int> yieldDg;
+  final Value<int?> shotMillis;
+  final Value<BrewOutcome?> outcome;
+  final Value<DateTime> brewedAt;
+  const BrewsCompanion({
+    this.id = const Value.absent(),
+    this.beanId = const Value.absent(),
+    this.grinderId = const Value.absent(),
+    this.method = const Value.absent(),
+    this.grindTicks = const Value.absent(),
+    this.doseDg = const Value.absent(),
+    this.ratioX10 = const Value.absent(),
+    this.yieldDg = const Value.absent(),
+    this.shotMillis = const Value.absent(),
+    this.outcome = const Value.absent(),
+    this.brewedAt = const Value.absent(),
+  });
+  BrewsCompanion.insert({
+    this.id = const Value.absent(),
+    this.beanId = const Value.absent(),
+    this.grinderId = const Value.absent(),
+    required String method,
+    this.grindTicks = const Value.absent(),
+    required int doseDg,
+    required int ratioX10,
+    required int yieldDg,
+    this.shotMillis = const Value.absent(),
+    this.outcome = const Value.absent(),
+    required DateTime brewedAt,
+  }) : method = Value(method),
+       doseDg = Value(doseDg),
+       ratioX10 = Value(ratioX10),
+       yieldDg = Value(yieldDg),
+       brewedAt = Value(brewedAt);
+  static Insertable<BrewRow> custom({
+    Expression<int>? id,
+    Expression<int>? beanId,
+    Expression<int>? grinderId,
+    Expression<String>? method,
+    Expression<int>? grindTicks,
+    Expression<int>? doseDg,
+    Expression<int>? ratioX10,
+    Expression<int>? yieldDg,
+    Expression<int>? shotMillis,
+    Expression<String>? outcome,
+    Expression<DateTime>? brewedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (beanId != null) 'bean_id': beanId,
+      if (grinderId != null) 'grinder_id': grinderId,
+      if (method != null) 'method': method,
+      if (grindTicks != null) 'grind_ticks': grindTicks,
+      if (doseDg != null) 'dose_dg': doseDg,
+      if (ratioX10 != null) 'ratio_x10': ratioX10,
+      if (yieldDg != null) 'yield_dg': yieldDg,
+      if (shotMillis != null) 'shot_millis': shotMillis,
+      if (outcome != null) 'outcome': outcome,
+      if (brewedAt != null) 'brewed_at': brewedAt,
+    });
+  }
+
+  BrewsCompanion copyWith({
+    Value<int>? id,
+    Value<int?>? beanId,
+    Value<int?>? grinderId,
+    Value<String>? method,
+    Value<int?>? grindTicks,
+    Value<int>? doseDg,
+    Value<int>? ratioX10,
+    Value<int>? yieldDg,
+    Value<int?>? shotMillis,
+    Value<BrewOutcome?>? outcome,
+    Value<DateTime>? brewedAt,
+  }) {
+    return BrewsCompanion(
+      id: id ?? this.id,
+      beanId: beanId ?? this.beanId,
+      grinderId: grinderId ?? this.grinderId,
+      method: method ?? this.method,
+      grindTicks: grindTicks ?? this.grindTicks,
+      doseDg: doseDg ?? this.doseDg,
+      ratioX10: ratioX10 ?? this.ratioX10,
+      yieldDg: yieldDg ?? this.yieldDg,
+      shotMillis: shotMillis ?? this.shotMillis,
+      outcome: outcome ?? this.outcome,
+      brewedAt: brewedAt ?? this.brewedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (beanId.present) {
+      map['bean_id'] = Variable<int>(beanId.value);
+    }
+    if (grinderId.present) {
+      map['grinder_id'] = Variable<int>(grinderId.value);
+    }
+    if (method.present) {
+      map['method'] = Variable<String>(method.value);
+    }
+    if (grindTicks.present) {
+      map['grind_ticks'] = Variable<int>(grindTicks.value);
+    }
+    if (doseDg.present) {
+      map['dose_dg'] = Variable<int>(doseDg.value);
+    }
+    if (ratioX10.present) {
+      map['ratio_x10'] = Variable<int>(ratioX10.value);
+    }
+    if (yieldDg.present) {
+      map['yield_dg'] = Variable<int>(yieldDg.value);
+    }
+    if (shotMillis.present) {
+      map['shot_millis'] = Variable<int>(shotMillis.value);
+    }
+    if (outcome.present) {
+      map['outcome'] = Variable<String>(
+        $BrewsTable.$converteroutcomen.toSql(outcome.value),
+      );
+    }
+    if (brewedAt.present) {
+      map['brewed_at'] = Variable<DateTime>(brewedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BrewsCompanion(')
+          ..write('id: $id, ')
+          ..write('beanId: $beanId, ')
+          ..write('grinderId: $grinderId, ')
+          ..write('method: $method, ')
+          ..write('grindTicks: $grindTicks, ')
+          ..write('doseDg: $doseDg, ')
+          ..write('ratioX10: $ratioX10, ')
+          ..write('yieldDg: $yieldDg, ')
+          ..write('shotMillis: $shotMillis, ')
+          ..write('outcome: $outcome, ')
+          ..write('brewedAt: $brewedAt')
           ..write(')'))
         .toString();
   }
@@ -1787,6 +2549,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BeanPhotosTable beanPhotos = $BeanPhotosTable(this);
   late final $GrindersTable grinders = $GrindersTable(this);
   late final $GrindSettingsTable grindSettings = $GrindSettingsTable(this);
+  late final $BrewsTable brews = $BrewsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -1797,6 +2560,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     beanPhotos,
     grinders,
     grindSettings,
+    brews,
     appSettings,
   ];
   @override
@@ -1821,6 +2585,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('grind_settings', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'beans',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('brews', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'grinders',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('brews', kind: UpdateKind.update)],
     ),
   ]);
 }
@@ -1879,6 +2657,25 @@ final class $$BeansTableReferences
     ).filter((f) => f.beanId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_grindSettingsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$BrewsTable, List<BrewRow>> _brewsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.brews,
+    aliasName: $_aliasNameGenerator(db.beans.id, db.brews.beanId),
+  );
+
+  $$BrewsTableProcessedTableManager get brewsRefs {
+    final manager = $$BrewsTableTableManager(
+      $_db,
+      $_db.brews,
+    ).filter((f) => f.beanId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_brewsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -1965,6 +2762,31 @@ class $$BeansTableFilterComposer extends Composer<_$AppDatabase, $BeansTable> {
           }) => $$GrindSettingsTableFilterComposer(
             $db: $db,
             $table: $db.grindSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> brewsRefs(
+    Expression<bool> Function($$BrewsTableFilterComposer f) f,
+  ) {
+    final $$BrewsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.brews,
+      getReferencedColumn: (t) => t.beanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BrewsTableFilterComposer(
+            $db: $db,
+            $table: $db.brews,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2094,6 +2916,31 @@ class $$BeansTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> brewsRefs<T extends Object>(
+    Expression<T> Function($$BrewsTableAnnotationComposer a) f,
+  ) {
+    final $$BrewsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.brews,
+      getReferencedColumn: (t) => t.beanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BrewsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.brews,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BeansTableTableManager
@@ -2109,7 +2956,11 @@ class $$BeansTableTableManager
           $$BeansTableUpdateCompanionBuilder,
           (BeanRow, $$BeansTableReferences),
           BeanRow,
-          PrefetchHooks Function({bool beanPhotosRefs, bool grindSettingsRefs})
+          PrefetchHooks Function({
+            bool beanPhotosRefs,
+            bool grindSettingsRefs,
+            bool brewsRefs,
+          })
         > {
   $$BeansTableTableManager(_$AppDatabase db, $BeansTable table)
     : super(
@@ -2161,12 +3012,17 @@ class $$BeansTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({beanPhotosRefs = false, grindSettingsRefs = false}) {
+              ({
+                beanPhotosRefs = false,
+                grindSettingsRefs = false,
+                brewsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (beanPhotosRefs) db.beanPhotos,
                     if (grindSettingsRefs) db.grindSettings,
+                    if (brewsRefs) db.brews,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -2213,6 +3069,23 @@ class $$BeansTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (brewsRefs)
+                        await $_getPrefetchedData<
+                          BeanRow,
+                          $BeansTable,
+                          BrewRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BeansTableReferences
+                              ._brewsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BeansTableReferences(db, table, p0).brewsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.beanId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2233,7 +3106,11 @@ typedef $$BeansTableProcessedTableManager =
       $$BeansTableUpdateCompanionBuilder,
       (BeanRow, $$BeansTableReferences),
       BeanRow,
-      PrefetchHooks Function({bool beanPhotosRefs, bool grindSettingsRefs})
+      PrefetchHooks Function({
+        bool beanPhotosRefs,
+        bool grindSettingsRefs,
+        bool brewsRefs,
+      })
     >;
 typedef $$BeanPhotosTableCreateCompanionBuilder =
     BeanPhotosCompanion Function({Value<int> beanId, required Uint8List jpeg});
@@ -2486,6 +3363,7 @@ typedef $$GrindersTableCreateCompanionBuilder =
       required int lastNumber,
       required int stepsPerNumber,
       Value<bool> higherIsFiner,
+      Value<bool> continuous,
       Value<int> fixStepClicks,
       Value<int> position,
       required DateTime createdAt,
@@ -2498,6 +3376,7 @@ typedef $$GrindersTableUpdateCompanionBuilder =
       Value<int> lastNumber,
       Value<int> stepsPerNumber,
       Value<bool> higherIsFiner,
+      Value<bool> continuous,
       Value<int> fixStepClicks,
       Value<int> position,
       Value<DateTime> createdAt,
@@ -2520,6 +3399,25 @@ final class $$GrindersTableReferences
     ).filter((f) => f.grinderId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_grindSettingsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$BrewsTable, List<BrewRow>> _brewsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.brews,
+    aliasName: $_aliasNameGenerator(db.grinders.id, db.brews.grinderId),
+  );
+
+  $$BrewsTableProcessedTableManager get brewsRefs {
+    final manager = $$BrewsTableTableManager(
+      $_db,
+      $_db.brews,
+    ).filter((f) => f.grinderId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_brewsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2565,6 +3463,11 @@ class $$GrindersTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get continuous => $composableBuilder(
+    column: $table.continuous,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get fixStepClicks => $composableBuilder(
     column: $table.fixStepClicks,
     builder: (column) => ColumnFilters(column),
@@ -2596,6 +3499,31 @@ class $$GrindersTableFilterComposer
           }) => $$GrindSettingsTableFilterComposer(
             $db: $db,
             $table: $db.grindSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> brewsRefs(
+    Expression<bool> Function($$BrewsTableFilterComposer f) f,
+  ) {
+    final $$BrewsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.brews,
+      getReferencedColumn: (t) => t.grinderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BrewsTableFilterComposer(
+            $db: $db,
+            $table: $db.brews,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2642,6 +3570,11 @@ class $$GrindersTableOrderingComposer
 
   ColumnOrderings<bool> get higherIsFiner => $composableBuilder(
     column: $table.higherIsFiner,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get continuous => $composableBuilder(
+    column: $table.continuous,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2696,6 +3629,11 @@ class $$GrindersTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get continuous => $composableBuilder(
+    column: $table.continuous,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get fixStepClicks => $composableBuilder(
     column: $table.fixStepClicks,
     builder: (column) => column,
@@ -2731,6 +3669,31 @@ class $$GrindersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> brewsRefs<T extends Object>(
+    Expression<T> Function($$BrewsTableAnnotationComposer a) f,
+  ) {
+    final $$BrewsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.brews,
+      getReferencedColumn: (t) => t.grinderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BrewsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.brews,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$GrindersTableTableManager
@@ -2746,7 +3709,7 @@ class $$GrindersTableTableManager
           $$GrindersTableUpdateCompanionBuilder,
           (GrinderRow, $$GrindersTableReferences),
           GrinderRow,
-          PrefetchHooks Function({bool grindSettingsRefs})
+          PrefetchHooks Function({bool grindSettingsRefs, bool brewsRefs})
         > {
   $$GrindersTableTableManager(_$AppDatabase db, $GrindersTable table)
     : super(
@@ -2767,6 +3730,7 @@ class $$GrindersTableTableManager
                 Value<int> lastNumber = const Value.absent(),
                 Value<int> stepsPerNumber = const Value.absent(),
                 Value<bool> higherIsFiner = const Value.absent(),
+                Value<bool> continuous = const Value.absent(),
                 Value<int> fixStepClicks = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -2777,6 +3741,7 @@ class $$GrindersTableTableManager
                 lastNumber: lastNumber,
                 stepsPerNumber: stepsPerNumber,
                 higherIsFiner: higherIsFiner,
+                continuous: continuous,
                 fixStepClicks: fixStepClicks,
                 position: position,
                 createdAt: createdAt,
@@ -2789,6 +3754,7 @@ class $$GrindersTableTableManager
                 required int lastNumber,
                 required int stepsPerNumber,
                 Value<bool> higherIsFiner = const Value.absent(),
+                Value<bool> continuous = const Value.absent(),
                 Value<int> fixStepClicks = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 required DateTime createdAt,
@@ -2799,6 +3765,7 @@ class $$GrindersTableTableManager
                 lastNumber: lastNumber,
                 stepsPerNumber: stepsPerNumber,
                 higherIsFiner: higherIsFiner,
+                continuous: continuous,
                 fixStepClicks: fixStepClicks,
                 position: position,
                 createdAt: createdAt,
@@ -2811,37 +3778,63 @@ class $$GrindersTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({grindSettingsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (grindSettingsRefs) db.grindSettings,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (grindSettingsRefs)
-                    await $_getPrefetchedData<
-                      GrinderRow,
-                      $GrindersTable,
-                      GrindSettingRow
-                    >(
-                      currentTable: table,
-                      referencedTable: $$GrindersTableReferences
-                          ._grindSettingsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$GrindersTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).grindSettingsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.grinderId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({grindSettingsRefs = false, brewsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (grindSettingsRefs) db.grindSettings,
+                    if (brewsRefs) db.brews,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (grindSettingsRefs)
+                        await $_getPrefetchedData<
+                          GrinderRow,
+                          $GrindersTable,
+                          GrindSettingRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GrindersTableReferences
+                              ._grindSettingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GrindersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).grindSettingsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.grinderId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (brewsRefs)
+                        await $_getPrefetchedData<
+                          GrinderRow,
+                          $GrindersTable,
+                          BrewRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GrindersTableReferences
+                              ._brewsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GrindersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).brewsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.grinderId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2858,7 +3851,7 @@ typedef $$GrindersTableProcessedTableManager =
       $$GrindersTableUpdateCompanionBuilder,
       (GrinderRow, $$GrindersTableReferences),
       GrinderRow,
-      PrefetchHooks Function({bool grindSettingsRefs})
+      PrefetchHooks Function({bool grindSettingsRefs, bool brewsRefs})
     >;
 typedef $$GrindSettingsTableCreateCompanionBuilder =
     GrindSettingsCompanion Function({
@@ -2866,7 +3859,8 @@ typedef $$GrindSettingsTableCreateCompanionBuilder =
       Value<int?> beanId,
       required int grinderId,
       required String method,
-      required int clicks,
+      required int ticks,
+      Value<bool> good,
       required DateTime savedAt,
     });
 typedef $$GrindSettingsTableUpdateCompanionBuilder =
@@ -2875,7 +3869,8 @@ typedef $$GrindSettingsTableUpdateCompanionBuilder =
       Value<int?> beanId,
       Value<int> grinderId,
       Value<String> method,
-      Value<int> clicks,
+      Value<int> ticks,
+      Value<bool> good,
       Value<DateTime> savedAt,
     });
 
@@ -2945,8 +3940,13 @@ class $$GrindSettingsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get clicks => $composableBuilder(
-    column: $table.clicks,
+  ColumnFilters<int> get ticks => $composableBuilder(
+    column: $table.ticks,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get good => $composableBuilder(
+    column: $table.good,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3021,8 +4021,13 @@ class $$GrindSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get clicks => $composableBuilder(
-    column: $table.clicks,
+  ColumnOrderings<int> get ticks => $composableBuilder(
+    column: $table.ticks,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get good => $composableBuilder(
+    column: $table.good,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3093,8 +4098,11 @@ class $$GrindSettingsTableAnnotationComposer
   GeneratedColumn<String> get method =>
       $composableBuilder(column: $table.method, builder: (column) => column);
 
-  GeneratedColumn<int> get clicks =>
-      $composableBuilder(column: $table.clicks, builder: (column) => column);
+  GeneratedColumn<int> get ticks =>
+      $composableBuilder(column: $table.ticks, builder: (column) => column);
+
+  GeneratedColumn<bool> get good =>
+      $composableBuilder(column: $table.good, builder: (column) => column);
 
   GeneratedColumn<DateTime> get savedAt =>
       $composableBuilder(column: $table.savedAt, builder: (column) => column);
@@ -3178,14 +4186,16 @@ class $$GrindSettingsTableTableManager
                 Value<int?> beanId = const Value.absent(),
                 Value<int> grinderId = const Value.absent(),
                 Value<String> method = const Value.absent(),
-                Value<int> clicks = const Value.absent(),
+                Value<int> ticks = const Value.absent(),
+                Value<bool> good = const Value.absent(),
                 Value<DateTime> savedAt = const Value.absent(),
               }) => GrindSettingsCompanion(
                 id: id,
                 beanId: beanId,
                 grinderId: grinderId,
                 method: method,
-                clicks: clicks,
+                ticks: ticks,
+                good: good,
                 savedAt: savedAt,
               ),
           createCompanionCallback:
@@ -3194,14 +4204,16 @@ class $$GrindSettingsTableTableManager
                 Value<int?> beanId = const Value.absent(),
                 required int grinderId,
                 required String method,
-                required int clicks,
+                required int ticks,
+                Value<bool> good = const Value.absent(),
                 required DateTime savedAt,
               }) => GrindSettingsCompanion.insert(
                 id: id,
                 beanId: beanId,
                 grinderId: grinderId,
                 method: method,
-                clicks: clicks,
+                ticks: ticks,
+                good: good,
                 savedAt: savedAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -3282,6 +4294,519 @@ typedef $$GrindSettingsTableProcessedTableManager =
       $$GrindSettingsTableUpdateCompanionBuilder,
       (GrindSettingRow, $$GrindSettingsTableReferences),
       GrindSettingRow,
+      PrefetchHooks Function({bool beanId, bool grinderId})
+    >;
+typedef $$BrewsTableCreateCompanionBuilder =
+    BrewsCompanion Function({
+      Value<int> id,
+      Value<int?> beanId,
+      Value<int?> grinderId,
+      required String method,
+      Value<int?> grindTicks,
+      required int doseDg,
+      required int ratioX10,
+      required int yieldDg,
+      Value<int?> shotMillis,
+      Value<BrewOutcome?> outcome,
+      required DateTime brewedAt,
+    });
+typedef $$BrewsTableUpdateCompanionBuilder =
+    BrewsCompanion Function({
+      Value<int> id,
+      Value<int?> beanId,
+      Value<int?> grinderId,
+      Value<String> method,
+      Value<int?> grindTicks,
+      Value<int> doseDg,
+      Value<int> ratioX10,
+      Value<int> yieldDg,
+      Value<int?> shotMillis,
+      Value<BrewOutcome?> outcome,
+      Value<DateTime> brewedAt,
+    });
+
+final class $$BrewsTableReferences
+    extends BaseReferences<_$AppDatabase, $BrewsTable, BrewRow> {
+  $$BrewsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BeansTable _beanIdTable(_$AppDatabase db) =>
+      db.beans.createAlias($_aliasNameGenerator(db.brews.beanId, db.beans.id));
+
+  $$BeansTableProcessedTableManager? get beanId {
+    final $_column = $_itemColumn<int>('bean_id');
+    if ($_column == null) return null;
+    final manager = $$BeansTableTableManager(
+      $_db,
+      $_db.beans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_beanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $GrindersTable _grinderIdTable(_$AppDatabase db) => db.grinders
+      .createAlias($_aliasNameGenerator(db.brews.grinderId, db.grinders.id));
+
+  $$GrindersTableProcessedTableManager? get grinderId {
+    final $_column = $_itemColumn<int>('grinder_id');
+    if ($_column == null) return null;
+    final manager = $$GrindersTableTableManager(
+      $_db,
+      $_db.grinders,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_grinderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$BrewsTableFilterComposer extends Composer<_$AppDatabase, $BrewsTable> {
+  $$BrewsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get grindTicks => $composableBuilder(
+    column: $table.grindTicks,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get doseDg => $composableBuilder(
+    column: $table.doseDg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ratioX10 => $composableBuilder(
+    column: $table.ratioX10,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get yieldDg => $composableBuilder(
+    column: $table.yieldDg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get shotMillis => $composableBuilder(
+    column: $table.shotMillis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<BrewOutcome?, BrewOutcome, String>
+  get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get brewedAt => $composableBuilder(
+    column: $table.brewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BeansTableFilterComposer get beanId {
+    final $$BeansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.beanId,
+      referencedTable: $db.beans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BeansTableFilterComposer(
+            $db: $db,
+            $table: $db.beans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GrindersTableFilterComposer get grinderId {
+    final $$GrindersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.grinderId,
+      referencedTable: $db.grinders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrindersTableFilterComposer(
+            $db: $db,
+            $table: $db.grinders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BrewsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BrewsTable> {
+  $$BrewsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get grindTicks => $composableBuilder(
+    column: $table.grindTicks,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get doseDg => $composableBuilder(
+    column: $table.doseDg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ratioX10 => $composableBuilder(
+    column: $table.ratioX10,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get yieldDg => $composableBuilder(
+    column: $table.yieldDg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get shotMillis => $composableBuilder(
+    column: $table.shotMillis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get brewedAt => $composableBuilder(
+    column: $table.brewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BeansTableOrderingComposer get beanId {
+    final $$BeansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.beanId,
+      referencedTable: $db.beans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BeansTableOrderingComposer(
+            $db: $db,
+            $table: $db.beans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GrindersTableOrderingComposer get grinderId {
+    final $$GrindersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.grinderId,
+      referencedTable: $db.grinders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrindersTableOrderingComposer(
+            $db: $db,
+            $table: $db.grinders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BrewsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BrewsTable> {
+  $$BrewsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<int> get grindTicks => $composableBuilder(
+    column: $table.grindTicks,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get doseDg =>
+      $composableBuilder(column: $table.doseDg, builder: (column) => column);
+
+  GeneratedColumn<int> get ratioX10 =>
+      $composableBuilder(column: $table.ratioX10, builder: (column) => column);
+
+  GeneratedColumn<int> get yieldDg =>
+      $composableBuilder(column: $table.yieldDg, builder: (column) => column);
+
+  GeneratedColumn<int> get shotMillis => $composableBuilder(
+    column: $table.shotMillis,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<BrewOutcome?, String> get outcome =>
+      $composableBuilder(column: $table.outcome, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get brewedAt =>
+      $composableBuilder(column: $table.brewedAt, builder: (column) => column);
+
+  $$BeansTableAnnotationComposer get beanId {
+    final $$BeansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.beanId,
+      referencedTable: $db.beans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BeansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.beans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GrindersTableAnnotationComposer get grinderId {
+    final $$GrindersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.grinderId,
+      referencedTable: $db.grinders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GrindersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.grinders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BrewsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BrewsTable,
+          BrewRow,
+          $$BrewsTableFilterComposer,
+          $$BrewsTableOrderingComposer,
+          $$BrewsTableAnnotationComposer,
+          $$BrewsTableCreateCompanionBuilder,
+          $$BrewsTableUpdateCompanionBuilder,
+          (BrewRow, $$BrewsTableReferences),
+          BrewRow,
+          PrefetchHooks Function({bool beanId, bool grinderId})
+        > {
+  $$BrewsTableTableManager(_$AppDatabase db, $BrewsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BrewsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BrewsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BrewsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> beanId = const Value.absent(),
+                Value<int?> grinderId = const Value.absent(),
+                Value<String> method = const Value.absent(),
+                Value<int?> grindTicks = const Value.absent(),
+                Value<int> doseDg = const Value.absent(),
+                Value<int> ratioX10 = const Value.absent(),
+                Value<int> yieldDg = const Value.absent(),
+                Value<int?> shotMillis = const Value.absent(),
+                Value<BrewOutcome?> outcome = const Value.absent(),
+                Value<DateTime> brewedAt = const Value.absent(),
+              }) => BrewsCompanion(
+                id: id,
+                beanId: beanId,
+                grinderId: grinderId,
+                method: method,
+                grindTicks: grindTicks,
+                doseDg: doseDg,
+                ratioX10: ratioX10,
+                yieldDg: yieldDg,
+                shotMillis: shotMillis,
+                outcome: outcome,
+                brewedAt: brewedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int?> beanId = const Value.absent(),
+                Value<int?> grinderId = const Value.absent(),
+                required String method,
+                Value<int?> grindTicks = const Value.absent(),
+                required int doseDg,
+                required int ratioX10,
+                required int yieldDg,
+                Value<int?> shotMillis = const Value.absent(),
+                Value<BrewOutcome?> outcome = const Value.absent(),
+                required DateTime brewedAt,
+              }) => BrewsCompanion.insert(
+                id: id,
+                beanId: beanId,
+                grinderId: grinderId,
+                method: method,
+                grindTicks: grindTicks,
+                doseDg: doseDg,
+                ratioX10: ratioX10,
+                yieldDg: yieldDg,
+                shotMillis: shotMillis,
+                outcome: outcome,
+                brewedAt: brewedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) =>
+                    (e.readTable(table), $$BrewsTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback: ({beanId = false, grinderId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (beanId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.beanId,
+                                referencedTable: $$BrewsTableReferences
+                                    ._beanIdTable(db),
+                                referencedColumn: $$BrewsTableReferences
+                                    ._beanIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+                    if (grinderId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.grinderId,
+                                referencedTable: $$BrewsTableReferences
+                                    ._grinderIdTable(db),
+                                referencedColumn: $$BrewsTableReferences
+                                    ._grinderIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$BrewsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BrewsTable,
+      BrewRow,
+      $$BrewsTableFilterComposer,
+      $$BrewsTableOrderingComposer,
+      $$BrewsTableAnnotationComposer,
+      $$BrewsTableCreateCompanionBuilder,
+      $$BrewsTableUpdateCompanionBuilder,
+      (BrewRow, $$BrewsTableReferences),
+      BrewRow,
       PrefetchHooks Function({bool beanId, bool grinderId})
     >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
@@ -3435,6 +4960,8 @@ class $AppDatabaseManager {
       $$GrindersTableTableManager(_db, _db.grinders);
   $$GrindSettingsTableTableManager get grindSettings =>
       $$GrindSettingsTableTableManager(_db, _db.grindSettings);
+  $$BrewsTableTableManager get brews =>
+      $$BrewsTableTableManager(_db, _db.brews);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
 }

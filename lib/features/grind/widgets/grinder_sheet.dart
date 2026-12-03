@@ -144,27 +144,52 @@ class _GrinderSheetState extends ConsumerState<GrinderSheet> {
                     horizontal: 6,
                     vertical: 8,
                   ),
-                  child: Row(
+                  child: Column(
                     children: [
-                      NumberStepper(
-                        direction: Axis.vertical,
-                        value: s.firstNumber,
-                        max: s.lastNumber - 1,
-                        semanticLabel: l10n.grinderFirstNumber,
-                        onChanged: (v) =>
-                            _set((s) => s.copyWith(firstNumber: v)),
+                      Row(
+                        children: [
+                          NumberStepper(
+                            direction: Axis.vertical,
+                            value: s.firstNumber,
+                            max: s.lastNumber - 1,
+                            semanticLabel: l10n.grinderFirstNumber,
+                            onChanged: (v) =>
+                                _set((s) => s.copyWith(firstNumber: v)),
+                          ),
+                          Expanded(
+                            child: GrinderRuler(scale: s),
+                          ),
+                          NumberStepper(
+                            direction: Axis.vertical,
+                            value: s.lastNumber,
+                            min: s.firstNumber + 1,
+                            max: GrinderScale.maxNumber,
+                            semanticLabel: l10n.grinderLastNumber,
+                            onChanged: (v) =>
+                                _set((s) => s.copyWith(lastNumber: v)),
+                          ),
+                        ],
                       ),
-                      Expanded(
-                        child: GrinderRuler(scale: s),
-                      ),
-                      NumberStepper(
-                        direction: Axis.vertical,
-                        value: s.lastNumber,
-                        min: s.firstNumber + 1,
-                        max: GrinderScale.maxNumber,
-                        semanticLabel: l10n.grinderLastNumber,
-                        onChanged: (v) =>
-                            _set((s) => s.copyWith(lastNumber: v)),
+                      // The opposite arrow flips which way grinds finer.
+                      Semantics(
+                        label: l10n.grinderFlipFinerSemantics(
+                          s.higherIsFiner
+                              ? l10n.grinderFinerLower
+                              : l10n.grinderFinerHigher,
+                        ),
+                        excludeSemantics: true,
+                        child: ChunkyButton(
+                          label: l10n.grinderFlipFiner,
+                          color: DialInColors.latte,
+                          leading: Icon(
+                            s.higherIsFiner
+                                ? Icons.arrow_back_rounded
+                                : Icons.arrow_forward_rounded,
+                          ),
+                          onPressed: () => _set(
+                            (s) => s.copyWith(higherIsFiner: !s.higherIsFiner),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -191,22 +216,30 @@ class _GrinderSheetState extends ConsumerState<GrinderSheet> {
                 const SizedBox(height: 14),
                 ExcludeSemantics(
                   child: Text(
-                    l10n.grinderFinerAt,
+                    l10n.grinderMotion,
                     textAlign: TextAlign.center,
                     style: text.titleSmall,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Semantics(
-                  label: l10n.grinderFinerAt,
+                  label: l10n.grinderMotion,
                   child: PillToggle<bool>(
                     options: [
-                      PillOption(false, l10n.grinderFinerLower),
-                      PillOption(true, l10n.grinderFinerHigher),
+                      PillOption(true, l10n.grinderContinuous),
+                      PillOption(false, l10n.grinderStepped),
                     ],
-                    selected: s.higherIsFiner,
-                    onChanged: (v) => _set((s) => s.copyWith(higherIsFiner: v)),
+                    selected: s.continuous,
+                    onChanged: (v) => _set((s) => s.copyWith(continuous: v)),
                   ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  s.continuous
+                      ? l10n.grinderContinuousHint
+                      : l10n.grinderSteppedHint,
+                  textAlign: TextAlign.center,
+                  style: text.bodySmall,
                 ),
                 const SizedBox(height: 20),
                 ChunkyButton(

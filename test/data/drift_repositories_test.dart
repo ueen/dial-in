@@ -46,7 +46,7 @@ void main() {
       beanId: b.id,
       grinderId: grinder.id,
       method: BrewMethod.espresso,
-      clicks: 4,
+      ticks: 4,
     );
     final roasted = DateTime(2026, 11, 20, 9, 15);
     final u = await repo.update(
@@ -111,11 +111,11 @@ void main() {
           id: Grinder.unsaved,
           name: 'Hand',
           scale: scale,
-          position: 999,
+          position: 99999,
         ),
       );
       expect(saved.isSaved, isTrue);
-      expect(saved.position, scale.maxClicks);
+      expect(saved.position, scale.maxTicks);
       expect(saved.scale, scale);
 
       const finer = GrinderScale(stepsPerNumber: 5);
@@ -134,24 +134,26 @@ void main() {
       final g = await grinders.save(
         const Grinder(id: Grinder.unsaved, name: 'G', scale: scale),
       );
-      final at21 = scale.clicksOf(const GrindReading(major: 2, minor: 1));
+      final at21 = GrinderScale.ticksOf(
+        scale.clicksOf(const GrindReading(major: 2, minor: 1)),
+      );
       await grinders.setPosition(g.id, at21);
       await settings.add(
         beanId: null,
         grinderId: g.id,
         method: BrewMethod.espresso,
-        clicks: at21,
+        ticks: at21,
       );
       const more = GrinderScale(stepsPerNumber: 6, higherIsFiner: true);
       await grinders.save(g.copyWith(scale: more));
 
       final reread = await grinders.byId(g.id);
       expect(reread?.scale, more);
-      expect(more.format(reread!.position), '2.1');
+      expect(more.formatTicks(reread!.position), '2.1');
       final saved = await settings
           .watchForGrinder(grinderId: g.id, method: BrewMethod.espresso)
           .first;
-      expect(more.format(saved.single.clicks), '2.1');
+      expect(more.formatTicks(saved.single.ticks), '2.1');
     });
 
     test('delete removes the grinder and its saved settings', () async {
@@ -164,7 +166,7 @@ void main() {
         beanId: null,
         grinderId: g.id,
         method: BrewMethod.espresso,
-        clicks: 3,
+        ticks: 3,
       );
       await grinders.delete(g.id);
       expect(await grinders.watchAll().first, isEmpty);
@@ -181,11 +183,11 @@ void main() {
       const Grinder(id: Grinder.unsaved, name: 'G', scale: GrinderScale()),
     );
     final repo = DriftGrindSettingRepository(db);
-    Future<void> add(int? beanId, BrewMethod m, int clicks) => repo.add(
+    Future<void> add(int? beanId, BrewMethod m, int ticks) => repo.add(
       beanId: beanId,
       grinderId: g.id,
       method: m,
-      clicks: clicks,
+      ticks: ticks,
     );
     await add(bean.id, BrewMethod.espresso, 5);
     await add(bean.id, BrewMethod.espresso, 6);
@@ -196,7 +198,7 @@ void main() {
         (await repo
                 .watchHistory(beanId: beanId, grinderId: g.id, method: m)
                 .first)
-            .map((s) => s.clicks)
+            .map((s) => s.ticks)
             .toList();
 
     expect(await history(bean.id, BrewMethod.espresso), [6, 5]);
@@ -206,7 +208,7 @@ void main() {
     final forGrinder = await repo
         .watchForGrinder(grinderId: g.id, method: BrewMethod.espresso)
         .first;
-    expect(forGrinder.map((s) => s.clicks), [9, 6, 5], reason: 'any bean');
+    expect(forGrinder.map((s) => s.ticks), [9, 6, 5], reason: 'any bean');
   });
 
   test('settings + work context round trip', () async {

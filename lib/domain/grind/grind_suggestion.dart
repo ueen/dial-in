@@ -5,19 +5,21 @@ import 'package:meta/meta.dart';
 
 /// Where a suggested setting comes from, in order of preference.
 enum SuggestionSource {
-  /// The last setting saved for this bean on this grinder × method.
+  /// A setting saved for this bean on this grinder × method: the newest
+  /// good one, else the newest try.
   thisBean,
 
-  /// Settings saved for other beans on this grinder × method, adjusted for
+  /// Good settings of other beans on this grinder × method, adjusted for
   /// the roast difference.
   otherBeans,
 }
 
 @immutable
 class GrindSuggestion {
-  const GrindSuggestion(this.clicks, this.source, {this.basedOn = 1});
+  const GrindSuggestion(this.ticks, this.source, {this.basedOn = 1});
 
-  final int clicks;
+  /// Position in ticks.
+  final int ticks;
   final SuggestionSource source;
 
   /// How many beans the suggestion is based on.
@@ -26,15 +28,15 @@ class GrindSuggestion {
   @override
   bool operator ==(Object other) =>
       other is GrindSuggestion &&
-      other.clicks == clicks &&
+      other.ticks == ticks &&
       other.source == source &&
       other.basedOn == basedOn;
 
   @override
-  int get hashCode => Object.hash(clicks, source, basedOn);
+  int get hashCode => Object.hash(ticks, source, basedOn);
 
   @override
-  String toString() => 'GrindSuggestion($clicks, ${source.name}, $basedOn)';
+  String toString() => 'GrindSuggestion($ticks, ${source.name}, $basedOn)';
 }
 
 /// Suggests a setting purely from what was saved in practice (owner
@@ -43,11 +45,12 @@ class GrindSuggestion {
 ///
 /// [history] holds the settings saved on one grinder × method, newest
 /// first, for any bean. [roastOf] looks up a bean's roast level.
-/// Returns `null` until something was saved on this grinder × method.
+/// Returns `null` until something usable was saved.
 ///
-/// 1. The newest setting for [beanId] wins.
-/// 2. Otherwise the newest setting of every other bean, shifted by the
-///    roast difference ([roastOffset]), and the median of those.
+/// 1. This bean: its newest good setting, else its newest try (you pick up
+///    where you left off while dialing in).
+/// 2. Otherwise the newest *good* setting of every other bean, shifted by
+///    the roast difference ([roastOffset]), and the median of those.
 GrindSuggestion? suggestGrind({
   required GrinderScale scale,
   required List<GrindSetting> history,
@@ -55,26 +58,27 @@ GrindSuggestion? suggestGrind({
   RoastLevel? roast,
   RoastLevel? Function(int? beanId)? roastOf,
 }) {
-  if (history.isEmpty) return null;
-  for (final s in history) {
-    if (s.beanId == beanId) {
-      return GrindSuggestion(scale.clamp(s.clicks), SuggestionSource.thisBean);
-    }
+  final own = history.where((s) => s.beanId == beanId);
+  final mine = own.where((s) => s.good).firstOrNull ?? own.firstOrNull;
+  if (mine != null) {
+    return GrindSuggestion(scale.snap(mine.ticks), SuggestionSource.thisBean);
   }
   final latestPerBean = <int?, GrindSetting>{};
   for (final s in history) {
-    latestPerBean.putIfAbsent(s.beanId, () => s);
+    if (s.good) latestPerBean.putIfAbsent(s.beanId, () => s);
   }
+  if (latestPerBean.isEmpty) return null;
   final adjusted = [
     for (final s in latestPerBean.values)
-      s.clicks + _shift(scale, roastOf?.call(s.beanId), roast),
+      s.ticks +
+          GrinderScale.ticksOf(_shift(scale, roastOf?.call(s.beanId), roast)),
   ]..sort();
   final mid = adjusted.length ~/ 2;
   final median = adjusted.length.isOdd
       ? adjusted[mid]
       : ((adjusted[mid - 1] + adjusted[mid]) / 2).round();
   return GrindSuggestion(
-    scale.clamp(median),
+    scale.snap(median),
     SuggestionSource.otherBeans,
     basedOn: adjusted.length,
   );
