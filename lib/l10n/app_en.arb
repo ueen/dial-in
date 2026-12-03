@@ -419,6 +419,13 @@
   "tasteActionSweetSpot": "Sweet spot",
   "tasteActionPuckPrep": "Fix the puck prep",
   "tasteActionEvenBed": "Even out the bed",
+  "fixShortFiner": "Finer",
+  "fixShortCoarser": "Coarser",
+  "fixShortRatio": "Ratio {step}",
+  "@fixShortRatio": {
+    "description": "Badge on a filter fix: the ratio change, e.g. 'Ratio +0.5'.",
+    "placeholders": {"step": {"type": "String"}}
+  },
   "tasteLongerYieldBody": "Let {grams} g more run into the cup.",
   "@tasteLongerYieldBody": {
     "placeholders": {

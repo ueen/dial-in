@@ -4,6 +4,8 @@ import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/pressable.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/taste/taste.dart';
+import 'package:dial_in/domain/taste/taste_fix.dart';
+import 'package:dial_in/features/taste/widgets/fix_badge.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -16,7 +18,8 @@ Color tasteColor(Extraction e) => switch (e) {
 };
 
 /// The cheat sheet's 3×3 grid (CLAUDE.md §7): extraction across, body or
-/// strength down. Tapping a cell picks it; the picked cell is yellow.
+/// strength down, each cell with the fix's arrow. Tapping a cell picks it;
+/// the picked cell is yellow.
 class TasteGrid extends StatelessWidget {
   const TasteGrid({
     required this.method,
@@ -162,6 +165,7 @@ class _Cell extends StatelessWidget {
       Extraction.bitter => Color.lerp(surface, DialInColors.bitter, 0.22)!,
     };
     final feel = l10n.tasteFeel(method, taste);
+    final fix = TasteFix.of(method, taste);
     return Pressable(
       onPressed: () => onPick(taste),
       selected: selected,
@@ -202,6 +206,13 @@ class _Cell extends StatelessWidget {
                       color: DialInColors.ink,
                     ),
                   ),
+                  if (FixBadge.hasBadge(fix)) ...[
+                    const SizedBox(height: 6),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: FixBadge(fix: fix),
+                    ),
+                  ],
                 ],
               ),
             ),

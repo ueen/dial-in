@@ -6,6 +6,7 @@ import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
 import 'package:dial_in/features/taste/taste_controller.dart';
+import 'package:dial_in/features/taste/widgets/fix_badge.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -51,6 +52,11 @@ class FixCard extends StatelessWidget {
                   Icons.check_circle_rounded,
                   size: 32,
                   color: DialInColors.ink,
+                )
+              else if (FixBadge.hasBadge(fix))
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: FixBadge(fix: fix, scale: 1.4),
                 ),
             ],
           ),
@@ -78,11 +84,9 @@ class FixCard extends StatelessWidget {
   List<Widget> _advice(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final big = fix.size == FixSize.big;
-    // Espresso yield in tenths of a gram: 2–4 g or 4–6 g.
-    final (lo, hi) = big ? (40, 60) : (20, 40);
+    final (lo, hi) = yieldStepDg(fix.size);
     final grams = '${l10n.tenths(lo)}–${l10n.tenths(hi)}';
-    final ratioStep = l10n.tenths(big ? 10 : 5);
+    final ratioStep = l10n.tenths(ratioStepX10(fix.size));
     final body = switch (fix.action) {
       FixAction.longerYield => l10n.tasteLongerYieldBody(grams),
       FixAction.shorterYield => l10n.tasteShorterYieldBody(grams),
