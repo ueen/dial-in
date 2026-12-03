@@ -6,28 +6,28 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final v60 = FilterTemplate.v60.recipe();
-  final kalita = FilterTemplate.kalita.recipe();
+  final aero = FilterTemplate.aeroPress.recipe();
   final t0 = DateTime(2026, 12, 3, 8);
 
   test('editing keeps the library link and marks the draft edited', () {
     final draft = FilterDraft(recipe: v60, savedId: 7);
-    final edited = draft.withRecipe(kalita);
-    expect(edited.recipe, kalita);
+    final edited = draft.withRecipe(aero);
+    expect(edited.recipe, aero);
     expect(edited.savedId, 7);
     expect(edited.edited, isTrue);
   });
 
   test('another recipe drops the library link unless it has one', () {
     final draft = FilterDraft(recipe: v60, savedId: 7);
-    expect(draft.withOtherRecipe(kalita).savedId, isNull);
-    expect(draft.withOtherRecipe(kalita, savedId: 9).savedId, 9);
-    expect(draft.withOtherRecipe(kalita).edited, isTrue);
+    expect(draft.withOtherRecipe(aero).savedId, isNull);
+    expect(draft.withOtherRecipe(aero, savedId: 9).savedId, 9);
+    expect(draft.withOtherRecipe(aero).edited, isTrue);
   });
 
   test('dose and ratio change the water and count as edits', () {
     final draft = FilterDraft(recipe: v60);
-    final more = draft.withDose(200);
-    expect(more.recipe.doseDg, 200);
+    final more = draft.withDose(400);
+    expect(more.recipe.doseDg, 400);
     expect(more.recipe.waterG, greaterThan(v60.waterG));
     expect(more.edited, isTrue);
     expect(draft.withRatio(170).recipe.ratioX10, 170);

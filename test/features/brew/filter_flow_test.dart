@@ -29,12 +29,12 @@ Future<void> openFilter(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('filter starts from the V60 template for the roast', (
+  testWidgets('filter starts from the one-cup V60 template', (
     tester,
   ) async {
     final db = await tester.pumpDialIn(withGrinder: true);
     await openFilter(tester);
-    expect(find.text('V60'), findsOneWidget);
+    expect(find.text('Hoffmann V60 · 1 cup'), findsOneWidget);
     expect(find.text('Ready when you are'), findsOneWidget);
     expect(find.text(testGrinder), findsOneWidget);
     await tester.disposeDialIn(db);
@@ -51,7 +51,7 @@ void main() {
       clock: () => now,
     );
     await openFilter(tester);
-    final recipe = FilterTemplate.v60.recipe();
+    final recipe = FilterTemplate.v60OneCup.recipe();
     final start = find.widgetWithText(ChunkyButton, 'Start');
     await tester.ensureVisible(start);
     await tester.pumpAndSettle();
@@ -80,13 +80,13 @@ void main() {
   ) async {
     final db = await tester.pumpDialIn(withGrinder: true);
     await openFilter(tester);
-    await tester.tap(find.text('V60'));
+    await tester.tap(find.text('Hoffmann V60 · 1 cup'));
     await tester.pumpAndSettle();
     expect(find.text('Templates'), findsOneWidget);
-    await tester.tap(find.text('Kalita'));
+    await tester.tap(find.text('Hoffmann AeroPress'));
     await tester.pumpAndSettle();
     expect(find.text('Templates'), findsNothing);
-    expect(find.text('Kalita'), findsOneWidget);
+    expect(find.text('Hoffmann AeroPress'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 
@@ -128,7 +128,7 @@ void main() {
 
   testWidgets('a shared link opens the recipe, ready to brew', (tester) async {
     final db = await tester.pumpDialIn(withGrinder: true);
-    final shared = FilterTemplate.chemex.recipe().copyWith(
+    final shared = FilterTemplate.v60.recipe().copyWith(
       name: 'Sunday Chemex',
     );
     final payload = RecipeCodec.encode(shared);

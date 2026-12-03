@@ -4,7 +4,7 @@ import 'package:dial_in/domain/brew/recipe_codec.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final payload = RecipeCodec.encode(FilterTemplate.chemex.recipe());
+  final payload = RecipeCodec.encode(FilterTemplate.v60.recipe());
 
   test('dialin://r/<payload> arrives as /<payload> and is redirected', () {
     expect(

@@ -40,7 +40,7 @@ class FilterController extends _$FilterController {
     if (last != null) return FilterDraft(recipe: last);
     final beans = ref.read(beansProvider).value ?? const <Bean>[];
     final roast = beans.where((b) => b.id == beanId).firstOrNull?.roastLevel;
-    return FilterDraft(recipe: FilterTemplate.v60.recipe(roast?.band));
+    return FilterDraft(recipe: FilterTemplate.v60OneCup.recipe(roast?.band));
   }
 
   void setDose(int doseDg) => state = state.withDose(doseDg);

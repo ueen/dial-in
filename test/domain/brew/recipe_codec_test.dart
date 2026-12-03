@@ -3,10 +3,10 @@ import 'package:dial_in/domain/brew/recipe_codec.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final recipe = FilterTemplate.switchValve.recipe().copyWith(
+  final recipe = FilterTemplate.aeroPress.recipe().copyWith(
     name: 'Sunday Switch ☕ für zwei',
     pours: [
-      ...FilterTemplate.switchValve.recipe().pours.take(2),
+      ...FilterTemplate.aeroPress.recipe().pours.take(2),
       const Pour(
         atSeconds: 120,
         toGrams: 240,
@@ -30,8 +30,10 @@ void main() {
   });
 
   test('the payload is short enough for a small QR code', () {
-    final payload = RecipeCodec.encode(FilterTemplate.v60.recipe());
-    expect(payload.length, lessThan(200));
+    for (final t in FilterTemplate.values) {
+      final payload = RecipeCodec.encode(t.recipe());
+      expect(payload.length, lessThan(240), reason: t.name);
+    }
   });
 
   test('finds the recipe in links and in a whole shared message', () {

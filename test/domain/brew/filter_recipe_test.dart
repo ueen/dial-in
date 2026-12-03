@@ -79,7 +79,7 @@ void main() {
     });
 
     test('dose and ratio edits scale the pours', () {
-      final r = FilterTemplate.v60.recipe();
+      final r = FilterTemplate.starter();
       final bigger = r.withDose(300);
       expect(bigger.waterG, 480);
       expect(bigger.pours.map((p) => p.toGrams), [76, 178, 278, 380, 480]);
@@ -111,23 +111,47 @@ void main() {
       }
     });
 
-    test('lighter roasts get more and hotter water', () {
-      final light = FilterTemplate.v60.recipe(RoastBand.light);
-      final dark = FilterTemplate.v60.recipe(RoastBand.dark);
+    test('the starter gives lighter roasts more and hotter water', () {
+      final light = FilterTemplate.starter(RoastBand.light);
+      final dark = FilterTemplate.starter(RoastBand.dark);
       expect(light.ratioX10, greaterThan(dark.ratioX10));
       expect(light.tempC, greaterThan(dark.tempC));
+      expect(light.name, isEmpty);
     });
 
-    test('immersion brewers have steps without water', () {
-      final aero = FilterTemplate.aeroPress.recipe();
-      expect(aero.pours.map((p) => p.kind), [
+    test("Hoffmann's recipes keep their dose, water and timing", () {
+      final one = FilterTemplate.v60OneCup.recipe();
+      expect(one.doseDg, 150);
+      expect(one.pours.where((p) => p.kind.addsWater).map((p) => p.atSeconds), [
+        0,
+        45,
+        70,
+        90,
+        110,
+      ]);
+      expect(one.finishSeconds, 180);
+      final v60 = FilterTemplate.v60.recipe();
+      expect(v60.pours.first.toGrams, 60);
+      expect(v60.pours.map((p) => p.kind), [
+        PourKind.bloom,
+        PourKind.swirl,
+        PourKind.pour,
         PourKind.pour,
         PourKind.stir,
+        PourKind.swirl,
+      ]);
+      expect(v60.finishSeconds, 210);
+      final aero = FilterTemplate.aeroPress.recipe();
+      expect(aero.waterG, 200);
+      expect(aero.dripper, Dripper.aeroPress);
+      expect(aero.pours.map((p) => p.kind), [
+        PourKind.pour,
+        PourKind.swirl,
         PourKind.press,
       ]);
       expect(PourKind.press.addsWater, isFalse);
-      final sw = FilterTemplate.switchValve.recipe();
-      expect(sw.pours.last.kind, PourKind.release);
+      expect(aero.tempC, 95);
+      expect(FilterTemplate.aeroPress.recipe(RoastBand.dark).tempC, 90);
     });
   });
 }

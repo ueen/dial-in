@@ -74,7 +74,7 @@ class _LibrarySheet extends ConsumerWidget {
             title: l10n.filterNew,
             color: DialInColors.yellow,
             onTap: () {
-              controller.use(FilterTemplate.v60.recipe(band));
+              controller.use(FilterTemplate.starter(band));
               nav.pop(_Next.edit);
             },
           ),

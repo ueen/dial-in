@@ -310,7 +310,7 @@ void main() {
 
   test('brews: a filter brew keeps its whole recipe', () async {
     final repo = DriftBrewRepository(db);
-    final recipe = FilterTemplate.switchValve.recipe().copyWith(name: 'Mine');
+    final recipe = FilterTemplate.aeroPress.recipe().copyWith(name: 'Mine');
     final brew = await repo.add(
       BrewDraft(
         method: BrewMethod.filter,
@@ -332,7 +332,7 @@ void main() {
   test('recipes: save, update, list newest first, delete', () async {
     final repo = DriftRecipeRepository(db);
     final a = await repo.save(FilterTemplate.v60.recipe());
-    final b = await repo.save(FilterTemplate.chemex.recipe());
+    final b = await repo.save(FilterTemplate.aeroPress.recipe());
     expect((await repo.watchAll().first).map((r) => r.id), [b.id, a.id]);
     final renamed = a.recipe.copyWith(name: 'Morning V60');
     final updated = await repo.save(renamed, id: a.id);

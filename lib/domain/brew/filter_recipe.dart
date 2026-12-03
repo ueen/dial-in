@@ -368,92 +368,91 @@ class FilterDefaults {
   final int tempC;
 }
 
-/// Ready-made starting points, one per brewer. They are generic (no one's
-/// signature recipe) and set the ratio and temperature from the roast.
+/// Ready-made recipes: James Hoffmann's one-cup V60, his V60 and his
+/// AeroPress, as Timer.Coffee publishes them
+/// (github.com/antonkarliner/timer-coffee, assets/data/seed/recipes.json).
+///
+/// Dose, water and timing are the author's. The ratio is the nearest tenth
+/// (60 g/l → 1:16.7). Only the water temperature follows the roast: 95 °C,
+/// and 90 °C for dark roasts.
 enum FilterTemplate {
+  /// 15 g, 250 g: bloom with 20 %, then four pours of 20 % every 20 s.
+  v60OneCup,
+
+  /// 30 g, 500 g: bloom with 2 × the coffee, pour to 60 %, then to 100 %,
+  /// stir, swirl, done by 3:30.
   v60,
-  kalita,
-  chemex,
-  origami,
-  aeroPress,
-  switchValve
+
+  /// 11 g, 200 g: all the water at once, steep, swirl, press gently.
+  aeroPress
   ;
 
-  FilterRecipe recipe([RoastBand? band]) {
+  /// A plain starting point for a new recipe (no one's signature): a
+  /// bloom and four even pulses, ratio and temperature from the roast.
+  static FilterRecipe starter([RoastBand? band]) {
     final d = FilterDefaults.of(band);
-    return switch (this) {
-      v60 => FilterRecipe.planned(
-        doseDg: 150,
-        ratioX10: d.ratioX10,
-        tempC: d.tempC,
-        plan: const PulsePlan(),
-      ),
-      kalita => FilterRecipe.planned(
-        dripper: Dripper.kalita,
-        doseDg: 200,
-        ratioX10: d.ratioX10,
-        tempC: d.tempC,
-        plan: const PulsePlan(
-          bloomX10: 20,
-          bloomSeconds: 40,
-          pulses: 3,
-          intervalSeconds: 40,
-        ),
-      ),
-      chemex => FilterRecipe.planned(
-        dripper: Dripper.chemex,
-        doseDg: 300,
-        ratioX10: d.ratioX10,
-        tempC: d.tempC,
-        plan: const PulsePlan(
-          bloomX10: 20,
-          pulses: 3,
-          intervalSeconds: 50,
-          drawdownSeconds: 75,
-        ),
-      ),
-      origami => FilterRecipe.planned(
-        dripper: Dripper.origami,
-        doseDg: 150,
-        ratioX10: d.ratioX10,
-        tempC: d.tempC,
-        plan: const PulsePlan(
-          bloomSeconds: 40,
-          pulses: 5,
-          intervalSeconds: 20,
-        ),
-      ),
-      aeroPress => () {
-        final r = d.ratioX10 - 10;
-        final water = FilterRecipe._water(150, r);
+    return FilterRecipe.planned(
+      doseDg: 150,
+      ratioX10: d.ratioX10,
+      tempC: d.tempC,
+      plan: const PulsePlan(),
+    );
+  }
+
+  FilterRecipe recipe([RoastBand? band]) {
+    final tempC = band == RoastBand.dark ? 90 : 95;
+    switch (this) {
+      case v60OneCup:
+        final w = FilterRecipe._water(150, 167);
+        int part(int fifths) => (w * fifths / 5).round();
         return FilterRecipe(
-          dripper: Dripper.aeroPress,
+          name: 'Hoffmann V60 · 1 cup',
           doseDg: 150,
-          ratioX10: r,
-          tempC: d.tempC - 5,
+          ratioX10: 167,
+          tempC: tempC,
           pours: [
-            Pour(atSeconds: 0, toGrams: water),
-            Pour(atSeconds: 10, toGrams: water, kind: PourKind.stir),
-            Pour(atSeconds: 90, toGrams: water, kind: PourKind.press),
-          ],
-          finishSeconds: 120,
-        );
-      }(),
-      switchValve => () {
-        final water = FilterRecipe._water(150, d.ratioX10);
-        return FilterRecipe(
-          dripper: Dripper.switchValve,
-          doseDg: 150,
-          ratioX10: d.ratioX10,
-          tempC: d.tempC,
-          pours: [
-            Pour(atSeconds: 0, toGrams: water),
-            Pour(atSeconds: 30, toGrams: water, kind: PourKind.swirl),
-            Pour(atSeconds: 120, toGrams: water, kind: PourKind.release),
+            Pour(atSeconds: 0, toGrams: part(1), kind: PourKind.bloom),
+            Pour(atSeconds: 10, toGrams: part(1), kind: PourKind.swirl),
+            Pour(atSeconds: 45, toGrams: part(2)),
+            Pour(atSeconds: 70, toGrams: part(3)),
+            Pour(atSeconds: 90, toGrams: part(4)),
+            Pour(atSeconds: 110, toGrams: w),
+            Pour(atSeconds: 120, toGrams: w, kind: PourKind.swirl),
           ],
           finishSeconds: 180,
         );
-      }(),
-    };
+      case v60:
+        final w = FilterRecipe._water(300, 167);
+        return FilterRecipe(
+          name: 'Hoffmann V60',
+          doseDg: 300,
+          ratioX10: 167,
+          tempC: tempC,
+          pours: [
+            const Pour(atSeconds: 0, toGrams: 60, kind: PourKind.bloom),
+            const Pour(atSeconds: 10, toGrams: 60, kind: PourKind.swirl),
+            Pour(atSeconds: 45, toGrams: (w * 0.6).round()),
+            Pour(atSeconds: 75, toGrams: w),
+            Pour(atSeconds: 105, toGrams: w, kind: PourKind.stir),
+            Pour(atSeconds: 115, toGrams: w, kind: PourKind.swirl),
+          ],
+          finishSeconds: 210,
+        );
+      case aeroPress:
+        final w = FilterRecipe._water(110, 182);
+        return FilterRecipe(
+          name: 'Hoffmann AeroPress',
+          dripper: Dripper.aeroPress,
+          doseDg: 110,
+          ratioX10: 182,
+          tempC: tempC,
+          pours: [
+            Pour(atSeconds: 0, toGrams: w),
+            Pour(atSeconds: 135, toGrams: w, kind: PourKind.swirl),
+            Pour(atSeconds: 175, toGrams: w, kind: PourKind.press),
+          ],
+          finishSeconds: 205,
+        );
+    }
   }
 }

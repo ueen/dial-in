@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   // Bloom 0 s, pulses 45 / 75 / 105 / 135 s, finish 210 s.
-  final v60 = FilterTemplate.v60.recipe();
+  final v60 = FilterTemplate.starter();
   GuideState at(num seconds) => GuideState.of(
     v60,
     Duration(milliseconds: (seconds * 1000).round()),
@@ -74,7 +74,7 @@ void main() {
 
   test('a long last step (press, release) runs to the finish', () {
     final aero = FilterTemplate.aeroPress.recipe();
-    final s = GuideState.of(aero, const Duration(seconds: 100));
+    final s = GuideState.of(aero, const Duration(seconds: 190));
     expect(s.phase, GuidePhase.step);
     expect(s.current!.kind, PourKind.press);
     expect(s.stepEnd, Duration(seconds: aero.finishSeconds));
