@@ -178,13 +178,9 @@ extension WorkflowL10n on AppLocalizations {
   String filterRecipeName(FilterRecipe r) =>
       r.name.trim().isEmpty ? dripperName(r.dripper) : r.name.trim();
 
-  /// `15 g · 240 g water · 1:16 · 93 °C`.
-  String filterRecipeSummary(FilterRecipe r) => filterRecipeDetail(
-    tenths(r.doseDg),
-    r.waterG,
-    tenths(r.ratioX10),
-    r.tempC,
-  );
+  /// `15 g · 250 g water · 95 °C`.
+  String filterRecipeSummary(FilterRecipe r) =>
+      filterRecipeDetail(tenths(r.doseDg), r.waterG, r.tempC);
 
   /// What a kind of step is called in the step editor.
   String pourKindName(PourKind k) => switch (k) {

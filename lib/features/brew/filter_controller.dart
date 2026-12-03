@@ -45,7 +45,7 @@ class FilterController extends _$FilterController {
 
   void setDose(int doseDg) => state = state.withDose(doseDg);
 
-  void setRatio(int ratioX10) => state = state.withRatio(ratioX10);
+  void setWater(int waterG) => state = state.withWater(waterG);
 
   /// The recipe was edited (it stays linked to its library entry).
   void edit(FilterRecipe recipe) => state = state.withRecipe(recipe);

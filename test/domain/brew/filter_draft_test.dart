@@ -24,13 +24,13 @@ void main() {
     expect(draft.withOtherRecipe(aero).edited, isTrue);
   });
 
-  test('dose and ratio change the water and count as edits', () {
+  test('coffee and water edits count as edits', () {
     final draft = FilterDraft(recipe: v60);
     final more = draft.withDose(400);
     expect(more.recipe.doseDg, 400);
-    expect(more.recipe.waterG, greaterThan(v60.waterG));
+    expect(more.recipe.waterG, v60.waterG);
     expect(more.edited, isTrue);
-    expect(draft.withRatio(170).recipe.ratioX10, 170);
+    expect(draft.withWater(600).recipe.waterG, 600);
   });
 
   test('the timer keeps recipe, edits and link', () {

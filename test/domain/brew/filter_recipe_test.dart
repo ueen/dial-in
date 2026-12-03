@@ -7,7 +7,7 @@ void main() {
     test('bloom, then equal pulses that end exactly at the water', () {
       final r = FilterRecipe.planned(
         doseDg: 150,
-        ratioX10: 160,
+        waterG: 240,
         plan: const PulsePlan(),
       );
       expect(r.waterG, 240);
@@ -24,7 +24,7 @@ void main() {
     test('no bloom starts the pulses at zero', () {
       final r = FilterRecipe.planned(
         doseDg: 200,
-        ratioX10: 150,
+        waterG: 300,
         plan: const PulsePlan(bloomX10: 0, pulses: 2, intervalSeconds: 60),
       );
       expect(r.pours.map((p) => p.atSeconds), [0, 60]);
@@ -42,7 +42,7 @@ void main() {
     test('tidies pours: time order, water never drops or overflows', () {
       final r = FilterRecipe(
         doseDg: 100,
-        ratioX10: 150,
+        waterG: 150,
         pours: const [
           Pour(atSeconds: 60, toGrams: 500),
           Pour(atSeconds: 0, toGrams: 30, kind: PourKind.bloom),
@@ -58,7 +58,7 @@ void main() {
     test('a finish before the last pour moves after it', () {
       final r = FilterRecipe(
         doseDg: 150,
-        ratioX10: 160,
+        waterG: 240,
         pours: const [Pour(atSeconds: 90, toGrams: 240)],
         finishSeconds: 30,
       );
@@ -68,7 +68,7 @@ void main() {
     test('empty notes are dropped, long ones cut', () {
       final r = FilterRecipe(
         doseDg: 150,
-        ratioX10: 160,
+        waterG: 240,
         pours: [
           const Pour(atSeconds: 0, toGrams: 40, note: '  '),
           Pour(atSeconds: 30, toGrams: 240, note: 'x' * 200),
@@ -78,16 +78,21 @@ void main() {
       expect(r.pours.last.note, hasLength(FilterRecipe.maxNote));
     });
 
-    test('dose and ratio edits scale the pours', () {
+    test('coffee edits keep the water; water edits scale the pours', () {
       final r = FilterTemplate.starter();
-      final bigger = r.withDose(300);
-      expect(bigger.waterG, 480);
-      expect(bigger.pours.map((p) => p.toGrams), [76, 178, 278, 380, 480]);
-      expect(bigger.pours.map((p) => p.atSeconds), [0, 45, 75, 105, 135]);
-      final longer = r.withRatio(170);
-      expect(longer.waterG, 255);
-      expect(longer.pours.last.toGrams, 255);
-      expect(r.withRatio(999).ratioX10, FilterRecipe.maxRatioX10);
+      final stronger = r.withDose(200);
+      expect(stronger.doseDg, 200);
+      expect(stronger.waterG, r.waterG);
+      expect(stronger.pours, r.pours);
+      final more = FilterTemplate.v60.recipe().withWater(600);
+      expect(more.waterG, 600);
+      expect(more.pours.map((p) => p.toGrams), [72, 72, 360, 600, 600, 600]);
+      expect(r.withWater(99999).waterG, FilterRecipe.maxWaterG);
+    });
+
+    test('the ratio is worked out from coffee and water', () {
+      expect(FilterTemplate.v60.recipe().ratioX10, 167);
+      expect(FilterTemplate.aeroPress.recipe().ratioX10, 182);
     });
 
     test('equal by value', () {
@@ -114,7 +119,8 @@ void main() {
     test('the starter gives lighter roasts more and hotter water', () {
       final light = FilterTemplate.starter(RoastBand.light);
       final dark = FilterTemplate.starter(RoastBand.dark);
-      expect(light.ratioX10, greaterThan(dark.ratioX10));
+      expect(light.doseDg, dark.doseDg);
+      expect(light.waterG, greaterThan(dark.waterG));
       expect(light.tempC, greaterThan(dark.tempC));
       expect(light.name, isEmpty);
     });
@@ -122,6 +128,16 @@ void main() {
     test("Hoffmann's recipes keep their dose, water and timing", () {
       final one = FilterTemplate.v60OneCup.recipe();
       expect(one.doseDg, 150);
+      expect(one.waterG, 250);
+      expect(one.pours.map((p) => p.toGrams), [
+        50,
+        50,
+        100,
+        150,
+        200,
+        250,
+        250,
+      ]);
       expect(one.pours.where((p) => p.kind.addsWater).map((p) => p.atSeconds), [
         0,
         45,
@@ -131,7 +147,8 @@ void main() {
       ]);
       expect(one.finishSeconds, 180);
       final v60 = FilterTemplate.v60.recipe();
-      expect(v60.pours.first.toGrams, 60);
+      expect((v60.doseDg, v60.waterG), (300, 500));
+      expect(v60.pours.map((p) => p.toGrams), [60, 60, 300, 500, 500, 500]);
       expect(v60.pours.map((p) => p.kind), [
         PourKind.bloom,
         PourKind.swirl,
@@ -142,7 +159,7 @@ void main() {
       ]);
       expect(v60.finishSeconds, 210);
       final aero = FilterTemplate.aeroPress.recipe();
-      expect(aero.waterG, 200);
+      expect((aero.doseDg, aero.waterG), (110, 200));
       expect(aero.dripper, Dripper.aeroPress);
       expect(aero.pours.map((p) => p.kind), [
         PourKind.pour,

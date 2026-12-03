@@ -135,10 +135,10 @@ class _FilterBodyState extends ConsumerState<FilterBody> {
         ),
         if (idle) ...[
           const SizedBox(height: 12),
-          _DoseRatioRow(
+          _DoseWaterRow(
             recipe: recipe,
             onDose: controller.setDose,
-            onRatio: controller.setRatio,
+            onWater: controller.setWater,
           ),
         ],
         const SizedBox(height: 12),
@@ -163,17 +163,17 @@ class _FilterBodyState extends ConsumerState<FilterBody> {
   }
 }
 
-/// Coffee and ratio side by side; the water follows.
-class _DoseRatioRow extends StatelessWidget {
-  const _DoseRatioRow({
+/// Coffee and water side by side; the pours follow the water.
+class _DoseWaterRow extends StatelessWidget {
+  const _DoseWaterRow({
     required this.recipe,
     required this.onDose,
-    required this.onRatio,
+    required this.onWater,
   });
 
   final FilterRecipe recipe;
   final ValueChanged<int> onDose;
-  final ValueChanged<int> onRatio;
+  final ValueChanged<int> onWater;
 
   @override
   Widget build(BuildContext context) {
@@ -204,15 +204,8 @@ class _DoseRatioRow extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: field(
-            l10n.brewRatio,
-            NumberStepper(
-              value: recipe.ratioX10 ~/ 5,
-              min: FilterRecipe.minRatioX10 ~/ 5,
-              max: FilterRecipe.maxRatioX10 ~/ 5,
-              format: (v) => l10n.brewRatioValue(l10n.tenths(v * 5)),
-              semanticLabel: l10n.brewRatio,
-              onChanged: (v) => onRatio(v * 5),
-            ),
+            l10n.filterWater,
+            waterStepper(l10n, recipe.waterG, onWater),
           ),
         ),
       ],

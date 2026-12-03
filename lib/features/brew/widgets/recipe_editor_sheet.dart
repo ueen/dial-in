@@ -63,7 +63,7 @@ class _EditorSheetState extends ConsumerState<_EditorSheet> {
   void _build() => _set(
     FilterRecipe.planned(
       doseDg: _recipe.doseDg,
-      ratioX10: _recipe.ratioX10,
+      waterG: _recipe.waterG,
       plan: _plan,
       name: _recipe.name,
       dripper: _recipe.dripper,
@@ -204,14 +204,11 @@ class _EditorSheetState extends ConsumerState<_EditorSheet> {
                     ),
                   ),
                   _Field(
-                    label: l10n.brewRatio,
-                    child: NumberStepper(
-                      value: r.ratioX10 ~/ 5,
-                      min: FilterRecipe.minRatioX10 ~/ 5,
-                      max: FilterRecipe.maxRatioX10 ~/ 5,
-                      format: (v) => l10n.brewRatioValue(l10n.tenths(v * 5)),
-                      semanticLabel: l10n.brewRatio,
-                      onChanged: (v) => _set(r.withRatio(v * 5)),
+                    label: l10n.filterWater,
+                    child: waterStepper(
+                      l10n,
+                      r.waterG,
+                      (v) => _set(r.withWater(v)),
                     ),
                   ),
                   _Field(
@@ -551,3 +548,18 @@ class _StepDialogState extends State<_StepDialog> {
     );
   }
 }
+
+/// The recipe's water in 5 g steps; an odd amount (an import) snaps to
+/// the next step.
+NumberStepper waterStepper(
+  AppLocalizations l10n,
+  int waterG,
+  ValueChanged<int> onWater,
+) => NumberStepper(
+  value: waterG ~/ 5,
+  min: FilterRecipe.minWaterG ~/ 5,
+  max: FilterRecipe.maxWaterG ~/ 5,
+  format: (v) => l10n.brewGrams('${v * 5}'),
+  semanticLabel: l10n.filterWater,
+  onChanged: (v) => onWater(v * 5),
+);

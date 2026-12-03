@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/brew/recipe_codec.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,11 +45,30 @@ void main() {
       'dialin:///r/$payload',
       'https://example.com/#/r/$payload',
       'https://example.com/r/$payload',
-      'Sunday Switch\n15 g · 1:16\n…\nOpen: dialin://r/$payload\n',
+      'Sunday Switch\n11 g · 200 g water\n…\nOpen: dialin://r/$payload\n',
       '  $payload  ',
     ]) {
       expect(RecipeCodec.parse(text), recipe, reason: text);
     }
+  });
+
+  test('early payloads with a ratio instead of water still open', () {
+    final json = {
+      'v': 1,
+      'm': 'v60',
+      'd': 150,
+      'r': 160,
+      't': 93,
+      'p': [
+        [0, 240],
+      ],
+    };
+    final old = base64Url
+        .encode(utf8.encode(jsonEncode(json)))
+        .replaceAll('=', '');
+    final r = RecipeCodec.decode(old);
+    expect(r?.doseDg, 150);
+    expect(r?.waterG, 240);
   });
 
   test('garbage is no recipe', () {

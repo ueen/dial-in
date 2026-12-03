@@ -556,7 +556,7 @@
   },
   "filterRecipe": "Recipe",
   "filterCoffee": "Coffee",
-  "filterRecipeDetail": "{dose} g · {water} g water · 1:{ratio} · {temp} °C",
+  "filterRecipeDetail": "{dose} g · {water} g water · {temp} °C",
   "@filterRecipeDetail": {
     "placeholders": {
       "dose": {
@@ -564,9 +564,6 @@
       },
       "water": {
         "type": "int"
-      },
-      "ratio": {
-        "type": "String"
       },
       "temp": {
         "type": "int"
@@ -671,7 +668,8 @@
   "filterDeleted": "Recipe deleted",
   "filterEditRecipe": "Edit recipe",
   "filterName": "Name",
-  "filterTemp": "Water",
+  "filterTemp": "Temperature",
+  "filterWater": "Water",
   "filterDegrees": "{temp} °C",
   "@filterDegrees": {
     "placeholders": {
@@ -724,7 +722,7 @@
       }
     }
   },
-  "filterShareLine": "{dose} g coffee · {water} g water (1:{ratio}) · {temp} °C",
+  "filterShareLine": "{dose} g coffee · {water} g water · {temp} °C",
   "@filterShareLine": {
     "placeholders": {
       "dose": {
@@ -732,9 +730,6 @@
       },
       "water": {
         "type": "int"
-      },
-      "ratio": {
-        "type": "String"
       },
       "temp": {
         "type": "int"

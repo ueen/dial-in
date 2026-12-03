@@ -7,8 +7,9 @@ import 'package:dial_in/domain/brew/filter_recipe.dart';
 /// (CLAUDE.md §6.2).
 ///
 /// The payload is compact JSON in base64url without padding:
-/// `{"v":1,"n":name,"m":dripper,"d":dose dg,"r":ratio×10,"t":°C,"e":finish s,
+/// `{"v":1,"n":name,"m":dripper,"d":dose dg,"w":water g,"t":°C,"e":finish s,
 /// "p":[[at s, to g, kind?, note?], …]}`. Plain pours leave the kind out.
+/// Early payloads had `"r":ratio×10` instead of the water; they still open.
 abstract final class RecipeCodec {
   static const version = 1;
 
@@ -23,7 +24,7 @@ abstract final class RecipeCodec {
       if (r.name.isNotEmpty) 'n': r.name,
       'm': r.dripper.name,
       'd': r.doseDg,
-      'r': r.ratioX10,
+      'w': r.waterG,
       't': r.tempC,
       'e': r.finishSeconds,
       'p': [
@@ -61,14 +62,17 @@ abstract final class RecipeCodec {
         );
       }
       final dripper = json['m'] as String?;
+      final dose = json['d']! as int;
+      final water =
+          json['w'] as int? ?? (dose * (json['r']! as int) / 100).round();
       return FilterRecipe(
         name: (json['n'] as String?) ?? '',
         dripper: Dripper.values.firstWhere(
           (d) => d.name == dripper,
           orElse: () => Dripper.other,
         ),
-        doseDg: json['d']! as int,
-        ratioX10: json['r']! as int,
+        doseDg: dose,
+        waterG: water,
         tempC: json['t']! as int,
         finishSeconds: json['e'] as int?,
         pours: pours,

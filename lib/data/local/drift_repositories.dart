@@ -337,7 +337,7 @@ class DriftBrewRepository implements BrewRepository {
     return decoded ??
         FilterRecipe(
           doseDg: r.doseDg,
-          ratioX10: r.ratioX10,
+          waterG: r.yieldDg ~/ 10,
           pours: [Pour(atSeconds: 0, toGrams: r.yieldDg ~/ 10)],
         );
   }

@@ -58,7 +58,7 @@ void main() {
   test('a recipe that starts with a wait', () {
     final r = FilterRecipe(
       doseDg: 150,
-      ratioX10: 160,
+      waterG: 240,
       pours: const [Pour(atSeconds: 10, toGrams: 240)],
       finishSeconds: 60,
     );

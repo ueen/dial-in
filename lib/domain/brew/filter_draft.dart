@@ -43,7 +43,7 @@ class FilterDraft {
 
   FilterDraft withDose(int doseDg) => withRecipe(recipe.withDose(doseDg));
 
-  FilterDraft withRatio(int ratioX10) => withRecipe(recipe.withRatio(ratioX10));
+  FilterDraft withWater(int waterG) => withRecipe(recipe.withWater(waterG));
 
   FilterDraft withTimer(ShotTimer timer) => FilterDraft(
     recipe: recipe,

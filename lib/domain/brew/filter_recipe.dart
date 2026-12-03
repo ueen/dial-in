@@ -67,8 +67,9 @@ class Pour {
   String toString() => 'Pour(${atSeconds}s → $toGrams g, ${kind.name})';
 }
 
-/// A filter recipe: coffee, ratio, water temperature and the pours, in
-/// time order (CLAUDE.md §6.2).
+/// A filter recipe: coffee, water, water temperature and the pours, in
+/// time order (CLAUDE.md §6.2). Coffee and water are what the recipe
+/// says; the ratio is only worked out where something needs it.
 ///
 /// The pours are kept tidy: sorted by time, water never goes down and never
 /// past the recipe's total.
@@ -76,7 +77,7 @@ class Pour {
 class FilterRecipe implements BrewRecipe {
   factory FilterRecipe({
     required int doseDg,
-    required int ratioX10,
+    required int waterG,
     required List<Pour> pours,
     String name = '',
     Dripper dripper = Dripper.v60,
@@ -84,15 +85,14 @@ class FilterRecipe implements BrewRecipe {
     int? finishSeconds,
   }) {
     final d = doseDg.clamp(minDoseDg, maxDoseDg);
-    final r = ratioX10.clamp(minRatioX10, maxRatioX10);
-    final water = _water(d, r);
+    final water = waterG.clamp(minWaterG, maxWaterG);
     final tidy = _tidy(pours, water);
     final last = tidy.isEmpty ? 0 : tidy.last.atSeconds;
     return FilterRecipe._(
       name: name.trim().substring(0, math.min(name.trim().length, maxName)),
       dripper: dripper,
       doseDg: d,
-      ratioX10: r,
+      waterG: water,
       tempC: tempC.clamp(minTempC, maxTempC),
       finishSeconds: (finishSeconds ?? last + 60).clamp(
         math.max(last + 5, minFinish),
@@ -102,32 +102,29 @@ class FilterRecipe implements BrewRecipe {
     );
   }
 
-  /// Dose and ratio from [plan]'s pulses.
+  /// Coffee and water poured as [plan]'s pulses.
   factory FilterRecipe.planned({
     required int doseDg,
-    required int ratioX10,
+    required int waterG,
     required PulsePlan plan,
     String name = '',
     Dripper dripper = Dripper.v60,
     int tempC = 93,
-  }) {
-    final water = _water(doseDg, ratioX10);
-    return FilterRecipe(
-      name: name,
-      dripper: dripper,
-      doseDg: doseDg,
-      ratioX10: ratioX10,
-      tempC: tempC,
-      pours: plan.pours(doseDg: doseDg, waterG: water),
-      finishSeconds: plan.finishSeconds,
-    );
-  }
+  }) => FilterRecipe(
+    name: name,
+    dripper: dripper,
+    doseDg: doseDg,
+    waterG: waterG,
+    tempC: tempC,
+    pours: plan.pours(doseDg: doseDg, waterG: waterG),
+    finishSeconds: plan.finishSeconds,
+  );
 
   const FilterRecipe._({
     required this.name,
     required this.dripper,
     required this.doseDg,
-    required this.ratioX10,
+    required this.waterG,
     required this.tempC,
     required this.finishSeconds,
     required this.pours,
@@ -135,8 +132,8 @@ class FilterRecipe implements BrewRecipe {
 
   static const minDoseDg = 50;
   static const maxDoseDg = 1000;
-  static const minRatioX10 = 100;
-  static const maxRatioX10 = 200;
+  static const minWaterG = 50;
+  static const maxWaterG = 2000;
   static const minTempC = 70;
   static const maxTempC = 100;
   static const minFinish = 30;
@@ -150,23 +147,23 @@ class FilterRecipe implements BrewRecipe {
   final Dripper dripper;
   @override
   final int doseDg;
-  @override
-  final int ratioX10;
+
+  /// Total water, in whole grams.
+  final int waterG;
   final int tempC;
 
   /// When the cup should be done (drawdown finished), in seconds.
   final int finishSeconds;
   final List<Pour> pours;
 
-  /// Total water, in whole grams.
-  int get waterG => _water(doseDg, ratioX10);
-
   /// The water, in decigrams, as the common [BrewRecipe] yield.
   @override
   int get yieldDg => waterG * 10;
 
-  static int _water(int doseDg, int ratioX10) =>
-      (doseDg * ratioX10 / 100).round();
+  /// Water per gram of coffee, × 10, worked out from the two (`1:16.7`):
+  /// for the grind guess and the brew log, never stored in the recipe.
+  @override
+  int get ratioX10 => (waterG * 100 / doseDg).round();
 
   static List<Pour> _tidy(List<Pour> pours, int water) {
     final sorted = [...pours.take(maxPours)]
@@ -211,29 +208,34 @@ class FilterRecipe implements BrewRecipe {
     name: name ?? this.name,
     dripper: dripper ?? this.dripper,
     doseDg: doseDg,
-    ratioX10: ratioX10,
+    waterG: waterG,
     tempC: tempC ?? this.tempC,
     finishSeconds: finishSeconds ?? this.finishSeconds,
     pours: pours ?? this.pours,
   );
 
-  /// Coffee edited: water follows the ratio, and the pours scale with it.
-  FilterRecipe withDose(int doseDg) => _resized(doseDg, ratioX10);
+  /// Coffee edited: the water and the pours stay as they are.
+  FilterRecipe withDose(int doseDg) => FilterRecipe(
+    name: name,
+    dripper: dripper,
+    doseDg: doseDg,
+    waterG: waterG,
+    tempC: tempC,
+    finishSeconds: finishSeconds,
+    pours: pours,
+  );
 
-  /// Ratio edited: water follows, and the pours scale with it.
-  FilterRecipe withRatio(int ratioX10) => _resized(doseDg, ratioX10);
-
-  FilterRecipe _resized(int doseDg, int ratioX10) {
-    final d = doseDg.clamp(minDoseDg, maxDoseDg);
-    final r = ratioX10.clamp(minRatioX10, maxRatioX10);
+  /// Water edited: the pours scale with it, so the steps keep their shape.
+  FilterRecipe withWater(int waterG) {
+    final w = waterG.clamp(minWaterG, maxWaterG);
     return FilterRecipe(
       name: name,
       dripper: dripper,
-      doseDg: d,
-      ratioX10: r,
+      doseDg: doseDg,
+      waterG: w,
       tempC: tempC,
       finishSeconds: finishSeconds,
-      pours: _scaled(_water(d, r)),
+      pours: _scaled(w),
     );
   }
 
@@ -247,7 +249,7 @@ class FilterRecipe implements BrewRecipe {
       other.name == name &&
       other.dripper == dripper &&
       other.doseDg == doseDg &&
-      other.ratioX10 == ratioX10 &&
+      other.waterG == waterG &&
       other.tempC == tempC &&
       other.finishSeconds == finishSeconds &&
       _samePours(other.pours, pours);
@@ -265,7 +267,7 @@ class FilterRecipe implements BrewRecipe {
     name,
     dripper,
     doseDg,
-    ratioX10,
+    waterG,
     tempC,
     finishSeconds,
     Object.hashAll(pours),
@@ -274,7 +276,7 @@ class FilterRecipe implements BrewRecipe {
   @override
   String toString() =>
       'FilterRecipe("$name", ${dripper.name}, ${doseDg / 10} g, '
-      '1:${ratioX10 / 10}, $tempC °C, ${pours.length} pours)';
+      '$waterG g water, $tempC °C, ${pours.length} pours)';
 }
 
 /// The quick builder (CLAUDE.md §6.2): a bloom of [bloomX10] / 10 × the
@@ -352,19 +354,20 @@ class PulsePlan {
   );
 }
 
-/// Ratio and water temperature for filter, by roast band: lighter roasts
-/// like more water and hotter water.
+/// Water for 15 g of coffee and water temperature, by roast band: lighter
+/// roasts like more water and hotter water.
 @immutable
 class FilterDefaults {
-  const FilterDefaults._(this.ratioX10, this.tempC);
+  const FilterDefaults._(this.waterG, this.tempC);
 
   factory FilterDefaults.of(RoastBand? band) => switch (band) {
-    RoastBand.light => const FilterDefaults._(165, 95),
-    RoastBand.medium || null => const FilterDefaults._(160, 93),
-    RoastBand.dark => const FilterDefaults._(150, 89),
+    RoastBand.light => const FilterDefaults._(250, 95),
+    RoastBand.medium || null => const FilterDefaults._(240, 93),
+    RoastBand.dark => const FilterDefaults._(225, 89),
   };
 
-  final int ratioX10;
+  /// Water for the 15 g starter, in grams.
+  final int waterG;
   final int tempC;
 }
 
@@ -372,9 +375,8 @@ class FilterDefaults {
 /// AeroPress, as Timer.Coffee publishes them
 /// (github.com/antonkarliner/timer-coffee, assets/data/seed/recipes.json).
 ///
-/// Dose, water and timing are the author's. The ratio is the nearest tenth
-/// (60 g/l → 1:16.7). Only the water temperature follows the roast: 95 °C,
-/// and 90 °C for dark roasts.
+/// Coffee, water and timing are the author's. Only the water temperature
+/// follows the roast: 95 °C, and 90 °C for dark roasts.
 enum FilterTemplate {
   /// 15 g, 250 g: bloom with 20 %, then four pours of 20 % every 20 s.
   v60OneCup,
@@ -388,12 +390,12 @@ enum FilterTemplate {
   ;
 
   /// A plain starting point for a new recipe (no one's signature): a
-  /// bloom and four even pulses, ratio and temperature from the roast.
+  /// bloom and four even pulses, water and temperature from the roast.
   static FilterRecipe starter([RoastBand? band]) {
     final d = FilterDefaults.of(band);
     return FilterRecipe.planned(
       doseDg: 150,
-      ratioX10: d.ratioX10,
+      waterG: d.waterG,
       tempC: d.tempC,
       plan: const PulsePlan(),
     );
@@ -403,53 +405,49 @@ enum FilterTemplate {
     final tempC = band == RoastBand.dark ? 90 : 95;
     switch (this) {
       case v60OneCup:
-        final w = FilterRecipe._water(150, 167);
-        int part(int fifths) => (w * fifths / 5).round();
         return FilterRecipe(
           name: 'Hoffmann V60 · 1 cup',
           doseDg: 150,
-          ratioX10: 167,
+          waterG: 250,
           tempC: tempC,
-          pours: [
-            Pour(atSeconds: 0, toGrams: part(1), kind: PourKind.bloom),
-            Pour(atSeconds: 10, toGrams: part(1), kind: PourKind.swirl),
-            Pour(atSeconds: 45, toGrams: part(2)),
-            Pour(atSeconds: 70, toGrams: part(3)),
-            Pour(atSeconds: 90, toGrams: part(4)),
-            Pour(atSeconds: 110, toGrams: w),
-            Pour(atSeconds: 120, toGrams: w, kind: PourKind.swirl),
+          pours: const [
+            Pour(atSeconds: 0, toGrams: 50, kind: PourKind.bloom),
+            Pour(atSeconds: 10, toGrams: 50, kind: PourKind.swirl),
+            Pour(atSeconds: 45, toGrams: 100),
+            Pour(atSeconds: 70, toGrams: 150),
+            Pour(atSeconds: 90, toGrams: 200),
+            Pour(atSeconds: 110, toGrams: 250),
+            Pour(atSeconds: 120, toGrams: 250, kind: PourKind.swirl),
           ],
           finishSeconds: 180,
         );
       case v60:
-        final w = FilterRecipe._water(300, 167);
         return FilterRecipe(
           name: 'Hoffmann V60',
           doseDg: 300,
-          ratioX10: 167,
+          waterG: 500,
           tempC: tempC,
-          pours: [
-            const Pour(atSeconds: 0, toGrams: 60, kind: PourKind.bloom),
-            const Pour(atSeconds: 10, toGrams: 60, kind: PourKind.swirl),
-            Pour(atSeconds: 45, toGrams: (w * 0.6).round()),
-            Pour(atSeconds: 75, toGrams: w),
-            Pour(atSeconds: 105, toGrams: w, kind: PourKind.stir),
-            Pour(atSeconds: 115, toGrams: w, kind: PourKind.swirl),
+          pours: const [
+            Pour(atSeconds: 0, toGrams: 60, kind: PourKind.bloom),
+            Pour(atSeconds: 10, toGrams: 60, kind: PourKind.swirl),
+            Pour(atSeconds: 45, toGrams: 300),
+            Pour(atSeconds: 75, toGrams: 500),
+            Pour(atSeconds: 105, toGrams: 500, kind: PourKind.stir),
+            Pour(atSeconds: 115, toGrams: 500, kind: PourKind.swirl),
           ],
           finishSeconds: 210,
         );
       case aeroPress:
-        final w = FilterRecipe._water(110, 182);
         return FilterRecipe(
           name: 'Hoffmann AeroPress',
           dripper: Dripper.aeroPress,
           doseDg: 110,
-          ratioX10: 182,
+          waterG: 200,
           tempC: tempC,
-          pours: [
-            Pour(atSeconds: 0, toGrams: w),
-            Pour(atSeconds: 135, toGrams: w, kind: PourKind.swirl),
-            Pour(atSeconds: 175, toGrams: w, kind: PourKind.press),
+          pours: const [
+            Pour(atSeconds: 0, toGrams: 200),
+            Pour(atSeconds: 135, toGrams: 200, kind: PourKind.swirl),
+            Pour(atSeconds: 175, toGrams: 200, kind: PourKind.press),
           ],
           finishSeconds: 205,
         );

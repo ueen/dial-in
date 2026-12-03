@@ -37,7 +37,6 @@ String recipeShareText(
     l10n.filterShareLine(
       l10n.tenths(recipe.doseDg),
       recipe.waterG,
-      l10n.tenths(recipe.ratioX10),
       recipe.tempC,
     ),
     for (var i = 0; i < recipe.pours.length; i++)
