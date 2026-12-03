@@ -315,10 +315,20 @@ class _Field extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
+          flex: 2,
           child: Text(label, style: Theme.of(context).textTheme.titleMedium),
         ),
         const SizedBox(width: 8),
-        child,
+        // Wide values ("2.5× coffee") shrink rather than overflow on
+        // narrow phones or with large text.
+        Flexible(
+          flex: 3,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: child,
+          ),
+        ),
       ],
     ),
   );
