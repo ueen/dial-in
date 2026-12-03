@@ -12,10 +12,11 @@ import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/brew/espresso_controller.dart';
+import 'package:dial_in/features/brew/filter_body.dart';
+import 'package:dial_in/features/brew/filter_controller.dart';
 import 'package:dial_in/features/brew/widgets/grind_row.dart';
 import 'package:dial_in/features/brew/widgets/recipe_editor.dart';
 import 'package:dial_in/features/brew/widgets/shot_timer_card.dart';
-import 'package:dial_in/features/workflow/placeholder_body.dart';
 import 'package:dial_in/features/workflow/workflow_scaffold.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -27,8 +28,10 @@ import 'package:go_router/go_router.dart';
 ///
 /// Espresso (§6.1, §16.5): the grind on top, In · Ratio · Out, presets,
 /// the roast band's guide and a shot timer. Finish saves the brew and marks
-/// the grind good; Fix taste hands the brew to Taste & Fix. Filter arrives
-/// in Phase 6.
+/// the grind good; Fix taste hands the brew to Taste & Fix.
+///
+/// Filter (§6.2): the recipe from the library, the staircase and the
+/// step-by-step guide ([FilterBody]), with the same two endings.
 class BrewScreen extends ConsumerWidget {
   const BrewScreen({super.key});
 
@@ -45,21 +48,6 @@ class BrewScreen extends ConsumerWidget {
       onChanged: ref.read(workContextControllerProvider.notifier).selectMethod,
     );
 
-    if (method == BrewMethod.filter) {
-      return WorkflowScaffold(
-        workflow: Workflow.brew,
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            toggle,
-            const SizedBox(height: 12),
-            GrindRow(bean: bean),
-            const Expanded(child: PlaceholderBody(workflow: Workflow.brew)),
-          ],
-        ),
-      );
-    }
-
     return WorkflowScaffold(
       workflow: Workflow.brew,
       body: ListView(
@@ -67,10 +55,13 @@ class BrewScreen extends ConsumerWidget {
         children: [
           toggle,
           const SizedBox(height: 12),
-          _EspressoBody(bean: bean),
+          if (method == BrewMethod.filter)
+            FilterBody(bean: bean)
+          else
+            _EspressoBody(bean: bean),
         ],
       ),
-      bottom: _EspressoActions(bean: bean),
+      bottom: _BrewActions(bean: bean, method: method),
     );
   }
 }
@@ -143,11 +134,13 @@ class _EspressoBody extends ConsumerWidget {
   }
 }
 
-/// Finish (home, the grind counts as good) or Fix taste (§16.5).
-class _EspressoActions extends ConsumerWidget {
-  const _EspressoActions({required this.bean});
+/// Finish (home, the grind counts as good) or Fix taste (§16.5), for
+/// either method.
+class _BrewActions extends ConsumerWidget {
+  const _BrewActions({required this.bean, required this.method});
 
   final Bean? bean;
+  final BrewMethod method;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -190,9 +183,16 @@ class _EspressoActions extends ConsumerWidget {
     final bean = this.bean;
     // A grind belongs to beans: without beans, only the recipe is kept.
     final grinder = bean == null ? null : ref.read(selectedGrinderProvider);
-    final brew = await ref
-        .read(espressoControllerProvider(bean?.id).notifier)
-        .save(outcome, grinder: grinder);
+    final brew = await switch (method) {
+      BrewMethod.espresso =>
+        ref
+            .read(espressoControllerProvider(bean?.id).notifier)
+            .save(outcome, grinder: grinder),
+      BrewMethod.filter =>
+        ref
+            .read(filterControllerProvider(bean?.id).notifier)
+            .save(outcome, grinder: grinder),
+    };
     switch (outcome) {
       case BrewOutcome.finished:
         final ticks = brew.grindTicks;

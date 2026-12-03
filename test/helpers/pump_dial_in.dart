@@ -2,6 +2,7 @@ import 'package:dial_in/app/app.dart';
 import 'package:dial_in/data/local/app_database.dart';
 import 'package:dial_in/data/local/drift_repositories.dart';
 import 'package:dial_in/data/providers.dart';
+import 'package:dial_in/data/services/brew_cues.dart';
 import 'package:dial_in/data/services/photo_picker.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
@@ -42,6 +43,22 @@ class FakePhotoPicker implements PhotoPicker {
   }
 }
 
+/// Counts the filter guide's cues instead of chiming and buzzing.
+class FakeBrewCues implements BrewCues {
+  int steps = 0;
+  int dones = 0;
+  bool awake = false;
+
+  @override
+  void step() => steps++;
+
+  @override
+  void done() => dones++;
+
+  @override
+  void keepAwake({required bool on}) => awake = on;
+}
+
 /// Pumps the whole app on an in-memory database, phone-sized.
 extension PumpDialIn on WidgetTester {
   Future<AppDatabase> pumpDialIn({
@@ -49,6 +66,7 @@ extension PumpDialIn on WidgetTester {
     bool withBean = true,
     bool withGrinder = false,
     PhotoPicker? photoPicker,
+    BrewCues? brewCues,
   }) async {
     platformDispatcher.localesTestValue = [locale];
     addTearDown(platformDispatcher.clearLocalesTestValue);
@@ -85,6 +103,7 @@ extension PumpDialIn on WidgetTester {
           // The crop screen decodes in an isolate, which never finishes
           // under fake async: use the picked photo as it is.
           cropPhotoProvider.overrideWithValue((_, image) async => image),
+          brewCuesProvider.overrideWithValue(brewCues ?? FakeBrewCues()),
         ],
         child: const DialInApp(),
       ),

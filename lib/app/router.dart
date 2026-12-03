@@ -1,6 +1,8 @@
+import 'package:dial_in/domain/brew/recipe_codec.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/beans/beans_screen.dart';
 import 'package:dial_in/features/brew/brew_screen.dart';
+import 'package:dial_in/features/brew/widgets/recipe_import.dart';
 import 'package:dial_in/features/grind/grind_screen.dart';
 import 'package:dial_in/features/home/home_screen.dart';
 import 'package:dial_in/features/styles/style_lab_screen.dart';
@@ -18,10 +20,25 @@ abstract final class Routes {
   static const beansForGrind = '/beans?need=grind';
 
   static String workflow(Workflow w) => '/${w.name}';
+
+  /// A shared filter recipe (CLAUDE.md §6.2).
+  static String sharedRecipe(String payload) => '/r/$payload';
+}
+
+/// `dialin://r/<payload>` reaches the router as `/<payload>`: the link's
+/// host is dropped on phones. A lone segment that decodes to a recipe is
+/// sent to the shared-recipe screen; everything else stays where it is.
+String? sharedRecipeRedirect(Uri uri) {
+  final segments = uri.pathSegments;
+  if (segments.length != 1) return null;
+  final payload = segments.single;
+  if (RecipeCodec.decode(payload) == null) return null;
+  return Routes.sharedRecipe(payload);
 }
 
 @riverpod
 GoRouter router(Ref ref) => GoRouter(
+  redirect: (context, state) => sharedRecipeRedirect(state.uri),
   routes: [
     GoRoute(
       path: Routes.home,
@@ -44,6 +61,11 @@ GoRouter router(Ref ref) => GoRouter(
         GoRoute(
           path: Workflow.taste.name,
           builder: (context, state) => const TasteScreen(),
+        ),
+        GoRoute(
+          path: 'r/:payload',
+          builder: (context, state) =>
+              SharedRecipeScreen(payload: state.pathParameters['payload']!),
         ),
         GoRoute(
           path: Routes.styles.substring(1),

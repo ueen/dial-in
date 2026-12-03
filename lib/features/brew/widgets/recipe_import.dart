@@ -1,0 +1,337 @@
+import 'dart:async';
+
+import 'package:dial_in/app/router.dart';
+import 'package:dial_in/app/state/selection.dart';
+import 'package:dial_in/app/state/work_context_controller.dart';
+import 'package:dial_in/core/theme/dial_in_colors.dart';
+import 'package:dial_in/core/widgets/chunky_button.dart';
+import 'package:dial_in/core/widgets/chunky_card.dart';
+import 'package:dial_in/data/providers.dart';
+import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/filter_recipe.dart';
+import 'package:dial_in/domain/brew/recipe_codec.dart';
+import 'package:dial_in/domain/workflow.dart';
+import 'package:dial_in/features/brew/filter_controller.dart';
+import 'package:dial_in/features/brew/widgets/pour_staircase.dart';
+import 'package:dial_in/features/brew/widgets/recipe_share_sheet.dart';
+import 'package:dial_in/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+
+/// Asks for a pasted link or message and reads the recipe in it; `null`
+/// when cancelled. The recipe is read while typing, so a wrong paste says
+/// so at once.
+Future<FilterRecipe?> pasteRecipe(BuildContext context) =>
+    showDialog<FilterRecipe>(
+      context: context,
+      builder: (context) => const _PasteDialog(),
+    );
+
+class _PasteDialog extends StatefulWidget {
+  const _PasteDialog();
+
+  @override
+  State<_PasteDialog> createState() => _PasteDialogState();
+}
+
+class _PasteDialogState extends State<_PasteDialog> {
+  final _text = TextEditingController();
+  FilterRecipe? _recipe;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final recipe = _recipe;
+    return AlertDialog(
+      title: Text(l10n.filterPaste),
+      content: TextField(
+        controller: _text,
+        autofocus: true,
+        minLines: 2,
+        maxLines: 5,
+        decoration: InputDecoration(
+          hintText: l10n.filterPasteHint,
+          errorText: _text.text.trim().isNotEmpty && recipe == null
+              ? l10n.filterImportInvalid
+              : null,
+          helperText: recipe == null
+              ? null
+              : '${l10n.filterRecipeName(recipe)} · '
+                    '${l10n.filterRecipeSummary(recipe)}',
+          helperMaxLines: 2,
+        ),
+        onChanged: (t) => setState(() => _recipe = RecipeCodec.parse(t)),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.actionCancel),
+        ),
+        TextButton(
+          onPressed: recipe == null
+              ? null
+              : () => Navigator.of(context).pop(recipe),
+          child: Text(l10n.filterImport),
+        ),
+      ],
+    );
+  }
+}
+
+/// Scans a recipe's QR code with the camera; `null` when closed.
+Future<FilterRecipe?> scanRecipe(BuildContext context) =>
+    Navigator.of(context).push<FilterRecipe>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (context) => const _ScanPage(),
+      ),
+    );
+
+class _ScanPage extends StatefulWidget {
+  const _ScanPage();
+
+  @override
+  State<_ScanPage> createState() => _ScanPageState();
+}
+
+class _ScanPageState extends State<_ScanPage> {
+  bool _found = false;
+  bool _invalid = false;
+
+  void _onDetect(BarcodeCapture capture) {
+    if (_found) return;
+    for (final code in capture.barcodes) {
+      final raw = code.rawValue;
+      if (raw == null) continue;
+      final recipe = RecipeCodec.parse(raw);
+      if (recipe != null) {
+        _found = true;
+        Navigator.of(context).pop(recipe);
+        return;
+      }
+      if (!_invalid) setState(() => _invalid = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return Scaffold(
+      backgroundColor: DialInColors.ink,
+      appBar: AppBar(title: Text(l10n.filterScan)),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          MobileScanner(
+            onDetect: _onDetect,
+            errorBuilder: (context, error) => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  error.errorDetails?.message ?? error.errorCode.message,
+                  textAlign: TextAlign.center,
+                  style: text.bodyLarge?.copyWith(color: DialInColors.cream),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 24,
+            child: ChunkyCard(
+              child: Text(
+                _invalid ? l10n.filterImportInvalid : l10n.filterScanHint,
+                textAlign: TextAlign.center,
+                style: text.titleMedium,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A shared recipe, ready to brew or keep: opened by an import in the
+/// library, or by a shared link.
+Future<void> showRecipeImport(BuildContext context, FilterRecipe recipe) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (context) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.l10n.filterImportTitle,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 12),
+            RecipePreview(recipe: recipe),
+            const SizedBox(height: 16),
+            _ImportActions(recipe: recipe),
+          ],
+        ),
+      ),
+    );
+
+/// A shared link opened in the app (`/r/<payload>`).
+class SharedRecipeScreen extends StatelessWidget {
+  const SharedRecipeScreen({required this.payload, super.key});
+
+  final String payload;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final recipe = RecipeCodec.decode(payload);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.filterImportTitle)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            if (recipe == null) ...[
+              Text(
+                l10n.filterImportInvalid,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 16),
+              ChunkyButton(
+                label: l10n.actionBack,
+                expand: true,
+                onPressed: () => context.go(Routes.home),
+              ),
+            ] else ...[
+              RecipePreview(recipe: recipe),
+              const SizedBox(height: 16),
+              _ImportActions(recipe: recipe),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The recipe at a glance: its staircase, the numbers and every step.
+class RecipePreview extends StatelessWidget {
+  const RecipePreview({required this.recipe, super.key});
+
+  final FilterRecipe recipe;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return ChunkyCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.filterRecipeName(recipe), style: text.headlineSmall),
+          Text(l10n.filterRecipeSummary(recipe), style: text.bodyMedium),
+          const SizedBox(height: 8),
+          PourStaircase(recipe: recipe, height: 120),
+          const SizedBox(height: 8),
+          for (var i = 0; i < recipe.pours.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Text(
+                recipeStepLine(l10n, recipe, i),
+                style: text.bodyMedium?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          Text(
+            l10n.filterDrawdownHint(
+              clockText(Duration(seconds: recipe.finishSeconds)),
+            ),
+            style: text.bodyMedium,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Keep it in the library, or brew it now with the selected beans.
+class _ImportActions extends ConsumerStatefulWidget {
+  const _ImportActions({required this.recipe});
+
+  final FilterRecipe recipe;
+
+  @override
+  ConsumerState<_ImportActions> createState() => _ImportActionsState();
+}
+
+class _ImportActionsState extends ConsumerState<_ImportActions> {
+  bool _saved = false;
+
+  Future<void> _save() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(recipeRepositoryProvider).save(widget.recipe);
+    if (!mounted) return;
+    setState(() => _saved = true);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.filterSavedToLibrary)));
+  }
+
+  void _brew() {
+    final beanId = ref.read(selectedBeanProvider)?.id;
+    ref
+        .read(workContextControllerProvider.notifier)
+        .selectMethod(
+          BrewMethod.filter,
+        );
+    ref.read(filterControllerProvider(beanId).notifier).use(widget.recipe);
+    final navigator = Navigator.of(context);
+    final router = GoRouter.of(context);
+    if (navigator.canPop()) navigator.pop();
+    router.go(Routes.workflow(Workflow.brew));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        Expanded(
+          child: ChunkyButton(
+            label: l10n.actionSave,
+            color: DialInColors.latte,
+            expand: true,
+            leading: Icon(
+              _saved ? Icons.check_rounded : Icons.bookmark_add_outlined,
+            ),
+            onPressed: _saved ? null : () => unawaited(_save()),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: ChunkyButton(
+            label: l10n.filterBrewThis,
+            expand: true,
+            leading: const Icon(Icons.play_arrow_rounded),
+            onPressed: _brew,
+          ),
+        ),
+      ],
+    );
+  }
+}

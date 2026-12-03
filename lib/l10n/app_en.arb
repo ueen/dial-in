@@ -525,5 +525,209 @@
         "type": "String"
       }
     }
-  }
+  },
+  "filterChartLabel": "{steps} steps to {water} g of water, done at {time}",
+  "@filterChartLabel": {
+    "placeholders": {
+      "steps": {
+        "type": "int"
+      },
+      "water": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "filterRecipe": "Recipe",
+  "filterCoffee": "Coffee",
+  "filterRecipeDetail": "{dose} g · {water} g water · 1:{ratio} · {temp} °C",
+  "@filterRecipeDetail": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      },
+      "water": {
+        "type": "int"
+      },
+      "ratio": {
+        "type": "String"
+      },
+      "temp": {
+        "type": "int"
+      }
+    }
+  },
+  "filterStepBloom": "Bloom",
+  "filterStepPulse": "Pulse {n}",
+  "@filterStepPulse": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "filterStepStir": "Stir",
+  "filterStepSwirl": "Swirl",
+  "filterStepRelease": "Open the valve",
+  "filterStepPress": "Press",
+  "filterKindPour": "Pour",
+  "filterPourTo": "Pour to {grams} g",
+  "@filterPourTo": {
+    "placeholders": {
+      "grams": {
+        "type": "int"
+      }
+    }
+  },
+  "filterBy": "by {time}",
+  "@filterBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "filterNext": "At {time}: {step}",
+  "@filterNext": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "filterStepTo": "{step} to {grams} g",
+  "@filterStepTo": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "grams": {
+        "type": "int"
+      }
+    }
+  },
+  "filterNextDrawdown": "Then let it drip",
+  "filterReady": "Ready when you are",
+  "filterReadyHint": "Start the timer with the first pour.",
+  "filterWaiting": "Get ready",
+  "filterDrawdown": "Let it drip",
+  "filterDrawdownHint": "Done at {time}",
+  "@filterDrawdownHint": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "filterFinished": "Done. Enjoy!",
+  "filterStepLeft": "{time} left in this step",
+  "@filterStepLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "filterStart": "Start",
+  "filterPause": "Pause",
+  "filterResume": "Resume",
+  "dripperV60": "V60",
+  "dripperKalita": "Kalita",
+  "dripperChemex": "Chemex",
+  "dripperOrigami": "Origami",
+  "dripperAeroPress": "AeroPress",
+  "dripperSwitch": "Switch",
+  "dripperOther": "Other",
+  "filterLibrary": "Recipes",
+  "filterNew": "New recipe",
+  "filterImport": "Import",
+  "filterScan": "Scan a QR code",
+  "filterPaste": "Paste a link or text",
+  "filterPasteHint": "A Dial In link or the shared text",
+  "filterScanHint": "Point the camera at a recipe's QR code",
+  "filterSaved": "My recipes",
+  "filterTemplates": "Templates",
+  "filterEdit": "Edit",
+  "filterShare": "Share",
+  "filterDeleted": "Recipe deleted",
+  "filterEditRecipe": "Edit recipe",
+  "filterName": "Name",
+  "filterTemp": "Water",
+  "filterDegrees": "{temp} °C",
+  "@filterDegrees": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      }
+    }
+  },
+  "filterBuilder": "Quick builder",
+  "filterBloomWater": "Bloom water",
+  "filterTimesDose": "{x}× coffee",
+  "@filterTimesDose": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "filterBloomTime": "Bloom time",
+  "filterPulses": "Pulses",
+  "filterInterval": "Every",
+  "filterSecondsValue": "{s} s",
+  "@filterSecondsValue": {
+    "placeholders": {
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "filterBuild": "Build the steps",
+  "filterSteps": "Steps",
+  "filterAddStep": "Add a step",
+  "filterFinishAt": "Done at",
+  "filterStepAt": "At",
+  "filterWaterTo": "Water to",
+  "filterNote": "Note",
+  "filterEditStep": "Edit step",
+  "filterUse": "Use",
+  "filterSaveCopy": "Save as new",
+  "filterSavedToLibrary": "Saved to your recipes",
+  "filterShareTitle": "Share recipe",
+  "filterCopyLink": "Copy link",
+  "filterLinkCopied": "Link copied",
+  "filterShareText": "Share as text",
+  "filterShareOpen": "Open in Dial In: {link}",
+  "@filterShareOpen": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "filterShareLine": "{dose} g coffee · {water} g water (1:{ratio}) · {temp} °C",
+  "@filterShareLine": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      },
+      "water": {
+        "type": "int"
+      },
+      "ratio": {
+        "type": "String"
+      },
+      "temp": {
+        "type": "int"
+      }
+    }
+  },
+  "filterImportTitle": "Shared recipe",
+  "filterImportInvalid": "That is not a Dial In recipe.",
+  "filterBrewThis": "Brew this"
 }

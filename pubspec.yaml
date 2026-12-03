@@ -42,6 +42,9 @@ flutter:
   uses-material-design: true
   generate: true
 
+  assets:
+    - assets/sounds/
+
   fonts:
     - family: BricolageGrotesque
       fonts:
