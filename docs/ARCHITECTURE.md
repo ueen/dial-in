@@ -103,6 +103,16 @@ over by "Fix taste" (its grinder and the grind it was brewed at) or, without one
 for the sweet spot, finishes the brew and marks its grind good, as Finish in Brew does. The rounds for
 the bean × method appear as the session history under the grid.
 
+**Filter (Phase 6).** `FilterController` (keep-alive per bean) holds a `FilterDraft`: the `FilterRecipe`
+(dripper, dose, ratio, temperature, finish time and cumulative `Pour`s), the id of the library entry it came
+from, and the `ShotTimer`. `GuideState.of(recipe, elapsed)` is pure Dart and computes the current step from the
+elapsed time alone, so the guide survives the background. `FilterBody` draws it as a `PourStaircase` (water
+over time, with a playhead) and a `PourStepCard` (the current step, a countdown ring and the next step).
+`BrewCues` (chime, haptic, wakelock) fires on step changes. Recipes come from templates per dripper (shifted
+for roast), the quick builder (`FilterRecipe.planned`) or the user's library (`RecipeRepository`, Drift table
+`filter_recipes`). `RecipeCodec` turns a recipe into a base64url payload for links, QR codes and plain text.
+go_router serves `/r/:payload` (`SharedRecipeScreen`), and `dialin://r/<payload>` opens it in the apps (ADR 0011).
+
 **Tests** use an in-memory `AppDatabase` (`test/helpers/pump_dial_in.dart`). Close it with
 `tester.runAsync(db.close)` after unmounting the tree; closing it under fake async hangs.
 
@@ -142,6 +152,7 @@ reporting is compiled in only when `ERROR_REPORTING=true` (off until the owner d
 | Images | app documents dir | IndexedDB blobs |
 | Camera | camera / gallery | file picker |
 | Haptics | yes | no-op |
+| Shared links | `dialin://r/…` | `<origin>/#/r/…` |
 
 ## Decisions
 
