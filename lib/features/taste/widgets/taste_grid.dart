@@ -359,7 +359,6 @@ class _Cell extends StatelessWidget {
     final ink = onDark ? DialInColors.cream : DialInColors.ink;
     final feel = l10n.tasteFeel(method, taste);
     final fix = TasteFix.of(method, taste);
-    final amount = fixAmount(l10n, fix);
     final cell = Pressable(
       onPressed: () => onPick(taste),
       selected: selected,
@@ -406,21 +405,8 @@ class _Cell extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 3),
-                Text.rich(
-                  TextSpan(
-                    text: l10n.fixActionName(fix.action),
-                    children: [
-                      if (amount.isNotEmpty)
-                        TextSpan(
-                          text: ' $amount',
-                          style: const TextStyle(
-                            fontFamily: DialInFonts.body,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 11,
-                          ),
-                        ),
-                    ],
-                  ),
+                Text(
+                  l10n.fixActionName(fix.action),
                   style: TextStyle(
                     fontFamily: DialInFonts.display,
                     fontWeight: FontWeight.w800,

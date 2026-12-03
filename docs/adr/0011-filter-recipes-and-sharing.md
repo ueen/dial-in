@@ -13,11 +13,11 @@ The guide has to stay right when the app is in the background. v1 has no backend
 ## Decision
 **Model.** `FilterRecipe` is a pure Dart value:
 - a dripper;
-- the dose in tenths of a gram, the ratio ×10 and the water temperature;
+- the dose in tenths of a gram, the water in whole grams and the water temperature;
 - a finish time;
 - a list of `Pour`s (`atSeconds`, cumulative `toGrams`, `PourKind`, optional note).
 
-The water total is derived from the dose and ratio. The factories keep the pours tidy: sorted, capped at the total, and with the last water pour ending at the total. `FilterRecipe.planned` is the quick builder: bloom ×N for M s, then P equal pulses every I s. `FilterTemplate` gives starting points per dripper, adjusted for the roast band.
+The ratio is not stored: it is computed when needed (grind guess, brew log). Editing the coffee keeps the water; editing the water scales the pours. Templates use the source recipes' exact amounts. The factories keep the pours tidy: sorted, capped at the total, and with the last water pour ending at the total. `FilterRecipe.planned` is the quick builder: bloom ×N for M s, then P equal pulses every I s. `FilterTemplate` gives starting points per dripper, adjusted for the roast band.
 
 **Guide.** `GuideState.of(recipe, elapsed)` is a pure function of the elapsed time. It returns the phase (ready / waiting / step / drawdown / done), the step index and the step progress. The elapsed time comes from `ShotTimer`, which stores the start timestamp, so the guide does not count ticks. Behaviour while the guide runs:
 - The UI repaints every 100 ms and may miss ticks without consequence.

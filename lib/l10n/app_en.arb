@@ -419,15 +419,6 @@
   "tasteActionSweetSpot": "Sweet spot",
   "tasteActionPuckPrep": "Fix the puck prep",
   "tasteActionEvenBed": "Even out the bed",
-  "fixShortRatio": "Ratio {step}",
-  "@fixShortRatio": {
-    "description": "Badge on a filter fix: the ratio change, e.g. 'Ratio +0.5'.",
-    "placeholders": {
-      "step": {
-        "type": "String"
-      }
-    }
-  },
   "tasteAxisExtraction": "Extraction",
   "tasteUnderExtracted": "under-extracted",
   "tasteOverExtracted": "over-extracted",
@@ -438,51 +429,12 @@
   "tasteLegendGrindFilter": "pulls extraction and strength together",
   "tasteLegendYield": "Yield",
   "tasteLegendYieldEspresso": "fine-tunes body",
-  "tasteLegendRatio": "Ratio",
+  "tasteLegendRatio": "Water",
   "tasteLegendRatioFilter": "fine-tunes strength",
-  "tasteLongerYieldBody": "Let {grams} g more run into the cup.",
-  "@tasteLongerYieldBody": {
-    "placeholders": {
-      "grams": {
-        "type": "String"
-      }
-    }
-  },
-  "tasteShorterYieldBody": "Stop the shot {grams} g earlier.",
-  "@tasteShorterYieldBody": {
-    "placeholders": {
-      "grams": {
-        "type": "String"
-      }
-    }
-  },
-  "tasteYieldTarget": "{from} g → {to} g out",
-  "@tasteYieldTarget": {
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
-  "tasteMoreWaterBody": "Ratio +{step}: more water per gram of coffee.",
-  "@tasteMoreWaterBody": {
-    "placeholders": {
-      "step": {
-        "type": "String"
-      }
-    }
-  },
-  "tasteLessWaterBody": "Ratio −{step}: less water per gram of coffee.",
-  "@tasteLessWaterBody": {
-    "placeholders": {
-      "step": {
-        "type": "String"
-      }
-    }
-  },
+  "tasteLongerYieldBody": "Let a little more run into the cup.",
+  "tasteShorterYieldBody": "Stop the shot a little earlier.",
+  "tasteMoreWaterBody": "A little more water for the same coffee.",
+  "tasteLessWaterBody": "A little less water for the same coffee.",
   "tasteSweetSpotBody": "Keep everything as it is. Saving marks this grind as good.",
   "tastePuckPrepBody": "That is channeling: the water found a shortcut through the puck. Break up clumps, level the bed, tamp flat. Leave the grind alone.",
   "tasteEvenBedBody": "That is channeling: the water found a shortcut through the bed. Swirl after the bloom, pour gently into the centre, check that the filter sits well. Leave the grind alone.",

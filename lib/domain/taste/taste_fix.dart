@@ -42,10 +42,6 @@ enum FixAction {
   bool get changesGrind => finerSteps != 0;
 }
 
-/// How big a yield or ratio step is. Espresso yield: small = 2–4 g,
-/// big = 4–6 g. Filter ratio: small = 0.5, big = 1.
-enum FixSize { small, big }
-
 /// A secondary hint on the result card, never a second change.
 enum FixTip {
   /// Filter, sour: hotter water helps too.
@@ -64,7 +60,7 @@ enum FixTip {
 /// What Taste & Fix suggests for a taste.
 @immutable
 class TasteFix {
-  const TasteFix(this.action, {this.size, this.tip});
+  const TasteFix(this.action, {this.tip});
 
   /// The fix for [taste] with [method] (espresso: the cheat sheet; filter:
   /// the table approved in §16.7).
@@ -80,8 +76,6 @@ class TasteFix {
 
   final FixAction action;
 
-  /// For yield (espresso) and ratio (filter) changes.
-  final FixSize? size;
   final FixTip? tip;
 
   /// The grind after this fix, from [ticks], moving [stepClicks] clicks per
@@ -93,27 +87,20 @@ class TasteFix {
 
   @override
   bool operator ==(Object other) =>
-      other is TasteFix &&
-      other.action == action &&
-      other.size == size &&
-      other.tip == tip;
+      other is TasteFix && other.action == action && other.tip == tip;
 
   @override
-  int get hashCode => Object.hash(action, size, tip);
+  int get hashCode => Object.hash(action, tip);
 
   @override
-  String toString() => 'TasteFix(${action.name}, ${size?.name}, ${tip?.name})';
+  String toString() => 'TasteFix(${action.name}, ${tip?.name})';
 }
 
 /// The espresso cheat sheet (CLAUDE.md §7).
 TasteFix _espressoFix(Extraction e, Strength s) => switch ((e, s)) {
-  (Extraction.sour, Strength.strong) => const TasteFix(
-    FixAction.longerYield,
-    size: FixSize.big,
-  ),
+  (Extraction.sour, Strength.strong) => const TasteFix(FixAction.longerYield),
   (Extraction.balanced, Strength.strong) => const TasteFix(
     FixAction.longerYield,
-    size: FixSize.small,
   ),
   (Extraction.bitter, Strength.strong) => const TasteFix(
     FixAction.grindCoarser,
@@ -128,24 +115,14 @@ TasteFix _espressoFix(Extraction e, Strength s) => switch ((e, s)) {
   (Extraction.sour, Strength.weak) => const TasteFix(FixAction.grindFiner),
   (Extraction.balanced, Strength.weak) => const TasteFix(
     FixAction.shorterYield,
-    size: FixSize.small,
   ),
-  (Extraction.bitter, Strength.weak) => const TasteFix(
-    FixAction.shorterYield,
-    size: FixSize.big,
-  ),
+  (Extraction.bitter, Strength.weak) => const TasteFix(FixAction.shorterYield),
 };
 
 /// The filter table approved in §16.7.
 TasteFix _filterFix(Extraction e, Strength s) => switch ((e, s)) {
-  (Extraction.sour, Strength.strong) => const TasteFix(
-    FixAction.moreWater,
-    size: FixSize.big,
-  ),
-  (Extraction.balanced, Strength.strong) => const TasteFix(
-    FixAction.moreWater,
-    size: FixSize.small,
-  ),
+  (Extraction.sour, Strength.strong) => const TasteFix(FixAction.moreWater),
+  (Extraction.balanced, Strength.strong) => const TasteFix(FixAction.moreWater),
   (Extraction.bitter, Strength.strong) => const TasteFix(
     FixAction.grindCoarser,
     tip: FixTip.alsoWeaker,
@@ -165,12 +142,6 @@ TasteFix _filterFix(Extraction e, Strength s) => switch ((e, s)) {
     FixAction.grindFiner,
     tip: FixTip.alsoStronger,
   ),
-  (Extraction.balanced, Strength.weak) => const TasteFix(
-    FixAction.lessWater,
-    size: FixSize.small,
-  ),
-  (Extraction.bitter, Strength.weak) => const TasteFix(
-    FixAction.lessWater,
-    size: FixSize.big,
-  ),
+  (Extraction.balanced, Strength.weak) => const TasteFix(FixAction.lessWater),
+  (Extraction.bitter, Strength.weak) => const TasteFix(FixAction.lessWater),
 };

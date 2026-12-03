@@ -2,7 +2,6 @@ import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/number_stepper.dart';
-import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
 import 'package:dial_in/features/taste/taste_controller.dart';
@@ -84,42 +83,17 @@ class FixCard extends StatelessWidget {
   List<Widget> _advice(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final (lo, hi) = yieldStepDg(fix.size);
-    final grams = '${l10n.tenths(lo)}–${l10n.tenths(hi)}';
-    final ratioStep = l10n.tenths(ratioStepX10(fix.size));
     final body = switch (fix.action) {
-      FixAction.longerYield => l10n.tasteLongerYieldBody(grams),
-      FixAction.shorterYield => l10n.tasteShorterYieldBody(grams),
-      FixAction.moreWater => l10n.tasteMoreWaterBody(ratioStep),
-      FixAction.lessWater => l10n.tasteLessWaterBody(ratioStep),
+      FixAction.longerYield => l10n.tasteLongerYieldBody,
+      FixAction.shorterYield => l10n.tasteShorterYieldBody,
+      FixAction.moreWater => l10n.tasteMoreWaterBody,
+      FixAction.lessWater => l10n.tasteLessWaterBody,
       FixAction.sweetSpot => l10n.tasteSweetSpotBody,
       FixAction.puckPrep => l10n.tastePuckPrepBody,
       FixAction.evenBed => l10n.tasteEvenBedBody,
       FixAction.grindFiner || FixAction.grindCoarser => '',
     };
-    final brew = work.brew;
-    final sign = switch (fix.action) {
-      FixAction.longerYield => 1,
-      FixAction.shorterYield => -1,
-      _ => 0,
-    };
-    return [
-      Text(body, style: text.bodyLarge),
-      if (brew != null && brew.method == BrewMethod.espresso && sign != 0)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(
-            l10n.tasteYieldTarget(
-              l10n.tenths(brew.recipe.yieldDg),
-              [
-                brew.recipe.yieldDg + sign * lo,
-                brew.recipe.yieldDg + sign * hi,
-              ].map(l10n.tenths).join('–'),
-            ),
-            style: text.titleLarge,
-          ),
-        ),
-    ];
+    return [Text(body, style: text.bodyLarge)];
   }
 }
 

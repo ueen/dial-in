@@ -21,11 +21,11 @@ void main() {
     test('thick row: longer yield, or coarser when bitter', () {
       expect(
         espresso(sour, strong),
-        const TasteFix(FixAction.longerYield, size: FixSize.big),
+        const TasteFix(FixAction.longerYield),
       );
       expect(
         espresso(balanced, strong),
-        const TasteFix(FixAction.longerYield, size: FixSize.small),
+        const TasteFix(FixAction.longerYield),
       );
       expect(espresso(bitter, strong), const TasteFix(FixAction.grindCoarser));
     });
@@ -40,11 +40,11 @@ void main() {
       expect(espresso(sour, weak), const TasteFix(FixAction.grindFiner));
       expect(
         espresso(balanced, weak),
-        const TasteFix(FixAction.shorterYield, size: FixSize.small),
+        const TasteFix(FixAction.shorterYield),
       );
       expect(
         espresso(bitter, weak),
-        const TasteFix(FixAction.shorterYield, size: FixSize.big),
+        const TasteFix(FixAction.shorterYield),
       );
     });
 
@@ -59,11 +59,11 @@ void main() {
     test('strong row: more water, or coarser when bitter', () {
       expect(
         filter(sour, strong),
-        const TasteFix(FixAction.moreWater, size: FixSize.big),
+        const TasteFix(FixAction.moreWater),
       );
       expect(
         filter(balanced, strong),
-        const TasteFix(FixAction.moreWater, size: FixSize.small),
+        const TasteFix(FixAction.moreWater),
       );
       expect(
         filter(bitter, strong),
@@ -90,11 +90,11 @@ void main() {
       );
       expect(
         filter(balanced, weak),
-        const TasteFix(FixAction.lessWater, size: FixSize.small),
+        const TasteFix(FixAction.lessWater),
       );
       expect(
         filter(bitter, weak),
-        const TasteFix(FixAction.lessWater, size: FixSize.big),
+        const TasteFix(FixAction.lessWater),
       );
     });
 
