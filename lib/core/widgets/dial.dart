@@ -118,7 +118,7 @@ class Dial extends StatefulWidget {
   State<Dial> createState() => _DialState();
 }
 
-class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
+class _DialState extends State<Dial> with TickerProviderStateMixin {
   /// Position in clicks (fractional while dragging, or between clicks on
   /// a continuous wheel).
   ///
@@ -131,6 +131,10 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
 
   /// Where a finger went down on the cap, for [Dial.onCapTap].
   Offset? _capDown;
+
+  /// How far the cap is pushed in (0–1): it sinks into its shadow under
+  /// the finger, like a button.
+  late final AnimationController _press;
 
   double get _clickAngle => 2 * math.pi / widget.clicksPerTurn;
 
@@ -171,6 +175,11 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
     super.initState();
     _motion = AnimationController.unbounded(vsync: this)
       ..addListener(_onMotionTick);
+    _press = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 70),
+      reverseDuration: const Duration(milliseconds: 180),
+    )..addListener(() => setState(() {}));
   }
 
   @override
@@ -185,6 +194,7 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     _motion.dispose();
+    _press.dispose();
     super.dispose();
   }
 
@@ -268,16 +278,37 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
   void _onPointerDown(PointerDownEvent e) {
     final onCap = (e.localPosition - _center).distance < _radius * 0.32;
     _capDown = onCap ? e.localPosition : null;
+    if (onCap) unawaited(_press.forward());
+  }
+
+  void _onPointerMove(PointerMoveEvent e) {
+    final down = _capDown;
+    if (down != null && (e.localPosition - down).distance > kTouchSlop) {
+      _releaseCap();
+    }
+  }
+
+  void _releaseCap() {
+    _capDown = null;
+    unawaited(_press.reverse());
   }
 
   void _onPointerUp(PointerUpEvent e) {
     final down = _capDown;
+    if (down == null) return;
     _capDown = null;
-    if (down == null || (e.localPosition - down).distance > kTouchSlop) {
+    if ((e.localPosition - down).distance > kTouchSlop) {
+      unawaited(_press.reverse());
       return;
     }
-    unawaited(HapticFeedback.lightImpact());
+    unawaited(HapticFeedback.mediumImpact());
     widget.onCapTap?.call();
+    // A quick tap still shows the full click: all the way in, then out.
+    unawaited(
+      _press.forward().whenComplete(() {
+        if (mounted) unawaited(_press.reverse());
+      }),
+    );
   }
 
   /// One click up or down (screen readers), from the click the wheel is on.
@@ -348,6 +379,7 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
                   capColor: widget.capColor,
                   finerTurn: widget.finerTurn,
                   finerLabel: widget.finerLabel,
+                  capPress: _press.value,
                   ink: tokens.ink,
                   depth: tokens.depth,
                   radius: _radius,
@@ -357,8 +389,9 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
             if (widget.onCapTap == null) return wheel;
             return Listener(
               onPointerDown: _onPointerDown,
+              onPointerMove: _onPointerMove,
               onPointerUp: _onPointerUp,
-              onPointerCancel: (_) => _capDown = null,
+              onPointerCancel: (_) => _releaseCap(),
               child: wheel,
             );
           },
@@ -407,6 +440,7 @@ class DialPainter extends CustomPainter {
     this.marks = const [],
     this.finerTurn,
     this.finerLabel,
+    this.capPress = 0,
   });
 
   /// In clicks, like [ghost] and [marks].
@@ -418,6 +452,9 @@ class DialPainter extends CustomPainter {
   final List<PaintedMark> marks;
   final TurnDirection? finerTurn;
   final String? finerLabel;
+
+  /// How far the cap is pushed in, 0–1.
+  final double capPress;
   final Color capColor;
   final Color ink;
   final SurfaceDepth depth;
@@ -602,13 +639,17 @@ class DialPainter extends CustomPainter {
       ..drawCircle(Offset.zero, faceR, outline)
       ..restore();
 
-    // Glossy cap (does not rotate, so its highlight stays put).
-    final capR = faceR * 0.36;
-    final capRect = Rect.fromCircle(center: c, radius: capR);
+    // Glossy cap (does not rotate, so its highlight stays put). Pushed in,
+    // it sinks into its shadow, shrinks a little and gets an inner shadow.
+    final p = capPress;
+    final capShadow = Offset(shadow * 0.6, shadow * 0.6);
+    final capC = c + capShadow * p;
+    final capR = faceR * 0.36 * (1 - 0.03 * p);
+    final capRect = Rect.fromCircle(center: capC, radius: capR);
     canvas
-      ..drawCircle(c + Offset(shadow * 0.6, shadow * 0.6), capR, ink)
+      ..drawCircle(c + capShadow, faceR * 0.36, ink)
       ..drawCircle(
-        c,
+        capC,
         capR,
         Paint()
           ..shader = (switch (depth) {
@@ -640,18 +681,32 @@ class DialPainter extends CustomPainter {
     if (depth != SurfaceDepth.flat) {
       canvas.drawOval(
         Rect.fromCenter(
-          center: c + Offset(-capR * 0.28, -capR * 0.42),
+          center: capC + Offset(-capR * 0.28, -capR * 0.42),
           width: capR * 0.9,
           height: capR * 0.42,
         ),
         Paint()
           ..color = Colors.white.withValues(
-            alpha: depth == SurfaceDepth.satin ? 0.45 : 0.7,
+            alpha: (depth == SurfaceDepth.satin ? 0.45 : 0.7) * (1 - p * 0.6),
           ),
       );
     }
-    canvas.drawCircle(c, capR, outline);
-    _paintFinerArrow(canvas, c, capR, stroke);
+    if (p > 0) {
+      canvas
+        ..save()
+        ..clipPath(Path()..addOval(capRect))
+        ..drawCircle(
+          capC + Offset(capR * 0.14, capR * 0.14),
+          capR,
+          Paint()
+            ..color = this.ink.withValues(alpha: 0.28 * p)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = capR * 0.26,
+        )
+        ..restore();
+    }
+    canvas.drawCircle(capC, capR, outline);
+    _paintFinerArrow(canvas, capC, capR, stroke);
 
     // Fixed pointer at the bottom, pointing up into the face.
     final tipY = c.dy + faceR - faceR * 0.16;
@@ -670,12 +725,16 @@ class DialPainter extends CustomPainter {
 
   /// A curved arrow along the cap's bottom, next to the pointer, showing
   /// the way the wheel turns to grind finer, with [finerLabel] above it.
+  /// Both lean towards the arrowhead, so the label reads as "this way".
   void _paintFinerArrow(Canvas canvas, Offset c, double capR, double stroke) {
     final turn = finerTurn;
     if (turn == null) return;
+    final cw = turn == TurnDirection.clockwise;
+    // Clockwise ends lower left, counterclockwise lower right.
+    final lean = cw ? 1.0 : -1.0;
     final r = capR * 0.62;
     const sweep = math.pi * 0.62;
-    const start = math.pi / 2 - sweep / 2;
+    final start = math.pi / 2 - sweep / 2 + lean * math.pi * 0.07;
     final rect = Rect.fromCircle(center: c, radius: r);
     final arc = Paint()
       ..color = ink
@@ -683,7 +742,6 @@ class DialPainter extends CustomPainter {
       ..strokeWidth = stroke * 1.3
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, start, sweep, false, arc);
-    final cw = turn == TurnDirection.clockwise;
     final end = cw ? start + sweep : start;
     final tip = c + Offset(math.cos(end), math.sin(end)) * r;
     // Tangent at the tip, in the direction of travel.
@@ -728,7 +786,10 @@ class DialPainter extends CustomPainter {
       maxLines: 1,
       ellipsis: '…',
     )..layout(maxWidth: capR * 1.5);
-    tp.paint(canvas, c + Offset(-tp.width / 2, r * 0.55 - tp.height));
+    tp.paint(
+      canvas,
+      c + Offset(-tp.width / 2 - lean * capR * 0.12, r * 0.5 - tp.height),
+    );
   }
 
   /// Radii of the mark bands and the ghost, as a share of the face.
@@ -803,6 +864,7 @@ class DialPainter extends CustomPainter {
       old.capColor != capColor ||
       old.finerTurn != finerTurn ||
       old.finerLabel != finerLabel ||
+      old.capPress != capPress ||
       old.ink != ink ||
       old.depth != depth ||
       old.radius != radius;

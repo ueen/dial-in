@@ -122,7 +122,11 @@ void main() {
 
     // A tap on the cap goes back to where the dial was.
     await tester.tapAt(tester.getCenter(find.byType(GrinderDial)));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(dial().ticks, opened);
+    // Nothing saved yet: a second tap has nowhere to go.
+    await tester.tapAt(tester.getCenter(find.byType(GrinderDial)));
+    await tester.pumpAndSettle();
     expect(dial().ticks, opened);
     await tester.disposeDialIn(db);
   });

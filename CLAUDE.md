@@ -321,3 +321,11 @@ next to Drift later.
 6. **Taste & Fix:** the sour + bitter (channeling) pill has a **dashed outline**, like the cheat sheet. Yield advice
    leaves a **ratio note** for Brew ("Longer yield: 40 g → 45 g · 1:2.5 → 1:2.8"); the recipe itself is not changed.
    Notes also work **without a bean** (one note per method).
+
+## 19. Owner decisions, round 9 (2026-12-08)
+
+1. **Finer arrow** on the dial's cap and its label lean a little towards the arrowhead, so the direction reads at a glance.
+2. **The cap clicks in 3D:** pressed, it sinks into its shadow with an inner shadow and a medium haptic.
+3. **Cap tap:** back to the setting the panel opened with; if the wheel has not moved, the newest other saved setting
+   (this bean first, then the grinder × method history). Nothing saved → nothing happens.
+4. **Grinder selector** on Grind is a bit bigger (larger swatch and title).

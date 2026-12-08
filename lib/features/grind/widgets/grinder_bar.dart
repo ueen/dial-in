@@ -26,7 +26,8 @@ class GrinderBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     return SelectorBar(
-      leading: GrinderSwatch(grinder: grinder, size: 34),
+      leading: GrinderSwatch(grinder: grinder, size: 48),
+      large: true,
       label: l10n.grinderBarLabel,
       title: grinder.name,
       onPressed: () => unawaited(

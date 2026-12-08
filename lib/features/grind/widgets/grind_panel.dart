@@ -28,8 +28,8 @@ import 'package:intl/intl.dart';
 /// The grinder wheel for one bean (CLAUDE.md §16.3): the grinder selector,
 /// the reading, the wheel with good settings as dots, and one suggestion
 /// line with the history. The grind is set only by turning the wheel; a
-/// tap on its cap goes back to the last setting. Brew saves the grind, so
-/// there is no Save here.
+/// tap on its cap goes back to the last setting, or the last saved one.
+/// Brew saves the grind, so there is no Save here.
 ///
 /// Used by the Grind screen and by the grind sheet in Brew, for the method
 /// picked in Brew.
@@ -50,7 +50,7 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
   ({int grinderId, int ticks})? _pending;
 
   /// Where each grinder was when this panel first showed it: a tap on the
-  /// cap goes back there when nothing was saved for the bean yet.
+  /// cap goes back there (see [capResetTarget]).
   final _openedAt = <int, int>{};
 
   /// The scale each cached position belongs to: when a grinder's setup is
@@ -156,9 +156,13 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
       roast: widget.bean.roastLevel,
       roastOf: (id) => roastOf[id],
     );
-    final resetTo = history.isEmpty
-        ? _openedAt[grinder.id]!
-        : scale.snap(history.first.ticks);
+    final resetTo = capResetTarget(
+      current: ticks,
+      openedAt: _openedAt[grinder.id]!,
+      history: [
+        for (final s in [...history, ...saved[method]!]) scale.snap(s.ticks),
+      ],
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -182,7 +186,7 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
               ghost: suggestion?.ticks,
               marks: marks,
               onChanged: (v) => _turn(grinder, v),
-              onCapTap: () => _turn(grinder, resetTo),
+              onCapTap: resetTo == null ? null : () => _turn(grinder, resetTo),
             ),
           ),
         ),
@@ -221,6 +225,20 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
       ],
     );
   }
+}
+
+/// Where a tap on the cap turns the wheel: back to where it was when the
+/// panel opened, or, when it has not moved, to the newest setting in
+/// [history] (this bean first, then the grinder) that differs from it.
+/// `null` when there is nowhere to go.
+@visibleForTesting
+int? capResetTarget({
+  required int current,
+  required int openedAt,
+  required List<int> history,
+}) {
+  if (current != openedAt) return openedAt;
+  return history.where((t) => t != current).firstOrNull;
 }
 
 /// Enough dots to show a range without turning the face into noise.
