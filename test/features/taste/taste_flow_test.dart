@@ -141,11 +141,33 @@ void main() {
       () => db.select(db.grinders).getSingle(),
     );
     expect(grinder!.position, 28);
+    // The note carries the new yield and ratio; the recipe stays as it was.
+    expect(find.text('Note for next time'), findsOneWidget);
+    expect(
+      find.text('Longer yield: 40 g → 45 g · 1:2.5 → 1:2.8'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
     await settleDrift(tester);
     await tester.scrollUntilVisible(find.text('Last rounds'), 200);
     expect(find.text('Sour · Thick'), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('without beans the note still reaches Brew', (tester) async {
+    final db = await tester.pumpDialIn(withBean: false, withGrinder: true);
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Brew'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
+    await settleDrift(tester);
+    await tester.tap(find.text('Sour but syrupy'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Brew again'));
+    await settleDrift(tester);
+    expect(find.byType(BrewScreen), findsOneWidget);
+    expect(find.text('Note for next time'), findsOneWidget);
+    expect(find.textContaining('Longer yield: '), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 }

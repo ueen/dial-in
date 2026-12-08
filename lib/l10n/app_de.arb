@@ -135,8 +135,6 @@
   "brewOut": "Ertrag",
   "brewGrams": "{value} g",
   "brewRatioValue": "1:{value}",
-  "brewKeepDose": "Dosis halten: Dosis und Ratio sind verbunden, der Ertrag folgt.",
-  "brewKeepYield": "Ertrag halten: Ratio und Ertrag sind verbunden, die Dosis folgt.",
   "brewLinkInRatio": "Dosis und Ratio verbinden",
   "brewLinkRatioOut": "Ratio und Ertrag verbinden",
   "brewLinked": "verbunden",
@@ -157,7 +155,6 @@
   "brewTimerStop": "Stopp",
   "brewTimerReset": "Zeit zurücksetzen",
   "brewShotTime": "Bezugszeit",
-  "brewTimerTypeHint": "Eigener Timer? Zeit antippen und eintippen.",
   "brewSeconds": "{value} s",
   "brewFinish": "Fertig",
   "brewFixTaste": "Geschmack fixen",
@@ -237,6 +234,7 @@
   "tasteSaveSweetSpot": "Sweet Spot speichern",
   "tasteSaveForLater": "Fürs nächste Mal merken",
   "tasteSavedForLater": "Fürs nächste Mal gemerkt",
+  "tasteNoteRecipe": "{action}: {fromOut} g → {toOut} g · 1:{fromRatio} → 1:{toRatio}",
   "brewNoteLabel": "Notiz fürs nächste Mal",
   "brewNoteHint": "Was beim nächsten Brühen ändern?",
   "brewNoteEdit": "Notiz bearbeiten",
@@ -331,5 +329,7 @@
   "filterBrew": "Brühen",
   "filterBackToBrew": "Zurück zum Brühen",
   "filterInProgress": "Ein Aufguss läuft. Zum Ändern des Rezepts dort zurücksetzen.",
-  "filterBrewThis": "Damit brühen"
+  "filterBrewThis": "Damit brühen",
+  "brewHistory": "Letzte Bezüge",
+  "brewHistoryGood": "Gut"
 }

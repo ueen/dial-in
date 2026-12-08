@@ -103,7 +103,10 @@ void main() {
     final db = await tester.pumpDialIn(withBean: false, withGrinder: true);
     await tester.tap(find.widgetWithText(WorkflowTile, 'Brew'));
     await tester.pumpAndSettle();
-    expect(find.text('Pick beans to grind'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Grind: Pick beans to grind'),
+      findsOneWidget,
+    );
     await tester.tap(find.widgetWithText(ChunkyButton, 'Finish'));
     await tester.pumpAndSettle();
     expect(find.text('Brew saved.'), findsOneWidget);
@@ -117,6 +120,39 @@ void main() {
           .first,
     );
     expect(brews, isEmpty, reason: 'no grinder without beans');
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('a preset tapped again goes back to the roast default', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openBrew(tester);
+    await tester.tap(find.text('Lungo'));
+    await tester.pump();
+    expect(find.text('1:3.5'), findsOneWidget);
+    expect(find.text('56 g'), findsOneWidget);
+    await tester.tap(find.text('Lungo'));
+    await tester.pump();
+    expect(find.text('1:2.5'), findsOneWidget);
+    expect(find.text('40 g'), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('the last brews show at the end of Brew', (tester) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openBrew(tester);
+    expect(find.text('Last brews'), findsNothing);
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
+    await settleDrift(tester);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Brew'));
+    await settleDrift(tester);
+    expect(find.byType(BrewScreen), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Last brews'), 200);
+    expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
+    expect(find.textContaining('2.1 · $testGrinder'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 

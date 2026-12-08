@@ -134,8 +134,6 @@ class _ShotTimerCardState extends State<ShotTimerCard> {
                     ),
                   ),
                 ),
-                if (timer.isIdle)
-                  Text(l10n.brewTimerTypeHint, style: text.bodySmall),
               ],
             ),
           ),

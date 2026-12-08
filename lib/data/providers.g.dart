@@ -413,20 +413,20 @@ final class BrewNoteRepositoryProvider
 String _$brewNoteRepositoryHash() =>
     r'afdbd97281b2c77198e043411336288c895a1fde';
 
-/// The note for the next brew of this bean × method; `null` without a bean
-/// or a note.
+/// The note for the next brew of this bean × method (or of brews without
+/// a bean); `null` without a note.
 
 @ProviderFor(brewNote)
 final brewNoteProvider = BrewNoteFamily._();
 
-/// The note for the next brew of this bean × method; `null` without a bean
-/// or a note.
+/// The note for the next brew of this bean × method (or of brews without
+/// a bean); `null` without a note.
 
 final class BrewNoteProvider
     extends $FunctionalProvider<AsyncValue<String?>, String?, Stream<String?>>
     with $FutureModifier<String?>, $StreamProvider<String?> {
-  /// The note for the next brew of this bean × method; `null` without a bean
-  /// or a note.
+  /// The note for the next brew of this bean × method (or of brews without
+  /// a bean); `null` without a note.
   BrewNoteProvider._({
     required BrewNoteFamily super.from,
     required ({int? beanId, BrewMethod method}) super.argument,
@@ -470,10 +470,10 @@ final class BrewNoteProvider
   }
 }
 
-String _$brewNoteHash() => r'93a44174eb2332ab3d6d0f04880aa8a855b22a8b';
+String _$brewNoteHash() => r'5b91e8918eb8f24e2c10cc6800b9627799d6abcd';
 
-/// The note for the next brew of this bean × method; `null` without a bean
-/// or a note.
+/// The note for the next brew of this bean × method (or of brews without
+/// a bean); `null` without a note.
 
 final class BrewNoteFamily extends $Family
     with
@@ -490,8 +490,8 @@ final class BrewNoteFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The note for the next brew of this bean × method; `null` without a bean
-  /// or a note.
+  /// The note for the next brew of this bean × method (or of brews without
+  /// a bean); `null` without a note.
 
   BrewNoteProvider call({required int? beanId, required BrewMethod method}) =>
       BrewNoteProvider._(

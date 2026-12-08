@@ -1,5 +1,6 @@
 import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
+import 'package:dial_in/core/widgets/chunky_tabs.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
@@ -8,6 +9,7 @@ import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/brew/espresso_controller.dart';
 import 'package:dial_in/features/brew/filter_body.dart';
 import 'package:dial_in/features/brew/widgets/brew_actions.dart';
+import 'package:dial_in/features/brew/widgets/brew_history.dart';
 import 'package:dial_in/features/brew/widgets/grind_row.dart';
 import 'package:dial_in/features/brew/widgets/recipe_editor.dart';
 import 'package:dial_in/features/brew/widgets/shot_timer_card.dart';
@@ -20,9 +22,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Workflow 3 (CLAUDE.md §6). Espresso or filter is picked here, and drives
 /// what Grind saves and what Taste & Fix suggests.
 ///
-/// Espresso (§6.1, §16.5): the grind on top, In · Ratio · Out, presets,
-/// the roast band's guide and a shot timer. Finish saves the brew and marks
-/// the grind good; Fix taste hands the brew to Taste & Fix.
+/// On top: the bean, then espresso / filter as tabs with the grind as a
+/// bubble beside them (round 8). The last brews close the screen.
+///
+/// Espresso (§6.1, §16.5): In · Ratio · Out, presets (tap the picked one
+/// again for a normale), the roast band's guide and a shot timer. Finish
+/// saves the brew and marks the grind good; Fix taste hands the brew to
+/// Taste & Fix.
 ///
 /// Filter (§6.2): the recipe from the library and coffee/water
 /// ([FilterBody]); Brew opens the step-by-step guide full screen, which
@@ -35,22 +41,31 @@ class BrewScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final method = ref.watch(workContextControllerProvider).method;
     final bean = ref.watch(selectedBeanProvider);
-    final toggle = PillToggle<BrewMethod>(
-      options: [
-        for (final m in BrewMethod.values) PillOption(m, l10n.methodName(m)),
+    final tabs = Row(
+      children: [
+        Expanded(
+          child: ChunkyTabs<BrewMethod>(
+            options: [
+              for (final m in BrewMethod.values)
+                PillOption(m, l10n.methodName(m)),
+            ],
+            selected: method,
+            onChanged: ref
+                .read(workContextControllerProvider.notifier)
+                .selectMethod,
+          ),
+        ),
+        const SizedBox(width: 10),
+        GrindBubble(bean: bean),
       ],
-      selected: method,
-      alignment: WrapAlignment.center,
-      onChanged: ref.read(workContextControllerProvider.notifier).selectMethod,
     );
 
     return WorkflowScaffold(
       workflow: Workflow.brew,
-      header: BeanGrindHeader(bean: bean),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 8),
         children: [
-          toggle,
+          tabs,
           BrewNoteCard(
             beanId: bean?.id,
             method: method,
@@ -61,6 +76,7 @@ class BrewScreen extends ConsumerWidget {
             FilterBody(bean: bean)
           else
             _EspressoBody(bean: bean),
+          BrewHistoryCard(beanId: bean?.id, method: method),
         ],
       ),
       bottom: method == BrewMethod.filter
@@ -69,6 +85,13 @@ class BrewScreen extends ConsumerWidget {
     );
   }
 }
+
+/// The presets that leave a normale: one line, deselectable.
+const List<EspressoPreset> _presets = [
+  EspressoPreset.ristretto,
+  EspressoPreset.lungo,
+  EspressoPreset.turbo,
+];
 
 class _EspressoBody extends ConsumerWidget {
   const _EspressoBody({required this.bean});
@@ -98,14 +121,21 @@ class _EspressoBody extends ConsumerWidget {
           onLink: controller.link,
         ),
         const SizedBox(height: 14),
+        // Normale is the roast's own ratio: tapping the picked preset
+        // again goes back to it.
         PillToggle<EspressoPreset?>(
           options: [
-            for (final p in EspressoPreset.values)
-              PillOption(p, l10n.presetName(p)),
+            for (final p in _presets) PillOption(p, l10n.presetName(p)),
           ],
           selected: preset,
+          alignment: WrapAlignment.center,
           onChanged: (p) {
-            if (p != null) controller.preset(p);
+            if (p == null) return;
+            if (p == preset) {
+              controller.setRatio(defaults.ratioX10);
+            } else {
+              controller.preset(p);
+            }
           },
         ),
         const SizedBox(height: 10),

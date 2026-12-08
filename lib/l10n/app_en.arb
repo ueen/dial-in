@@ -256,8 +256,6 @@
       }
     }
   },
-  "brewKeepDose": "Keep dose: In and Ratio are linked, Out follows.",
-  "brewKeepYield": "Keep yield: Ratio and Out are linked, In follows.",
   "brewLinkInRatio": "Link In and Ratio",
   "brewLinkRatioOut": "Link Ratio and Out",
   "brewLinked": "linked",
@@ -302,7 +300,6 @@
   "brewTimerStop": "Stop",
   "brewTimerReset": "Reset timer",
   "brewShotTime": "shot time",
-  "brewTimerTypeHint": "Own timer? Tap the time to type it.",
   "brewSeconds": "{value} s",
   "@brewSeconds": {
     "placeholders": {
@@ -443,6 +440,27 @@
   "tasteSaveSweetSpot": "Save sweet spot",
   "tasteSaveForLater": "Save for next time",
   "tasteSavedForLater": "Saved for next time",
+  "tasteNoteRecipe": "{action}: {fromOut} g → {toOut} g · 1:{fromRatio} → 1:{toRatio}",
+  "@tasteNoteRecipe": {
+    "description": "The note after a yield or ratio fix: the yield (espresso) or water (filter) and the ratio, before and after.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "fromOut": {
+        "type": "String"
+      },
+      "toOut": {
+        "type": "String"
+      },
+      "fromRatio": {
+        "type": "String"
+      },
+      "toRatio": {
+        "type": "String"
+      }
+    }
+  },
   "brewNoteLabel": "Note for next time",
   "brewNoteHint": "What to change on the next brew?",
   "brewNoteEdit": "Edit note",
@@ -686,5 +704,10 @@
   "filterBrew": "Brew",
   "filterBackToBrew": "Back to the brew",
   "filterInProgress": "A brew is running. Reset it there to change the recipe.",
-  "filterBrewThis": "Brew this"
+  "filterBrewThis": "Brew this",
+  "brewHistory": "Last brews",
+  "@brewHistory": {
+    "description": "Title of the card with the last brews on Brew."
+  },
+  "brewHistoryGood": "Good"
 }

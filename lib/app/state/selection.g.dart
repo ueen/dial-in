@@ -430,6 +430,98 @@ final class LatestBrewFamily extends $Family
   String toString() => r'latestBrewProvider';
 }
 
+/// The last brews for a bean × method, newest first.
+
+@ProviderFor(brewHistory)
+final brewHistoryProvider = BrewHistoryFamily._();
+
+/// The last brews for a bean × method, newest first.
+
+final class BrewHistoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Brew>>,
+          List<Brew>,
+          Stream<List<Brew>>
+        >
+    with $FutureModifier<List<Brew>>, $StreamProvider<List<Brew>> {
+  /// The last brews for a bean × method, newest first.
+  BrewHistoryProvider._({
+    required BrewHistoryFamily super.from,
+    required ({int? beanId, BrewMethod method}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'brewHistoryProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$brewHistoryHash();
+
+  @override
+  String toString() {
+    return r'brewHistoryProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Brew>> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Brew>> create(Ref ref) {
+    final argument = this.argument as ({int? beanId, BrewMethod method});
+    return brewHistory(ref, beanId: argument.beanId, method: argument.method);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is BrewHistoryProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$brewHistoryHash() => r'fa8f8f68858ab1232f7dc8378d735afdf89c884c';
+
+/// The last brews for a bean × method, newest first.
+
+final class BrewHistoryFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          Stream<List<Brew>>,
+          ({int? beanId, BrewMethod method})
+        > {
+  BrewHistoryFamily._()
+    : super(
+        retry: null,
+        name: r'brewHistoryProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The last brews for a bean × method, newest first.
+
+  BrewHistoryProvider call({
+    required int? beanId,
+    required BrewMethod method,
+  }) => BrewHistoryProvider._(
+    argument: (beanId: beanId, method: method),
+    from: this,
+  );
+
+  @override
+  String toString() => r'brewHistoryProvider';
+}
+
 /// Finished brews that recorded their grind, newest first.
 
 @ProviderFor(goodBrews)

@@ -83,12 +83,6 @@ class RecipeEditor extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            link == ChainLink.inRatio ? l10n.brewKeepDose : l10n.brewKeepYield,
-            style: Theme.of(context).textTheme.bodySmall,
-            textAlign: TextAlign.center,
-          ),
         ],
       ),
     );

@@ -108,8 +108,8 @@ class TasteController extends _$TasteController {
   ///   bean (§16.4);
   /// * yield, ratio and channeling fixes are advice only (§16.7).
   ///
-  /// With a bean, [note] becomes the note for its next brew of this method
-  /// (empty removes it).
+  /// [note] becomes the note for the next brew of the bean (or without one)
+  /// with this method; empty removes it.
   Future<TasteRound> apply(
     TasteContext c, {
     bool setGrinder = true,
@@ -133,12 +133,9 @@ class TasteController extends _$TasteController {
             toTicks: to,
           ),
         );
-    final beanId = c.beanId;
-    if (beanId != null) {
-      await ref
-          .read(brewNoteRepositoryProvider)
-          .write(beanId: beanId, method: c.method, note: note);
-    }
+    await ref
+        .read(brewNoteRepositoryProvider)
+        .write(beanId: c.beanId, method: c.method, note: note);
     if (setGrinder && grinder != null && to != null) {
       await ref.read(grinderRepositoryProvider).setPosition(grinder.id, to);
     }

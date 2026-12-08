@@ -52,15 +52,14 @@ Stream<List<SavedRecipe>> savedRecipes(Ref ref) =>
 BrewNoteRepository brewNoteRepository(Ref ref) =>
     DriftBrewNoteRepository(ref.watch(appDatabaseProvider));
 
-/// The note for the next brew of this bean × method; `null` without a bean
-/// or a note.
+/// The note for the next brew of this bean × method (or of brews without
+/// a bean); `null` without a note.
 @riverpod
 Stream<String?> brewNote(
   Ref ref, {
   required int? beanId,
   required BrewMethod method,
 }) {
-  if (beanId == null) return Stream.value(null);
   return ref
       .watch(brewNoteRepositoryProvider)
       .watch(beanId: beanId, method: method);

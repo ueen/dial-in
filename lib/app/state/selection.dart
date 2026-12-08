@@ -67,6 +67,16 @@ Stream<Brew?> latestBrew(
     .watch(brewRepositoryProvider)
     .watchLatest(beanId: beanId, method: method);
 
+/// The last brews for a bean × method, newest first.
+@riverpod
+Stream<List<Brew>> brewHistory(
+  Ref ref, {
+  required int? beanId,
+  required BrewMethod method,
+}) => ref
+    .watch(brewRepositoryProvider)
+    .watchHistory(beanId: beanId, method: method);
+
 /// Finished brews that recorded their grind, newest first.
 @riverpod
 Stream<List<Brew>> goodBrews(

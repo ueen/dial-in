@@ -308,3 +308,16 @@ next to Drift later.
    until the next step.
 5. **English only for now:** recipes are not translated; the German strings stay in `app_de.arb` for later.
 6. **Wording:** yield fine-tunes body.
+
+## 18. Owner decisions, round 8 (2026-12-08)
+
+1. **Home:** the style-lab palette button is gone (the `/styles` route stays for development).
+2. **Brew header:** the full-width bean selector is back. Espresso / filter are **tabs** that read as titles,
+   with the grind as a small **bubble** (mini wheel + reading + grinder) to their right; it opens Grind as a sheet.
+3. **Presets:** ristretto · lungo · turbo in one line. Tapping the picked one again **reverts to normal** (the roast
+   band's default ratio); there is no separate normale pill.
+4. **Less text:** no explanations for the ratio links or the timer edit; the controls speak for themselves.
+5. **Brew history:** "Last brews" (the last 5 for this bean × method, good ones starred) closes the Brew screen.
+6. **Taste & Fix:** the sour + bitter (channeling) pill has a **dashed outline**, like the cheat sheet. Yield advice
+   leaves a **ratio note** for Brew ("Longer yield: 40 g → 45 g · 1:2.5 → 1:2.8"); the recipe itself is not changed.
+   Notes also work **without a bean** (one note per method).

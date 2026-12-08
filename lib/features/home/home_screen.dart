@@ -3,9 +3,7 @@ import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
-import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
-import 'package:dial_in/core/widgets/pressable.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/beans/widgets/bean_bar.dart';
 import 'package:dial_in/features/workflow/workflow_style.dart';
@@ -31,26 +29,9 @@ class HomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l10n.appTitle, style: text.displaySmall),
-                            const SizedBox(height: 2),
-                            Text(l10n.homeTagline, style: text.bodyMedium),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      _RoundIconButton(
-                        label: l10n.homeStyles,
-                        onPressed: () => context.go(Routes.styles),
-                        child: const Icon(Icons.palette_outlined, size: 26),
-                      ),
-                    ],
-                  ),
+                  Text(l10n.appTitle, style: text.displaySmall),
+                  const SizedBox(height: 2),
+                  Text(l10n.homeTagline, style: text.bodyMedium),
                   const SizedBox(height: 16),
                   const SessionBar(),
                   const SizedBox(height: 16),
@@ -175,37 +156,6 @@ class _NumberBadge extends StatelessWidget {
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
           color: DialInColors.cream,
           fontWeight: FontWeight.w800,
-        ),
-      ),
-    ),
-  );
-}
-
-class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({
-    required this.label,
-    required this.onPressed,
-    required this.child,
-  });
-
-  final String label;
-  final VoidCallback onPressed;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: label,
-    child: Pressable(
-      onPressed: onPressed,
-      semanticLabel: label,
-      builder: (context, pressed) => SizedBox.square(
-        dimension: 54,
-        child: ChunkySurface(
-          color: Theme.of(context).colorScheme.surfaceContainerLowest,
-          radius: double.infinity,
-          shadowOffset: const Offset(3, 3),
-          pressed: pressed,
-          child: Center(child: ExcludeSemantics(child: child)),
         ),
       ),
     ),

@@ -8,6 +8,7 @@ import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/theme/dial_in_tokens.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
+import 'package:dial_in/core/widgets/chunky_tabs.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/dial.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
@@ -66,12 +67,28 @@ void main() {
                       child: Text('Sweet spot'),
                     ),
                     const SizedBox(height: 12),
-                    PillToggle<int>(
+                    ChunkyTabs<int>(
                       options: const [
                         PillOption(0, 'Espresso'),
                         PillOption(1, 'Filter'),
                       ],
                       selected: 0,
+                      onChanged: (_) {},
+                    ),
+                    const SizedBox(height: 12),
+                    PillToggle<int?>(
+                      options: const [
+                        PillOption(0, 'Ristretto'),
+                        PillOption(1, 'Lungo'),
+                      ],
+                      selected: 1,
+                      onChanged: (_) {},
+                    ),
+                    const SizedBox(height: 12),
+                    PillToggle<int?>(
+                      options: const [PillOption(0, 'Sour + bitter?')],
+                      selected: null,
+                      dashed: true,
                       onChanged: (_) {},
                     ),
                   ],

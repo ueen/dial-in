@@ -17,11 +17,15 @@ class ChunkySurface extends StatelessWidget {
     this.shadowOffset,
     this.padding = EdgeInsets.zero,
     this.depth,
+    this.dashed = false,
     super.key,
   });
 
   final Color color;
   final Widget? child;
+
+  /// A dashed outline, like the cheat sheet's "sour and bitter" sticker.
+  final bool dashed;
 
   /// Corner radius. `double.infinity` gives a stadium (pill). Defaults to the
   /// theme's token radius.
@@ -50,6 +54,7 @@ class ChunkySurface extends StatelessWidget {
         shadowOffset: offset,
         pressed: pressed,
         depth: depth ?? tokens.depth,
+        dashed: dashed,
       ),
       child: Padding(
         padding: EdgeInsets.only(right: offset.dx, bottom: offset.dy),
@@ -71,6 +76,7 @@ class ChunkySurfacePainter extends CustomPainter {
     required this.shadowOffset,
     required this.pressed,
     required this.depth,
+    this.dashed = false,
   });
 
   final Color color;
@@ -80,6 +86,7 @@ class ChunkySurfacePainter extends CustomPainter {
   final Offset shadowOffset;
   final double pressed;
   final SurfaceDepth depth;
+  final bool dashed;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -103,14 +110,31 @@ class ChunkySurfacePainter extends CustomPainter {
     final rrect = RRect.fromRectAndRadius(face, Radius.circular(r));
     paintSkeuoFill(canvas, rrect, color, depth);
 
-    canvas.drawRRect(
-      rrect.deflate(outlineWidth / 2),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = outlineWidth
-        ..color = ink,
-    );
+    final outline = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = outlineWidth
+      ..color = ink;
+    if (!dashed) {
+      canvas.drawRRect(rrect.deflate(outlineWidth / 2), outline);
+      return;
+    }
+    outline.strokeCap = StrokeCap.round;
+    final path = Path()..addRRect(rrect.deflate(outlineWidth / 2));
+    for (final metric in path.computeMetrics()) {
+      // Spread the dashes evenly, so the seam does not show.
+      final count = math.max((metric.length / _dashPeriod).round(), 1);
+      final period = metric.length / count;
+      for (var i = 0; i < count; i++) {
+        canvas.drawPath(
+          metric.extractPath(i * period, i * period + period * _dashShare),
+          outline,
+        );
+      }
+    }
   }
+
+  static const _dashPeriod = 9.0;
+  static const _dashShare = 0.5;
 
   @override
   bool shouldRepaint(ChunkySurfacePainter old) =>
@@ -120,7 +144,8 @@ class ChunkySurfacePainter extends CustomPainter {
       old.radius != radius ||
       old.shadowOffset != shadowOffset ||
       old.pressed != pressed ||
-      old.depth != depth;
+      old.depth != depth ||
+      old.dashed != dashed;
 }
 
 Color _tint(Color c, double amount) => Color.lerp(c, Colors.white, amount)!;

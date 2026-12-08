@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The note Taste & Fix left for the next brew of this bean × method,
 /// shown on Grind and Brew (CLAUDE.md §16). Tap to edit; × clears it.
-/// Nothing is shown without a bean or a note.
+/// Without a bean, it is the note for brews without one.
 class BrewNoteCard extends ConsumerWidget {
   const BrewNoteCard({
     required this.beanId,
@@ -31,7 +31,7 @@ class BrewNoteCard extends ConsumerWidget {
     final note = ref
         .watch(brewNoteProvider(beanId: beanId, method: method))
         .value;
-    if (beanId == null || note == null) return const SizedBox.shrink();
+    if (note == null) return const SizedBox.shrink();
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final repo = ref.read(brewNoteRepositoryProvider);

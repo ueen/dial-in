@@ -113,6 +113,14 @@ abstract interface class BrewRepository {
     int limit = 20,
   });
 
+  /// Brews for this bean (or without one) × method, newest first: Brew's
+  /// history.
+  Stream<List<Brew>> watchHistory({
+    required int? beanId,
+    required BrewMethod method,
+    int limit = 5,
+  });
+
   Future<void> setOutcome(int id, BrewOutcome outcome);
 }
 
@@ -140,14 +148,14 @@ abstract interface class TasteRepository {
 }
 
 /// The note for the next brew of a bean × method (Taste & Fix leaves it,
-/// Grind and Brew show it).
+/// Brew shows it). A `null` bean is the note for brews without a bean.
 abstract interface class BrewNoteRepository {
   /// The note, `null` without one.
-  Stream<String?> watch({required int beanId, required BrewMethod method});
+  Stream<String?> watch({required int? beanId, required BrewMethod method});
 
   /// Sets the note; an empty or `null` [note] removes it.
   Future<void> write({
-    required int beanId,
+    required int? beanId,
     required BrewMethod method,
     required String? note,
   });

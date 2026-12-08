@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
-import 'package:dial_in/core/widgets/selector_bar.dart';
+import 'package:dial_in/core/widgets/chunky_surface.dart';
+import 'package:dial_in/core/widgets/pressable.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
@@ -17,43 +18,81 @@ import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The grind next to the bean in Brew's header (CLAUDE.md §16.5): a small
-/// wheel with the grinder's reading. Tapping it opens the Grind panel as a
-/// sheet (or the bean picker, when there are no beans yet).
-class GrindBar extends ConsumerWidget {
-  const GrindBar({required this.bean, super.key});
+/// The grind as a bubble next to Brew's method tabs (CLAUDE.md §16.5,
+/// round 8): a small wheel with the grinder's reading. Tapping it opens
+/// the Grind panel as a sheet (or the bean picker, when there are no beans
+/// yet).
+class GrindBubble extends ConsumerWidget {
+  const GrindBubble({required this.bean, super.key});
 
-  /// `null` = without beans: the bar asks for a bean first.
+  /// `null` = without beans: the bubble asks for a bean first.
   final Bean? bean;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
     final grinder = ref.watch(selectedGrinderProvider);
     final bean = this.bean;
     final ready = bean != null && grinder != null;
-    return SelectorBar(
-      leading: SizedBox.square(
-        dimension: 38,
-        child: ready
-            ? IgnorePointer(
-                child: GrinderDial(
-                  grinder: grinder,
-                  ticks: grinder.position,
-                  onChanged: null,
-                ),
-              )
-            : const _EmptyWheel(),
-      ),
-      label: l10n.brewGrind,
-      title: switch ((bean, grinder)) {
-        (null, _) => l10n.brewGrindPickBean,
-        (_, null) => l10n.grindNoGrinderTitle,
-        (_, final g?) => l10n.grind(g.scale, g.position),
-      },
-      detail: ready ? grinder.name : null,
-      dense: true,
+    final title = ready ? l10n.grind(grinder.scale, grinder.position) : null;
+    final semantic = switch ((bean, grinder)) {
+      (null, _) => l10n.brewGrindPickBean,
+      (_, null) => l10n.grindNoGrinderTitle,
+      (_, final g?) => '${l10n.grind(g.scale, g.position)}, ${g.name}',
+    };
+    return Pressable(
+      semanticLabel: '${l10n.brewGrind}: $semantic',
       onPressed: () => unawaited(_open(context, ref)),
+      builder: (context, pressed) => ChunkySurface(
+        color: Theme.of(context).colorScheme.surfaceContainerLowest,
+        radius: double.infinity,
+        shadowOffset: const Offset(3, 3),
+        pressed: pressed,
+        padding: const EdgeInsets.fromLTRB(5, 5, 14, 5),
+        child: ExcludeSemantics(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox.square(
+                dimension: 40,
+                child: ready
+                    ? IgnorePointer(
+                        child: GrinderDial(
+                          grinder: grinder,
+                          ticks: grinder.position,
+                          onChanged: null,
+                        ),
+                      )
+                    : const _EmptyWheel(),
+              ),
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 96),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title ?? l10n.brewGrind,
+                      style: text.titleLarge,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (ready)
+                      Text(
+                        grinder.name,
+                        style: text.bodySmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -84,26 +123,6 @@ class GrindBar extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// Brew's header: the bean and the grind side by side, half the width
-/// each, at the same height.
-class BeanGrindHeader extends StatelessWidget {
-  const BeanGrindHeader({required this.bean, super.key});
-
-  final Bean? bean;
-
-  @override
-  Widget build(BuildContext context) => IntrinsicHeight(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Expanded(child: BeanBar(compact: true)),
-        const SizedBox(width: 10),
-        Expanded(child: GrindBar(bean: bean)),
-      ],
-    ),
-  );
 }
 
 class _EmptyWheel extends StatelessWidget {

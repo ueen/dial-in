@@ -449,6 +449,25 @@ class DriftBrewRepository implements BrewRepository {
           .watch();
 
   @override
+  Stream<List<Brew>> watchHistory({
+    required int? beanId,
+    required BrewMethod method,
+    int limit = 5,
+  }) =>
+      (_db.select(_db.brews)
+            ..where(
+              (t) =>
+                  t.method.equals(method.name) &
+                  (beanId == null
+                      ? t.beanId.isNull()
+                      : t.beanId.equals(beanId)),
+            )
+            ..orderBy(_newestFirst)
+            ..limit(limit))
+          .map(_toDomain)
+          .watch();
+
+  @override
   Future<void> setOutcome(int id, BrewOutcome outcome) =>
       (_db.update(_db.brews)..where((t) => t.id.equals(id))).write(
         BrewsCompanion(outcome: Value(outcome)),
@@ -590,21 +609,47 @@ class DriftBrewNoteRepository implements BrewNoteRepository {
 
   final AppDatabase _db;
 
+  /// Notes for brews without a bean live in the settings table: the notes
+  /// table is keyed by bean.
+  static String _looseKey(BrewMethod method) => 'brewNote.${method.name}';
+
   @override
-  Stream<String?> watch({required int beanId, required BrewMethod method}) =>
-      (_db.select(_db.brewNotes)..where(
-            (t) => t.beanId.equals(beanId) & t.method.equals(method.name),
-          ))
-          .map((r) => r.note)
+  Stream<String?> watch({required int? beanId, required BrewMethod method}) {
+    if (beanId == null) {
+      return (_db.select(_db.appSettings)
+            ..where((t) => t.key.equals(_looseKey(method))))
+          .map((r) => r.value)
           .watchSingleOrNull();
+    }
+    return (_db.select(_db.brewNotes)..where(
+          (t) => t.beanId.equals(beanId) & t.method.equals(method.name),
+        ))
+        .map((r) => r.note)
+        .watchSingleOrNull();
+  }
 
   @override
   Future<void> write({
-    required int beanId,
+    required int? beanId,
     required BrewMethod method,
     required String? note,
   }) async {
     final text = note?.trim() ?? '';
+    if (beanId == null) {
+      final key = _looseKey(method);
+      if (text.isEmpty) {
+        await (_db.delete(
+          _db.appSettings,
+        )..where((t) => t.key.equals(key))).go();
+      } else {
+        await _db
+            .into(_db.appSettings)
+            .insertOnConflictUpdate(
+              AppSettingsCompanion.insert(key: key, value: text),
+            );
+      }
+      return;
+    }
     if (text.isEmpty) {
       await (_db.delete(_db.brewNotes)..where(
             (t) => t.beanId.equals(beanId) & t.method.equals(method.name),

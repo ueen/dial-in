@@ -21,6 +21,7 @@ class PillToggle<T> extends StatelessWidget {
     required this.onChanged,
     this.selectedColor = DialInColors.yellow,
     this.alignment = WrapAlignment.start,
+    this.dashed = false,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class PillToggle<T> extends StatelessWidget {
   final ValueChanged<T>? onChanged;
   final Color selectedColor;
   final WrapAlignment alignment;
+
+  /// Dashed outlines, for a choice that stands apart (channeling).
+  final bool dashed;
 
   /// Small alternating tilts, in degrees.
   static const _tilts = [-2.5, 1.5, -1.0, 2.0];
@@ -57,6 +61,7 @@ class PillToggle<T> extends StatelessWidget {
                       ? const Offset(1, 1)
                       : const Offset(3, 3),
                   pressed: pressed,
+                  dashed: dashed,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 9,

@@ -6,6 +6,7 @@ import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
+import 'package:dial_in/core/widgets/chunky_tabs.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:dial_in/core/widgets/selector_bar.dart';
@@ -116,7 +117,7 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
             const BrewProcessBar(),
             const SizedBox(height: 14),
             if (work.brew == null) ...[
-              PillToggle<BrewMethod>(
+              ChunkyTabs<BrewMethod>(
                 options: [
                   for (final m in BrewMethod.values)
                     PillOption(m, l10n.methodName(m)),
@@ -136,6 +137,7 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
               child: PillToggle<Taste?>(
                 options: [PillOption(const Channeling(), l10n.tasteChanneling)],
                 selected: taste is Channeling ? taste : null,
+                dashed: true,
                 onChanged: (_) => _pick(const Channeling()),
               ),
             ),
@@ -151,10 +153,8 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
                       .setStep(grinder, clicks),
                 ),
               ),
-              if (work.beanId != null) ...[
-                const SizedBox(height: 12),
-                _NoteField(controller: _note),
-              ],
+              const SizedBox(height: 12),
+              _NoteField(controller: _note),
             ],
             const SizedBox(height: 16),
             const TasteHelpCard(),
@@ -174,7 +174,8 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
 }
 
 /// The note's first draft: the fix in a line, `2.2 → 2.1` for a grind
-/// fix. A sweet spot leaves nothing to change.
+/// fix, `32 g → 37 g · 1:2 → 1:2.3` for a yield or ratio fix. A sweet spot
+/// leaves nothing to change.
 String _notePrefill(AppLocalizations l10n, TasteContext work, TasteFix fix) {
   final action = fix.action;
   final name = l10n.fixActionName(action);
@@ -187,6 +188,17 @@ String _notePrefill(AppLocalizations l10n, TasteContext work, TasteFix fix) {
     return '$name: ${l10n.grind(grinder.scale, from)} → '
         '${l10n.grind(grinder.scale, to)}';
   }
+  final recipe = work.brew?.recipe;
+  final after = recipe == null ? null : fix.recipeAfter(recipe);
+  if (recipe != null && after != null) {
+    return l10n.tasteNoteRecipe(
+      name,
+      l10n.tenths(recipe.yieldDg),
+      l10n.tenths(after.yieldDg),
+      l10n.tenths(recipe.ratioX10),
+      l10n.tenths(after.ratioX10),
+    );
+  }
   // Channeling's advice is a paragraph; its name says enough.
   if (action == FixAction.puckPrep || action == FixAction.evenBed) {
     return name;
@@ -194,7 +206,8 @@ String _notePrefill(AppLocalizations l10n, TasteContext work, TasteFix fix) {
   return '$name. ${l10n.fixAdvice(action)}';
 }
 
-/// The note for the next brew of these beans, shown on Grind and Brew.
+/// The note for the next brew of these beans (or without beans), shown
+/// on Brew.
 class _NoteField extends StatelessWidget {
   const _NoteField({required this.controller});
 

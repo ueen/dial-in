@@ -1,4 +1,6 @@
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/espresso_recipe.dart';
+import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/taste/taste.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
@@ -21,11 +23,11 @@ void main() {
     test('thick row: longer yield, or coarser when bitter', () {
       expect(
         espresso(sour, strong),
-        const TasteFix(FixAction.longerYield),
+        const TasteFix(FixAction.longerYield, step: 50),
       );
       expect(
         espresso(balanced, strong),
-        const TasteFix(FixAction.longerYield),
+        const TasteFix(FixAction.longerYield, step: 30),
       );
       expect(espresso(bitter, strong), const TasteFix(FixAction.grindCoarser));
     });
@@ -40,11 +42,11 @@ void main() {
       expect(espresso(sour, weak), const TasteFix(FixAction.grindFiner));
       expect(
         espresso(balanced, weak),
-        const TasteFix(FixAction.shorterYield),
+        const TasteFix(FixAction.shorterYield, step: -30),
       );
       expect(
         espresso(bitter, weak),
-        const TasteFix(FixAction.shorterYield),
+        const TasteFix(FixAction.shorterYield, step: -50),
       );
     });
 
@@ -59,11 +61,11 @@ void main() {
     test('strong row: more water, or coarser when bitter', () {
       expect(
         filter(sour, strong),
-        const TasteFix(FixAction.moreWater),
+        const TasteFix(FixAction.moreWater, step: 10),
       );
       expect(
         filter(balanced, strong),
-        const TasteFix(FixAction.moreWater),
+        const TasteFix(FixAction.moreWater, step: 5),
       );
       expect(
         filter(bitter, strong),
@@ -90,11 +92,11 @@ void main() {
       );
       expect(
         filter(balanced, weak),
-        const TasteFix(FixAction.lessWater),
+        const TasteFix(FixAction.lessWater, step: -5),
       );
       expect(
         filter(bitter, weak),
-        const TasteFix(FixAction.lessWater),
+        const TasteFix(FixAction.lessWater, step: -10),
       );
     });
 
@@ -162,6 +164,36 @@ void main() {
       for (final action in FixAction.values.where((a) => !a.changesGrind)) {
         expect(TasteFix(action).grindAfter(scale, 7 * tpc), isNull);
       }
+    });
+  });
+
+  group('recipe after a yield or ratio fix', () {
+    test('espresso keeps the dose and moves the yield', () {
+      final after = espresso(sour, strong).recipeAfter(EspressoRecipe.standard);
+      expect(after, (yieldDg: 370, ratioX10: 23));
+      expect(
+        espresso(balanced, weak).recipeAfter(EspressoRecipe.standard),
+        (yieldDg: 290, ratioX10: 18),
+      );
+    });
+
+    test('filter keeps the coffee and moves the ratio', () {
+      final v60 = FilterTemplate.v60OneCup.recipe(); // 15 g · 250 g
+      expect(
+        filter(balanced, strong).recipeAfter(v60),
+        (yieldDg: 2580, ratioX10: v60.ratioX10 + 5),
+      );
+    });
+
+    test('other fixes leave the recipe alone', () {
+      expect(
+        espresso(sour, medium).recipeAfter(EspressoRecipe.standard),
+        isNull,
+      );
+      expect(
+        espresso(balanced, medium).recipeAfter(EspressoRecipe.standard),
+        isNull,
+      );
     });
   });
 
