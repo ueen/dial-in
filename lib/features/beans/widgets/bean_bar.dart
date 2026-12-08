@@ -17,9 +17,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// (where the whole screen is the selector). Tapping it opens the picker;
 /// the choice is shared by all workflows.
 class BeanBar extends ConsumerWidget {
-  const BeanBar({this.beanRequired = false, this.detail, super.key});
+  const BeanBar({
+    this.beanRequired = false,
+    this.detail,
+    this.compact = false,
+    super.key,
+  });
 
   final bool beanRequired;
+
+  /// Half the width (Brew's header): the roast level as the detail line.
+  final bool compact;
 
   /// An extra line under the bean, e.g. the session on Home.
   final String? detail;
@@ -29,10 +37,13 @@ class BeanBar extends ConsumerWidget {
     final l10n = context.l10n;
     final bean = ref.watch(selectedBeanProvider);
     return SelectorBar(
-      leading: BeanSwatch(bean: bean, size: 34),
+      leading: BeanSwatch(bean: bean, size: compact ? 38 : 34),
       label: l10n.beanBarLabel,
       title: bean == null ? l10n.beanNone : l10n.beanName(bean),
-      detail: detail,
+      detail:
+          detail ??
+          (compact && bean != null ? l10n.roastName(bean.roastLevel) : null),
+      dense: compact,
       onPressed: () => unawaited(
         showBeanPicker(context, ref, beanRequired: beanRequired),
       ),

@@ -17,6 +17,7 @@ class WorkflowScaffold extends StatelessWidget {
     this.showBeanBar = true,
     this.actions,
     this.bottom,
+    this.header,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class WorkflowScaffold extends StatelessWidget {
   /// Beans is its own selector, so it has no bean bar.
   final bool showBeanBar;
   final List<Widget>? actions;
+
+  /// Replaces the bean bar on top, e.g. Brew's bean + grind.
+  final Widget? header;
 
   /// Replaces the "Next →" button, e.g. with Brew's Finish / Fix taste.
   final Widget? bottom;
@@ -52,8 +56,8 @@ class WorkflowScaffold extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (showBeanBar) ...[
-                    BeanBar(beanRequired: beanRequired),
+                  if (header != null || showBeanBar) ...[
+                    header ?? BeanBar(beanRequired: beanRequired),
                     const SizedBox(height: 12),
                   ],
                   Expanded(child: body),

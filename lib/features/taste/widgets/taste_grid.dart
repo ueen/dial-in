@@ -18,10 +18,11 @@ Color tasteColor(Extraction e) => switch (e) {
 };
 
 /// The cheat sheet's 3×3 grid (CLAUDE.md §7): the extraction axis across,
-/// the body (espresso) or strength (filter) axis down, and in each cell
-/// what the cup tastes like, the one fix and its arrow. A legend under the
-/// grid explains the arrows. Tapping a cell picks it; the picked cell is
-/// yellow.
+/// the body / concentration axis down, and in each cell what the cup
+/// tastes like, the one fix and its arrow. Each row sits in a tinted band
+/// with its name (Thick · Silky · Watery) underneath, so the body axis
+/// takes no width. A legend under the grid explains the arrows. Tapping a
+/// cell picks it; the picked cell is yellow.
 class TasteGrid extends StatelessWidget {
   const TasteGrid({
     required this.method,
@@ -34,10 +35,11 @@ class TasteGrid extends StatelessWidget {
   final Taste? selected;
   final ValueChanged<Taste> onPick;
 
-  static const _axisWidth = 16.0;
-  static const _labelWidth = 50.0;
   static const _gap = 6.0;
-  static const double _lead = _axisWidth + _labelWidth;
+
+  /// The band's inset; the cells add half a [_gap] on each side.
+  static const _inset = 3.0;
+  static const double _lead = _inset + _gap / 2;
 
   static const _axisStyle = TextStyle(
     fontFamily: DialInFonts.body,
@@ -53,6 +55,21 @@ class TasteGrid extends StatelessWidget {
     color: DialInColors.caramel,
   );
 
+  /// The band behind a row: more coffee for more body, water for watery.
+  static Color bandColor(Strength s) => switch (s) {
+    Strength.strong => Color.lerp(
+      DialInColors.cream,
+      DialInColors.caramel,
+      0.3,
+    )!,
+    Strength.medium => Color.lerp(
+      DialInColors.cream,
+      DialInColors.latte,
+      0.45,
+    )!,
+    Strength.weak => Color.lerp(DialInColors.cream, DialInColors.water, 0.4)!,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -60,7 +77,7 @@ class TasteGrid extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: _lead + _gap / 2),
+          padding: const EdgeInsets.symmetric(horizontal: _lead),
           child: _ExtractionAxis(
             under: l10n.tasteUnderExtracted,
             title: l10n.tasteAxisExtraction.toUpperCase(),
@@ -68,85 +85,145 @@ class TasteGrid extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Row(
-          children: [
-            const SizedBox(width: _lead),
-            for (final e in Extraction.values)
-              Expanded(
-                child: Center(
-                  child: _ColumnHeader(
-                    label: l10n.extractionName(e),
-                    color: tasteColor(e),
-                    onDark: e == Extraction.bitter,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: _inset),
+          child: Row(
+            children: [
+              for (final e in Extraction.values)
+                Expanded(
+                  child: Center(
+                    child: _ColumnHeader(
+                      label: l10n.extractionName(e),
+                      color: tasteColor(e),
+                      onDark: e == Extraction.bitter,
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
-        const SizedBox(height: 4),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: _axisWidth,
-                child: _BodyAxis(
-                  title:
-                      (method == BrewMethod.espresso
-                              ? l10n.tasteAxisBody
-                              : l10n.tasteAxisStrength)
-                          .toUpperCase(),
+        const SizedBox(height: 8),
+        for (final s in Strength.values)
+          Padding(
+            padding: const EdgeInsets.only(bottom: _gap),
+            child: _Band(
+              color: bandColor(s),
+              label: l10n.bodyName(s).toUpperCase(),
+              axis: s == Strength.strong
+                  ? l10n.tasteAxisBody.toUpperCase()
+                  : null,
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final e in Extraction.values)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: _gap / 2,
+                          ),
+                          child: _Cell(
+                            method: method,
+                            taste: CupTaste(e, s),
+                            selected: selected == CupTaste(e, s),
+                            onPick: onPick,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              Expanded(
-                child: Column(
+            ),
+          ),
+        const SizedBox(height: 4),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: _lead),
+          child: _Legend(method: method),
+        ),
+      ],
+    );
+  }
+}
+
+/// A tinted band around one row of cells, with the row's name under the
+/// cells in a darker shade of the band (and, on the first row, the axis
+/// name at the end).
+class _Band extends StatelessWidget {
+  const _Band({
+    required this.color,
+    required this.label,
+    required this.child,
+    this.axis,
+  });
+
+  final Color color;
+  final String label;
+  final String? axis;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final shade = Color.lerp(color, DialInColors.ink, 0.62)!;
+    final axis = this.axis;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          TasteGrid._inset,
+          7,
+          TasteGrid._inset,
+          4,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            child,
+            const SizedBox(height: 5),
+            ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Row(
                   children: [
-                    for (final s in Strength.values)
-                      Padding(
-                        padding: const EdgeInsets.only(top: _gap),
-                        child: IntrinsicHeight(
+                    Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontFamily: DialInFonts.display,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 11.5,
+                        height: 1.1,
+                        letterSpacing: 1.2,
+                        color: shade,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (axis != null)
+                      Flexible(
+                        flex: 8,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
                           child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              SizedBox(
-                                width: _labelWidth,
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(left: 4),
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        l10n
-                                            .strengthName(method, s)
-                                            .toUpperCase(),
-                                        maxLines: 1,
-                                        style: const TextStyle(
-                                          fontFamily: DialInFonts.display,
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 11.5,
-                                          letterSpacing: 0.8,
-                                          color: DialInColors.caramel,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
+                              Icon(
+                                Icons.water_drop_outlined,
+                                size: 12,
+                                color: shade.withValues(alpha: 0.75),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                axis,
+                                maxLines: 1,
+                                style: TasteGrid._axisStyle.copyWith(
+                                  fontSize: 10,
+                                  letterSpacing: 1,
+                                  height: 1.1,
+                                  color: shade.withValues(alpha: 0.75),
                                 ),
                               ),
-                              for (final e in Extraction.values)
-                                Expanded(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: _gap / 2,
-                                    ),
-                                    child: _Cell(
-                                      method: method,
-                                      taste: CupTaste(e, s),
-                                      selected: selected == CupTaste(e, s),
-                                      onPick: onPick,
-                                    ),
-                                  ),
-                                ),
                             ],
                           ),
                         ),
@@ -154,15 +231,10 @@ class TasteGrid extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
-        Padding(
-          padding: const EdgeInsets.only(left: _lead + _gap / 2, right: 3),
-          child: _Legend(method: method),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -244,53 +316,6 @@ class _ExtractionAxis extends StatelessWidget {
       ),
     );
   }
-}
-
-/// `▲ 💧 BODY CONCENTRATION ▼`, read bottom to top.
-class _BodyAxis extends StatelessWidget {
-  const _BodyAxis({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Column(
-      children: [
-        const SizedBox(height: 6),
-        const Icon(
-          Icons.arrow_drop_up_rounded,
-          size: 18,
-          color: DialInColors.caramel,
-        ),
-        Expanded(
-          child: RotatedBox(
-            quarterTurns: 3,
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.water_drop_outlined,
-                      size: 13,
-                      color: DialInColors.caramel,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(title, maxLines: 1, style: TasteGrid._axisTitle),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        const Icon(
-          Icons.arrow_drop_down_rounded,
-          size: 18,
-          color: DialInColors.caramel,
-        ),
-      ],
-    ),
-  );
 }
 
 class _ColumnHeader extends StatelessWidget {
@@ -484,9 +509,7 @@ class _Legend extends StatelessWidget {
               Icons.north_east_rounded,
               DialInColors.yellow,
               l10n.tasteLegendGrind,
-              espresso
-                  ? l10n.tasteLegendGrindEspresso
-                  : l10n.tasteLegendGrindFilter,
+              l10n.tasteLegendGrindText,
             ),
           ),
           const Padding(

@@ -95,7 +95,8 @@ class Dial extends StatefulWidget {
   /// Stops between clicks instead of snapping to them.
   final bool continuous;
 
-  /// Draws a curved arrow on the cap showing which way grinds finer.
+  /// Draws a curved arrow on the cap pointing along the face towards the
+  /// finer settings (where they are, not the way to turn the wheel).
   final TurnDirection? finerTurn;
 
   /// Printed under the [finerTurn] arrow.
@@ -633,8 +634,8 @@ class DialPainter extends CustomPainter {
       ..drawPath(pointer, outline);
   }
 
-  /// A curved arrow along the cap's bottom, next to the pointer, showing
-  /// the way the wheel turns to grind finer, with [finerLabel] above it.
+  /// A curved arrow along the cap's bottom, next to the pointer, pointing
+  /// towards the finer settings on the face, with [finerLabel] above it.
   void _paintFinerArrow(Canvas canvas, Offset c, double capR, double stroke) {
     final turn = finerTurn;
     if (turn == null) return;

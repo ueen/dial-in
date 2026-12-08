@@ -83,14 +83,12 @@ extension WorkflowL10n on AppLocalizations {
     Extraction.bitter => tasteBitter,
   };
 
-  /// Espresso rows are about body, filter rows about strength.
-  String strengthName(BrewMethod m, Strength s) => switch ((m, s)) {
-    (BrewMethod.espresso, Strength.strong) => tasteThick,
-    (BrewMethod.espresso, Strength.medium) => tasteSilky,
-    (BrewMethod.espresso, Strength.weak) => tasteWatery,
-    (BrewMethod.filter, Strength.strong) => tasteStrong,
-    (BrewMethod.filter, Strength.medium) => tasteMedium,
-    (BrewMethod.filter, Strength.weak) => tasteWeak,
+  /// The body / concentration rows, in the cheat sheet's words for both
+  /// methods (CLAUDE.md §7).
+  String bodyName(Strength s) => switch (s) {
+    Strength.strong => tasteThick,
+    Strength.medium => tasteSilky,
+    Strength.weak => tasteWatery,
   };
 
   /// What a cell of the grid feels like ("Sweet, round, long finish").
@@ -141,7 +139,7 @@ extension WorkflowL10n on AppLocalizations {
     Channeling() => tasteChanneling,
     CupTaste(:final extraction, :final strength) => tasteRoundTaste(
       extractionName(extraction),
-      strengthName(m, strength),
+      bodyName(strength),
     ),
   };
 
@@ -155,6 +153,19 @@ extension WorkflowL10n on AppLocalizations {
     FixAction.sweetSpot => tasteActionSweetSpot,
     FixAction.puckPrep => tasteActionPuckPrep,
     FixAction.evenBed => tasteActionEvenBed,
+  };
+
+  /// What to do for an advice-only fix; empty for a grind fix, whose
+  /// advice is the new setting.
+  String fixAdvice(FixAction a) => switch (a) {
+    FixAction.longerYield => tasteLongerYieldBody,
+    FixAction.shorterYield => tasteShorterYieldBody,
+    FixAction.moreWater => tasteMoreWaterBody,
+    FixAction.lessWater => tasteLessWaterBody,
+    FixAction.sweetSpot => tasteSweetSpotBody,
+    FixAction.puckPrep => tastePuckPrepBody,
+    FixAction.evenBed => tasteEvenBedBody,
+    FixAction.grindFiner || FixAction.grindCoarser => '',
   };
 
   String fixTip(FixTip t) => switch (t) {

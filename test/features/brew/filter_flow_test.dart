@@ -4,6 +4,7 @@ import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/brew/recipe_codec.dart';
 import 'package:dial_in/features/brew/brew_screen.dart';
+import 'package:dial_in/features/brew/filter_guide_screen.dart';
 import 'package:dial_in/features/brew/widgets/recipe_import.dart';
 import 'package:dial_in/features/home/home_screen.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +29,14 @@ Future<void> openFilter(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Brew → the full-screen guide.
+Future<void> openGuide(WidgetTester tester) async {
+  await openFilter(tester);
+  await tester.tap(find.widgetWithText(ChunkyButton, 'Brew'));
+  await tester.pumpAndSettle();
+  expect(find.byType(FilterGuideScreen), findsOneWidget);
+}
+
 void main() {
   testWidgets('filter starts from the one-cup V60 template', (
     tester,
@@ -35,8 +44,18 @@ void main() {
     final db = await tester.pumpDialIn(withGrinder: true);
     await openFilter(tester);
     expect(find.text('Hoffmann V60 · 1 cup'), findsOneWidget);
-    expect(find.text('Ready when you are'), findsOneWidget);
     expect(find.text(testGrinder), findsOneWidget);
+    expect(find.text('Ready when you are'), findsNothing);
+
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Brew'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ready when you are'), findsOneWidget);
+
+    // Closing keeps the brew; Brew is the same screen as before.
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FilterGuideScreen), findsNothing);
+    expect(find.byType(BrewScreen), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 
@@ -50,7 +69,7 @@ void main() {
       brewCues: cues,
       clock: () => now,
     );
-    await openFilter(tester);
+    await openGuide(tester);
     final recipe = FilterTemplate.v60OneCup.recipe();
     final start = find.widgetWithText(ChunkyButton, 'Start');
     await tester.ensureVisible(start);
@@ -115,7 +134,7 @@ void main() {
 
   testWidgets('Finish saves a filter brew and goes home', (tester) async {
     final db = await tester.pumpDialIn(withGrinder: true);
-    await openFilter(tester);
+    await openGuide(tester);
     await tester.tap(find.widgetWithText(ChunkyButton, 'Finish'));
     await settleDrift(tester);
 

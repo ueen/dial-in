@@ -365,6 +365,144 @@ final class SavedRecipesProvider
 
 String _$savedRecipesHash() => r'6d0350c7b8f46925c4e99b576bdecc4749a01eba';
 
+@ProviderFor(brewNoteRepository)
+final brewNoteRepositoryProvider = BrewNoteRepositoryProvider._();
+
+final class BrewNoteRepositoryProvider
+    extends
+        $FunctionalProvider<
+          BrewNoteRepository,
+          BrewNoteRepository,
+          BrewNoteRepository
+        >
+    with $Provider<BrewNoteRepository> {
+  BrewNoteRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'brewNoteRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$brewNoteRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<BrewNoteRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  BrewNoteRepository create(Ref ref) {
+    return brewNoteRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BrewNoteRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BrewNoteRepository>(value),
+    );
+  }
+}
+
+String _$brewNoteRepositoryHash() =>
+    r'afdbd97281b2c77198e043411336288c895a1fde';
+
+/// The note for the next brew of this bean × method; `null` without a bean
+/// or a note.
+
+@ProviderFor(brewNote)
+final brewNoteProvider = BrewNoteFamily._();
+
+/// The note for the next brew of this bean × method; `null` without a bean
+/// or a note.
+
+final class BrewNoteProvider
+    extends $FunctionalProvider<AsyncValue<String?>, String?, Stream<String?>>
+    with $FutureModifier<String?>, $StreamProvider<String?> {
+  /// The note for the next brew of this bean × method; `null` without a bean
+  /// or a note.
+  BrewNoteProvider._({
+    required BrewNoteFamily super.from,
+    required ({int? beanId, BrewMethod method}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'brewNoteProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$brewNoteHash();
+
+  @override
+  String toString() {
+    return r'brewNoteProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<String?> create(Ref ref) {
+    final argument = this.argument as ({int? beanId, BrewMethod method});
+    return brewNote(ref, beanId: argument.beanId, method: argument.method);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is BrewNoteProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$brewNoteHash() => r'93a44174eb2332ab3d6d0f04880aa8a855b22a8b';
+
+/// The note for the next brew of this bean × method; `null` without a bean
+/// or a note.
+
+final class BrewNoteFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          Stream<String?>,
+          ({int? beanId, BrewMethod method})
+        > {
+  BrewNoteFamily._()
+    : super(
+        retry: null,
+        name: r'brewNoteProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The note for the next brew of this bean × method; `null` without a bean
+  /// or a note.
+
+  BrewNoteProvider call({required int? beanId, required BrewMethod method}) =>
+      BrewNoteProvider._(
+        argument: (beanId: beanId, method: method),
+        from: this,
+      );
+
+  @override
+  String toString() => r'brewNoteProvider';
+}
+
 @ProviderFor(settingsRepository)
 final settingsRepositoryProvider = SettingsRepositoryProvider._();
 

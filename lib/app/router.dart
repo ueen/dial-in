@@ -2,11 +2,13 @@ import 'package:dial_in/domain/brew/recipe_codec.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/beans/beans_screen.dart';
 import 'package:dial_in/features/brew/brew_screen.dart';
+import 'package:dial_in/features/brew/filter_guide_screen.dart';
 import 'package:dial_in/features/brew/widgets/recipe_import.dart';
 import 'package:dial_in/features/grind/grind_screen.dart';
 import 'package:dial_in/features/home/home_screen.dart';
 import 'package:dial_in/features/styles/style_lab_screen.dart';
 import 'package:dial_in/features/taste/taste_screen.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -20,6 +22,9 @@ abstract final class Routes {
   static const beansForGrind = '/beans?need=grind';
 
   static String workflow(Workflow w) => '/${w.name}';
+
+  /// The filter brew, full screen (opened from Brew).
+  static const filterGuide = '/brew/guide';
 
   /// A shared filter recipe (CLAUDE.md §6.2).
   static String sharedRecipe(String payload) => '/r/$payload';
@@ -57,6 +62,15 @@ GoRouter router(Ref ref) => GoRouter(
         GoRoute(
           path: Workflow.brew.name,
           builder: (context, state) => const BrewScreen(),
+          routes: [
+            GoRoute(
+              path: 'guide',
+              pageBuilder: (context, state) => const MaterialPage(
+                fullscreenDialog: true,
+                child: FilterGuideScreen(),
+              ),
+            ),
+          ],
         ),
         GoRoute(
           path: Workflow.taste.name,

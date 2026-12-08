@@ -28,7 +28,7 @@ Future<void> settleDrift(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('sour + silky → grind finer: 2.1 → 2, set & brew again', (
+  testWidgets('sour + silky → grind finer: 2.1 → 2, set & brew with a note', (
     tester,
   ) async {
     final db = await tester.pumpDialIn(withGrinder: true);
@@ -41,10 +41,18 @@ void main() {
     expect(find.text('2.1'), findsWidgets);
     expect(find.text('2'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChunkyButton, 'Set & brew again'));
+    // The note for next time starts as the fix and can be edited.
+    expect(find.text('Grind finer: 2.1 → 2'), findsOneWidget);
+    await tester.enterText(
+      find.text('Grind finer: 2.1 → 2'),
+      'Grind finer: 2.1 → 2, tamp level',
+    );
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Set & brew'));
     await settleDrift(tester);
 
     expect(find.byType(BrewScreen), findsOneWidget);
+    expect(find.text('Note for next time'), findsOneWidget);
+    expect(find.text('Grind finer: 2.1 → 2, tamp level'), findsOneWidget);
     final grinder = await tester.runAsync(
       () => db.select(db.grinders).getSingle(),
     );
@@ -58,6 +66,41 @@ void main() {
       ).code,
     );
     expect(rounds.single.action, FixAction.grindFiner.name);
+
+    // Filter has no note for these beans; the × clears the espresso one.
+    await tester.tap(find.text('Filter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Note for next time'), findsNothing);
+    await tester.tap(find.text('Espresso'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Clear note'));
+    await settleDrift(tester);
+    expect(find.text('Note for next time'), findsNothing);
+    expect(await tester.runAsync(() => db.select(db.brewNotes).get()), isEmpty);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('save for next time keeps the grinder and leaves a note', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openTaste(tester);
+
+    await tester.tap(find.text('Sharp, tangy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Set & grind'), findsNothing);
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Save for next time'));
+    await settleDrift(tester);
+
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.text('Saved for next time'), findsOneWidget);
+    final grinder = await tester.runAsync(
+      () => db.select(db.grinders).getSingle(),
+    );
+    expect(grinder!.position, 28, reason: 'the grinder stays');
+    final notes = await tester.runAsync(() => db.select(db.brewNotes).get());
+    expect(notes!.single.note, 'Grind finer: 2.1 → 2');
+    expect(notes.single.method, 'espresso');
     await tester.disposeDialIn(db);
   });
 
@@ -99,7 +142,7 @@ void main() {
       find.textContaining('Longer yield', findRichText: true),
       findsWidgets,
     );
-    expect(find.text('Set & brew again'), findsNothing);
+    expect(find.text('Set & brew'), findsNothing);
     await tester.tap(find.widgetWithText(ChunkyButton, 'Brew again'));
     await settleDrift(tester);
     expect(find.byType(BrewScreen), findsOneWidget);

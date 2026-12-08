@@ -129,6 +129,21 @@ class TasteNotes extends Table {
   DateTimeColumn get tastedAt => dateTime()();
 }
 
+/// A note for the next brew of a bean × method (`BrewMethod` name), left
+/// by Taste & Fix and shown on Grind and Brew. One per bean and method;
+/// it goes with its bean.
+@DataClassName('BrewNoteRow')
+class BrewNotes extends Table {
+  IntColumn get beanId =>
+      integer().references(Beans, #id, onDelete: KeyAction.cascade)();
+  TextColumn get method => text()();
+  TextColumn get note => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {beanId, method};
+}
+
 @DataClassName('SettingRow')
 class AppSettings extends Table {
   TextColumn get key => text()();
@@ -147,6 +162,7 @@ class AppSettings extends Table {
     Brews,
     TasteNotes,
     FilterRecipes,
+    BrewNotes,
     AppSettings,
   ],
 )
@@ -165,7 +181,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -226,6 +242,10 @@ class AppDatabase extends _$AppDatabase {
         // it with this column already.)
         if (from >= 5) await m.addColumn(brews, brews.recipeCode);
         await m.createTable(filterRecipes);
+      }
+      if (from < 9) {
+        // v9: a note for the next brew, per bean × method.
+        await m.createTable(brewNotes);
       }
     },
     beforeOpen: (details) async {

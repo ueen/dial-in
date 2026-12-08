@@ -74,7 +74,7 @@ final class EspressoControllerProvider
 }
 
 String _$espressoControllerHash() =>
-    r'bb7018333830df12e4be8dff7fc60e062726af56';
+    r'0c6de45a8574391b3493fa8d5e46a30d7a9374d1';
 
 /// The espresso being prepared for a bean (`null` = without beans). Kept
 /// alive, so the recipe and a running shot timer survive leaving Brew.

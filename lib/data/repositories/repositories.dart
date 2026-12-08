@@ -130,6 +130,20 @@ abstract interface class TasteRepository {
   });
 }
 
+/// The note for the next brew of a bean × method (Taste & Fix leaves it,
+/// Grind and Brew show it).
+abstract interface class BrewNoteRepository {
+  /// The note, `null` without one.
+  Stream<String?> watch({required int beanId, required BrewMethod method});
+
+  /// Sets the note; an empty or `null` [note] removes it.
+  Future<void> write({
+    required int beanId,
+    required BrewMethod method,
+    required String? note,
+  });
+}
+
 /// Small key → value store for app state (current context, preferences).
 abstract interface class SettingsRepository {
   Future<String?> read(String key);

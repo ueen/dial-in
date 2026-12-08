@@ -113,8 +113,8 @@ void main() {
       roastOf: roastOf,
     );
     // No roast for the new bean → no shift: median of 10 and 13 clicks,
-    // which a continuous grinder can sit at: 11.5 clicks.
-    expect(s?.ticks, 11.5 * tpc);
+    // 11.5, and suggestions are whole clicks: 12.
+    expect(s?.ticks, 12 * tpc);
     final stepped = suggestGrind(
       scale: const GrinderScale(continuous: false),
       history: [saved(1, 10), saved(4, 13)],

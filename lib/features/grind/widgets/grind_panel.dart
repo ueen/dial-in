@@ -20,6 +20,7 @@ import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/features/grind/widgets/grinder_bar.dart';
 import 'package:dial_in/features/grind/widgets/grinder_dial.dart';
 import 'package:dial_in/features/grind/widgets/grinder_sheet.dart';
+import 'package:dial_in/features/workflow/brew_note.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -188,6 +189,11 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GrinderBar(grinder: grinder, onBeforeEdit: _flush),
+        BrewNoteCard(
+          beanId: widget.bean.id,
+          method: method,
+          padding: const EdgeInsets.only(top: 8),
+        ),
         const SizedBox(height: 8),
         FittedBox(
           fit: BoxFit.scaleDown,

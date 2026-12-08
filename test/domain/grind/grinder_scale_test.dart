@@ -204,8 +204,13 @@ void main() {
     });
 
     test('finer moves whole clicks in the finer direction', () {
-      expect(hand.finerTicks(29), 25);
-      expect(hand.finerTicks(29, -2), 37);
+      // Off a click, the move lands on a whole click.
+      expect(hand.finerTicks(29), 24);
+      expect(hand.finerTicks(29, -2), 36);
+      expect(hand.finerTicks(30), 24, reason: 'a tie goes on finer');
+      expect(hand.finerTicks(30, -1), 36);
+      expect(hand.toClick(29), 28);
+      expect(hand.toClick(31), 32);
       const flipped = GrinderScale(higherIsFiner: true);
       expect(flipped.finerTicks(28), 32);
     });

@@ -56,19 +56,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BrewScreen), findsOneWidget);
 
-    // Brew hands the shot to Taste & Fix; a grind fix goes on to Grind.
+    // Brew hands the shot to Taste & Fix; a grind fix sets the grinder and
+    // goes back to Brew.
     await tester.tap(find.text('Fix taste'));
     await tester.pumpAndSettle();
     expect(find.byType(TasteScreen), findsOneWidget);
     await tester.tap(find.text('Sharp, tangy'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Set & grind'));
+    await tester.tap(find.text('Set & brew'));
     for (var i = 0; i < 5; i++) {
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await tester.pump();
     }
     await tester.pumpAndSettle();
-    expect(find.byType(GrindScreen), findsOneWidget);
+    expect(find.byType(BrewScreen), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 

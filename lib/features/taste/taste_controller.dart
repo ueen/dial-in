@@ -102,11 +102,19 @@ class TasteController extends _$TasteController {
 
   /// Logs the round and applies the fix for the picked taste:
   ///
-  /// * a grind fix turns the grinder to the new setting;
+  /// * a grind fix turns the grinder to the new setting with [setGrinder]
+  ///   ("Set & brew"; "Save for next time" leaves the grinder alone);
   /// * the sweet spot finishes the brew and marks its grind good for the
   ///   bean (§16.4);
   /// * yield, ratio and channeling fixes are advice only (§16.7).
-  Future<TasteRound> apply(TasteContext c) async {
+  ///
+  /// With a bean, [note] becomes the note for its next brew of this method
+  /// (empty removes it).
+  Future<TasteRound> apply(
+    TasteContext c, {
+    bool setGrinder = true,
+    String? note,
+  }) async {
     final taste = state!;
     final fix = TasteFix.of(c.method, taste);
     final grinder = c.grinder;
@@ -125,7 +133,13 @@ class TasteController extends _$TasteController {
             toTicks: to,
           ),
         );
-    if (grinder != null && to != null) {
+    final beanId = c.beanId;
+    if (beanId != null) {
+      await ref
+          .read(brewNoteRepositoryProvider)
+          .write(beanId: beanId, method: c.method, note: note);
+    }
+    if (setGrinder && grinder != null && to != null) {
       await ref.read(grinderRepositoryProvider).setPosition(grinder.id, to);
     }
     if (fix.action == FixAction.sweetSpot) {

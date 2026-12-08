@@ -112,7 +112,7 @@ GrindGuess? guessGrind({
     if (b * coarser > 0) {
       final y = my + b * (math.log(doseDg) - mx);
       return GrindGuess(
-        ticks: scale.snap(y.round()),
+        ticks: scale.toClick(y.round()),
         reference: ref,
         basis: GuessBasis.learned,
       );
@@ -128,7 +128,7 @@ GrindGuess? guessGrind({
       math.pow(doseDg / ref.recipe.doseDg, doseExponent) *
       math.pow(ratioX10 / ref.recipe.ratioX10, ratioExponent);
   return GrindGuess(
-    ticks: scale.snap(ticksOf(gap * factor).round()),
+    ticks: scale.toClick(ticksOf(gap * factor).round()),
     reference: ref,
     basis: GuessBasis.model,
   );

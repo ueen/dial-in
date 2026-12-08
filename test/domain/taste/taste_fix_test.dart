@@ -144,9 +144,10 @@ void main() {
       );
     });
 
-    test('a position between clicks keeps its offset', () {
+    test('from between clicks, the suggestion is a whole click', () {
       const fix = TasteFix(FixAction.grindFiner);
-      expect(fix.grindAfter(scale, 7 * tpc + 2), 6 * tpc + 2);
+      expect(fix.grindAfter(scale, 7 * tpc + 1), 6 * tpc);
+      expect(fix.grindAfter(scale, 7 * tpc + 3), 7 * tpc);
     });
 
     test('stays inside the range', () {

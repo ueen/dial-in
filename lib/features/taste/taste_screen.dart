@@ -5,6 +5,7 @@ import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
+import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:dial_in/core/widgets/selector_bar.dart';
@@ -39,6 +40,31 @@ class TasteScreen extends ConsumerStatefulWidget {
 class _TasteScreenState extends ConsumerState<TasteScreen> {
   final GlobalKey _fixKey = GlobalKey();
 
+  /// The note for the next brew, prefilled from the fix.
+  final TextEditingController _note = TextEditingController();
+  Taste? _noteTaste;
+  String _prefill = '';
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  /// Prefills the note with the fix for [taste]. A new taste always
+  /// replaces it; the same taste only while the note is untouched (the
+  /// grind step changes the suggestion).
+  void _syncNote(Taste taste, String prefill) {
+    if (taste == _noteTaste && prefill == _prefill) return;
+    final replace = taste != _noteTaste || _note.text == _prefill;
+    _noteTaste = taste;
+    _prefill = prefill;
+    if (!replace) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _note.text = prefill;
+    });
+  }
+
   void _pick(Taste? taste) {
     ref.read(tasteControllerProvider.notifier).pick(taste);
     if (ref.read(tasteControllerProvider) == null) return;
@@ -71,12 +97,15 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
             .value ??
         const [];
     final grinders = ref.watch(grindersProvider).value ?? const <Grinder>[];
+    if (taste != null && fix != null) {
+      _syncNote(taste, _notePrefill(l10n, work, fix));
+    }
 
     return WorkflowScaffold(
       workflow: Workflow.taste,
       bottom: fix == null
           ? const SizedBox.shrink()
-          : _FixActions(work: work, fix: fix),
+          : _FixActions(work: work, fix: fix, note: _note),
       // Not lazy: the result card must be built for ensureVisible to reach
       // it below the grid.
       body: SingleChildScrollView(
@@ -122,6 +151,10 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
                       .setStep(grinder, clicks),
                 ),
               ),
+              if (work.beanId != null) ...[
+                const SizedBox(height: 12),
+                _NoteField(controller: _note),
+              ],
             ],
             const SizedBox(height: 16),
             const TasteHelpCard(),
@@ -140,13 +173,66 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
   }
 }
 
-/// What to do with the fix: turn the grinder and grind or brew again, save
-/// the sweet spot, or just brew again with the advice in mind.
+/// The note's first draft: the fix in a line, `2.2 → 2.1` for a grind
+/// fix. A sweet spot leaves nothing to change.
+String _notePrefill(AppLocalizations l10n, TasteContext work, TasteFix fix) {
+  final action = fix.action;
+  final name = l10n.fixActionName(action);
+  if (action == FixAction.sweetSpot) return '';
+  if (action.changesGrind) {
+    final grinder = work.grinder;
+    final from = work.ticks;
+    final to = work.grindAfter(fix);
+    if (grinder == null || from == null || to == null) return name;
+    return '$name: ${l10n.grind(grinder.scale, from)} → '
+        '${l10n.grind(grinder.scale, to)}';
+  }
+  // Channeling's advice is a paragraph; its name says enough.
+  if (action == FixAction.puckPrep || action == FixAction.evenBed) {
+    return name;
+  }
+  return '$name. ${l10n.fixAdvice(action)}';
+}
+
+/// The note for the next brew of these beans, shown on Grind and Brew.
+class _NoteField extends StatelessWidget {
+  const _NoteField({required this.controller});
+
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ChunkyCard(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+      child: TextField(
+        controller: controller,
+        minLines: 1,
+        maxLines: 4,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(
+          labelText: l10n.brewNoteLabel,
+          hintText: l10n.brewNoteHint,
+          icon: const Icon(Icons.sticky_note_2_outlined),
+          border: InputBorder.none,
+        ),
+      ),
+    );
+  }
+}
+
+/// What to do with the fix: set the grinder and brew again, or save it
+/// for next time (the note goes along either way); or save the sweet spot.
 class _FixActions extends ConsumerWidget {
-  const _FixActions({required this.work, required this.fix});
+  const _FixActions({
+    required this.work,
+    required this.fix,
+    required this.note,
+  });
 
   final TasteContext work;
   final TasteFix fix;
+  final TextEditingController note;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -160,47 +246,52 @@ class _FixActions extends ConsumerWidget {
         onPressed: () => unawaited(_sweetSpot(context, ref)),
       );
     }
-    if (work.grindAfter(fix) != null) {
-      return Row(
-        children: [
-          Expanded(
-            child: ChunkyButton(
-              label: l10n.tasteApplyGrind,
-              color: DialInColors.latte,
-              size: ChunkyButtonSize.large,
-              expand: true,
-              onPressed: () => unawaited(_apply(context, ref, Workflow.grind)),
-            ),
+    final grind = work.grindAfter(fix) != null;
+    return Row(
+      children: [
+        Expanded(
+          child: ChunkyButton(
+            label: l10n.tasteSaveForLater,
+            color: DialInColors.latte,
+            size: ChunkyButtonSize.large,
+            expand: true,
+            onPressed: () => unawaited(_saveForLater(context, ref)),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: ChunkyButton(
-              label: l10n.tasteApplyBrew,
-              size: ChunkyButtonSize.large,
-              expand: true,
-              onPressed: () => unawaited(_apply(context, ref, Workflow.brew)),
-            ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: ChunkyButton(
+            label: grind ? l10n.tasteApplyBrew : l10n.tasteBrewAgain,
+            size: ChunkyButtonSize.large,
+            expand: true,
+            onPressed: () => unawaited(_brew(context, ref)),
           ),
-        ],
-      );
-    }
-    return ChunkyButton(
-      label: l10n.tasteBrewAgain,
-      size: ChunkyButtonSize.large,
-      expand: true,
-      trailing: const Icon(Icons.arrow_forward_rounded),
-      onPressed: () => unawaited(_apply(context, ref, Workflow.brew)),
+        ),
+      ],
     );
   }
 
-  Future<void> _apply(
-    BuildContext context,
-    WidgetRef ref,
-    Workflow next,
-  ) async {
+  /// Sets the grinder (for a grind fix) and goes to Brew.
+  Future<void> _brew(BuildContext context, WidgetRef ref) async {
     final router = GoRouter.of(context);
-    await ref.read(tasteControllerProvider.notifier).apply(work);
-    router.go(Routes.workflow(next));
+    await ref
+        .read(tasteControllerProvider.notifier)
+        .apply(work, note: note.text);
+    router.go(Routes.workflow(Workflow.brew));
+  }
+
+  /// Logs the round and keeps the note; the grinder stays where it is.
+  Future<void> _saveForLater(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    await ref
+        .read(tasteControllerProvider.notifier)
+        .apply(work, setGrinder: false, note: note.text);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.tasteSavedForLater)));
+    router.go(Routes.home);
   }
 
   Future<void> _sweetSpot(BuildContext context, WidgetRef ref) async {
@@ -211,7 +302,9 @@ class _FixActions extends ConsumerWidget {
     final bean = beans.where((b) => b.id == work.beanId).firstOrNull;
     final grinder = work.grinder;
     final ticks = work.ticks;
-    await ref.read(tasteControllerProvider.notifier).apply(work);
+    await ref
+        .read(tasteControllerProvider.notifier)
+        .apply(work, note: note.text);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(

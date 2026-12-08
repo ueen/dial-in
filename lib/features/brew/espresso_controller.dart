@@ -56,6 +56,11 @@ class EspressoController extends _$EspressoController {
 
   void resetTimer() => state = state.withTimer(ShotTimer.idle);
 
+  /// A time from the user's own timer, in tenths of a second (0 clears it).
+  void typeTime(int tenths) => state = state.withTimer(
+    ShotTimer(banked: Duration(milliseconds: tenths.clamp(0, 6000) * 100)),
+  );
+
   /// Saves the brew with the grinder's current position (CLAUDE.md §16.5).
   ///
   /// [BrewOutcome.finished] marks the grind good for this bean, so it

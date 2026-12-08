@@ -4,6 +4,7 @@ import 'package:dial_in/data/local/app_database.dart';
 import 'package:dial_in/data/local/drift_repositories.dart';
 import 'package:dial_in/data/repositories/repositories.dart';
 import 'package:dial_in/domain/beans/bean.dart';
+import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/saved_recipe.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -46,6 +47,24 @@ RecipeRepository recipeRepository(Ref ref) =>
 @Riverpod(keepAlive: true)
 Stream<List<SavedRecipe>> savedRecipes(Ref ref) =>
     ref.watch(recipeRepositoryProvider).watchAll();
+
+@Riverpod(keepAlive: true)
+BrewNoteRepository brewNoteRepository(Ref ref) =>
+    DriftBrewNoteRepository(ref.watch(appDatabaseProvider));
+
+/// The note for the next brew of this bean × method; `null` without a bean
+/// or a note.
+@riverpod
+Stream<String?> brewNote(
+  Ref ref, {
+  required int? beanId,
+  required BrewMethod method,
+}) {
+  if (beanId == null) return Stream.value(null);
+  return ref
+      .watch(brewNoteRepositoryProvider)
+      .watch(beanId: beanId, method: method);
+}
 
 @Riverpod(keepAlive: true)
 SettingsRepository settingsRepository(Ref ref) =>

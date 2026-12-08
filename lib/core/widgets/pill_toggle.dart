@@ -20,6 +20,7 @@ class PillToggle<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.selectedColor = DialInColors.yellow,
+    this.alignment = WrapAlignment.start,
     super.key,
   });
 
@@ -27,6 +28,7 @@ class PillToggle<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T>? onChanged;
   final Color selectedColor;
+  final WrapAlignment alignment;
 
   /// Small alternating tilts, in degrees.
   static const _tilts = [-2.5, 1.5, -1.0, 2.0];
@@ -35,6 +37,7 @@ class PillToggle<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final surface = Theme.of(context).colorScheme.surfaceContainerLowest;
     return Wrap(
+      alignment: alignment,
       spacing: 6,
       runSpacing: 10,
       children: [

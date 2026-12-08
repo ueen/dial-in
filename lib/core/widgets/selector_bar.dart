@@ -6,7 +6,8 @@ import 'package:flutter/material.dart';
 
 /// A tappable bar that shows the current choice (bean, grinder, brew):
 /// a small picture, a label, the name and an optional detail line. The
-/// [trailing] widget defaults to an "unfold" icon that hints at a picker.
+/// [trailing] widget defaults to an "unfold" icon that hints at a picker;
+/// [dense] bars (half the width) leave it out.
 class SelectorBar extends StatelessWidget {
   const SelectorBar({
     required this.leading,
@@ -16,6 +17,7 @@ class SelectorBar extends StatelessWidget {
     this.detail,
     this.trailing,
     this.color,
+    this.dense = false,
     super.key,
   });
 
@@ -28,11 +30,22 @@ class SelectorBar extends StatelessWidget {
   /// Replaces the unfold icon, e.g. with a clear button.
   final Widget? trailing;
   final Color? color;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final detail = this.detail;
+    final trailing =
+        this.trailing ??
+        (dense
+            ? null
+            : const ExcludeSemantics(
+                child: Icon(
+                  Icons.unfold_more_rounded,
+                  color: DialInColors.ink,
+                ),
+              ));
     return Pressable(
       semanticLabel: ['$label: $title', ?detail].join(', '),
       onPressed: onPressed,
@@ -41,11 +54,11 @@ class SelectorBar extends StatelessWidget {
         radius: 14,
         shadowOffset: const Offset(3, 3),
         pressed: pressed,
-        padding: EdgeInsets.fromLTRB(10, 8, trailing == null ? 12 : 4, 8),
+        padding: EdgeInsets.fromLTRB(10, 8, trailing == null ? 10 : 4, 8),
         child: Row(
           children: [
             ExcludeSemantics(child: leading),
-            const SizedBox(width: 10),
+            SizedBox(width: dense ? 8 : 10),
             Expanded(
               child: ExcludeSemantics(
                 child: Column(
@@ -69,13 +82,7 @@ class SelectorBar extends StatelessWidget {
                 ),
               ),
             ),
-            trailing ??
-                const ExcludeSemantics(
-                  child: Icon(
-                    Icons.unfold_more_rounded,
-                    color: DialInColors.ink,
-                  ),
-                ),
+            ?trailing,
           ],
         ),
       ),

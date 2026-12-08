@@ -28,6 +28,9 @@ class RecipeEditor extends StatelessWidget {
   final ValueChanged<int> onYield;
   final ValueChanged<ChainLink> onLink;
 
+  /// In and Out step by half a gram (in tenths); typing allows 0.1 g.
+  static const gramStep = 5;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -46,6 +49,7 @@ class RecipeEditor extends StatelessWidget {
                   text: l10n.brewGrams(l10n.tenths(r.doseDg)),
                   value: r.doseDg,
                   computed: link == ChainLink.ratioOut,
+                  step: gramStep,
                   onChanged: onDose,
                 ),
               ),
@@ -73,6 +77,7 @@ class RecipeEditor extends StatelessWidget {
                   text: l10n.brewGrams(l10n.tenths(r.yieldDg)),
                   value: r.yieldDg,
                   computed: link == ChainLink.inRatio,
+                  step: gramStep,
                   onChanged: onYield,
                 ),
               ),
@@ -91,7 +96,8 @@ class RecipeEditor extends StatelessWidget {
 }
 
 /// One of In, Ratio, Out: label, the value (tap to type) and − / +.
-/// Values are in tenths; the steppers move by one tenth.
+/// Values are in tenths; the steppers move by [step] tenths, onto the
+/// next multiple of it (16.3 → 16.5, not 16.8).
 class _Value extends StatelessWidget {
   const _Value({
     required this.label,
@@ -99,6 +105,7 @@ class _Value extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.computed = false,
+    this.step = 1,
   });
 
   final String label;
@@ -107,6 +114,7 @@ class _Value extends StatelessWidget {
 
   /// Outside the active link: it follows the other two, drawn in brown.
   final bool computed;
+  final int step;
   final ValueChanged<int> onChanged;
 
   @override
@@ -148,19 +156,26 @@ class _Value extends StatelessWidget {
               icon: Icons.remove_rounded,
               label: '$label −',
               size: 36,
-              onStep: () => onChanged(value - 1),
+              onStep: () => onChanged(_snap(value - 1, down: true)),
             ),
             const SizedBox(width: 6),
             StepButton(
               icon: Icons.add_rounded,
               label: '$label +',
               size: 36,
-              onStep: () => onChanged(value + 1),
+              onStep: () => onChanged(_snap(value + 1, down: false)),
             ),
           ],
         ),
       ],
     );
+  }
+
+  /// The next multiple of [step] at or beyond [v] in the step's direction.
+  int _snap(int v, {required bool down}) {
+    final r = v % step;
+    if (r == 0) return v;
+    return down ? v - r : v + step - r;
   }
 
   Future<void> _type(BuildContext context) async {

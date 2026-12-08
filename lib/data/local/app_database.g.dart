@@ -3239,6 +3239,318 @@ class FilterRecipesCompanion extends UpdateCompanion<FilterRecipeRow> {
   }
 }
 
+class $BrewNotesTable extends BrewNotes
+    with TableInfo<$BrewNotesTable, BrewNoteRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BrewNotesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _beanIdMeta = const VerificationMeta('beanId');
+  @override
+  late final GeneratedColumn<int> beanId = GeneratedColumn<int>(
+    'bean_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES beans (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _methodMeta = const VerificationMeta('method');
+  @override
+  late final GeneratedColumn<String> method = GeneratedColumn<String>(
+    'method',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [beanId, method, note, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'brew_notes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BrewNoteRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('bean_id')) {
+      context.handle(
+        _beanIdMeta,
+        beanId.isAcceptableOrUnknown(data['bean_id']!, _beanIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_beanIdMeta);
+    }
+    if (data.containsKey('method')) {
+      context.handle(
+        _methodMeta,
+        method.isAcceptableOrUnknown(data['method']!, _methodMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_methodMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_noteMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {beanId, method};
+  @override
+  BrewNoteRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BrewNoteRow(
+      beanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bean_id'],
+      )!,
+      method: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BrewNotesTable createAlias(String alias) {
+    return $BrewNotesTable(attachedDatabase, alias);
+  }
+}
+
+class BrewNoteRow extends DataClass implements Insertable<BrewNoteRow> {
+  final int beanId;
+  final String method;
+  final String note;
+  final DateTime updatedAt;
+  const BrewNoteRow({
+    required this.beanId,
+    required this.method,
+    required this.note,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['bean_id'] = Variable<int>(beanId);
+    map['method'] = Variable<String>(method);
+    map['note'] = Variable<String>(note);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  BrewNotesCompanion toCompanion(bool nullToAbsent) {
+    return BrewNotesCompanion(
+      beanId: Value(beanId),
+      method: Value(method),
+      note: Value(note),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory BrewNoteRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BrewNoteRow(
+      beanId: serializer.fromJson<int>(json['beanId']),
+      method: serializer.fromJson<String>(json['method']),
+      note: serializer.fromJson<String>(json['note']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'beanId': serializer.toJson<int>(beanId),
+      'method': serializer.toJson<String>(method),
+      'note': serializer.toJson<String>(note),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  BrewNoteRow copyWith({
+    int? beanId,
+    String? method,
+    String? note,
+    DateTime? updatedAt,
+  }) => BrewNoteRow(
+    beanId: beanId ?? this.beanId,
+    method: method ?? this.method,
+    note: note ?? this.note,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  BrewNoteRow copyWithCompanion(BrewNotesCompanion data) {
+    return BrewNoteRow(
+      beanId: data.beanId.present ? data.beanId.value : this.beanId,
+      method: data.method.present ? data.method.value : this.method,
+      note: data.note.present ? data.note.value : this.note,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BrewNoteRow(')
+          ..write('beanId: $beanId, ')
+          ..write('method: $method, ')
+          ..write('note: $note, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(beanId, method, note, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BrewNoteRow &&
+          other.beanId == this.beanId &&
+          other.method == this.method &&
+          other.note == this.note &&
+          other.updatedAt == this.updatedAt);
+}
+
+class BrewNotesCompanion extends UpdateCompanion<BrewNoteRow> {
+  final Value<int> beanId;
+  final Value<String> method;
+  final Value<String> note;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const BrewNotesCompanion({
+    this.beanId = const Value.absent(),
+    this.method = const Value.absent(),
+    this.note = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BrewNotesCompanion.insert({
+    required int beanId,
+    required String method,
+    required String note,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : beanId = Value(beanId),
+       method = Value(method),
+       note = Value(note),
+       updatedAt = Value(updatedAt);
+  static Insertable<BrewNoteRow> custom({
+    Expression<int>? beanId,
+    Expression<String>? method,
+    Expression<String>? note,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (beanId != null) 'bean_id': beanId,
+      if (method != null) 'method': method,
+      if (note != null) 'note': note,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BrewNotesCompanion copyWith({
+    Value<int>? beanId,
+    Value<String>? method,
+    Value<String>? note,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return BrewNotesCompanion(
+      beanId: beanId ?? this.beanId,
+      method: method ?? this.method,
+      note: note ?? this.note,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (beanId.present) {
+      map['bean_id'] = Variable<int>(beanId.value);
+    }
+    if (method.present) {
+      map['method'] = Variable<String>(method.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BrewNotesCompanion(')
+          ..write('beanId: $beanId, ')
+          ..write('method: $method, ')
+          ..write('note: $note, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AppSettingsTable extends AppSettings
     with TableInfo<$AppSettingsTable, SettingRow> {
   @override
@@ -3457,6 +3769,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BrewsTable brews = $BrewsTable(this);
   late final $TasteNotesTable tasteNotes = $TasteNotesTable(this);
   late final $FilterRecipesTable filterRecipes = $FilterRecipesTable(this);
+  late final $BrewNotesTable brewNotes = $BrewNotesTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -3470,6 +3783,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     brews,
     tasteNotes,
     filterRecipes,
+    brewNotes,
     appSettings,
   ];
   @override
@@ -3529,6 +3843,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('taste_notes', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'beans',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('brew_notes', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -3624,6 +3945,24 @@ final class $$BeansTableReferences
     ).filter((f) => f.beanId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_tasteNotesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$BrewNotesTable, List<BrewNoteRow>>
+  _brewNotesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.brewNotes,
+    aliasName: $_aliasNameGenerator(db.beans.id, db.brewNotes.beanId),
+  );
+
+  $$BrewNotesTableProcessedTableManager get brewNotesRefs {
+    final manager = $$BrewNotesTableTableManager(
+      $_db,
+      $_db.brewNotes,
+    ).filter((f) => f.beanId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_brewNotesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -3760,6 +4099,31 @@ class $$BeansTableFilterComposer extends Composer<_$AppDatabase, $BeansTable> {
           }) => $$TasteNotesTableFilterComposer(
             $db: $db,
             $table: $db.tasteNotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> brewNotesRefs(
+    Expression<bool> Function($$BrewNotesTableFilterComposer f) f,
+  ) {
+    final $$BrewNotesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.brewNotes,
+      getReferencedColumn: (t) => t.beanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BrewNotesTableFilterComposer(
+            $db: $db,
+            $table: $db.brewNotes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3939,6 +4303,31 @@ class $$BeansTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> brewNotesRefs<T extends Object>(
+    Expression<T> Function($$BrewNotesTableAnnotationComposer a) f,
+  ) {
+    final $$BrewNotesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.brewNotes,
+      getReferencedColumn: (t) => t.beanId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BrewNotesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.brewNotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BeansTableTableManager
@@ -3959,6 +4348,7 @@ class $$BeansTableTableManager
             bool grindSettingsRefs,
             bool brewsRefs,
             bool tasteNotesRefs,
+            bool brewNotesRefs,
           })
         > {
   $$BeansTableTableManager(_$AppDatabase db, $BeansTable table)
@@ -4016,6 +4406,7 @@ class $$BeansTableTableManager
                 grindSettingsRefs = false,
                 brewsRefs = false,
                 tasteNotesRefs = false,
+                brewNotesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -4024,6 +4415,7 @@ class $$BeansTableTableManager
                     if (grindSettingsRefs) db.grindSettings,
                     if (brewsRefs) db.brews,
                     if (tasteNotesRefs) db.tasteNotes,
+                    if (brewNotesRefs) db.brewNotes,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -4108,6 +4500,27 @@ class $$BeansTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (brewNotesRefs)
+                        await $_getPrefetchedData<
+                          BeanRow,
+                          $BeansTable,
+                          BrewNoteRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BeansTableReferences
+                              ._brewNotesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BeansTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).brewNotesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.beanId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4133,6 +4546,7 @@ typedef $$BeansTableProcessedTableManager =
         bool grindSettingsRefs,
         bool brewsRefs,
         bool tasteNotesRefs,
+        bool brewNotesRefs,
       })
     >;
 typedef $$BeanPhotosTableCreateCompanionBuilder =
@@ -6792,6 +7206,305 @@ typedef $$FilterRecipesTableProcessedTableManager =
       FilterRecipeRow,
       PrefetchHooks Function()
     >;
+typedef $$BrewNotesTableCreateCompanionBuilder =
+    BrewNotesCompanion Function({
+      required int beanId,
+      required String method,
+      required String note,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$BrewNotesTableUpdateCompanionBuilder =
+    BrewNotesCompanion Function({
+      Value<int> beanId,
+      Value<String> method,
+      Value<String> note,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $$BrewNotesTableReferences
+    extends BaseReferences<_$AppDatabase, $BrewNotesTable, BrewNoteRow> {
+  $$BrewNotesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BeansTable _beanIdTable(_$AppDatabase db) => db.beans.createAlias(
+    $_aliasNameGenerator(db.brewNotes.beanId, db.beans.id),
+  );
+
+  $$BeansTableProcessedTableManager get beanId {
+    final $_column = $_itemColumn<int>('bean_id')!;
+
+    final manager = $$BeansTableTableManager(
+      $_db,
+      $_db.beans,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_beanIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$BrewNotesTableFilterComposer
+    extends Composer<_$AppDatabase, $BrewNotesTable> {
+  $$BrewNotesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BeansTableFilterComposer get beanId {
+    final $$BeansTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.beanId,
+      referencedTable: $db.beans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BeansTableFilterComposer(
+            $db: $db,
+            $table: $db.beans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BrewNotesTableOrderingComposer
+    extends Composer<_$AppDatabase, $BrewNotesTable> {
+  $$BrewNotesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get method => $composableBuilder(
+    column: $table.method,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BeansTableOrderingComposer get beanId {
+    final $$BeansTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.beanId,
+      referencedTable: $db.beans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BeansTableOrderingComposer(
+            $db: $db,
+            $table: $db.beans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BrewNotesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BrewNotesTable> {
+  $$BrewNotesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get method =>
+      $composableBuilder(column: $table.method, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$BeansTableAnnotationComposer get beanId {
+    final $$BeansTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.beanId,
+      referencedTable: $db.beans,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BeansTableAnnotationComposer(
+            $db: $db,
+            $table: $db.beans,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BrewNotesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BrewNotesTable,
+          BrewNoteRow,
+          $$BrewNotesTableFilterComposer,
+          $$BrewNotesTableOrderingComposer,
+          $$BrewNotesTableAnnotationComposer,
+          $$BrewNotesTableCreateCompanionBuilder,
+          $$BrewNotesTableUpdateCompanionBuilder,
+          (BrewNoteRow, $$BrewNotesTableReferences),
+          BrewNoteRow,
+          PrefetchHooks Function({bool beanId})
+        > {
+  $$BrewNotesTableTableManager(_$AppDatabase db, $BrewNotesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BrewNotesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BrewNotesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BrewNotesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> beanId = const Value.absent(),
+                Value<String> method = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BrewNotesCompanion(
+                beanId: beanId,
+                method: method,
+                note: note,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int beanId,
+                required String method,
+                required String note,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => BrewNotesCompanion.insert(
+                beanId: beanId,
+                method: method,
+                note: note,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$BrewNotesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({beanId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (beanId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.beanId,
+                                referencedTable: $$BrewNotesTableReferences
+                                    ._beanIdTable(db),
+                                referencedColumn: $$BrewNotesTableReferences
+                                    ._beanIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$BrewNotesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BrewNotesTable,
+      BrewNoteRow,
+      $$BrewNotesTableFilterComposer,
+      $$BrewNotesTableOrderingComposer,
+      $$BrewNotesTableAnnotationComposer,
+      $$BrewNotesTableCreateCompanionBuilder,
+      $$BrewNotesTableUpdateCompanionBuilder,
+      (BrewNoteRow, $$BrewNotesTableReferences),
+      BrewNoteRow,
+      PrefetchHooks Function({bool beanId})
+    >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
       required String key,
@@ -6949,6 +7662,8 @@ class $AppDatabaseManager {
       $$TasteNotesTableTableManager(_db, _db.tasteNotes);
   $$FilterRecipesTableTableManager get filterRecipes =>
       $$FilterRecipesTableTableManager(_db, _db.filterRecipes);
+  $$BrewNotesTableTableManager get brewNotes =>
+      $$BrewNotesTableTableManager(_db, _db.brewNotes);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
 }

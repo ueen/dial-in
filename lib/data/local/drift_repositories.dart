@@ -554,3 +554,43 @@ class DriftRecipeRepository implements RecipeRepository {
   Future<void> delete(int id) =>
       (_db.delete(_db.filterRecipes)..where((t) => t.id.equals(id))).go();
 }
+
+class DriftBrewNoteRepository implements BrewNoteRepository {
+  DriftBrewNoteRepository(this._db);
+
+  final AppDatabase _db;
+
+  @override
+  Stream<String?> watch({required int beanId, required BrewMethod method}) =>
+      (_db.select(_db.brewNotes)..where(
+            (t) => t.beanId.equals(beanId) & t.method.equals(method.name),
+          ))
+          .map((r) => r.note)
+          .watchSingleOrNull();
+
+  @override
+  Future<void> write({
+    required int beanId,
+    required BrewMethod method,
+    required String? note,
+  }) async {
+    final text = note?.trim() ?? '';
+    if (text.isEmpty) {
+      await (_db.delete(_db.brewNotes)..where(
+            (t) => t.beanId.equals(beanId) & t.method.equals(method.name),
+          ))
+          .go();
+      return;
+    }
+    await _db
+        .into(_db.brewNotes)
+        .insertOnConflictUpdate(
+          BrewNotesCompanion.insert(
+            beanId: beanId,
+            method: method.name,
+            note: text,
+            updatedAt: DateTime.now(),
+          ),
+        );
+  }
+}

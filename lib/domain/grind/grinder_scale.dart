@@ -113,9 +113,32 @@ class GrinderScale {
     return t.clamp(minTicks, maxTicks);
   }
 
-  /// [ticks] moved [byClicks] clicks finer (negative = coarser), snapped.
-  int finerTicks(int ticks, [int byClicks = 1]) =>
-      snap(ticks + byClicks * finerSign * ticksPerClick);
+  /// The nearest whole click, clamped: suggestions never land between
+  /// clicks, even on a continuous dial. A tie goes [tie]'s way (its sign;
+  /// up when 0).
+  int toClick(int ticks, {int tie = 0}) {
+    final rest = restOf(ticks);
+    final down = ticks - rest;
+    final int t;
+    if (rest == 0) {
+      t = ticks;
+    } else if (rest * 2 < ticksPerClick) {
+      t = down;
+    } else if (rest * 2 > ticksPerClick || tie >= 0) {
+      t = down + ticksPerClick;
+    } else {
+      t = down;
+    }
+    return t.clamp(minTicks, maxTicks);
+  }
+
+  /// [ticks] moved [byClicks] clicks finer (negative = coarser), on a
+  /// whole click: from between two clicks, a half-way tie goes on in the
+  /// direction of the move.
+  int finerTicks(int ticks, [int byClicks = 1]) {
+    final move = byClicks * finerSign * ticksPerClick;
+    return toClick(ticks + move, tie: move);
+  }
 
   /// [remapTo] for tick positions: the reading of the click is kept, and so
   /// are the ticks past it when the new dial is continuous.

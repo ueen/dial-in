@@ -61,7 +61,10 @@ GrindSuggestion? suggestGrind({
   final own = history.where((s) => s.beanId == beanId);
   final mine = own.where((s) => s.good).firstOrNull ?? own.firstOrNull;
   if (mine != null) {
-    return GrindSuggestion(scale.snap(mine.ticks), SuggestionSource.thisBean);
+    return GrindSuggestion(
+      scale.toClick(mine.ticks),
+      SuggestionSource.thisBean,
+    );
   }
   final latestPerBean = <int?, GrindSetting>{};
   for (final s in history) {
@@ -78,7 +81,7 @@ GrindSuggestion? suggestGrind({
       ? adjusted[mid]
       : ((adjusted[mid - 1] + adjusted[mid]) / 2).round();
   return GrindSuggestion(
-    scale.snap(median),
+    scale.toClick(median),
     SuggestionSource.otherBeans,
     basedOn: adjusted.length,
   );

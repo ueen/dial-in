@@ -7,7 +7,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('v3 → v8 keeps beans and grinders, settings move to ticks', () async {
+  test('v3 → v9 keeps beans and grinders, settings move to ticks', () async {
     final db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
@@ -93,9 +93,10 @@ void main() {
     expect(await db.select(db.brews).get(), isEmpty);
     expect(await db.select(db.tasteNotes).get(), isEmpty);
     expect(await db.select(db.filterRecipes).get(), isEmpty);
+    expect(await db.select(db.brewNotes).get(), isEmpty);
   });
 
-  test('v7 → v8 keeps espresso brews and adds the recipe library', () async {
+  test('v7 → v9 keeps espresso brews and adds the recipe library', () async {
     final db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
@@ -131,5 +132,48 @@ void main() {
     expect(brew?.espresso?.yieldDg, 360);
     expect((await db.select(db.brews).getSingle()).recipeCode, isNull);
     expect(await DriftRecipeRepository(db).watchAll().first, isEmpty);
+  });
+
+  test('v8 → v9 adds notes for the next brew, per bean × method', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw
+            ..execute('''
+              CREATE TABLE beans (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                title TEXT NULL,
+                roast_level TEXT NOT NULL,
+                roast_date INTEGER NULL,
+                photo_at INTEGER NULL,
+                created_at INTEGER NOT NULL
+              )''')
+            ..execute(
+              'INSERT INTO beans (title, roast_level, created_at) '
+              "VALUES ('Guji', 'light', 1795000000)",
+            )
+            ..userVersion = 8;
+        },
+      ),
+    );
+    addTearDown(db.close);
+
+    final notes = DriftBrewNoteRepository(db);
+    expect(
+      await notes.watch(beanId: 1, method: BrewMethod.espresso).first,
+      isNull,
+    );
+    await notes.write(beanId: 1, method: BrewMethod.espresso, note: ' Finer ');
+    await notes.write(beanId: 1, method: BrewMethod.espresso, note: 'Coarser');
+    expect(
+      await notes.watch(beanId: 1, method: BrewMethod.espresso).first,
+      'Coarser',
+    );
+    expect(
+      await notes.watch(beanId: 1, method: BrewMethod.filter).first,
+      isNull,
+    );
+    await notes.write(beanId: 1, method: BrewMethod.espresso, note: '  ');
+    expect(await db.select(db.brewNotes).get(), isEmpty);
   });
 }

@@ -63,7 +63,7 @@ class FixCard extends StatelessWidget {
           if (fix.action.changesGrind)
             _GrindChange(work: work, fix: fix, onStep: onStep)
           else
-            ..._advice(context),
+            Text(l10n.fixAdvice(fix.action), style: text.bodyLarge),
           if (tip != null) ...[
             const SizedBox(height: 10),
             Row(
@@ -78,22 +78,6 @@ class FixCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  List<Widget> _advice(BuildContext context) {
-    final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final body = switch (fix.action) {
-      FixAction.longerYield => l10n.tasteLongerYieldBody,
-      FixAction.shorterYield => l10n.tasteShorterYieldBody,
-      FixAction.moreWater => l10n.tasteMoreWaterBody,
-      FixAction.lessWater => l10n.tasteLessWaterBody,
-      FixAction.sweetSpot => l10n.tasteSweetSpotBody,
-      FixAction.puckPrep => l10n.tastePuckPrepBody,
-      FixAction.evenBed => l10n.tasteEvenBedBody,
-      FixAction.grindFiner || FixAction.grindCoarser => '',
-    };
-    return [Text(body, style: text.bodyLarge)];
   }
 }
 

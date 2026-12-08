@@ -47,6 +47,7 @@ Widget _timer(ShotTimer timer) => _frame(
     onStart: () {},
     onStop: () {},
     onReset: () {},
+    onTyped: (_) {},
   ),
 );
 

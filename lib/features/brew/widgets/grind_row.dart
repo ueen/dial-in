@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
-import 'package:dial_in/core/widgets/chunky_card.dart';
+import 'package:dial_in/core/widgets/selector_bar.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
@@ -17,92 +17,43 @@ import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The grind on top of the recipe (CLAUDE.md §16.5): a small wheel with
-/// the grinder's reading. Tapping it opens the Grind panel as a sheet.
-///
-/// For espresso, a guess for the current dose and ratio follows from the
-/// bean's good shots (§16.6, docs/adr/0009).
-class GrindRow extends ConsumerWidget {
-  const GrindRow({required this.bean, this.recipe, super.key});
+/// The grind next to the bean in Brew's header (CLAUDE.md §16.5): a small
+/// wheel with the grinder's reading. Tapping it opens the Grind panel as a
+/// sheet (or the bean picker, when there are no beans yet).
+class GrindBar extends ConsumerWidget {
+  const GrindBar({required this.bean, super.key});
 
-  /// `null` = without beans: the row asks for a bean first.
+  /// `null` = without beans: the bar asks for a bean first.
   final Bean? bean;
-
-  /// The espresso recipe to guess a grind for; `null` for filter.
-  final EspressoRecipe? recipe;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final grinder = ref.watch(selectedGrinderProvider);
     final bean = this.bean;
-
-    final Widget detail;
-    if (bean == null) {
-      detail = Text(l10n.brewGrindPickBean, style: text.bodyMedium);
-    } else if (grinder == null) {
-      detail = Text(l10n.grindNoGrinderTitle, style: text.bodyMedium);
-    } else {
-      detail = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            l10n.grind(grinder.scale, grinder.position),
-            style: text.headlineMedium,
-            maxLines: 1,
-          ),
-          Text(
-            grinder.name,
-            style: text.bodySmall,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      );
-    }
-
-    final recipe = this.recipe;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ChunkyCard(
-          padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
-          semanticLabel: l10n.brewGrind,
-          onTap: () => unawaited(_open(context, ref)),
-          child: Row(
-            children: [
-              SizedBox.square(
-                dimension: 64,
-                child: grinder == null || bean == null
-                    ? const _EmptyWheel()
-                    : IgnorePointer(
-                        child: GrinderDial(
-                          grinder: grinder,
-                          ticks: grinder.position,
-                          onChanged: null,
-                        ),
-                      ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.brewGrind, style: text.labelLarge),
-                    detail,
-                  ],
+    final ready = bean != null && grinder != null;
+    return SelectorBar(
+      leading: SizedBox.square(
+        dimension: 38,
+        child: ready
+            ? IgnorePointer(
+                child: GrinderDial(
+                  grinder: grinder,
+                  ticks: grinder.position,
+                  onChanged: null,
                 ),
-              ),
-              const Icon(Icons.expand_less_rounded, color: DialInColors.ink),
-            ],
-          ),
-        ),
-        if (bean != null && grinder != null && recipe != null)
-          _GuessLine(bean: bean, grinder: grinder, recipe: recipe),
-      ],
+              )
+            : const _EmptyWheel(),
+      ),
+      label: l10n.brewGrind,
+      title: switch ((bean, grinder)) {
+        (null, _) => l10n.brewGrindPickBean,
+        (_, null) => l10n.grindNoGrinderTitle,
+        (_, final g?) => l10n.grind(g.scale, g.position),
+      },
+      detail: ready ? grinder.name : null,
+      dense: true,
+      onPressed: () => unawaited(_open(context, ref)),
     );
   }
 
@@ -135,6 +86,26 @@ class GrindRow extends ConsumerWidget {
   }
 }
 
+/// Brew's header: the bean and the grind side by side, half the width
+/// each, at the same height.
+class BeanGrindHeader extends StatelessWidget {
+  const BeanGrindHeader({required this.bean, super.key});
+
+  final Bean? bean;
+
+  @override
+  Widget build(BuildContext context) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Expanded(child: BeanBar(compact: true)),
+        const SizedBox(width: 10),
+        Expanded(child: GrindBar(bean: bean)),
+      ],
+    ),
+  );
+}
+
 class _EmptyWheel extends StatelessWidget {
   const _EmptyWheel();
 
@@ -145,8 +116,25 @@ class _EmptyWheel extends StatelessWidget {
       color: DialInColors.cream,
       border: Border.all(color: DialInColors.ink, width: 2),
     ),
-    child: const Center(child: Icon(Icons.add_rounded)),
+    child: const Center(child: Icon(Icons.add_rounded, size: 20)),
   );
+}
+
+/// For espresso, a guess for the current dose and ratio from the bean's
+/// good shots (§16.6, docs/adr/0009); nothing without beans or a grinder.
+class GrindGuess extends ConsumerWidget {
+  const GrindGuess({required this.bean, required this.recipe, super.key});
+
+  final Bean? bean;
+  final EspressoRecipe recipe;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bean = this.bean;
+    final grinder = ref.watch(selectedGrinderProvider);
+    if (bean == null || grinder == null) return const SizedBox.shrink();
+    return _GuessLine(bean: bean, grinder: grinder, recipe: recipe);
+  }
 }
 
 /// "Guess for this recipe: 2.1 · from your good shot at 17 g → 34 g" with
@@ -192,7 +180,7 @@ class _GuessLine extends ConsumerWidget {
       GuessBasis.learned => l10n.brewGuessLearned,
     };
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
           const Icon(Icons.auto_awesome_rounded, size: 18),

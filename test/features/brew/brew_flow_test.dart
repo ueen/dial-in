@@ -32,11 +32,11 @@ void main() {
     expect(find.text('2.1'), findsOneWidget);
     expect(find.text(testGrinder), findsOneWidget);
 
-    // The chain: keep dose, so + on In moves Out.
+    // The chain: keep dose, so + on In moves Out. Grams step by 0.5.
     await tester.tap(find.bySemanticsLabel('In +'));
     await tester.pump();
-    expect(find.text('16.1 g'), findsOneWidget);
-    expect(find.text('40.3 g'), findsOneWidget);
+    expect(find.text('16.5 g'), findsOneWidget);
+    expect(find.text('41.3 g'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 
