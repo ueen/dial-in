@@ -84,6 +84,15 @@ abstract interface class GrindSettingRepository {
     required BrewMethod method,
     required int ticks,
   });
+
+  /// Logs [ticks] as a try for this bean × grinder × method (a brew that
+  /// goes to Taste & Fix), unless the newest saved setting is at [ticks].
+  Future<GrindSetting> logTry({
+    required int? beanId,
+    required int grinderId,
+    required BrewMethod method,
+    required int ticks,
+  });
 }
 
 abstract interface class BrewRepository {

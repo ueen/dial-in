@@ -11,12 +11,12 @@ import 'package:flutter_test/flutter_test.dart';
 import '../helpers/pump_dial_in.dart';
 
 void main() {
-  testWidgets('home shows the four workflows in German by default', (
+  testWidgets('home is in English, whatever the device language', (
     tester,
   ) async {
-    final db = await tester.pumpDialIn(locale: const Locale('fr'));
+    final db = await tester.pumpDialIn(locale: const Locale('de'));
     expect(find.byType(WorkflowTile), findsNWidgets(4));
-    for (final t in ['Bohnen', 'Mahlen', 'Brühen', 'Schmecken & Fixen']) {
+    for (final t in ['Beans', 'Grind', 'Brew', 'Taste & Fix']) {
       expect(find.widgetWithText(WorkflowTile, t), findsOneWidget);
     }
     await tester.disposeDialIn(db);
@@ -59,7 +59,7 @@ void main() {
     // Brew hands the shot to Taste & Fix; a grind fix sets the grinder and
     // goes back to Brew.
     await tester.tap(find.text('Fix taste'));
-    await tester.pumpAndSettle();
+    await settleDrift(tester);
     expect(find.byType(TasteScreen), findsOneWidget);
     await tester.tap(find.text('Sharp, tangy'));
     await tester.pumpAndSettle();
@@ -94,7 +94,7 @@ void main() {
     await tester.disposeDialIn(db);
   });
 
-  testWidgets('set up a grinder, then save a setting for the bean', (
+  testWidgets('a new grinder needs a name; the cap resets the dial', (
     tester,
   ) async {
     final db = await tester.pumpDialIn();
@@ -104,13 +104,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('New grinder'), findsOneWidget);
 
+    ChunkyButton save() =>
+        tester.widget<ChunkyButton>(find.widgetWithText(ChunkyButton, 'Save'));
+    expect(save().onPressed, isNull, reason: 'no default name');
+    await tester.enterText(find.byType(TextField), 'Comandante');
+    await tester.pump();
+    expect(save().onPressed, isNotNull);
     await tester.tap(find.widgetWithText(ChunkyButton, 'Save'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(GrinderDial), findsOneWidget);
-    await tester.tap(find.text('Save for Espresso'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Saved'), findsOneWidget);
+    GrinderDial dial() => tester.widget<GrinderDial>(find.byType(GrinderDial));
+    expect(dial().grinder.name, 'Comandante');
+    expect(find.text('Save for Espresso'), findsNothing);
+    final opened = dial().ticks;
+    await _turnDial(tester);
+    expect(dial().ticks, isNot(opened));
+
+    // A tap on the cap goes back to where the dial was.
+    await tester.tapAt(tester.getCenter(find.byType(GrinderDial)));
+    await tester.pump();
+    expect(dial().ticks, opened);
     await tester.disposeDialIn(db);
   });
 
@@ -122,20 +135,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Set up a grinder'));
     await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'My grinder');
+    await tester.pump();
     await tester.tap(find.widgetWithText(ChunkyButton, 'Save'));
     await tester.pumpAndSettle();
 
     // Turn, then leave before the debounced write fires.
-    final rect = tester.getRect(find.byType(GrinderDial));
-    final gesture = await tester.startGesture(
-      rect.topCenter + Offset(60, rect.height * 0.15),
-    );
-    for (var i = 0; i < 6; i++) {
-      await gesture.moveBy(const Offset(-10, 0));
-      await tester.pump(const Duration(milliseconds: 16));
-    }
-    await gesture.up();
-    await tester.pump();
+    await _turnDial(tester);
     final turned = tester.widget<GrinderDial>(find.byType(GrinderDial)).ticks;
     expect(turned, isNot(0));
     await tester.tap(find.byType(BackButton));
@@ -162,6 +168,7 @@ void main() {
     await tester.tap(find.text('Set up a grinder'));
     await tester.pumpAndSettle();
     expect(find.text('Continuous'), findsOneWidget, reason: 'the default');
+    await tester.enterText(find.byType(TextField), 'My grinder');
     await tester.tap(find.widgetWithText(ChunkyButton, 'Flip'));
     await tester.pump();
     await tester.tap(find.widgetWithText(ChunkyButton, 'Save'));
@@ -170,11 +177,6 @@ void main() {
     GrinderDial dial() => tester.widget<GrinderDial>(find.byType(GrinderDial));
     expect(dial().grinder.scale.higherIsFiner, isTrue);
     expect(dial().grinder.scale.continuous, isTrue);
-
-    // A saved setting is a try: only good grinds show on the wheel.
-    await tester.tap(find.text('Save for Espresso'));
-    await tester.pumpAndSettle();
-    expect(dial().marks, isEmpty);
 
     // The setup stays editable from the grinder picker.
     await tester.tap(find.text('My grinder').first);
@@ -191,4 +193,18 @@ void main() {
     expect(dial().grinder.scale.continuous, isFalse);
     await tester.disposeDialIn(db);
   });
+}
+
+/// Drags the grinder dial a few clicks.
+Future<void> _turnDial(WidgetTester tester) async {
+  final rect = tester.getRect(find.byType(GrinderDial));
+  final gesture = await tester.startGesture(
+    rect.topCenter + Offset(60, rect.height * 0.15),
+  );
+  for (var i = 0; i < 6; i++) {
+    await gesture.moveBy(const Offset(-10, 0));
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  await gesture.up();
+  await tester.pump();
 }

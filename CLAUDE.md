@@ -294,3 +294,17 @@ next to Drift later.
    extraction, ratio ±0.5/±1 for strength, temperature as a tip, channeling tips for sour + bitter).
    **No recipe editing in Taste & Fix**: yield and ratio advice is text, and the only computed value is the
    suggested grind setting. The sour/bitter help is a **tip card only**.
+
+## 17. Owner decisions, round 7 (2026-12-08)
+
+1. **Grind screen:** the suggestion line stays as it is; the note for next time shows only in Brew.
+   There are no Save or Reset buttons: **a tap on the dial's cap goes back to the last setting**, and the
+   history is a round button next to the suggestion. **Brew saves the grind**: Finish marks it good,
+   Fix taste logs it as a try.
+2. **Grinder name is required** (no default name). The finer arrow on the wheel goes back to the earlier direction.
+3. **Filter guide:** while brewing, one **Finish / abort** button; the first tap turns it into **Sure?**, and the
+   second tap ends the brew. Finish and Fix taste show only when the brew is done.
+4. **Recipe actions are short:** swirl and stir take about 5 s, release 3 s, press 30 s, then the guide shows a wait
+   until the next step.
+5. **English only for now:** recipes are not translated; the German strings stay in `app_de.arb` for later.
+6. **Wording:** yield fine-tunes body.

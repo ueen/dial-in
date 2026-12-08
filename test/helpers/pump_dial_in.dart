@@ -124,3 +124,12 @@ extension PumpDialIn on WidgetTester {
     await runAsync(db.close);
   }
 }
+
+/// Lets Drift's transactions finish: they need the real event loop.
+Future<void> settleDrift(WidgetTester tester) async {
+  for (var i = 0; i < 5; i++) {
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}

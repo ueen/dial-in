@@ -8,7 +8,7 @@
   "workflowBrew": "Brew",
   "workflowTaste": "Taste & Fix",
   "workflowBeansHint": "Snap the bag, pick the roast",
-  "workflowGrindHint": "Turn the dial, save the click",
+  "workflowGrindHint": "Turn the dial to your grind",
   "workflowBrewHint": "Espresso or filter, with a recipe",
   "workflowTasteHint": "Tap the taste, get the fix",
   "nextTo": "Next: {target}",
@@ -106,18 +106,7 @@
   },
   "grindApplySuggestion": "Set",
   "grindOnSuggestion": "On the suggestion",
-  "grindSave": "Save for {method}",
-  "grindSaved": "Saved {setting} for {bean}",
-  "@grindSaved": {
-    "placeholders": {
-      "setting": {
-        "type": "String"
-      },
-      "bean": {
-        "type": "String"
-      }
-    }
-  },
+  "grindCapTapHint": "Tap the cap to go back to the last setting",
   "grindHistory": "History",
   "grindHistoryEmpty": "Nothing saved yet for these beans on this grinder.",
   "grindFiner": "Finer",
@@ -127,7 +116,6 @@
   "grinderEditTitle": "Edit grinder",
   "grinderName": "Name",
   "grinderNameHint": "e.g. My hand grinder",
-  "grinderDefaultName": "My grinder",
   "grinderSteps": "Clicks from one number to the next",
   "grinderFinerAt": "Finer towards",
   "grinderFinerLower": "lower numbers",
@@ -155,13 +143,6 @@
     }
   },
   "grinderRulerSemantics": "Ruler from {first} to {last}, {steps} clicks per number, finer towards {finer}",
-  "@grindSave": {
-    "placeholders": {
-      "method": {
-        "type": "String"
-      }
-    }
-  },
   "@grinderRulerSemantics": {
     "placeholders": {
       "first": {
@@ -238,7 +219,6 @@
       }
     }
   },
-  "grindReset": "Reset",
   "grindLearnLine": "No suggestion yet: finish a good brew and Dial In learns from it.",
   "grindGood": "Good grind",
   "grinderFlipFiner": "Flip",
@@ -425,7 +405,7 @@
   "tasteLegendGrind": "Grind",
   "tasteLegendGrindText": "mainly moves extraction",
   "tasteLegendYield": "Yield",
-  "tasteLegendYieldEspresso": "mainly moves body",
+  "tasteLegendYieldEspresso": "fine-tunes body",
   "tasteLegendRatio": "Water",
   "tasteLegendRatioFilter": "mainly moves concentration",
   "tasteLongerYieldBody": "Let a little more run into the cup.",
@@ -548,6 +528,17 @@
   },
   "filterBy": "by {time}",
   "@filterBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "filterEnd": "Finish / abort",
+  "filterEndSure": "Sure?",
+  "filterWait": "Wait",
+  "filterAt": "at {time}",
+  "@filterAt": {
     "placeholders": {
       "time": {
         "type": "String"

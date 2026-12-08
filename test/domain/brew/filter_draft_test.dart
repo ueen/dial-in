@@ -55,6 +55,19 @@ void main() {
     expect(done.isDone, isTrue);
   });
 
+  test('an ended brew is done at the stop time, and stays ended', () {
+    final running = FilterDraft(
+      recipe: v60,
+    ).withTimer(ShotTimer.idle.start(t0));
+    final stopAt = t0.add(const Duration(seconds: 50));
+    final ended = running.withTimer(running.timer.stop(stopAt), ended: true);
+    final guide = ended.guide(t0.add(const Duration(hours: 1)));
+    expect(guide.isDone, isTrue);
+    expect(guide.elapsed, const Duration(seconds: 50));
+    expect(ended.withTimer(ended.timer).ended, isTrue);
+    expect(ended.withTimer(ShotTimer.idle, ended: false).ended, isFalse);
+  });
+
   test('equality covers every field', () {
     expect(FilterDraft(recipe: v60), FilterDraft(recipe: v60));
     expect(
@@ -64,6 +77,10 @@ void main() {
     expect(
       FilterDraft(recipe: v60),
       isNot(FilterDraft(recipe: v60, edited: true)),
+    );
+    expect(
+      FilterDraft(recipe: v60),
+      isNot(FilterDraft(recipe: v60, ended: true)),
     );
   });
 }

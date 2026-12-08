@@ -18,8 +18,9 @@ class DialInApp extends ConsumerWidget {
       theme: DialInTheme.light(depth: depth),
       routerConfig: ref.watch(routerProvider),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      // German first: it is the fallback for unsupported device locales.
-      supportedLocales: const [Locale('de'), Locale('en')],
+      // English only for now (CLAUDE.md §17); the German strings stay in
+      // app_de.arb for later.
+      supportedLocales: const [Locale('en')],
       builder: (context, child) => Flavor.current.isDev
           ? Banner(
               message: 'DEV',

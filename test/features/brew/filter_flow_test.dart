@@ -14,15 +14,6 @@ import 'package:go_router/go_router.dart';
 import '../../helpers/pump_dial_in.dart';
 import 'brew_flow_test.dart' show openBrew;
 
-/// Lets Drift's transactions finish on the real event loop.
-Future<void> settleDrift(WidgetTester tester) async {
-  for (var i = 0; i < 5; i++) {
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump();
-  }
-  await tester.pumpAndSettle();
-}
-
 Future<void> openFilter(WidgetTester tester) async {
   await openBrew(tester);
   await tester.tap(find.text('Filter'));
@@ -132,9 +123,27 @@ void main() {
     await tester.disposeDialIn(db);
   });
 
-  testWidgets('Finish saves a filter brew and goes home', (tester) async {
+  testWidgets('Finish / abort asks first, then Finish saves and goes home', (
+    tester,
+  ) async {
     final db = await tester.pumpDialIn(withGrinder: true);
     await openGuide(tester);
+    expect(find.widgetWithText(ChunkyButton, 'Finish'), findsNothing);
+    expect(find.widgetWithText(ChunkyButton, 'Fix taste'), findsNothing);
+
+    final start = find.widgetWithText(ChunkyButton, 'Start');
+    await tester.ensureVisible(start);
+    await tester.pumpAndSettle();
+    await tester.tap(start);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.widgetWithText(ChunkyButton, 'Finish'), findsNothing);
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Finish / abort'));
+    await tester.pump();
+    expect(find.widgetWithText(ChunkyButton, 'Sure?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Sure?'));
+    await tester.pump();
+
+    expect(find.widgetWithText(ChunkyButton, 'Fix taste'), findsOneWidget);
     await tester.tap(find.widgetWithText(ChunkyButton, 'Finish'));
     await settleDrift(tester);
 

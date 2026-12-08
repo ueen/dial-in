@@ -54,13 +54,17 @@ class _GrinderSheetState extends ConsumerState<GrinderSheet> {
   void _set(GrinderScale Function(GrinderScale s) change) =>
       setState(() => _scale = change(_scale));
 
+  /// A grinder needs a name; there is no default (CLAUDE.md §17).
+  bool get _named => _name.text.trim().isNotEmpty;
+
   Future<void> _save() async {
     final name = _name.text.trim();
+    if (name.isEmpty) return;
     final draft =
         (widget.grinder ??
                 Grinder(id: Grinder.unsaved, name: '', scale: _scale))
             .copyWith(
-              name: name.isEmpty ? context.l10n.grinderDefaultName : name,
+              name: name,
               scale: _scale,
             );
     final saved = await ref.read(grinderRepositoryProvider).save(draft);
@@ -130,6 +134,7 @@ class _GrinderSheetState extends ConsumerState<GrinderSheet> {
                 TextField(
                   controller: _name,
                   textCapitalization: TextCapitalization.sentences,
+                  onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: l10n.grinderName,
                     hintText: l10n.grinderNameHint,
@@ -246,7 +251,7 @@ class _GrinderSheetState extends ConsumerState<GrinderSheet> {
                   label: l10n.actionSave,
                   size: ChunkyButtonSize.large,
                   expand: true,
-                  onPressed: () => unawaited(_save()),
+                  onPressed: _named ? () => unawaited(_save()) : null,
                 ),
               ],
             ),

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:dial_in/app/router.dart';
 import 'package:dial_in/app/state/selection.dart';
+import 'package:dial_in/core/theme/dial_in_colors.dart';
+import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/data/services/brew_cues.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
@@ -18,8 +20,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// The filter brew, full screen (CLAUDE.md §6.2): the staircase with its
-/// playhead, the big current-step card and the timer, then Finish or Fix
-/// taste. Brew sets the recipe up; this screen only guides.
+/// playhead, the big current-step card and the timer. Finish or Fix taste
+/// come once the brew is done; until then "Finish / abort" (tap twice)
+/// ends it early. Brew sets the recipe up; this screen only guides.
 ///
 /// While the guide runs, a 100 ms ticker repaints and watches for a new
 /// step (chime + buzz); the screen stays on. The time itself always comes
@@ -162,13 +165,70 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  BrewActions(bean: bean, method: BrewMethod.filter),
+                  if (guide.isDone)
+                    BrewActions(bean: bean, method: BrewMethod.filter)
+                  else
+                    _EndButton(
+                      enabled: !draft.timer.isIdle,
+                      onEnd: controller.end,
+                    ),
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Ends the brew before the guide is through: the first tap asks
+/// "Sure?", the second ends it. The question goes away after a few
+/// seconds.
+class _EndButton extends StatefulWidget {
+  const _EndButton({required this.enabled, required this.onEnd});
+
+  final bool enabled;
+  final VoidCallback onEnd;
+
+  @override
+  State<_EndButton> createState() => _EndButtonState();
+}
+
+class _EndButtonState extends State<_EndButton> {
+  Timer? _asking;
+
+  @override
+  void dispose() {
+    _asking?.cancel();
+    super.dispose();
+  }
+
+  void _tap() {
+    if (_asking == null) {
+      setState(() {
+        _asking = Timer(const Duration(seconds: 4), () {
+          if (mounted) setState(() => _asking = null);
+        });
+      });
+      return;
+    }
+    _asking?.cancel();
+    setState(() => _asking = null);
+    widget.onEnd();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final asking = _asking != null;
+    return ChunkyButton(
+      label: asking ? l10n.filterEndSure : l10n.filterEnd,
+      color: asking ? DialInColors.orange : DialInColors.latte,
+      size: ChunkyButtonSize.large,
+      expand: true,
+      leading: Icon(asking ? Icons.help_outline_rounded : Icons.stop_rounded),
+      onPressed: widget.enabled ? _tap : null,
     );
   }
 }

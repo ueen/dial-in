@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:meta/meta.dart';
 
@@ -13,6 +11,9 @@ enum GuidePhase {
 
   /// A step is on: pour to its target, or do what it says.
   step,
+
+  /// A short step (swirl, stir, …) is done; waiting for the next one.
+  pause,
 
   /// All steps done; the water draws down until the finish time.
   drawdown,
@@ -81,37 +82,42 @@ class GuideState {
         next: first,
       );
     }
+    final p = pours[index];
     final last = index == pours.length - 1;
-    final stepEnd = last ? finish : at(index + 1);
-    // The last step ends when the next one would have come (its pour takes
-    // as long as the step before it), then the drawdown runs to the finish.
-    if (last && index > 0) {
-      final pourLength = at(index) - at(index - 1);
-      if (elapsed >= at(index) + pourLength &&
-          at(index) + pourLength < finish) {
+    final nextAt = last ? finish : at(index + 1);
+    final next = last ? null : pours[index + 1];
+    // When the step's own work is over, if before the next step: an action
+    // (swirl, stir, …) takes a few seconds; the last pour takes as long as
+    // the step before it. Then the brew waits for the next step (or the
+    // drawdown runs to the finish).
+    Duration? workEnd;
+    if (!p.kind.addsWater) {
+      workEnd = at(index) + Duration(seconds: p.kind.actionSeconds);
+    } else if (last && index > 0) {
+      workEnd = at(index) + (at(index) - at(index - 1));
+    }
+    if (workEnd != null && workEnd < nextAt) {
+      if (elapsed < workEnd) {
         return GuideState._(
-          phase: GuidePhase.drawdown,
-          index: pours.length,
+          phase: GuidePhase.step,
+          index: index,
           elapsed: elapsed,
-          stepStart: at(index) + pourLength,
-          stepEnd: finish,
+          stepStart: at(index),
+          stepEnd: workEnd,
           finish: finish,
-          current: pours[index],
+          current: p,
+          next: next,
         );
       }
       return GuideState._(
-        phase: GuidePhase.step,
-        index: index,
+        phase: last ? GuidePhase.drawdown : GuidePhase.pause,
+        index: last ? pours.length : index,
         elapsed: elapsed,
-        stepStart: at(index),
-        stepEnd: Duration(
-          microseconds: math.min(
-            (at(index) + pourLength).inMicroseconds,
-            finish.inMicroseconds,
-          ),
-        ),
+        stepStart: workEnd,
+        stepEnd: nextAt,
         finish: finish,
-        current: pours[index],
+        current: p,
+        next: next,
       );
     }
     return GuideState._(
@@ -119,10 +125,23 @@ class GuideState {
       index: index,
       elapsed: elapsed,
       stepStart: at(index),
-      stepEnd: stepEnd,
+      stepEnd: nextAt,
       finish: finish,
-      current: pours[index],
-      next: last ? null : pours[index + 1],
+      current: p,
+      next: next,
+    );
+  }
+
+  /// A brew ended early, at [elapsed]: done, whatever the recipe says.
+  factory GuideState.ended(FilterRecipe recipe, Duration elapsed) {
+    final finish = Duration(seconds: recipe.finishSeconds);
+    return GuideState._(
+      phase: GuidePhase.done,
+      index: recipe.pours.length,
+      elapsed: elapsed,
+      stepStart: elapsed,
+      stepEnd: elapsed,
+      finish: finish,
     );
   }
 

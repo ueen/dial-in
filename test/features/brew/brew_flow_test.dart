@@ -81,7 +81,7 @@ void main() {
     final db = await tester.pumpDialIn(withGrinder: true);
     await openBrew(tester);
     await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
-    await tester.pumpAndSettle();
+    await settleDrift(tester);
 
     expect(find.byType(TasteScreen), findsOneWidget);
     expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
@@ -89,7 +89,9 @@ void main() {
     final settings = await tester.runAsync(
       () => db.select(db.grindSettings).get(),
     );
-    expect(settings, isEmpty, reason: 'a brew to fix is no good grind yet');
+    // Grind no longer saves: the brew logs its grind as a try, not good.
+    expect(settings, hasLength(1));
+    expect(settings!.single.good, isFalse);
 
     await tester.tap(find.byTooltip('Clear brew'));
     await tester.pumpAndSettle();

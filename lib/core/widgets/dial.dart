@@ -65,6 +65,8 @@ class Dial extends StatefulWidget {
     this.continuous = false,
     this.finerTurn,
     this.finerLabel,
+    this.onCapTap,
+    this.capTapHint,
     this.semanticLabel,
     this.semanticValueFor,
     super.key,
@@ -95,12 +97,17 @@ class Dial extends StatefulWidget {
   /// Stops between clicks instead of snapping to them.
   final bool continuous;
 
-  /// Draws a curved arrow on the cap pointing along the face towards the
-  /// finer settings (where they are, not the way to turn the wheel).
+  /// Draws a curved arrow on the cap showing which way grinds finer.
   final TurnDirection? finerTurn;
 
   /// Printed under the [finerTurn] arrow.
   final String? finerLabel;
+
+  /// A tap on the cap in the middle (e.g. back to the last setting).
+  final VoidCallback? onCapTap;
+
+  /// What a tap on the cap does, for screen readers.
+  final String? capTapHint;
   final String? semanticLabel;
 
   /// Formats a value for screen readers (e.g. "(1) 2.1").
@@ -121,6 +128,9 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
   Offset _center = Offset.zero;
   double _radius = 1;
   double? _lastAngle;
+
+  /// Where a finger went down on the cap, for [Dial.onCapTap].
+  Offset? _capDown;
 
   double get _clickAngle => 2 * math.pi / widget.clicksPerTurn;
 
@@ -255,6 +265,21 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
     );
   }
 
+  void _onPointerDown(PointerDownEvent e) {
+    final onCap = (e.localPosition - _center).distance < _radius * 0.32;
+    _capDown = onCap ? e.localPosition : null;
+  }
+
+  void _onPointerUp(PointerUpEvent e) {
+    final down = _capDown;
+    _capDown = null;
+    if (down == null || (e.localPosition - down).distance > kTouchSlop) {
+      return;
+    }
+    unawaited(HapticFeedback.lightImpact());
+    widget.onCapTap?.call();
+  }
+
   /// One click up or down (screen readers), from the click the wheel is on.
   void _step(int by) {
     _motion.stop();
@@ -284,6 +309,8 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
       onIncrease: canUp ? () => _step(1) : null,
       onDecrease: canDown ? () => _step(-1) : null,
       slider: true,
+      hint: widget.onCapTap == null ? null : widget.capTapHint,
+      onTap: widget.onCapTap,
       child: AspectRatio(
         aspectRatio: 1,
         child: LayoutBuilder(
@@ -291,7 +318,7 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
             final side = constraints.biggest.shortestSide;
             _center = Offset(side / 2, side / 2);
             _radius = side / 2;
-            return RawGestureDetector(
+            final wheel = RawGestureDetector(
               excludeFromSemantics: true,
               gestures: {
                 if (enabled)
@@ -326,6 +353,13 @@ class _DialState extends State<Dial> with SingleTickerProviderStateMixin {
                   radius: _radius,
                 ),
               ),
+            );
+            if (widget.onCapTap == null) return wheel;
+            return Listener(
+              onPointerDown: _onPointerDown,
+              onPointerUp: _onPointerUp,
+              onPointerCancel: (_) => _capDown = null,
+              child: wheel,
             );
           },
         ),
@@ -634,8 +668,8 @@ class DialPainter extends CustomPainter {
       ..drawPath(pointer, outline);
   }
 
-  /// A curved arrow along the cap's bottom, next to the pointer, pointing
-  /// towards the finer settings on the face, with [finerLabel] above it.
+  /// A curved arrow along the cap's bottom, next to the pointer, showing
+  /// the way the wheel turns to grind finer, with [finerLabel] above it.
   void _paintFinerArrow(Canvas canvas, Offset c, double capR, double stroke) {
     final turn = finerTurn;
     if (turn == null) return;

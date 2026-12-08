@@ -13,6 +13,7 @@ class GrinderDial extends StatelessWidget {
     required this.onChanged,
     this.ghost,
     this.marks = const [],
+    this.onCapTap,
     super.key,
   });
 
@@ -25,6 +26,9 @@ class GrinderDial extends StatelessWidget {
   /// Good settings, drawn as a shotgun pattern per method.
   final List<DialMark> marks;
   final ValueChanged<int>? onChanged;
+
+  /// A tap on the cap: back to the last setting.
+  final VoidCallback? onCapTap;
 
   @override
   Widget build(BuildContext context) {
@@ -39,11 +43,11 @@ class GrinderDial extends StatelessWidget {
       continuous: scale.continuous,
       minValue: scale.minTicks,
       maxValue: scale.maxTicks,
-      // Numbers grow clockwise on the face: the arrow points along the
-      // face to where the finer numbers are (not the way to turn it).
+      // Numbers grow clockwise on the face, and the face turns under a
+      // fixed pointer: turning it clockwise brings lower numbers to it.
       finerTurn: scale.higherIsFiner
-          ? TurnDirection.clockwise
-          : TurnDirection.counterclockwise,
+          ? TurnDirection.counterclockwise
+          : TurnDirection.clockwise,
       finerLabel: l10n.grindFiner,
       ghostValue: ghost,
       marks: marks,
@@ -51,6 +55,8 @@ class GrinderDial extends StatelessWidget {
       semanticLabel: '${l10n.dialSemantics} ${grinder.name}',
       semanticValueFor: (v) => l10n.grind(scale, v),
       onChanged: onChanged,
+      onCapTap: onCapTap,
+      capTapHint: l10n.grindCapTapHint,
     );
   }
 }

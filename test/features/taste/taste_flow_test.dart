@@ -14,17 +14,8 @@ import '../brew/brew_flow_test.dart' show openBrew;
 Future<void> openTaste(WidgetTester tester) async {
   await openBrew(tester);
   await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
-  await tester.pumpAndSettle();
+  await settleDrift(tester);
   expect(find.byType(TasteScreen), findsOneWidget);
-}
-
-/// Drift transactions need the real event loop.
-Future<void> settleDrift(WidgetTester tester) async {
-  for (var i = 0; i < 5; i++) {
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump();
-  }
-  await tester.pumpAndSettle();
 }
 
 void main() {

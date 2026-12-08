@@ -72,7 +72,10 @@ class FilterController extends _$FilterController {
 
   void pause() => state = state.withTimer(state.timer.stop(_now()));
 
-  void reset() => state = state.withTimer(ShotTimer.idle);
+  void reset() => state = state.withTimer(ShotTimer.idle, ended: false);
+
+  /// Ends the brew now: the clock stops and the guide is done.
+  void end() => state = state.withTimer(state.timer.stop(_now()), ended: true);
 
   /// Saves the brew with the grinder's current position (CLAUDE.md §16.5),
   /// like espresso: [BrewOutcome.finished] marks the grind good for these
@@ -96,15 +99,19 @@ class FilterController extends _$FilterController {
             outcome: outcome,
           ),
         );
-    if (outcome == BrewOutcome.finished && g != null) {
-      await ref
-          .read(grindSettingRepositoryProvider)
-          .markGood(
-            beanId: beanId,
-            grinderId: g.id,
-            method: BrewMethod.filter,
-            ticks: g.position,
-          );
+    if (g != null) {
+      // Finish: the grind is good. Fix taste: it is a try (Grind itself
+      // no longer saves).
+      final settings = ref.read(grindSettingRepositoryProvider);
+      final record = outcome == BrewOutcome.finished
+          ? settings.markGood
+          : settings.logTry;
+      await record(
+        beanId: beanId,
+        grinderId: g.id,
+        method: BrewMethod.filter,
+        ticks: g.position,
+      );
     }
     ref.read(workContextControllerProvider.notifier).selectBrew(brew.id);
     state = FilterDraft(

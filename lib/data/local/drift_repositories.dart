@@ -285,6 +285,36 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
     required int grinderId,
     required BrewMethod method,
     required int ticks,
+  }) => _record(
+    beanId: beanId,
+    grinderId: grinderId,
+    method: method,
+    ticks: ticks,
+    good: true,
+  );
+
+  @override
+  Future<GrindSetting> logTry({
+    required int? beanId,
+    required int grinderId,
+    required BrewMethod method,
+    required int ticks,
+  }) => _record(
+    beanId: beanId,
+    grinderId: grinderId,
+    method: method,
+    ticks: ticks,
+    good: false,
+  );
+
+  /// Reuses the newest setting when it is at [ticks] (marking it good if
+  /// [good]), else adds one.
+  Future<GrindSetting> _record({
+    required int? beanId,
+    required int grinderId,
+    required BrewMethod method,
+    required int ticks,
+    required bool good,
   }) => _db.transaction(() async {
     final newest = await watchHistory(
       beanId: beanId,
@@ -294,7 +324,7 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
     ).first;
     final last = newest.firstOrNull;
     if (last != null && last.ticks == ticks) {
-      if (last.good) return last;
+      if (last.good || !good) return last;
       await (_db.update(_db.grindSettings)..where((t) => t.id.equals(last.id)))
           .write(const GrindSettingsCompanion(good: Value(true)));
       return last.copyWith(good: true);
@@ -304,7 +334,7 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
       grinderId: grinderId,
       method: method,
       ticks: ticks,
-      good: true,
+      good: good,
     );
   });
 }

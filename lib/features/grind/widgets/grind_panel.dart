@@ -20,18 +20,19 @@ import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/features/grind/widgets/grinder_bar.dart';
 import 'package:dial_in/features/grind/widgets/grinder_dial.dart';
 import 'package:dial_in/features/grind/widgets/grinder_sheet.dart';
-import 'package:dial_in/features/workflow/brew_note.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 /// The grinder wheel for one bean (CLAUDE.md §16.3): the grinder selector,
-/// the reading, the wheel with good settings as dots, one suggestion line,
-/// and Save / Reset. The grind is set only by turning the wheel.
+/// the reading, the wheel with good settings as dots, and one suggestion
+/// line with the history. The grind is set only by turning the wheel; a
+/// tap on its cap goes back to the last setting. Brew saves the grind, so
+/// there is no Save here.
 ///
-/// Used by the Grind screen and by the grind sheet in Brew. Saves for the
-/// method picked in Brew.
+/// Used by the Grind screen and by the grind sheet in Brew, for the method
+/// picked in Brew.
 class GrindPanel extends ConsumerStatefulWidget {
   const GrindPanel({required this.bean, super.key});
 
@@ -48,8 +49,8 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
   Timer? _persist;
   ({int grinderId, int ticks})? _pending;
 
-  /// Where each grinder was when this panel first showed it: Reset goes
-  /// back there when nothing was saved for the bean yet.
+  /// Where each grinder was when this panel first showed it: a tap on the
+  /// cap goes back there when nothing was saved for the bean yet.
   final _openedAt = <int, int>{};
 
   /// The scale each cached position belongs to: when a grinder's setup is
@@ -86,32 +87,6 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
     _pending = (grinderId: g.id, ticks: t);
     _persist?.cancel();
     _persist = Timer(const Duration(milliseconds: 400), _flush);
-  }
-
-  Future<void> _save(Grinder g, BrewMethod method, int ticks) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    _flush();
-    await ref
-        .read(grindSettingRepositoryProvider)
-        .add(
-          beanId: widget.bean.id,
-          grinderId: g.id,
-          method: method,
-          ticks: ticks,
-        );
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.grindSaved(
-              l10n.grind(g.scale, ticks),
-              l10n.beanName(widget.bean),
-            ),
-          ),
-        ),
-      );
   }
 
   @override
@@ -189,11 +164,6 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GrinderBar(grinder: grinder, onBeforeEdit: _flush),
-        BrewNoteCard(
-          beanId: widget.bean.id,
-          method: method,
-          padding: const EdgeInsets.only(top: 8),
-        ),
         const SizedBox(height: 8),
         FittedBox(
           fit: BoxFit.scaleDown,
@@ -212,44 +182,30 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
               ghost: suggestion?.ticks,
               marks: marks,
               onChanged: (v) => _turn(grinder, v),
+              onCapTap: () => _turn(grinder, resetTo),
             ),
           ),
         ),
         const SizedBox(height: 6),
-        _SuggestionLine(
-          scale: scale,
-          suggestion: suggestion,
-          onSuggestion: suggestion?.ticks == ticks,
-          onApply: suggestion == null
-              ? null
-              : () => _turn(grinder, suggestion.ticks),
-        ),
-        const SizedBox(height: 8),
         Row(
           children: [
-            ChunkyButton(
-              label: l10n.grindReset,
-              color: DialInColors.latte,
-              leading: const Icon(Icons.undo_rounded),
-              onPressed: resetTo == ticks
-                  ? null
-                  : () => _turn(grinder, resetTo),
-            ),
-            const SizedBox(width: 10),
             Expanded(
-              child: ChunkyButton(
-                label: l10n.grindSave(l10n.methodName(method)),
-                leading: const Icon(Icons.bookmark_add_outlined),
-                onPressed: () => unawaited(_save(grinder, method, ticks)),
+              child: _SuggestionLine(
+                scale: scale,
+                suggestion: suggestion,
+                onSuggestion: suggestion?.ticks == ticks,
+                onApply: suggestion == null
+                    ? null
+                    : () => _turn(grinder, suggestion.ticks),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Tooltip(
               message: l10n.grindHistory,
               child: StepButton(
                 icon: Icons.history_rounded,
                 label: l10n.grindHistory,
-                size: 52,
+                size: 48,
                 onStep: () => unawaited(
                   _showHistory(
                     context,

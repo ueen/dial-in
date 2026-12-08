@@ -86,15 +86,19 @@ class EspressoController extends _$EspressoController {
             outcome: outcome,
           ),
         );
-    if (outcome == BrewOutcome.finished && g != null) {
-      await ref
-          .read(grindSettingRepositoryProvider)
-          .markGood(
-            beanId: beanId,
-            grinderId: g.id,
-            method: BrewMethod.espresso,
-            ticks: g.position,
-          );
+    if (g != null) {
+      // Finish: the grind is good. Fix taste: it is a try (Grind itself
+      // no longer saves).
+      final settings = ref.read(grindSettingRepositoryProvider);
+      final record = outcome == BrewOutcome.finished
+          ? settings.markGood
+          : settings.logTry;
+      await record(
+        beanId: beanId,
+        grinderId: g.id,
+        method: BrewMethod.espresso,
+        ticks: g.position,
+      );
     }
     // The brew stays the current process after Finish too, so Taste & Fix
     // can still look at it; only its clear button or the next brew

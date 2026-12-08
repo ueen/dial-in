@@ -75,6 +75,14 @@ class PourStepCard extends StatelessWidget {
           ?p.note,
         ].join(' · ');
         nextIndex = guide.index + 1;
+      case GuidePhase.pause:
+        // The short step is done: the next one is what matters now.
+        final n = guide.next!;
+        title = l10n.filterWait;
+        headline =
+            '${l10n.pourName(recipe, guide.index + 1)} · ${_doThis(l10n, n)}';
+        detail = l10n.filterAt(clockText(guide.stepEnd));
+        nextIndex = guide.index + 2;
       case GuidePhase.drawdown:
         title = l10n.filterRecipeName(recipe);
         headline = l10n.filterDrawdown;
@@ -92,7 +100,8 @@ class PourStepCard extends StatelessWidget {
         clockText(Duration(seconds: p.atSeconds)),
         p.kind.addsWater ? l10n.filterStepTo(name, p.toGrams) : name,
       );
-    } else if (guide.phase == GuidePhase.step) {
+    } else if (guide.phase == GuidePhase.step ||
+        guide.phase == GuidePhase.pause) {
       next = l10n.filterNextDrawdown;
     } else {
       next = null;

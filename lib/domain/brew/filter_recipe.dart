@@ -21,6 +21,16 @@ enum PourKind {
   ;
 
   bool get addsWater => this == bloom || this == pour;
+
+  /// How long the action takes, in seconds: a swirl or a stir is over in
+  /// a few seconds, a gentle press takes about half a minute. The guide
+  /// then waits for the next step. Pours last until the next step.
+  int get actionSeconds => switch (this) {
+    bloom || pour => 0,
+    stir || swirl => 5,
+    release => 3,
+    press => 30,
+  };
 }
 
 /// One step: at [atSeconds], pour up to [toGrams] of water in total

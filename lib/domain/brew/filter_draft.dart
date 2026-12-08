@@ -12,6 +12,7 @@ class FilterDraft {
     this.timer = ShotTimer.idle,
     this.edited = false,
     this.savedId,
+    this.ended = false,
   });
 
   final FilterRecipe recipe;
@@ -26,9 +27,13 @@ class FilterDraft {
   /// The library recipe this one came from; saving updates it.
   final int? savedId;
 
-  /// Where the guide is at [now].
-  GuideState guide(DateTime now) =>
-      GuideState.of(recipe, timer.isIdle ? null : timer.elapsed(now));
+  /// The brew was ended before the guide got to the finish.
+  final bool ended;
+
+  /// Where the guide is at [now]: done once [ended].
+  GuideState guide(DateTime now) => ended
+      ? GuideState.ended(recipe, timer.elapsed(now))
+      : GuideState.of(recipe, timer.isIdle ? null : timer.elapsed(now));
 
   FilterDraft withRecipe(FilterRecipe recipe, {int? savedId}) => FilterDraft(
     recipe: recipe,
@@ -45,11 +50,12 @@ class FilterDraft {
 
   FilterDraft withWater(int waterG) => withRecipe(recipe.withWater(waterG));
 
-  FilterDraft withTimer(ShotTimer timer) => FilterDraft(
+  FilterDraft withTimer(ShotTimer timer, {bool? ended}) => FilterDraft(
     recipe: recipe,
     timer: timer,
     edited: edited,
     savedId: savedId,
+    ended: ended ?? this.ended,
   );
 
   @override
@@ -58,8 +64,9 @@ class FilterDraft {
       other.recipe == recipe &&
       other.timer == timer &&
       other.edited == edited &&
-      other.savedId == savedId;
+      other.savedId == savedId &&
+      other.ended == ended;
 
   @override
-  int get hashCode => Object.hash(recipe, timer, edited, savedId);
+  int get hashCode => Object.hash(recipe, timer, edited, savedId, ended);
 }

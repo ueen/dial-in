@@ -79,4 +79,31 @@ void main() {
     expect(s.current!.kind, PourKind.press);
     expect(s.stepEnd, Duration(seconds: aero.finishSeconds));
   });
+
+  test('a swirl takes a few seconds, then a wait until the next step', () {
+    final r = FilterTemplate.v60OneCup.recipe();
+    final swirl = GuideState.of(r, const Duration(seconds: 12));
+    expect(swirl.phase, GuidePhase.step);
+    expect(swirl.current!.kind, PourKind.swirl);
+    expect(swirl.stepEnd, const Duration(seconds: 15));
+
+    final wait = GuideState.of(r, const Duration(seconds: 20));
+    expect(wait.phase, GuidePhase.pause);
+    expect(wait.index, 1, reason: 'the same step, so no new chime');
+    expect(wait.stepStart, const Duration(seconds: 15));
+    expect(wait.stepEnd, const Duration(seconds: 45));
+    expect(wait.next, r.pours[2]);
+
+    // The last swirl goes straight into the drawdown.
+    final draw = GuideState.of(r, const Duration(seconds: 130));
+    expect(draw.phase, GuidePhase.drawdown);
+    expect(draw.stepEnd, Duration(seconds: r.finishSeconds));
+  });
+
+  test('ended early: done at the time it was ended', () {
+    final s = GuideState.ended(v60, const Duration(seconds: 50));
+    expect(s.isDone, isTrue);
+    expect(s.index, v60.pours.length);
+    expect(s.elapsed, const Duration(seconds: 50));
+  });
 }
