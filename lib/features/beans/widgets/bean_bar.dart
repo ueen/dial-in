@@ -68,15 +68,9 @@ class BeanSwatch extends StatelessWidget {
         child: ComicIcon(ComicIconKind.bean, size: size),
       );
     }
-    return Container(
-      width: size,
-      height: size,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: DialInColors.ink, width: 2),
-      ),
-      child: BeanPhoto(bean: b),
+    return SizedBox.square(
+      dimension: size,
+      child: BeanFrame(child: BeanPhoto(bean: b)),
     );
   }
 }

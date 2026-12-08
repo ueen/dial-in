@@ -52,6 +52,32 @@ class BeanImage extends StatelessWidget {
   }
 }
 
+/// A rounded square with an ink outline for a [BeanImage]. The picture
+/// fills the whole square and the outline is painted on top, so no corner
+/// or seam of it shows past the border.
+class BeanFrame extends StatelessWidget {
+  const BeanFrame({required this.child, this.radius = 8, super.key});
+
+  final Widget child;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = BorderRadius.circular(radius);
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        borderRadius: shape,
+        border: Border.all(color: DialInTokens.of(context).ink, width: 2),
+      ),
+      child: ClipRRect(
+        borderRadius: shape,
+        child: SizedBox.expand(child: child),
+      ),
+    );
+  }
+}
+
 /// [BeanImage] for a saved bean, loading its photo on demand.
 class BeanPhoto extends ConsumerWidget {
   const BeanPhoto({required this.bean, super.key});

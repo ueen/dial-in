@@ -188,15 +188,8 @@ class BeanCard extends StatelessWidget {
                   children: [
                     AspectRatio(
                       aspectRatio: 1,
-                      child: Container(
-                        clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(9),
-                          border: Border.all(
-                            color: DialInColors.ink,
-                            width: 2,
-                          ),
-                        ),
+                      child: BeanFrame(
+                        radius: 9,
                         child: BeanPhoto(bean: bean),
                       ),
                     ),
