@@ -348,7 +348,6 @@
   "tasteProcessNone": "No brew yet",
   "tasteProcessNoneHint": "Brew, then tap Fix taste.",
   "tasteProcessClear": "Clear brew",
-  "tasteRule": "One change per shot, small steps.",
   "tasteSour": "Sour",
   "tasteBalanced": "Balanced",
   "tasteBitter": "Bitter",
@@ -707,7 +706,8 @@
   "filterBrewThis": "Brew this",
   "brewHistory": "Last brews",
   "@brewHistory": {
-    "description": "Title of the card with the last brews on Brew."
+    "description": "Title of the sheet with the last brews, opened from Brew's app bar."
   },
+  "brewHistoryEmpty": "No brews yet.",
   "brewHistoryGood": "Good"
 }

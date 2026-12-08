@@ -8,10 +8,10 @@ import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/theme/dial_in_tokens.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
-import 'package:dial_in/core/widgets/chunky_tabs.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/dial.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
+import 'package:dial_in/core/widgets/title_tabs.dart';
 import 'package:flutter/material.dart';
 
 Widget _themed(SurfaceDepth depth, Widget child) => Theme(
@@ -67,7 +67,7 @@ void main() {
                       child: Text('Sweet spot'),
                     ),
                     const SizedBox(height: 12),
-                    ChunkyTabs<int>(
+                    TitleTabs<int>(
                       options: const [
                         PillOption(0, 'Espresso'),
                         PillOption(1, 'Filter'),

@@ -139,10 +139,14 @@ void main() {
     await tester.disposeDialIn(db);
   });
 
-  testWidgets('the last brews show at the end of Brew', (tester) async {
+  testWidgets('the last brews open from the app bar', (tester) async {
     final db = await tester.pumpDialIn(withGrinder: true);
     await openBrew(tester);
-    expect(find.text('Last brews'), findsNothing);
+    await tester.tap(find.byTooltip('Last brews'));
+    await tester.pumpAndSettle();
+    expect(find.text('No brews yet.'), findsOneWidget);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
     await settleDrift(tester);
     await tester.tap(find.byTooltip('Back'));
@@ -150,7 +154,8 @@ void main() {
     await tester.tap(find.widgetWithText(WorkflowTile, 'Brew'));
     await settleDrift(tester);
     expect(find.byType(BrewScreen), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Last brews'), 200);
+    await tester.tap(find.byTooltip('Last brews'));
+    await tester.pumpAndSettle();
     expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
     expect(find.textContaining('2.1 · $testGrinder'), findsOneWidget);
     await tester.disposeDialIn(db);

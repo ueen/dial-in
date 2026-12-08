@@ -1,6 +1,5 @@
 import 'package:dial_in/app/router.dart';
 import 'package:dial_in/app/state/selection.dart';
-import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
@@ -66,22 +65,17 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// The bean selector with the current "dialing in" context under it:
-/// grinder setting · method.
+/// The bean selector, with the roast level under the bean. Grinder and
+/// method stay in their workflows (round 10): next to the bean they read
+/// as if they were part of it.
 class SessionBar extends ConsumerWidget {
   const SessionBar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final grinder = ref.watch(selectedGrinderProvider);
-    final method = ref.watch(workContextControllerProvider).method;
+    final bean = ref.watch(selectedBeanProvider);
     return BeanBar(
-      detail: [
-        if (grinder != null)
-          '${grinder.name} ${l10n.grind(grinder.scale, grinder.position)}',
-        l10n.methodName(method),
-      ].join(' · '),
+      detail: bean == null ? null : context.l10n.roastName(bean.roastLevel),
     );
   }
 }

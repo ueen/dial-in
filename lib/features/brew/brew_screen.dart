@@ -1,7 +1,7 @@
 import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
-import 'package:dial_in/core/widgets/chunky_tabs.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
+import 'package:dial_in/core/widgets/title_tabs.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
@@ -23,7 +23,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// what Grind saves and what Taste & Fix suggests.
 ///
 /// On top: the bean, then espresso / filter as tabs with the grind as a
-/// bubble beside them (round 8). The last brews close the screen.
+/// bubble beside them (round 8). The last brews open from the app bar.
 ///
 /// Espresso (§6.1, §16.5): In · Ratio · Out, presets (tap the picked one
 /// again for a normale), the roast band's guide and a shot timer. Finish
@@ -41,10 +41,11 @@ class BrewScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final method = ref.watch(workContextControllerProvider).method;
     final bean = ref.watch(selectedBeanProvider);
+    // The method as titles, the grind as a bubble at the end of the line.
     final tabs = Row(
       children: [
         Expanded(
-          child: ChunkyTabs<BrewMethod>(
+          child: TitleTabs<BrewMethod>(
             options: [
               for (final m in BrewMethod.values)
                 PillOption(m, l10n.methodName(m)),
@@ -55,13 +56,19 @@ class BrewScreen extends ConsumerWidget {
                 .selectMethod,
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         GrindBubble(bean: bean),
       ],
     );
 
     return WorkflowScaffold(
       workflow: Workflow.brew,
+      actions: [
+        Padding(
+          padding: const EdgeInsets.only(right: 12),
+          child: BrewHistoryButton(beanId: bean?.id, method: method),
+        ),
+      ],
       body: ListView(
         padding: const EdgeInsets.only(bottom: 8),
         children: [
@@ -76,7 +83,6 @@ class BrewScreen extends ConsumerWidget {
             FilterBody(bean: bean)
           else
             _EspressoBody(bean: bean),
-          BrewHistoryCard(beanId: bean?.id, method: method),
         ],
       ),
       bottom: method == BrewMethod.filter

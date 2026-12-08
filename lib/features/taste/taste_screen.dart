@@ -6,10 +6,10 @@ import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
-import 'package:dial_in/core/widgets/chunky_tabs.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:dial_in/core/widgets/selector_bar.dart';
+import 'package:dial_in/core/widgets/title_tabs.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
@@ -87,7 +87,6 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final work = ref.watch(tasteContextProvider);
     final taste = ref.watch(tasteControllerProvider);
     final method = work.method;
@@ -117,7 +116,7 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
             const BrewProcessBar(),
             const SizedBox(height: 14),
             if (work.brew == null) ...[
-              ChunkyTabs<BrewMethod>(
+              TitleTabs<BrewMethod>(
                 options: [
                   for (final m in BrewMethod.values)
                     PillOption(m, l10n.methodName(m)),
@@ -129,8 +128,6 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
               ),
               const SizedBox(height: 14),
             ],
-            Text(l10n.tasteRule, style: text.titleMedium),
-            const SizedBox(height: 12),
             TasteGrid(method: method, selected: taste, onPick: _pick),
             const SizedBox(height: 16),
             Center(

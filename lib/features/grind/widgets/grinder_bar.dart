@@ -26,10 +26,17 @@ class GrinderBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     return SelectorBar(
-      leading: GrinderSwatch(grinder: grinder, size: 48),
-      large: true,
+      leading: GrinderSwatch(grinder: grinder, size: 40),
       label: l10n.grinderBarLabel,
       title: grinder.name,
+      detail: l10n.grinderSummary(
+        grinder.scale.firstNumber,
+        grinder.scale.lastNumber,
+        grinder.scale.stepsPerNumber,
+      ),
+      // Highlighted like the brew in Taste & Fix: the grinder is what the
+      // wheel below belongs to.
+      color: DialInColors.yellow,
       onPressed: () => unawaited(
         showGrinderPicker(context, ref, onBeforeEdit: onBeforeEdit),
       ),

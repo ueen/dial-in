@@ -329,3 +329,15 @@ next to Drift later.
 3. **Cap tap:** back to the setting the panel opened with; if the wheel has not moved, the newest other saved setting
    (this bean first, then the grinder × method history). Nothing saved → nothing happens.
 4. **Grinder selector** on Grind is a bit bigger (larger swatch and title).
+
+## 20. Owner decisions, round 10 (2026-12-08)
+
+1. **Brew is lighter:** "Last brews" moves behind a round history button in the app bar and opens as a bottom sheet
+   (like Grind). Espresso / filter are **title tabs** without a container: the picked one is ink with a slanted
+   yellow marker under it (also in Taste & Fix).
+2. **Set** is a round yellow button like the history button (Grind's suggestion and Brew's guess line).
+3. **Grind bubble** in Brew is tighter and uses a simple **mini wheel** symbol (rim ticks, cap, orange pointer).
+4. **Taste & Fix** drops the "One change per shot" tagline.
+5. **Grinder selector** on Grind is highlighted yellow and sized like the brew selector in Taste & Fix, with the
+   scale as its detail line.
+6. **Home's bean selector** shows only the bean (and its roast), no grinder or method.

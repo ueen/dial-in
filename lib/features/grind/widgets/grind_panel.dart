@@ -8,7 +8,7 @@ import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/dial.dart';
-import 'package:dial_in/core/widgets/number_stepper.dart';
+import 'package:dial_in/core/widgets/round_icon_button.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/data/repositories/repositories.dart';
 import 'package:dial_in/domain/beans/bean.dart';
@@ -204,19 +204,16 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
               ),
             ),
             const SizedBox(width: 8),
-            Tooltip(
-              message: l10n.grindHistory,
-              child: StepButton(
-                icon: Icons.history_rounded,
-                label: l10n.grindHistory,
-                size: 48,
-                onStep: () => unawaited(
-                  _showHistory(
-                    context,
-                    scale: scale,
-                    history: history,
-                    onPick: (t) => _turn(grinder, t),
-                  ),
+            RoundIconButton(
+              icon: Icons.history_rounded,
+              label: l10n.grindHistory,
+              size: 48,
+              onPressed: () => unawaited(
+                _showHistory(
+                  context,
+                  scale: scale,
+                  history: history,
+                  onPick: (t) => _turn(grinder, t),
                 ),
               ),
             ),
@@ -245,7 +242,7 @@ int? capResetTarget({
 const _maxMarks = 40;
 
 /// One line under the wheel: the suggestion and where it comes from, with
-/// "Set" to turn the wheel there.
+/// a round "Set" button to turn the wheel there.
 class _SuggestionLine extends StatelessWidget {
   const _SuggestionLine({
     required this.scale,
@@ -266,7 +263,7 @@ class _SuggestionLine extends StatelessWidget {
     final suggestion = this.suggestion;
     if (suggestion == null) {
       return SizedBox(
-        height: 40,
+        height: 48,
         child: Center(
           child: Text(
             l10n.grindLearnLine,
@@ -284,7 +281,7 @@ class _SuggestionLine extends StatelessWidget {
       ),
     };
     return SizedBox(
-      height: 40,
+      height: 48,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -315,19 +312,17 @@ class _SuggestionLine extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (onSuggestion)
-            Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: Semantics(
-                label: l10n.grindOnSuggestion,
-                child: const Icon(Icons.check_rounded),
-              ),
-            )
-          else
-            TextButton(
-              onPressed: onApply,
-              child: Text(l10n.grindApplySuggestion),
-            ),
+          const SizedBox(width: 8),
+          // On the suggestion, the button shows a check and does nothing.
+          RoundIconButton(
+            icon: onSuggestion ? Icons.check_rounded : Icons.adjust_rounded,
+            label: onSuggestion
+                ? l10n.grindOnSuggestion
+                : l10n.grindApplySuggestion,
+            size: 48,
+            color: onSuggestion ? null : DialInColors.yellow,
+            onPressed: onSuggestion ? () {} : onApply,
+          ),
         ],
       ),
     );

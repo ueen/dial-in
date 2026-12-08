@@ -4,6 +4,7 @@ import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/pressable.dart';
+import 'package:dial_in/core/widgets/round_icon_button.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
@@ -13,13 +14,13 @@ import 'package:dial_in/domain/brew/grind_guess.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/features/beans/widgets/bean_bar.dart';
 import 'package:dial_in/features/grind/widgets/grind_panel.dart';
-import 'package:dial_in/features/grind/widgets/grinder_dial.dart';
+import 'package:dial_in/features/grind/widgets/mini_wheel.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The grind as a bubble next to Brew's method tabs (CLAUDE.md §16.5,
-/// round 8): a small wheel with the grinder's reading. Tapping it opens
+/// round 8): a mini wheel with the grinder's reading. Tapping it opens
 /// the Grind panel as a sheet (or the bean picker, when there are no beans
 /// yet).
 class GrindBubble extends ConsumerWidget {
@@ -49,40 +50,32 @@ class GrindBubble extends ConsumerWidget {
         radius: double.infinity,
         shadowOffset: const Offset(3, 3),
         pressed: pressed,
-        padding: const EdgeInsets.fromLTRB(5, 5, 14, 5),
+        padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
         child: ExcludeSemantics(
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SizedBox.square(
-                dimension: 40,
-                child: ready
-                    ? IgnorePointer(
-                        child: GrinderDial(
-                          grinder: grinder,
-                          ticks: grinder.position,
-                          onChanged: null,
-                        ),
-                      )
-                    : const _EmptyWheel(),
-              ),
-              const SizedBox(width: 8),
+              if (ready)
+                MiniWheel(grinder: grinder)
+              else
+                const SizedBox.square(dimension: 36, child: _EmptyWheel()),
+              const SizedBox(width: 6),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 96),
+                constraints: const BoxConstraints(maxWidth: 84),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title ?? l10n.brewGrind,
-                      style: text.titleLarge,
+                      style: text.titleMedium,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     if (ready)
                       Text(
                         grinder.name,
-                        style: text.bodySmall,
+                        style: text.labelSmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -157,7 +150,7 @@ class GrindGuess extends ConsumerWidget {
 }
 
 /// "Guess for this recipe: 2.1 · from your good shot at 17 g → 34 g" with
-/// "Set" to turn the grinder there.
+/// a round "Set" button to turn the grinder there.
 class _GuessLine extends ConsumerWidget {
   const _GuessLine({
     required this.bean,
@@ -221,20 +214,20 @@ class _GuessLine extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (onGuess)
-            Semantics(
-              label: l10n.brewOnGuess,
-              child: const Icon(Icons.check_rounded),
-            )
-          else
-            TextButton(
-              onPressed: () => unawaited(
-                ref
-                    .read(grinderRepositoryProvider)
-                    .setPosition(grinder.id, guess.ticks),
-              ),
-              child: Text(l10n.grindApplySuggestion),
-            ),
+          const SizedBox(width: 8),
+          RoundIconButton(
+            icon: onGuess ? Icons.check_rounded : Icons.adjust_rounded,
+            label: onGuess ? l10n.brewOnGuess : l10n.grindApplySuggestion,
+            size: 40,
+            color: onGuess ? null : DialInColors.yellow,
+            onPressed: onGuess
+                ? () {}
+                : () => unawaited(
+                    ref
+                        .read(grinderRepositoryProvider)
+                        .setPosition(grinder.id, guess.ticks),
+                  ),
+          ),
         ],
       ),
     );

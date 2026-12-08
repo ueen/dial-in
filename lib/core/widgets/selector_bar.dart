@@ -7,8 +7,7 @@ import 'package:flutter/material.dart';
 /// A tappable bar that shows the current choice (bean, grinder, brew):
 /// a small picture, a label, the name and an optional detail line. The
 /// [trailing] widget defaults to an "unfold" icon that hints at a picker;
-/// [dense] bars (half the width) leave it out; [large] bars head a screen
-/// (the grinder on Grind).
+/// [dense] bars (half the width) leave it out.
 class SelectorBar extends StatelessWidget {
   const SelectorBar({
     required this.leading,
@@ -19,7 +18,6 @@ class SelectorBar extends StatelessWidget {
     this.trailing,
     this.color,
     this.dense = false,
-    this.large = false,
     super.key,
   });
 
@@ -33,7 +31,6 @@ class SelectorBar extends StatelessWidget {
   final Widget? trailing;
   final Color? color;
   final bool dense;
-  final bool large;
 
   @override
   Widget build(BuildContext context) {
@@ -57,13 +54,11 @@ class SelectorBar extends StatelessWidget {
         radius: 14,
         shadowOffset: const Offset(3, 3),
         pressed: pressed,
-        padding: large
-            ? EdgeInsets.fromLTRB(12, 12, trailing == null ? 12 : 6, 12)
-            : EdgeInsets.fromLTRB(10, 8, trailing == null ? 10 : 4, 8),
+        padding: EdgeInsets.fromLTRB(10, 8, trailing == null ? 10 : 4, 8),
         child: Row(
           children: [
             ExcludeSemantics(child: leading),
-            SizedBox(width: dense ? 8 : (large ? 14 : 10)),
+            SizedBox(width: dense ? 8 : 10),
             Expanded(
               child: ExcludeSemantics(
                 child: Column(
@@ -72,7 +67,7 @@ class SelectorBar extends StatelessWidget {
                     Text(label, style: text.labelSmall),
                     Text(
                       title,
-                      style: large ? text.headlineSmall : text.titleMedium,
+                      style: text.titleMedium,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),

@@ -166,7 +166,6 @@
   "tasteProcessNone": "Noch kein Bezug",
   "tasteProcessNoneHint": "Brühen, dann „Geschmack fixen“ tippen.",
   "tasteProcessClear": "Bezug entfernen",
-  "tasteRule": "Eine Änderung pro Bezug, kleine Schritte.",
   "tasteSour": "Sauer",
   "tasteBalanced": "Ausgewogen",
   "tasteBitter": "Bitter",
@@ -331,5 +330,6 @@
   "filterInProgress": "Ein Aufguss läuft. Zum Ändern des Rezepts dort zurücksetzen.",
   "filterBrewThis": "Damit brühen",
   "brewHistory": "Letzte Bezüge",
+  "brewHistoryEmpty": "Noch keine Bezüge.",
   "brewHistoryGood": "Gut"
 }

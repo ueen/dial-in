@@ -24,7 +24,7 @@ void main() {
   ) async {
     final db = await tester.pumpDialIn(withGrinder: true);
     await openTaste(tester);
-    expect(find.text('One change per shot, small steps.'), findsOneWidget);
+    expect(find.text('One change per shot, small steps.'), findsNothing);
 
     await tester.tap(find.text('Sharp, tangy'));
     await tester.pumpAndSettle();
