@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:dial_in/core/haptics.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/theme/dial_in_tokens.dart';
@@ -8,7 +9,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
-import 'package:flutter/services.dart';
 
 /// A recorded value drawn on the face as a dot. Marks with the same [ring]
 /// share a colour band and a range arc, so many of them read like a
@@ -211,7 +211,7 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
     if (after == before) return;
     // A detent is felt when the wheel lands on a click.
     if (after % widget.ticksPerClick == 0) {
-      unawaited(HapticFeedback.selectionClick());
+      Haptics.tick();
     }
     widget.onChanged?.call(after);
   }
@@ -249,11 +249,12 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
       final tangential = (r.dx * v.dy - r.dy * v.dx) / dist;
       clicksPerSecond = -(tangential / dist) / _clickAngle;
     }
-    if (clicksPerSecond.abs() < 3) {
+    if (clicksPerSecond.abs() < 2) {
       _snap();
       return;
     }
-    final sim = FrictionSimulation(0.02, _position, clicksPerSecond);
+    // Low friction, so a flick lets the wheel run on like a real one.
+    final sim = FrictionSimulation(0.12, _position, clicksPerSecond);
     _motion.value = _position;
     _motion.animateWith(sim).whenCompleteOrCancel(() {
       if (mounted && _lastAngle == null) _snap();
@@ -301,7 +302,7 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
       unawaited(_press.reverse());
       return;
     }
-    unawaited(HapticFeedback.mediumImpact());
+    Haptics.press();
     widget.onCapTap?.call();
     // A quick tap still shows the full click: all the way in, then out.
     unawaited(
@@ -364,6 +365,8 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
               },
               child: CustomPaint(
                 size: Size.square(side),
+                isComplex: true,
+                willChange: true,
                 painter: DialPainter(
                   position: _magnet(_position),
                   clicksPerTurn: widget.clicksPerTurn,
@@ -386,13 +389,13 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
                 ),
               ),
             );
-            if (widget.onCapTap == null) return wheel;
+            if (widget.onCapTap == null) return RepaintBoundary(child: wheel);
             return Listener(
               onPointerDown: _onPointerDown,
               onPointerMove: _onPointerMove,
               onPointerUp: _onPointerUp,
               onPointerCancel: (_) => _releaseCap(),
-              child: wheel,
+              child: RepaintBoundary(child: wheel),
             );
           },
         ),
@@ -461,6 +464,35 @@ class DialPainter extends CustomPainter {
   final double radius;
 
   static const _teeth = 72;
+
+  /// Laid-out numbers, so a spinning wheel does not lay them out again on
+  /// every frame.
+  static final _labels = <(String, double, Color), TextPainter>{};
+
+  static TextPainter _label(String text, double size, Color color) {
+    final key = (text, size, color);
+    final cached = _labels[key];
+    if (cached != null) return cached;
+    if (_labels.length > 200) {
+      for (final tp in _labels.values) {
+        tp.dispose();
+      }
+      _labels.clear();
+    }
+    return _labels[key] = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          fontFamily: DialInFonts.display,
+          fontWeight: FontWeight.w800,
+          fontSize: size,
+          color: color,
+          height: 1,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+  }
 
   /// Where value 0 sits on the face before it turns: at the bottom, under
   /// the pointer.
@@ -586,19 +618,7 @@ class DialPainter extends CustomPainter {
         tick,
       );
       if (printed) {
-        final tp = TextPainter(
-          text: TextSpan(
-            text: labelFor(i ~/ clicksPerLabel),
-            style: TextStyle(
-              fontFamily: DialInFonts.display,
-              fontWeight: FontWeight.w800,
-              fontSize: labelSize,
-              color: this.ink,
-              height: 1,
-            ),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
+        final tp = _label(labelFor(i ~/ clicksPerLabel), labelSize, this.ink);
         final pos = dir * (faceR * 0.70);
         canvas
           ..save()
@@ -785,11 +805,14 @@ class DialPainter extends CustomPainter {
       textDirection: TextDirection.ltr,
       maxLines: 1,
       ellipsis: '…',
-    )..layout(maxWidth: capR * 1.5);
-    tp.paint(
-      canvas,
-      c + Offset(-tp.width / 2 - lean * capR * 0.12, r * 0.5 - tp.height),
-    );
+    )..layout(maxWidth: capR * 1.2);
+    // The label sits over the arrow's tail, pushed out to the cap's edge
+    // (less padding), so it never covers the arrowhead.
+    final bottom = r * 0.5;
+    final reach =
+        math.sqrt(capR * capR - bottom * bottom) - capR * 0.14 - stroke;
+    final dx = lean > 0 ? reach - tp.width : -reach;
+    tp.paint(canvas, c + Offset(dx, bottom - tp.height));
   }
 
   /// Radii of the mark bands and the ghost, as a share of the face.

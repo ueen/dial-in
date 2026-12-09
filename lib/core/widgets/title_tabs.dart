@@ -1,10 +1,8 @@
-import 'dart:async';
-
+import 'package:dial_in/core/haptics.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// Tabs that are titles, with no container: the options side by side in
 /// the display face, the selected one in ink on a slanted yellow marker
@@ -42,7 +40,7 @@ class TitleTabs<T> extends StatelessWidget {
             fontSize: fontSize,
             onPressed: () {
               if (o.value == selected) return;
-              unawaited(HapticFeedback.selectionClick());
+              Haptics.tick();
               onChanged(o.value);
             },
           ),

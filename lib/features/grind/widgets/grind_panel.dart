@@ -80,6 +80,60 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
     if (p != null) unawaited(_grinders.setPosition(p.grinderId, p.ticks));
   }
 
+  List<Object?>? _derivedKey;
+  ({List<DialMark> marks, GrindSuggestion? suggestion})? _derived;
+
+  ({List<DialMark> marks, GrindSuggestion? suggestion}) _derive({
+    required GrinderScale scale,
+    required BrewMethod method,
+    required Map<BrewMethod, List<GrindSetting>> saved,
+    required List<Bean> beans,
+  }) {
+    final bean = widget.bean;
+    final key = <Object?>[
+      scale,
+      method,
+      bean.id,
+      bean.roastLevel,
+      beans,
+      for (final m in BrewMethod.values) saved[m],
+    ];
+    final cached = _derived;
+    final last = _derivedKey;
+    if (cached != null &&
+        last != null &&
+        last.length == key.length &&
+        Iterable<int>.generate(key.length).every(
+          (i) => identical(last[i], key[i]) || last[i] == key[i],
+        )) {
+      return cached;
+    }
+    final roastOf = {for (final b in beans) b.id: b.roastLevel};
+    // Only good grinds count (§16.4); tries stay in the history.
+    final marks = [
+      for (final m in BrewMethod.values)
+        for (final s in saved[m]!.where((s) => s.good).take(_maxMarks))
+          DialMark(
+            s.ticks,
+            color: switch (m) {
+              BrewMethod.espresso =>
+                roastOf[s.beanId]?.color ?? DialInColors.roast,
+              BrewMethod.filter => DialInColors.water,
+            },
+            ring: m.index,
+          ),
+    ];
+    final suggestion = suggestGrind(
+      scale: scale,
+      history: saved[method]!,
+      beanId: bean.id,
+      roast: bean.roastLevel,
+      roastOf: (id) => roastOf[id],
+    );
+    _derivedKey = key;
+    return _derived = (marks: marks, suggestion: suggestion);
+  }
+
   void _turn(Grinder g, int ticks) {
     final t = g.scale.snap(ticks);
     if (t == _ticks[g.id]) return;
@@ -134,28 +188,17 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
             const <GrindSetting>[],
     };
     final beans = ref.watch(beansProvider).value ?? const <Bean>[];
-    final roastOf = {for (final b in beans) b.id: b.roastLevel};
-    // Only good grinds count (§16.4); tries stay in the history.
-    final marks = [
-      for (final m in BrewMethod.values)
-        for (final s in saved[m]!.where((s) => s.good).take(_maxMarks))
-          DialMark(
-            s.ticks,
-            color: switch (m) {
-              BrewMethod.espresso =>
-                roastOf[s.beanId]?.color ?? DialInColors.roast,
-              BrewMethod.filter => DialInColors.water,
-            },
-            ring: m.index,
-          ),
-    ];
-    final suggestion = suggestGrind(
+    // The wheel rebuilds this panel on every click while it spins, so the
+    // marks and the suggestion are only worked out again when their
+    // inputs change.
+    final derived = _derive(
       scale: scale,
-      history: saved[method]!,
-      beanId: widget.bean.id,
-      roast: widget.bean.roastLevel,
-      roastOf: (id) => roastOf[id],
+      method: method,
+      saved: saved,
+      beans: beans,
     );
+    final marks = derived.marks;
+    final suggestion = derived.suggestion;
     final resetTo = capResetTarget(
       current: ticks,
       openedAt: _openedAt[grinder.id]!,

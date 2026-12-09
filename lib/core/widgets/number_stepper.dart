@@ -1,12 +1,12 @@
 import 'dart:async';
 
+import 'package:dial_in/core/haptics.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/pressable.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// A chunky − value + stepper for small integers. Holding a button repeats,
 /// faster the longer it is held. [Axis.vertical] stacks + value − (used on
@@ -34,7 +34,7 @@ class NumberStepper extends StatelessWidget {
   void _by(int delta) {
     final next = (value + delta).clamp(min, max);
     if (next != value) {
-      unawaited(HapticFeedback.selectionClick());
+      Haptics.tick();
       onChanged?.call(next);
     }
   }

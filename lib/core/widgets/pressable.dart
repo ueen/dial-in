@@ -1,7 +1,7 @@
 import 'dart:async';
 
+import 'package:dial_in/core/haptics.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// Press behaviour shared by all chunky controls: a quick "squish" on press,
 /// a springy release, a haptic tick, keyboard activation and semantics.
@@ -52,7 +52,7 @@ class _PressableState extends State<Pressable>
 
   void _down() {
     if (!_enabled) return;
-    unawaited(HapticFeedback.lightImpact());
+    Haptics.tap();
     unawaited(_press.forward());
   }
 
@@ -60,7 +60,7 @@ class _PressableState extends State<Pressable>
 
   Future<void> _activate() async {
     if (!_enabled) return;
-    await HapticFeedback.lightImpact();
+    Haptics.tap();
     await _press.forward();
     await _press.reverse();
     widget.onPressed?.call();

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:dial_in/core/haptics.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -41,13 +41,13 @@ class DeviceBrewCues implements BrewCues {
 
   @override
   void step() {
-    unawaited(HapticFeedback.heavyImpact());
+    Haptics.cue();
     _play('sounds/step.wav');
   }
 
   @override
   void done() {
-    unawaited(HapticFeedback.heavyImpact());
+    Haptics.cue();
     _play('sounds/done.wav');
   }
 
