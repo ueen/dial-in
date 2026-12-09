@@ -2,7 +2,6 @@ import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
-import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/taste/taste.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
@@ -10,7 +9,6 @@ import 'package:dial_in/domain/taste/taste_round.dart';
 import 'package:dial_in/features/taste/widgets/taste_grid.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 /// How to tell sour from bitter (the cheat sheet; a tip card only, §16.7).
 class TasteHelpCard extends StatelessWidget {
@@ -89,61 +87,51 @@ class _HelpRow extends StatelessWidget {
   );
 }
 
-/// The rounds for this bean × method, newest first: "Sour · watery →
-/// Grind finer 2.1 → 2" (§7).
-class TasteHistoryCard extends StatelessWidget {
-  const TasteHistoryCard({
-    required this.rounds,
-    required this.method,
+/// One Taste & Fix round in the brew history: the taste dot, "Sour ·
+/// watery" and "→ Grind finer · 2.1 → 2" (§7).
+class TasteRoundRow extends StatelessWidget {
+  const TasteRoundRow({
+    required this.round,
     required this.grinders,
+    this.time,
     super.key,
   });
 
-  final List<TasteRound> rounds;
-  final BrewMethod method;
+  final TasteRound round;
   final List<Grinder> grinders;
+
+  /// Shown at the end of the row, e.g. for a round tasted without a brew.
+  final String? time;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final time = DateFormat.MMMd(l10n.localeName).add_Hm();
-    return ChunkyCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.tasteHistory, style: text.titleLarge),
-          for (final round in rounds)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Row(
-                children: [
-                  _TasteDot(round.taste),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.tasteName(method, round.taste),
-                          style: text.titleSmall,
-                        ),
-                        Text(_detail(context, round), style: text.bodySmall),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(time.format(round.tastedAt), style: text.bodySmall),
-                ],
+    return Row(
+      children: [
+        TasteDot(round.taste),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.tasteName(round.method, round.taste),
+                style: text.titleSmall,
               ),
-            ),
+              Text(_detail(l10n), style: text.bodySmall),
+            ],
+          ),
+        ),
+        if (time case final time?) ...[
+          const SizedBox(width: 8),
+          Text(time, style: text.bodySmall),
         ],
-      ),
+      ],
     );
   }
 
-  String _detail(BuildContext context, TasteRound round) {
-    final l10n = context.l10n;
+  String _detail(AppLocalizations l10n) {
     final action = l10n.fixActionName(round.action);
     if (round.action == FixAction.sweetSpot) return '$action ✓';
     final grinder = grinders.where((g) => g.id == round.grinderId).firstOrNull;
@@ -156,8 +144,8 @@ class TasteHistoryCard extends StatelessWidget {
 }
 
 /// The taste colour of a round; half sour, half bitter for channeling.
-class _TasteDot extends StatelessWidget {
-  const _TasteDot(this.taste);
+class TasteDot extends StatelessWidget {
+  const TasteDot(this.taste, {super.key});
 
   final Taste taste;
 

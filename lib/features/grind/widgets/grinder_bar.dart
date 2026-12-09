@@ -6,8 +6,8 @@ import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/selector_bar.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
-import 'package:dial_in/features/grind/widgets/grinder_dial.dart';
 import 'package:dial_in/features/grind/widgets/grinder_sheet.dart';
+import 'package:dial_in/features/grind/widgets/mini_wheel.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,7 +26,7 @@ class GrinderBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     return SelectorBar(
-      leading: GrinderSwatch(grinder: grinder, size: 40),
+      leading: MiniWheel(grinder: grinder, size: 44),
       label: l10n.grinderBarLabel,
       title: grinder.name,
       detail: l10n.grinderSummary(
@@ -42,34 +42,6 @@ class GrinderBar extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// A grinder's thumbnail: a little dial cap in its colour.
-class GrinderSwatch extends StatelessWidget {
-  const GrinderSwatch({required this.grinder, this.size = 32, super.key});
-
-  final Grinder grinder;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: grinderColor(grinder),
-      border: Border.all(color: DialInColors.ink, width: 2),
-    ),
-    alignment: const Alignment(0, -0.62),
-    child: Container(
-      width: size * 0.14,
-      height: size * 0.3,
-      decoration: BoxDecoration(
-        color: DialInColors.ink,
-        borderRadius: BorderRadius.circular(size),
-      ),
-    ),
-  );
 }
 
 /// Picks the grinder all workflows use. "New grinder" and each row's
@@ -121,7 +93,7 @@ class _GrinderPickerSheet extends ConsumerWidget {
           for (final g in grinders) ...[
             const SizedBox(height: 10),
             PickerRow(
-              leading: GrinderSwatch(grinder: g),
+              leading: MiniWheel(grinder: g),
               title: g.name,
               subtitle: l10n.grinderSummary(
                 g.scale.firstNumber,

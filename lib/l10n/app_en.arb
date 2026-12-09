@@ -69,6 +69,7 @@
   "beanBarLabel": "Beans",
   "beanNone": "Without beans",
   "beanNoneHint": "This step works without beans too.",
+  "homeBeanPick": "Tap to pick beans.",
   "beanUntitled": "Bean #{id}",
   "@beanUntitled": {
     "placeholders": {
@@ -238,6 +239,8 @@
   "beanPhotoAdd": "Add a photo (optional)",
   "beanPhotoChange": "Change photo",
   "brewIn": "In",
+  "brewInGrams": "In (g)",
+  "brewOutGrams": "Out (g)",
   "brewRatio": "Ratio",
   "brewOut": "Out",
   "brewGrams": "{value} g",
@@ -392,14 +395,14 @@
   "tasteActionMoreWater": "More water",
   "tasteActionLessWater": "Less water",
   "tasteActionSweetSpot": "Sweet spot",
-  "tasteActionPuckPrep": "Fix the puck prep",
-  "tasteActionEvenBed": "Even out the bed",
+  "tasteActionPuckPrep": "Channeling",
+  "tasteActionEvenBed": "Channeling",
   "tasteAxisExtraction": "Extraction",
   "tasteUnderExtracted": "under-extracted",
   "tasteOverExtracted": "over-extracted",
   "tasteAxisBody": "Body / concentration",
   "tasteLegendGrind": "Grind",
-  "tasteLegendGrindText": "mainly moves extraction",
+  "tasteLegendGrindText": "pulls extraction and body together",
   "tasteLegendYield": "Yield",
   "tasteLegendYieldEspresso": "fine-tunes body",
   "tasteLegendRatio": "Water",
@@ -409,9 +412,9 @@
   "tasteMoreWaterBody": "A little more water for the same coffee.",
   "tasteLessWaterBody": "A little less water for the same coffee.",
   "tasteSweetSpotBody": "Keep everything as it is. Saving marks this grind as good.",
-  "tastePuckPrepBody": "That is channeling: the water found a shortcut through the puck. Break up clumps, level the bed, tamp flat. Leave the grind alone.",
-  "tasteEvenBedBody": "That is channeling: the water found a shortcut through the bed. Swirl after the bloom, pour gently into the centre, check that the filter sits well. Leave the grind alone.",
-  "tasteGrindBody": "On {grinder}. The grind is the only change.",
+  "tastePuckPrepBody": "Sour and bitter in one sip? Water found a gap in the puck. Fix prep (break up clumps, level, tamp flat). Don't touch the grind.",
+  "tasteEvenBedBody": "Sour and bitter in one sip? Water found a gap in the bed. Swirl after the bloom, pour gently into the centre, check that the filter sits well. Don't touch the grind.",
+  "tasteGrindBody": "On {grinder}. Grind pulls extraction and body together.",
   "@tasteGrindBody": {
     "placeholders": {
       "grinder": {
@@ -439,17 +442,11 @@
   "tasteSaveSweetSpot": "Save sweet spot",
   "tasteSaveForLater": "Save for next time",
   "tasteSavedForLater": "Saved for next time",
-  "tasteNoteRecipe": "{action}: {fromOut} g → {toOut} g · 1:{fromRatio} → 1:{toRatio}",
+  "tasteNoteRecipe": "{action}: 1:{fromRatio} → 1:{toRatio}",
   "@tasteNoteRecipe": {
-    "description": "The note after a yield or ratio fix: the yield (espresso) or water (filter) and the ratio, before and after.",
+    "description": "The note after a yield or ratio fix: the ratio before and after.",
     "placeholders": {
       "action": {
-        "type": "String"
-      },
-      "fromOut": {
-        "type": "String"
-      },
-      "toOut": {
         "type": "String"
       },
       "fromRatio": {

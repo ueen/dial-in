@@ -73,16 +73,17 @@ class BrewScreen extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: 8),
         children: [
           tabs,
-          BrewNoteCard(
-            beanId: bean?.id,
-            method: method,
-            padding: const EdgeInsets.only(top: 12),
-          ),
           const SizedBox(height: 12),
           if (method == BrewMethod.filter)
             FilterBody(bean: bean)
           else
             _EspressoBody(bean: bean),
+          // The note for this brew, below everything else.
+          BrewNoteCard(
+            beanId: bean?.id,
+            method: method,
+            padding: const EdgeInsets.only(top: 14),
+          ),
         ],
       ),
       bottom: method == BrewMethod.filter

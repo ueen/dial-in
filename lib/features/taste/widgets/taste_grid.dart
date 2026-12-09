@@ -67,7 +67,8 @@ class TasteGrid extends StatelessWidget {
       DialInColors.latte,
       0.45,
     )!,
-    Strength.weak => Color.lerp(DialInColors.cream, DialInColors.water, 0.4)!,
+    // Pale, so it stays clear of the bitter column's green-grey.
+    Strength.weak => Color.lerp(DialInColors.cream, DialInColors.water, 0.2)!,
   };
 
   @override
@@ -109,7 +110,7 @@ class TasteGrid extends StatelessWidget {
             child: _Band(
               color: bandColor(s),
               label: l10n.bodyName(s).toUpperCase(),
-              axis: s == Strength.strong
+              axis: s == Strength.medium
                   ? l10n.tasteAxisBody.toUpperCase()
                   : null,
               child: IntrinsicHeight(
@@ -146,7 +147,7 @@ class TasteGrid extends StatelessWidget {
 }
 
 /// A tinted band around one row of cells, with the row's name under the
-/// cells in a darker shade of the band (and, on the first row, the axis
+/// cells in a darker shade of the band (and, on the middle row, the axis
 /// name at the end).
 class _Band extends StatelessWidget {
   const _Band({

@@ -74,8 +74,12 @@ class SessionBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bean = ref.watch(selectedBeanProvider);
+    // Always a detail line, so the bar keeps its height with or without
+    // a bean.
     return BeanBar(
-      detail: bean == null ? null : context.l10n.roastName(bean.roastLevel),
+      detail: bean == null
+          ? context.l10n.homeBeanPick
+          : context.l10n.roastName(bean.roastLevel),
     );
   }
 }

@@ -91,12 +91,6 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
     final taste = ref.watch(tasteControllerProvider);
     final method = work.method;
     final fix = taste == null ? null : TasteFix.of(method, taste);
-    final rounds =
-        ref
-            .watch(tasteHistoryProvider(beanId: work.beanId, method: method))
-            .value ??
-        const [];
-    final grinders = ref.watch(grindersProvider).value ?? const <Grinder>[];
     if (taste != null && fix != null) {
       _syncNote(taste, _notePrefill(l10n, work, fix));
     }
@@ -155,14 +149,6 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
             ],
             const SizedBox(height: 16),
             const TasteHelpCard(),
-            if (rounds.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              TasteHistoryCard(
-                rounds: rounds.take(8).toList(),
-                method: method,
-                grinders: grinders,
-              ),
-            ],
           ],
         ),
       ),
@@ -171,7 +157,8 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
 }
 
 /// The note's first draft: the fix in a line, `2.2 → 2.1` for a grind
-/// fix, `32 g → 37 g · 1:2 → 1:2.3` for a yield or ratio fix. A sweet spot
+/// fix, `1:2 → 1:2.3` for a yield or ratio fix (no amounts: Brew's
+/// recipe is not changed here). A sweet spot
 /// leaves nothing to change.
 String _notePrefill(AppLocalizations l10n, TasteContext work, TasteFix fix) {
   final action = fix.action;
@@ -190,8 +177,6 @@ String _notePrefill(AppLocalizations l10n, TasteContext work, TasteFix fix) {
   if (recipe != null && after != null) {
     return l10n.tasteNoteRecipe(
       name,
-      l10n.tenths(recipe.yieldDg),
-      l10n.tenths(after.yieldDg),
       l10n.tenths(recipe.ratioX10),
       l10n.tenths(after.ratioX10),
     );
@@ -225,6 +210,7 @@ class _NoteField extends StatelessWidget {
           hintText: l10n.brewNoteHint,
           icon: const Icon(Icons.sticky_note_2_outlined),
           border: InputBorder.none,
+          focusedBorder: InputBorder.none,
         ),
       ),
     );
@@ -292,15 +278,10 @@ class _FixActions extends ConsumerWidget {
 
   /// Logs the round and keeps the note; the grinder stays where it is.
   Future<void> _saveForLater(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     await ref
         .read(tasteControllerProvider.notifier)
         .apply(work, setGrinder: false, note: note.text);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.tasteSavedForLater)));
     router.go(Routes.home);
   }
 

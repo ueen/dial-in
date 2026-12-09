@@ -90,6 +90,7 @@ class NumberStepper extends StatelessWidget {
 }
 
 /// Round chunky button that fires [onStep] on tap and repeatedly while held.
+/// `SpinValue` in spin_value.dart uses it bare, as the spinner's arrows.
 class StepButton extends StatefulWidget {
   const StepButton({
     required this.icon,
@@ -97,6 +98,7 @@ class StepButton extends StatefulWidget {
     required this.onStep,
     this.size = 44,
     this.color,
+    this.bare = false,
     super.key,
   });
 
@@ -105,6 +107,10 @@ class StepButton extends StatefulWidget {
   final VoidCallback? onStep;
   final double size;
   final Color? color;
+
+  /// Only the icon, in [color], without the round chunky surface (the
+  /// spinner arrows of `SpinValue`).
+  final bool bare;
 
   @override
   State<StepButton> createState() => _StepButtonState();
@@ -148,26 +154,40 @@ class _StepButtonState extends State<StepButton> {
       child: Pressable(
         onPressed: widget.onStep,
         semanticLabel: widget.label,
-        builder: (context, pressed) => SizedBox.square(
-          dimension: widget.size,
-          child: ChunkySurface(
-            color:
-                widget.color ??
-                Theme.of(context).colorScheme.surfaceContainerLowest,
-            radius: double.infinity,
-            shadowOffset: const Offset(2, 2),
-            pressed: pressed,
-            child: Center(
-              child: Icon(
-                widget.icon,
-                size: widget.size * 0.5,
-                color: enabled
-                    ? DialInColors.ink
-                    : DialInColors.ink.withValues(alpha: 0.3),
+        builder: (context, pressed) => widget.bare
+            ? SizedBox(
+                width: widget.size * 1.4,
+                height: widget.size,
+                child: Center(
+                  child: Icon(
+                    widget.icon,
+                    size: widget.size,
+                    color: (widget.color ?? DialInColors.ink).withValues(
+                      alpha: enabled ? 1 - pressed * 0.45 : 0.3,
+                    ),
+                  ),
+                ),
+              )
+            : SizedBox.square(
+                dimension: widget.size,
+                child: ChunkySurface(
+                  color:
+                      widget.color ??
+                      Theme.of(context).colorScheme.surfaceContainerLowest,
+                  radius: double.infinity,
+                  shadowOffset: const Offset(2, 2),
+                  pressed: pressed,
+                  child: Center(
+                    child: Icon(
+                      widget.icon,
+                      size: widget.size * 0.5,
+                      color: enabled
+                          ? DialInColors.ink
+                          : DialInColors.ink.withValues(alpha: 0.3),
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ),
       ),
     );
   }

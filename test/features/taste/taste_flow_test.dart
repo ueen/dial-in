@@ -84,7 +84,6 @@ void main() {
     await settleDrift(tester);
 
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('Saved for next time'), findsOneWidget);
     final grinder = await tester.runAsync(
       () => db.select(db.grinders).getSingle(),
     );
@@ -144,13 +143,13 @@ void main() {
     // The note carries the new yield and ratio; the recipe stays as it was.
     expect(find.text('Note for next time'), findsOneWidget);
     expect(
-      find.text('Longer yield: 40 g → 45 g · 1:2.5 → 1:2.8'),
+      find.text('Longer yield: 1:2.5 → 1:2.8'),
       findsOneWidget,
     );
 
-    await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
-    await settleDrift(tester);
-    await tester.scrollUntilVisible(find.text('Last rounds'), 200);
+    // The round shows under its brew in the brew history.
+    await tester.tap(find.byTooltip('Last brews'));
+    await tester.pumpAndSettle();
     expect(find.text('Sour · Thick'), findsOneWidget);
     await tester.disposeDialIn(db);
   });

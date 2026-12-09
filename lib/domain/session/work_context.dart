@@ -18,7 +18,6 @@ class WorkContext {
     grinderId: json['grinderId'] as int?,
     method:
         BrewMethod.values.asNameMap()[json['method']] ?? BrewMethod.espresso,
-    brewId: json['brewId'] as int?,
   );
 
   /// `null` = working without a bean.
@@ -27,14 +26,14 @@ class WorkContext {
   final BrewMethod method;
 
   /// The last brew (after Finish or Fix taste), shown in Taste & Fix;
-  /// cleared with the clear button there.
+  /// cleared with the clear button there. It lasts for this app session
+  /// only: it is not persisted, so a restart starts Taste & Fix empty.
   final int? brewId;
 
   Map<String, Object?> toJson() => {
     'beanId': beanId,
     'grinderId': grinderId,
     'method': method.name,
-    'brewId': brewId,
   };
 
   WorkContext copyWith({

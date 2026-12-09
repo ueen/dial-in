@@ -50,7 +50,7 @@ class GrindBubble extends ConsumerWidget {
         radius: double.infinity,
         shadowOffset: const Offset(3, 3),
         pressed: pressed,
-        padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
+        padding: const EdgeInsets.fromLTRB(6, 5, 16, 5),
         child: ExcludeSemantics(
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -59,7 +59,7 @@ class GrindBubble extends ConsumerWidget {
                 MiniWheel(grinder: grinder)
               else
                 const SizedBox.square(dimension: 36, child: _EmptyWheel()),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 84),
                 child: Column(

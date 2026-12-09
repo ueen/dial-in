@@ -84,12 +84,40 @@ abstract final class DialInTheme {
         titleTextStyle: textTheme.titleLarge,
       ),
       dividerTheme: const DividerThemeData(color: ink, thickness: 2),
+      // Material draws text and outlined buttons, focused labels and the
+      // cursor in the primary colour, and yellow on cream is hard to read:
+      // they are ink here.
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: ink,
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: ink,
+          textStyle: textTheme.labelLarge,
+          side: const BorderSide(color: ink, width: 2),
+        ),
+      ),
+      inputDecorationTheme: const InputDecorationTheme(
+        floatingLabelStyle: TextStyle(color: ink),
+        focusedBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: ink, width: 2),
+        ),
+      ),
+      textSelectionTheme: const TextSelectionThemeData(
+        cursorColor: ink,
+        selectionColor: Color(0x66FFD25E),
+        selectionHandleColor: DialInColors.orange,
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: ink,
         contentTextStyle: textTheme.bodyMedium?.copyWith(
           color: DialInColors.cream,
         ),
         behavior: SnackBarBehavior.floating,
+        actionTextColor: DialInColors.yellow,
       ),
     );
   }

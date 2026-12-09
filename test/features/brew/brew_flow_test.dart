@@ -26,17 +26,17 @@ void main() {
     final db = await tester.pumpDialIn(withGrinder: true);
     await openBrew(tester);
     // Medium-light is in the light band: 16 g at 1:2.5.
-    expect(find.text('16 g'), findsOneWidget);
+    expect(find.text('16'), findsOneWidget);
     expect(find.text('1:2.5'), findsOneWidget);
-    expect(find.text('40 g'), findsOneWidget);
+    expect(find.text('40'), findsOneWidget);
     expect(find.text('2.1'), findsOneWidget);
     expect(find.text(testGrinder), findsOneWidget);
 
     // The chain: keep dose, so + on In moves Out. Grams step by 0.5.
-    await tester.tap(find.bySemanticsLabel('In +'));
+    await tester.tap(find.bySemanticsLabel('In (g) +'));
     await tester.pump();
-    expect(find.text('16.5 g'), findsOneWidget);
-    expect(find.text('41.3 g'), findsOneWidget);
+    expect(find.text('16.5'), findsOneWidget);
+    expect(find.text('41.3'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 
@@ -129,13 +129,13 @@ void main() {
     final db = await tester.pumpDialIn(withGrinder: true);
     await openBrew(tester);
     await tester.tap(find.text('Lungo'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('1:3.5'), findsOneWidget);
-    expect(find.text('56 g'), findsOneWidget);
+    expect(find.text('56'), findsOneWidget);
     await tester.tap(find.text('Lungo'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('1:2.5'), findsOneWidget);
-    expect(find.text('40 g'), findsOneWidget);
+    expect(find.text('40'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 
