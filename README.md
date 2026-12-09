@@ -66,4 +66,13 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/adr/](docs/adr/).
 One branch and PR per phase, [Conventional Commits](https://www.conventionalcommits.org/),
 releases tagged `vX.Y.Z`.
 
+## License
+
+Dial In is free software under the [GNU General Public License v3.0](LICENSE).
+
 Fonts: Bricolage Grotesque and Inter, both under the SIL Open Font License (see `assets/fonts/OFL-*.txt`).
+
+## Web
+
+The web app is static and can be hosted anywhere. The [Pages workflow](.github/workflows/pages.yml)
+publishes it to https://ueen.github.io/dial-in/ when a release is published (or by hand).

@@ -1,4 +1,5 @@
 {
   "FLAVOR": "prod",
-  "ERROR_REPORTING": false
+  "ERROR_REPORTING": false,
+  "SHARE_BASE": "https://ueen.github.io/dial-in/#/r/"
 }
