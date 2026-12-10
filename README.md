@@ -1,78 +1,76 @@
-# Dial In
+<p align="center">
+  <!-- Logo placeholder: replace docs/media/logo-placeholder.svg with the final mark. -->
+  <img src="docs/media/logo-placeholder.svg" width="160" alt="Dial In logo">
+</p>
 
-A playful coffee companion: from a bag of beans to a dialed-in cup.
-Scan the beans → pick the roast → set the grinder → brew with a recipe → taste and get a fix.
+<h1 align="center">Dial In</h1>
 
-Flutter app for **Android, iOS and the web (PWA)**. German (default) and English.
-Offline-first: no account, no backend.
+<p align="center"><b>Your playful coffee companion: from a bag of beans to a cup that tastes right.</b></p>
 
-## Status
+<p align="center">
+  Android · iOS · Web &nbsp;|&nbsp; Free and open source &nbsp;|&nbsp; No account, no ads, no tracking
+</p>
 
-| Phase | Scope | State |
-|---|---|---|
-| 1 | Scaffold & design system, home grid, routing, EN/DE, style lab | done (satin approved) |
-| 2 | Grind: grinder model, setup dialog, the wheel | in review |
-| 3 | Beans: photo + square crop, title, roast spectrum, bean age | — |
-| 4 | Brew – espresso: In · Ratio · Out with chain links, shot timer | — |
-| 5 | Taste & Fix: 3×3 grid → suggestion → loop | — |
-| 6 | Brew – filter: pour guide, staircase timer, recipe sharing | — |
-| 7 | Polish: dark mode, a11y, icon, store drafts | — |
+<p align="center">
+  <a href="https://ueen.github.io/dial-in/"><b>Open the web app</b></a>
+</p>
 
-The full brief and the owner's decisions are in [CLAUDE.md](CLAUDE.md).
+---
 
-## Run it
+Dialing in coffee shouldn't feel like homework. Dial In walks you from beans to grind to brew, then asks one
+question: *how did it taste?* Tap sour, bitter or balanced, and it tells you what to change next time.
 
-```sh
-flutter pub get                 # also generates lib/l10n/gen
-dart run build_runner build -d  # Riverpod codegen (outputs are committed)
+<!-- Screenshots placeholder: add 3–4 phone screenshots (Home, Grind, Brew, Taste & Fix) here. -->
 
-# Dev flavor (shows a DEV banner)
-flutter run --dart-define-from-file=config/dev.json
-# Web without Chrome: serve, then open the printed URL in Safari
-flutter run -d web-server --dart-define-from-file=config/dev.json
-# Release
-flutter build web --dart-define-from-file=config/prod.json
-```
+## Features
 
-## Checks
+**☕ Beans**
+Snap the label, pick the roast on a colour spectrum, add the roast date. Dial In knows how old your beans are
+and starts every brew with sensible defaults for that roast.
 
-```sh
-dart format --set-exit-if-changed lib test
-flutter analyze
-flutter test                    # unit, widget and golden tests
-flutter test --update-goldens   # after an intended visual change
-```
+**⚙️ Grind**
+Set up your grinder once: its numbers, its clicks, which way is finer. Then turn a real-feeling dial with a
+click you can feel. Dial In remembers what worked for each bean and suggests where to start.
 
-Goldens come in two flavours (see [ADR 0005](docs/adr/0005-golden-tests-with-alchemist.md)):
-`test/**/goldens/ci/` (text drawn as blocks, committed, compared on CI) and
-`test/**/goldens/macos/` (real text, local only, gitignored).
+**⏱️ Brew**
+*Espresso:* dose, ratio and yield as big linked spinners, presets for ristretto, lungo and turbo, and a
+shot timer.
+*Filter:* pick a recipe and follow a full-screen, step-by-step pour guide with a chime and the screen kept on.
+Share recipes as a link, QR code or text.
 
-## Layout
+**👅 Taste & Fix**
+Tap what you taste on a 3×3 grid: sour to bitter, light to heavy. Get a clear fix: grind finer or coarser by
+exactly how many clicks, or change the yield. Save it, and your next brew starts there.
 
-```
-lib/
-  app/        app widget, router, flavor config, app-wide settings
-  core/       theme tokens + widget kit (ChunkyCard, ChunkyButton, PillToggle, Dial, …)
-  domain/     pure Dart: no Flutter imports, fully unit tested
-  data/       repositories + Drift (from Phase 2)
-  features/   one folder per workflow: home, beans, grind, brew, taste, styles
-  l10n/       ARB files (de, en)
-```
+**📒 History**
+Every brew and every tasting is kept. Good grinds get a star, and any brew can be loaded again in one tap.
 
-More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/adr/](docs/adr/).
+## Your data stays yours
 
-## Contributing
+- Works fully offline. There is no account, no server and no analytics.
+- Everything is stored on your device. Export a backup file whenever you like and import it on another one.
 
-One branch and PR per phase, [Conventional Commits](https://www.conventionalcommits.org/),
-releases tagged `vX.Y.Z`.
+## Get it
+
+| Platform | Status |
+|---|---|
+| Web (installable) | [ueen.github.io/dial-in](https://ueen.github.io/dial-in/) |
+| Android | Coming soon |
+| iOS | Coming soon |
+
+Dial In is in alpha. Feedback and bug reports are welcome in
+[Issues](https://github.com/ueen/dial-in/issues).
+
+## Credits
+
+- Filter recipes by James Hoffmann, from the library of [Timer.Coffee](https://www.timer.coffee) by Anton
+  Karliner (GPL-3.0).
+- Fonts: [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) and
+  [Inter](https://fonts.google.com/specimen/Inter), SIL Open Font License.
 
 ## License
 
-Dial In is free software under the [GNU General Public License v3.0](LICENSE).
+Dial In is free software under the [GNU General Public License v3.0](LICENSE): you can use, study, share and
+change it.
 
-Fonts: Bricolage Grotesque and Inter, both under the SIL Open Font License (see `assets/fonts/OFL-*.txt`).
-
-## Web
-
-The web app is static and can be hosted anywhere. The [Pages workflow](.github/workflows/pages.yml)
-publishes it to https://ueen.github.io/dial-in/ when a release is published (or by hand).
+Want to build it yourself? See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
