@@ -175,43 +175,7 @@ extension WorkflowL10n on AppLocalizations {
     FixTip.alsoStronger => tasteTipAlsoStronger,
   };
 
-  String dripperName(Dripper d) => switch (d) {
-    Dripper.v60 => dripperV60,
-    Dripper.kalita => dripperKalita,
-    Dripper.chemex => dripperChemex,
-    Dripper.origami => dripperOrigami,
-    Dripper.aeroPress => dripperAeroPress,
-    Dripper.switchValve => dripperSwitch,
-    Dripper.other => dripperOther,
-  };
-
-  /// The recipe's name, or its dripper's when it has none.
-  String filterRecipeName(FilterRecipe r) =>
-      r.name.trim().isEmpty ? dripperName(r.dripper) : r.name.trim();
-
   /// `15 g · 250 g water · 95 °C`.
   String filterRecipeSummary(FilterRecipe r) =>
       filterRecipeDetail(tenths(r.doseDg), r.waterG, r.tempC);
-
-  /// What a kind of step is called in the step editor.
-  String pourKindName(PourKind k) => switch (k) {
-    PourKind.bloom => filterStepBloom,
-    PourKind.pour => filterKindPour,
-    PourKind.stir => filterStepStir,
-    PourKind.swirl => filterStepSwirl,
-    PourKind.release => filterStepRelease,
-    PourKind.press => filterStepPress,
-  };
-
-  /// What step [index] of [recipe] is called in the guide: plain pours
-  /// are numbered ("Pulse 2"), the rest go by their kind.
-  String pourName(FilterRecipe recipe, int index) {
-    final kind = recipe.pours[index].kind;
-    if (kind != PourKind.pour) return pourKindName(kind);
-    final n = recipe.pours
-        .take(index + 1)
-        .where((p) => p.kind == PourKind.pour)
-        .length;
-    return filterStepPulse(n);
-  }
 }

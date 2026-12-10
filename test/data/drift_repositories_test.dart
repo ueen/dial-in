@@ -7,7 +7,7 @@ import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
-import 'package:dial_in/domain/brew/filter_recipe.dart';
+import 'package:dial_in/domain/brew/seed_recipes.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
@@ -310,7 +310,7 @@ void main() {
 
   test('brews: a filter brew keeps its whole recipe', () async {
     final repo = DriftBrewRepository(db);
-    final recipe = FilterTemplate.aeroPress.recipe().copyWith(name: 'Mine');
+    final recipe = seedRecipes()[1].copyWith(name: 'Mine');
     final brew = await repo.add(
       BrewDraft(
         method: BrewMethod.filter,
@@ -329,11 +329,14 @@ void main() {
     expect(latest?.shotTime, const Duration(minutes: 3));
   });
 
-  test('recipes: save, update, list newest first, delete', () async {
+  test('recipes: save, update, list most used first, delete', () async {
     final repo = DriftRecipeRepository(db);
-    final a = await repo.save(FilterTemplate.v60.recipe());
-    final b = await repo.save(FilterTemplate.aeroPress.recipe());
-    expect((await repo.watchAll().first).map((r) => r.id), [b.id, a.id]);
+    final seeded = (await repo.watchAll().first).length;
+    final a = await repo.save(seedRecipes()[0].copyWith(name: 'A'));
+    final b = await repo.save(seedRecipes()[1].copyWith(name: 'B'));
+    expect(await repo.watchAll().first, hasLength(seeded + 2));
+    await repo.markUsed(b.id);
+    expect((await repo.watchAll().first).first.id, b.id);
     final renamed = a.recipe.copyWith(name: 'Morning V60');
     final updated = await repo.save(renamed, id: a.id);
     expect(updated.id, a.id);
@@ -344,7 +347,7 @@ void main() {
     await repo.delete(a.id);
     final again = await repo.save(renamed, id: a.id);
     expect(again.id, isNot(a.id));
-    expect(await repo.watchAll().first, hasLength(2));
+    expect(await repo.watchAll().first, hasLength(seeded + 2));
   });
 
   test('taste rounds: history per bean × method, gone with the bean', () async {

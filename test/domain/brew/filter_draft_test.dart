@@ -5,82 +5,66 @@ import 'package:dial_in/domain/brew/shot_timer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final v60 = FilterTemplate.v60.recipe();
-  final aero = FilterTemplate.aeroPress.recipe();
+  final recipe = FilterRecipe(
+    doseDg: 150,
+    waterG: 250,
+    steps: const [
+      RecipeStep('Bloom', 45, toGrams: 50),
+      RecipeStep('Pour', 30, toGrams: 250),
+      RecipeStep('Drip', 60),
+    ],
+  );
   final t0 = DateTime(2026, 12, 3, 8);
 
-  test('editing keeps the library link and marks the draft edited', () {
-    final draft = FilterDraft(recipe: v60, savedId: 7);
-    final edited = draft.withRecipe(aero);
-    expect(edited.recipe, aero);
-    expect(edited.savedId, 7);
-    expect(edited.edited, isTrue);
+  test('starts without a recipe', () {
+    const draft = FilterDraft();
+    expect(draft.recipe, isNull);
+    expect(draft.linked, isFalse);
   });
 
-  test('another recipe drops the library link unless it has one', () {
-    final draft = FilterDraft(recipe: v60, savedId: 7);
-    expect(draft.withOtherRecipe(aero).savedId, isNull);
-    expect(draft.withOtherRecipe(aero, savedId: 9).savedId, 9);
-    expect(draft.withOtherRecipe(aero).edited, isTrue);
+  test('picking resets the clock and keeps the link', () {
+    final running = const FilterDraft()
+        .toggledLink()
+        .picked(recipe, savedId: 3)
+        .withTimer(ShotTimer.idle.start(t0));
+    final again = running.picked(recipe);
+    expect(again.savedId, isNull);
+    expect(again.linked, isTrue);
+    expect(again.timer.isIdle, isTrue);
+    expect(running.cleared().recipe, isNull);
+    expect(running.cleared().linked, isTrue);
   });
 
-  test('coffee and water edits count as edits', () {
-    final draft = FilterDraft(recipe: v60);
-    final more = draft.withDose(400);
-    expect(more.recipe.doseDg, 400);
-    expect(more.recipe.waterG, v60.waterG);
-    expect(more.edited, isTrue);
-    expect(draft.withWater(600).recipe.waterG, 600);
+  test('unlinked, coffee and water change alone', () {
+    final draft = const FilterDraft().picked(recipe, savedId: 3);
+    final d = draft.withDose(200);
+    expect(d.recipe!.doseDg, 200);
+    expect(d.recipe!.waterG, 250);
+    expect(d.savedId, 3);
+    final w = draft.withWater(500);
+    expect(w.recipe!.doseDg, 150);
+    expect(w.recipe!.waterG, 500);
+    expect(w.recipe!.steps.first.toGrams, 100);
   });
 
-  test('the timer keeps recipe, edits and link', () {
-    final draft = FilterDraft(recipe: v60, edited: true, savedId: 3);
-    final running = draft.withTimer(ShotTimer.idle.start(t0));
-    expect(running.recipe, v60);
-    expect(running.edited, isTrue);
-    expect(running.savedId, 3);
-    expect(running.timer.isRunning, isTrue);
+  test('linked, the other one follows', () {
+    final draft = const FilterDraft().picked(recipe).toggledLink();
+    final d = draft.withDose(300);
+    expect(d.recipe!.doseDg, 300);
+    expect(d.recipe!.waterG, 500);
+    final w = draft.withWater(500);
+    expect(w.recipe!.doseDg, 300);
+    expect(w.recipe!.waterG, 500);
   });
 
-  test('the guide is ready while idle and follows the clock after', () {
-    final draft = FilterDraft(recipe: v60);
+  test('the guide follows the clock and ends early when ended', () {
+    final draft = const FilterDraft().picked(recipe);
     expect(draft.guide(t0).phase, GuidePhase.ready);
     final running = draft.withTimer(ShotTimer.idle.start(t0));
-    final second = v60.pours[1].atSeconds;
-    final guide = running.guide(t0.add(Duration(seconds: second + 1)));
-    expect(guide.index, 1);
-    final done = running.guide(
-      t0.add(Duration(seconds: v60.finishSeconds + 1)),
-    );
-    expect(done.isDone, isTrue);
-  });
-
-  test('an ended brew is done at the stop time, and stays ended', () {
-    final running = FilterDraft(
-      recipe: v60,
-    ).withTimer(ShotTimer.idle.start(t0));
-    final stopAt = t0.add(const Duration(seconds: 50));
-    final ended = running.withTimer(running.timer.stop(stopAt), ended: true);
-    final guide = ended.guide(t0.add(const Duration(hours: 1)));
-    expect(guide.isDone, isTrue);
-    expect(guide.elapsed, const Duration(seconds: 50));
-    expect(ended.withTimer(ended.timer).ended, isTrue);
-    expect(ended.withTimer(ShotTimer.idle, ended: false).ended, isFalse);
-  });
-
-  test('equality covers every field', () {
-    expect(FilterDraft(recipe: v60), FilterDraft(recipe: v60));
-    expect(
-      FilterDraft(recipe: v60),
-      isNot(FilterDraft(recipe: v60, savedId: 1)),
-    );
-    expect(
-      FilterDraft(recipe: v60),
-      isNot(FilterDraft(recipe: v60, edited: true)),
-    );
-    expect(
-      FilterDraft(recipe: v60),
-      isNot(FilterDraft(recipe: v60, ended: true)),
-    );
+    final at = t0.add(const Duration(seconds: 50));
+    expect(running.guide(at).index, 1);
+    final ended = running.withTimer(running.timer.stop(at), ended: true);
+    expect(ended.guide(at).isDone, isTrue);
+    expect(ended.toggledLink().ended, isTrue);
   });
 }

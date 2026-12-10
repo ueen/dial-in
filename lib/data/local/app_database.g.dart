@@ -3029,8 +3029,29 @@ class $FilterRecipesTable extends FilterRecipes
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _usesMeta = const VerificationMeta('uses');
   @override
-  List<GeneratedColumn> get $columns => [id, code, updatedAt];
+  late final GeneratedColumn<int> uses = GeneratedColumn<int>(
+    'uses',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastUsedAtMeta = const VerificationMeta(
+    'lastUsedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastUsedAt = GeneratedColumn<DateTime>(
+    'last_used_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, code, updatedAt, uses, lastUsedAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3062,6 +3083,21 @@ class $FilterRecipesTable extends FilterRecipes
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('uses')) {
+      context.handle(
+        _usesMeta,
+        uses.isAcceptableOrUnknown(data['uses']!, _usesMeta),
+      );
+    }
+    if (data.containsKey('last_used_at')) {
+      context.handle(
+        _lastUsedAtMeta,
+        lastUsedAt.isAcceptableOrUnknown(
+          data['last_used_at']!,
+          _lastUsedAtMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3083,6 +3119,14 @@ class $FilterRecipesTable extends FilterRecipes
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      uses: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}uses'],
+      )!,
+      lastUsedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_used_at'],
+      ),
     );
   }
 
@@ -3096,10 +3140,16 @@ class FilterRecipeRow extends DataClass implements Insertable<FilterRecipeRow> {
   final int id;
   final String code;
   final DateTime updatedAt;
+
+  /// Brews started with it, and the last one: the most used come first.
+  final int uses;
+  final DateTime? lastUsedAt;
   const FilterRecipeRow({
     required this.id,
     required this.code,
     required this.updatedAt,
+    required this.uses,
+    this.lastUsedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3107,6 +3157,10 @@ class FilterRecipeRow extends DataClass implements Insertable<FilterRecipeRow> {
     map['id'] = Variable<int>(id);
     map['code'] = Variable<String>(code);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['uses'] = Variable<int>(uses);
+    if (!nullToAbsent || lastUsedAt != null) {
+      map['last_used_at'] = Variable<DateTime>(lastUsedAt);
+    }
     return map;
   }
 
@@ -3115,6 +3169,10 @@ class FilterRecipeRow extends DataClass implements Insertable<FilterRecipeRow> {
       id: Value(id),
       code: Value(code),
       updatedAt: Value(updatedAt),
+      uses: Value(uses),
+      lastUsedAt: lastUsedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastUsedAt),
     );
   }
 
@@ -3127,6 +3185,8 @@ class FilterRecipeRow extends DataClass implements Insertable<FilterRecipeRow> {
       id: serializer.fromJson<int>(json['id']),
       code: serializer.fromJson<String>(json['code']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      uses: serializer.fromJson<int>(json['uses']),
+      lastUsedAt: serializer.fromJson<DateTime?>(json['lastUsedAt']),
     );
   }
   @override
@@ -3136,20 +3196,33 @@ class FilterRecipeRow extends DataClass implements Insertable<FilterRecipeRow> {
       'id': serializer.toJson<int>(id),
       'code': serializer.toJson<String>(code),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'uses': serializer.toJson<int>(uses),
+      'lastUsedAt': serializer.toJson<DateTime?>(lastUsedAt),
     };
   }
 
-  FilterRecipeRow copyWith({int? id, String? code, DateTime? updatedAt}) =>
-      FilterRecipeRow(
-        id: id ?? this.id,
-        code: code ?? this.code,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  FilterRecipeRow copyWith({
+    int? id,
+    String? code,
+    DateTime? updatedAt,
+    int? uses,
+    Value<DateTime?> lastUsedAt = const Value.absent(),
+  }) => FilterRecipeRow(
+    id: id ?? this.id,
+    code: code ?? this.code,
+    updatedAt: updatedAt ?? this.updatedAt,
+    uses: uses ?? this.uses,
+    lastUsedAt: lastUsedAt.present ? lastUsedAt.value : this.lastUsedAt,
+  );
   FilterRecipeRow copyWithCompanion(FilterRecipesCompanion data) {
     return FilterRecipeRow(
       id: data.id.present ? data.id.value : this.id,
       code: data.code.present ? data.code.value : this.code,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      uses: data.uses.present ? data.uses.value : this.uses,
+      lastUsedAt: data.lastUsedAt.present
+          ? data.lastUsedAt.value
+          : this.lastUsedAt,
     );
   }
 
@@ -3158,46 +3231,60 @@ class FilterRecipeRow extends DataClass implements Insertable<FilterRecipeRow> {
     return (StringBuffer('FilterRecipeRow(')
           ..write('id: $id, ')
           ..write('code: $code, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('uses: $uses, ')
+          ..write('lastUsedAt: $lastUsedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, code, updatedAt);
+  int get hashCode => Object.hash(id, code, updatedAt, uses, lastUsedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is FilterRecipeRow &&
           other.id == this.id &&
           other.code == this.code &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.uses == this.uses &&
+          other.lastUsedAt == this.lastUsedAt);
 }
 
 class FilterRecipesCompanion extends UpdateCompanion<FilterRecipeRow> {
   final Value<int> id;
   final Value<String> code;
   final Value<DateTime> updatedAt;
+  final Value<int> uses;
+  final Value<DateTime?> lastUsedAt;
   const FilterRecipesCompanion({
     this.id = const Value.absent(),
     this.code = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.uses = const Value.absent(),
+    this.lastUsedAt = const Value.absent(),
   });
   FilterRecipesCompanion.insert({
     this.id = const Value.absent(),
     required String code,
     required DateTime updatedAt,
+    this.uses = const Value.absent(),
+    this.lastUsedAt = const Value.absent(),
   }) : code = Value(code),
        updatedAt = Value(updatedAt);
   static Insertable<FilterRecipeRow> custom({
     Expression<int>? id,
     Expression<String>? code,
     Expression<DateTime>? updatedAt,
+    Expression<int>? uses,
+    Expression<DateTime>? lastUsedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (code != null) 'code': code,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (uses != null) 'uses': uses,
+      if (lastUsedAt != null) 'last_used_at': lastUsedAt,
     });
   }
 
@@ -3205,11 +3292,15 @@ class FilterRecipesCompanion extends UpdateCompanion<FilterRecipeRow> {
     Value<int>? id,
     Value<String>? code,
     Value<DateTime>? updatedAt,
+    Value<int>? uses,
+    Value<DateTime?>? lastUsedAt,
   }) {
     return FilterRecipesCompanion(
       id: id ?? this.id,
       code: code ?? this.code,
       updatedAt: updatedAt ?? this.updatedAt,
+      uses: uses ?? this.uses,
+      lastUsedAt: lastUsedAt ?? this.lastUsedAt,
     );
   }
 
@@ -3225,6 +3316,12 @@ class FilterRecipesCompanion extends UpdateCompanion<FilterRecipeRow> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (uses.present) {
+      map['uses'] = Variable<int>(uses.value);
+    }
+    if (lastUsedAt.present) {
+      map['last_used_at'] = Variable<DateTime>(lastUsedAt.value);
+    }
     return map;
   }
 
@@ -3233,7 +3330,9 @@ class FilterRecipesCompanion extends UpdateCompanion<FilterRecipeRow> {
     return (StringBuffer('FilterRecipesCompanion(')
           ..write('id: $id, ')
           ..write('code: $code, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('uses: $uses, ')
+          ..write('lastUsedAt: $lastUsedAt')
           ..write(')'))
         .toString();
   }
@@ -7055,12 +7154,16 @@ typedef $$FilterRecipesTableCreateCompanionBuilder =
       Value<int> id,
       required String code,
       required DateTime updatedAt,
+      Value<int> uses,
+      Value<DateTime?> lastUsedAt,
     });
 typedef $$FilterRecipesTableUpdateCompanionBuilder =
     FilterRecipesCompanion Function({
       Value<int> id,
       Value<String> code,
       Value<DateTime> updatedAt,
+      Value<int> uses,
+      Value<DateTime?> lastUsedAt,
     });
 
 class $$FilterRecipesTableFilterComposer
@@ -7084,6 +7187,16 @@ class $$FilterRecipesTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get uses => $composableBuilder(
+    column: $table.uses,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastUsedAt => $composableBuilder(
+    column: $table.lastUsedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7111,6 +7224,16 @@ class $$FilterRecipesTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get uses => $composableBuilder(
+    column: $table.uses,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastUsedAt => $composableBuilder(
+    column: $table.lastUsedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FilterRecipesTableAnnotationComposer
@@ -7130,6 +7253,14 @@ class $$FilterRecipesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get uses =>
+      $composableBuilder(column: $table.uses, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastUsedAt => $composableBuilder(
+    column: $table.lastUsedAt,
+    builder: (column) => column,
+  );
 }
 
 class $$FilterRecipesTableTableManager
@@ -7166,20 +7297,28 @@ class $$FilterRecipesTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> code = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> uses = const Value.absent(),
+                Value<DateTime?> lastUsedAt = const Value.absent(),
               }) => FilterRecipesCompanion(
                 id: id,
                 code: code,
                 updatedAt: updatedAt,
+                uses: uses,
+                lastUsedAt: lastUsedAt,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required String code,
                 required DateTime updatedAt,
+                Value<int> uses = const Value.absent(),
+                Value<DateTime?> lastUsedAt = const Value.absent(),
               }) => FilterRecipesCompanion.insert(
                 id: id,
                 code: code,
                 updatedAt: updatedAt,
+                uses: uses,
+                lastUsedAt: lastUsedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

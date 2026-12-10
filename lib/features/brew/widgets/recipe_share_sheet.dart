@@ -30,32 +30,32 @@ String recipeShareText(
   FilterRecipe recipe,
   String link,
 ) {
-  final name = l10n.filterRecipeName(recipe);
-  final dripper = l10n.dripperName(recipe.dripper);
+  final method = BrewMethods.label(recipe.method);
   return [
-    if (name == dripper) name else '$name · $dripper',
+    if (recipe.title == method) method else '${recipe.title} · $method',
     l10n.filterShareLine(
       l10n.tenths(recipe.doseDg),
       recipe.waterG,
       recipe.tempC,
     ),
-    for (var i = 0; i < recipe.pours.length; i++)
+    if (recipe.prep.isNotEmpty) recipe.fill(recipe.prep),
+    for (var i = 0; i < recipe.steps.length; i++)
       recipeStepLine(l10n, recipe, i),
-    l10n.filterDrawdownHint(
-      clockText(Duration(seconds: recipe.finishSeconds)),
-    ),
     '',
     l10n.filterShareOpen(link),
   ].join('\n');
 }
 
-/// `0:45  Pulse 1 to 90 g (note)`.
+/// `0:45  Pour 150 g slowly (0:30)`: when the step starts, what to do and
+/// how long it takes.
 String recipeStepLine(AppLocalizations l10n, FilterRecipe recipe, int i) {
-  final p = recipe.pours[i];
-  final name = l10n.pourName(recipe, i);
-  final what = p.kind.addsWater ? l10n.filterStepTo(name, p.toGrams) : name;
-  final note = p.note == null ? '' : ' (${p.note})';
-  return '${clockText(Duration(seconds: p.atSeconds))}  $what$note';
+  final s = recipe.steps[i];
+  final start = clockText(Duration(seconds: recipe.startOf(i)));
+  final to = s.toGrams != null && !FilterRecipe.hasAmount(s.text)
+      ? ' · ${l10n.filterToGrams(s.toGrams!)}'
+      : '';
+  final length = clockText(Duration(seconds: s.seconds));
+  return '$start  ${recipe.fill(s.text)}$to ($length)';
 }
 
 /// The share sheet: a QR code to scan from another phone, the link to
@@ -89,7 +89,7 @@ class _ShareSheet extends StatelessWidget {
           Text(l10n.filterShareTitle, style: text.headlineSmall),
           const SizedBox(height: 2),
           Text(
-            '${l10n.filterRecipeName(recipe)} · '
+            '${recipe.title} · '
             '${l10n.filterRecipeSummary(recipe)}',
             style: text.bodyMedium,
           ),
@@ -101,7 +101,7 @@ class _ShareSheet extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               child: QrImageView(
                 data: link,
-                size: 220,
+                size: 260,
                 padding: EdgeInsets.zero,
                 eyeStyle: const QrEyeStyle(
                   eyeShape: QrEyeShape.square,
@@ -138,7 +138,7 @@ class _ShareSheet extends StatelessWidget {
                   .share(
                     ShareParams(
                       text: recipeShareText(l10n, recipe, link),
-                      subject: l10n.filterRecipeName(recipe),
+                      subject: recipe.title,
                     ),
                   )
                   .catchError((Object e) {

@@ -1,4 +1,6 @@
 import 'package:dial_in/domain/brew/brew.dart';
+import 'package:dial_in/domain/brew/recipe_codec.dart';
+import 'package:dial_in/domain/brew/seed_recipes.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
@@ -98,6 +100,10 @@ class FilterRecipes extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get code => text()();
   DateTimeColumn get updatedAt => dateTime()();
+
+  /// Brews started with it, and the last one: the most used come first.
+  IntColumn get uses => integer().withDefault(const Constant(0))();
+  DateTimeColumn get lastUsedAt => dateTime().nullable()();
 }
 
 /// One round of Taste & Fix (CLAUDE.md §7). `taste` is `Taste.code`
@@ -181,11 +187,14 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) => m.createAll(),
+    onCreate: (m) async {
+      await m.createAll();
+      await _seedRecipes();
+    },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         // v2: grinder setup reduced to name + scale; type, turns, negative
@@ -247,9 +256,33 @@ class AppDatabase extends _$AppDatabase {
         // v9: a note for the next brew, per bean × method.
         await m.createTable(brewNotes);
       }
+      if (from < 10) {
+        // v10 (round 11): recipes are Timer.Coffee's steps with durations,
+        // counted as they are used; the library starts with its recipes.
+        if (from >= 8) {
+          await m.addColumn(filterRecipes, filterRecipes.uses);
+          await m.addColumn(filterRecipes, filterRecipes.lastUsedAt);
+        }
+        await _seedRecipes();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  /// Timer.Coffee's recipes, in the order they are listed before anything
+  /// was brewed.
+  Future<void> _seedRecipes() async {
+    final now = DateTime.now();
+    await batch(
+      (b) => b.insertAll(filterRecipes, [
+        for (final r in seedRecipes())
+          FilterRecipesCompanion.insert(
+            code: RecipeCodec.encode(r),
+            updatedAt: now,
+          ),
+      ]),
+    );
+  }
 }

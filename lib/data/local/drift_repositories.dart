@@ -368,7 +368,9 @@ class DriftBrewRepository implements BrewRepository {
         FilterRecipe(
           doseDg: r.doseDg,
           waterG: r.yieldDg ~/ 10,
-          pours: [Pour(atSeconds: 0, toGrams: r.yieldDg ~/ 10)],
+          steps: [
+            RecipeStep('Pour', 60, toGrams: r.yieldDg ~/ 10),
+          ],
         );
   }
 
@@ -571,17 +573,29 @@ class DriftRecipeRepository implements RecipeRepository {
     final recipe = RecipeCodec.decode(r.code);
     return recipe == null
         ? null
-        : SavedRecipe(id: r.id, recipe: recipe, updatedAt: r.updatedAt);
+        : SavedRecipe(
+            id: r.id,
+            recipe: recipe,
+            updatedAt: r.updatedAt,
+            uses: r.uses,
+            lastUsedAt: r.lastUsedAt,
+          );
   }
 
   @override
-  Stream<List<SavedRecipe>> watchAll() =>
-      (_db.select(_db.filterRecipes)..orderBy([
-            (t) => OrderingTerm.desc(t.updatedAt),
-            (t) => OrderingTerm.desc(t.id),
-          ]))
-          .watch()
-          .map((rows) => [...rows.map(_toDomain).nonNulls]);
+  Stream<List<SavedRecipe>> watchAll() => _db
+      .select(_db.filterRecipes)
+      .watch()
+      .map(
+        (rows) => [...rows.map(_toDomain).nonNulls]..sort(SavedRecipe.byUse),
+      );
+
+  @override
+  Future<void> markUsed(int id) => _db.customUpdate(
+    'UPDATE filter_recipes SET uses = uses + 1, last_used_at = ? WHERE id = ?',
+    variables: [Variable(DateTime.now()), Variable(id)],
+    updates: {_db.filterRecipes},
+  );
 
   @override
   Future<SavedRecipe> save(FilterRecipe recipe, {int? id}) async {

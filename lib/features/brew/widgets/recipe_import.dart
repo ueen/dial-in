@@ -64,7 +64,7 @@ class _PasteDialogState extends State<_PasteDialog> {
               : null,
           helperText: recipe == null
               ? null
-              : '${l10n.filterRecipeName(recipe)} · '
+              : '${recipe.title} · '
                     '${l10n.filterRecipeSummary(recipe)}',
           helperMaxLines: 2,
         ),
@@ -86,7 +86,8 @@ class _PasteDialogState extends State<_PasteDialog> {
   }
 }
 
-/// Scans a recipe's QR code with the camera; `null` when closed.
+/// Scans a recipe's QR code with the camera, or takes pasted text;
+/// `null` when closed.
 Future<FilterRecipe?> scanRecipe(BuildContext context) =>
     Navigator.of(context).push<FilterRecipe>(
       MaterialPageRoute(
@@ -121,6 +122,14 @@ class _ScanPageState extends State<_ScanPage> {
     }
   }
 
+  /// Pasted text instead of a code: closes the scanner with its recipe.
+  Future<void> _paste() async {
+    final recipe = await pasteRecipe(context);
+    if (recipe == null || !mounted || _found) return;
+    _found = true;
+    Navigator.of(context).pop(recipe);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -148,12 +157,26 @@ class _ScanPageState extends State<_ScanPage> {
             left: 16,
             right: 16,
             bottom: 24,
-            child: ChunkyCard(
-              child: Text(
-                _invalid ? l10n.filterImportInvalid : l10n.filterScanHint,
-                textAlign: TextAlign.center,
-                style: text.titleMedium,
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ChunkyCard(
+                  child: Text(
+                    _invalid ? l10n.filterImportInvalid : l10n.filterScanHint,
+                    textAlign: TextAlign.center,
+                    style: text.titleMedium,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ChunkyButton(
+                  label: l10n.filterPaste,
+                  color: DialInColors.latte,
+                  expand: true,
+                  leading: const Icon(Icons.content_paste_rounded),
+                  onPressed: () => unawaited(_paste()),
+                ),
+              ],
             ),
           ),
         ],
@@ -227,7 +250,8 @@ class SharedRecipeScreen extends StatelessWidget {
   }
 }
 
-/// The recipe at a glance: its staircase, the numbers and every step.
+/// The recipe at a glance: its staircase, the numbers, the preparation
+/// and every step.
 class RecipePreview extends StatelessWidget {
   const RecipePreview({required this.recipe, super.key});
 
@@ -241,12 +265,20 @@ class RecipePreview extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.filterRecipeName(recipe), style: text.headlineSmall),
-          Text(l10n.filterRecipeSummary(recipe), style: text.bodyMedium),
+          Text(recipe.title, style: text.headlineSmall),
+          Text(
+            '${BrewMethods.label(recipe.method)} · '
+            '${l10n.filterRecipeSummary(recipe)}',
+            style: text.bodyMedium,
+          ),
           const SizedBox(height: 8),
           PourStaircase(recipe: recipe, height: 120),
           const SizedBox(height: 8),
-          for (var i = 0; i < recipe.pours.length; i++)
+          if (recipe.prep.isNotEmpty) ...[
+            Text(recipe.fill(recipe.prep), style: text.bodyMedium),
+            const SizedBox(height: 6),
+          ],
+          for (var i = 0; i < recipe.steps.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: 2),
               child: Text(
@@ -256,12 +288,6 @@ class RecipePreview extends StatelessWidget {
                 ),
               ),
             ),
-          Text(
-            l10n.filterDrawdownHint(
-              clockText(Duration(seconds: recipe.finishSeconds)),
-            ),
-            style: text.bodyMedium,
-          ),
         ],
       ),
     );
@@ -281,15 +307,11 @@ class _ImportActions extends ConsumerStatefulWidget {
 class _ImportActionsState extends ConsumerState<_ImportActions> {
   bool _saved = false;
 
+  // No toast: the check on the button says it is saved.
   Future<void> _save() async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
     await ref.read(recipeRepositoryProvider).save(widget.recipe);
     if (!mounted) return;
     setState(() => _saved = true);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.filterSavedToLibrary)));
   }
 
   void _brew() {

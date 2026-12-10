@@ -126,11 +126,14 @@ abstract interface class BrewRepository {
 
 /// The filter recipe library.
 abstract interface class RecipeRepository {
-  /// Newest first.
+  /// Most used first ([SavedRecipe.byUse]).
   Stream<List<SavedRecipe>> watchAll();
 
   /// Adds [recipe], or replaces the one with [id].
   Future<SavedRecipe> save(FilterRecipe recipe, {int? id});
+
+  /// A brew was started with recipe [id].
+  Future<void> markUsed(int id);
 
   Future<void> delete(int id);
 }

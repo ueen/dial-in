@@ -2,19 +2,21 @@ import 'dart:convert';
 
 import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/brew/recipe_codec.dart';
+import 'package:dial_in/domain/brew/seed_recipes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final recipe = FilterTemplate.aeroPress.recipe().copyWith(
+  final recipe = FilterRecipe(
     name: 'Sunday Switch ☕ für zwei',
-    pours: [
-      ...FilterTemplate.aeroPress.recipe().pours.take(2),
-      const Pour(
-        atSeconds: 120,
-        toGrams: 240,
-        kind: PourKind.release,
-        note: 'Open & let it drip',
-      ),
+    method: 'switch',
+    doseDg: 165,
+    waterG: 260,
+    tempC: 96,
+    prep: 'Rinse the paper, close the valve',
+    steps: const [
+      RecipeStep('Bloom with {2 coffee}g', 40, toGrams: 33),
+      RecipeStep('Pour up to {water}g', 30, toGrams: 260),
+      RecipeStep('Open & let it drip', 90),
     ],
   );
 
@@ -24,18 +26,106 @@ void main() {
     expect(RecipeCodec.decode(payload), recipe);
   });
 
-  test('every template round-trips', () {
-    for (final t in FilterTemplate.values) {
-      final r = t.recipe();
-      expect(RecipeCodec.decode(RecipeCodec.encode(r)), r, reason: t.name);
+  test('every seed recipe round-trips', () {
+    for (final r in seedRecipes()) {
+      expect(RecipeCodec.decode(RecipeCodec.encode(r)), r, reason: r.name);
     }
   });
 
-  test('the payload is short enough for a small QR code', () {
-    for (final t in FilterTemplate.values) {
-      final payload = RecipeCodec.encode(t.recipe());
-      expect(payload.length, lessThan(240), reason: t.name);
+  test('the payload fits a QR code', () {
+    for (final r in seedRecipes()) {
+      // A version 25 QR code (M) holds ~1,200 bytes; ours stay well below.
+      expect(RecipeCodec.encode(r).length, lessThan(1200), reason: r.name);
     }
+  });
+
+  test("the JSON is in Timer.Coffee's shape", () {
+    final json = RecipeCodec.toJson(recipe);
+    expect(json['brewing_method_id'], 'switch');
+    expect(json['coffee_amount'], 16.5);
+    expect(json['water_amount'], 260);
+    final steps = json['steps']! as List<Object?>;
+    expect(
+      (steps.first! as Map)['description'],
+      'Bloom with (2 x <final_coffee_amount>)g',
+    );
+    expect((steps.first! as Map)['time'], '40');
+  });
+
+  test("imports Timer.Coffee's own records", () {
+    final json = {
+      'id': 'x',
+      'brewing_method_id': 'v60',
+      'coffee_amount': 15,
+      'water_amount': '250',
+      'water_temp': 95,
+      'recipe_localization': [
+        {'locale': 'de', 'name': 'Eine Tasse', 'grind_size': 'mittel'},
+        {'locale': 'en', 'name': 'One cup', 'grind_size': 'medium-fine'},
+      ],
+      'steps': [
+        {
+          'locale': 'en',
+          'step_order': 2,
+          'description': 'Bloom with (0.2 x <final_water_amount>)g',
+          'time': 45,
+        },
+        {
+          'locale': 'en',
+          'step_order': 1,
+          'description': 'Rinse the filter',
+          'time': 0,
+        },
+        {
+          'locale': 'de',
+          'step_order': 1,
+          'description': 'Filter spülen',
+          'time': 0,
+        },
+        {
+          'locale': 'en',
+          'step_order': 3,
+          'description': 'Pour up to <final_water_amount>g',
+          'time': '30',
+        },
+        {
+          'locale': 'en',
+          'step_order': 4,
+          'description': 'Let it drip',
+          'time': 60,
+        },
+      ],
+    };
+    final r = RecipeCodec.parse(jsonEncode(json))!;
+    expect(r.name, 'One cup');
+    expect(r.doseDg, 150);
+    expect(r.waterG, 250);
+    expect(r.tempC, 95);
+    expect(r.prep, 'Medium-fine grind. Rinse the filter');
+    expect(
+      [for (final s in r.steps) s.text],
+      [
+        'Bloom with {0.2 water}g',
+        'Pour up to {water}g',
+        'Let it drip',
+      ],
+    );
+    expect([for (final s in r.steps) s.toGrams], [50, 250, null]);
+  });
+
+  test('inferPours reads pours, fills and ice from the text', () {
+    final steps = RecipeCodec.inferPours(
+      const [
+        RecipeStep('Add {0.2 water}g of ice', 5),
+        RecipeStep('Pour {0.2 water}g', 10),
+        RecipeStep('Swirl', 5),
+        RecipeStep('Pour {0.4 water}g', 10),
+        RecipeStep('Pour up to {water}g', 10),
+      ],
+      doseDg: 150,
+      waterG: 250,
+    );
+    expect([for (final s in steps) s.toGrams], [null, 50, null, 150, 250]);
   });
 
   test('finds the recipe in links and in a whole shared message', () {

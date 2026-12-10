@@ -54,6 +54,8 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
     final draft = ref.read(_provider);
     _lastIndex = draft.timer.isIdle
         ? -1
+        : draft.recipe == null
+        ? -1
         : draft.guide(ref.read(clockProvider)()).index;
     _sync(draft);
   }
@@ -83,6 +85,7 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
   void _tick(Timer _) {
     if (!mounted) return;
     final draft = ref.read(_provider);
+    if (draft.recipe == null) return;
     final guide = draft.guide(ref.read(clockProvider)());
     if (guide.index != _lastIndex) {
       _lastIndex = guide.index;
@@ -113,17 +116,26 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
     final draft = ref.watch(_provider);
     final controller = ref.read(_provider.notifier);
     final recipe = draft.recipe;
-    final guide = draft.guide(ref.watch(clockProvider)());
     final bean = ref.watch(selectedBeanProvider);
+    final close = IconButton(
+      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+      icon: const Icon(Icons.close_rounded),
+      onPressed: _close,
+    );
+    if (recipe == null) {
+      // Opened without a recipe (a stale link): nothing to guide.
+      return Scaffold(
+        appBar: AppBar(leading: close),
+        body: Center(child: Text(l10n.filterPickRecipe)),
+      );
+    }
+    final guide = draft.guide(ref.watch(clockProvider)());
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-          icon: const Icon(Icons.close_rounded),
-          onPressed: _close,
-        ),
-        title: Text(l10n.filterRecipeName(recipe)),
+        leading: close,
+        title: Text(recipe.title),
+        actions: const [_CueModeButton(), SizedBox(width: 4)],
       ),
       body: SafeArea(
         top: false,
@@ -141,27 +153,23 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
+                  ChunkyCard(
+                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
+                    child: PourStaircase(
+                      recipe: recipe,
+                      height: 170,
+                      elapsed: draft.timer.isIdle ? null : guide.elapsed,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   Expanded(
-                    child: ListView(
-                      children: [
-                        ChunkyCard(
-                          padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
-                          child: PourStaircase(
-                            recipe: recipe,
-                            height: 200,
-                            elapsed: draft.timer.isIdle ? null : guide.elapsed,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        PourStepCard(
-                          recipe: recipe,
-                          guide: guide,
-                          timer: draft.timer,
-                          onStart: controller.start,
-                          onPause: controller.pause,
-                          onReset: controller.reset,
-                        ),
-                      ],
+                    child: PourStepCard(
+                      recipe: recipe,
+                      guide: guide,
+                      timer: draft.timer,
+                      onStart: controller.start,
+                      onPause: controller.pause,
+                      onReset: controller.reset,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -178,6 +186,30 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Chimes, vibrate or silent at each step: one button that cycles.
+class _CueModeButton extends ConsumerWidget {
+  const _CueModeButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final mode = ref.watch(cueModeSettingProvider);
+    final (icon, label) = switch (mode) {
+      CueMode.chimes => (
+        Icons.notifications_active_rounded,
+        l10n.filterCueChimes,
+      ),
+      CueMode.vibrate => (Icons.vibration_rounded, l10n.filterCueVibrate),
+      CueMode.silent => (Icons.notifications_off_rounded, l10n.filterCueSilent),
+    };
+    return IconButton(
+      tooltip: label,
+      icon: Icon(icon),
+      onPressed: ref.read(cueModeSettingProvider.notifier).next,
     );
   }
 }

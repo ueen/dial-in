@@ -2,7 +2,6 @@
   "@@locale": "en",
   "appTitle": "Dial In",
   "homeTagline": "From a bag of beans to a dialed-in cup.",
-  "homeStyles": "Style lab",
   "workflowBeans": "Beans",
   "workflowGrind": "Grind",
   "workflowBrew": "Brew",
@@ -17,14 +16,6 @@
     "placeholders": {
       "target": {
         "type": "String"
-      }
-    }
-  },
-  "comingInPhase": "This screen arrives in phase {phase}.",
-  "@comingInPhase": {
-    "placeholders": {
-      "phase": {
-        "type": "int"
       }
     }
   },
@@ -59,7 +50,6 @@
   "roastExtremelyDark": "Extremely dark",
   "typeDisplay": "Dial it in.",
   "typeBody": "One change per shot, small steps. Taste decides.",
-  "actionAdd": "Add",
   "actionCancel": "Cancel",
   "actionSave": "Save",
   "actionDelete": "Delete",
@@ -93,7 +83,6 @@
       }
     }
   },
-  "grindAddGrinder": "Grinder",
   "grindNoGrinderTitle": "No grinder yet",
   "grindNoGrinderBody": "Set up your grinder once: its first and last number and the clicks in between.",
   "grindSetUpGrinder": "Set up a grinder",
@@ -118,7 +107,6 @@
   "grinderName": "Name",
   "grinderNameHint": "e.g. My hand grinder",
   "grinderSteps": "Clicks from one number to the next",
-  "grinderFinerAt": "Finer towards",
   "grinderFinerLower": "lower numbers",
   "grinderFinerHigher": "higher numbers",
   "grinderDeleteTitle": "Delete {name}?",
@@ -132,8 +120,6 @@
   "grinderDeleteBody": "Its saved settings are deleted too.",
   "grinderFirstNumber": "First number",
   "grinderLastNumber": "Last number",
-  "grindLearnTitle": "No suggestion yet",
-  "grindLearnBody": "Save the settings that taste good. Dial In learns your grinder and suggests from them.",
   "grindSourceThisBean": "last saved for these beans",
   "grindSourceOtherBeans": "{count, plural, =1{from 1 other bean, adjusted for roast} other{from {count} other beans, adjusted for roast}}",
   "@grindSourceOtherBeans": {
@@ -164,13 +150,11 @@
   "beanPhotoCamera": "Camera",
   "beanPhotoGallery": "Photos",
   "beanPhotoRemove": "Remove photo",
-  "beanPhotoHint": "Snap the label, or pick a photo.",
   "beanPhotoUnavailable": "No camera here. Pick a photo instead.",
   "beanPhotoFailed": "That photo didn't work. Try another one.",
   "cropTitle": "Crop the label",
   "cropHint": "Drag and pinch until the label fills the square.",
   "cropUse": "Use photo",
-  "beanRoastDateField": "Roast date (optional)",
   "beanRoastDateSet": "Set roast date",
   "beanRoastDateClear": "Clear roast date",
   "beanAge": "{count, plural, =0{Roasted today} =1{1 day since roast} other{{count} days since roast}}",
@@ -238,19 +222,9 @@
   "grinderSteppedHint": "Snaps into each click.",
   "beanPhotoAdd": "Add a photo (optional)",
   "beanPhotoChange": "Change photo",
-  "brewIn": "In",
   "brewInGrams": "In (g)",
   "brewOutGrams": "Out (g)",
   "brewRatio": "Ratio",
-  "brewOut": "Out",
-  "brewGrams": "{value} g",
-  "@brewGrams": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "brewRatioValue": "1:{value}",
   "@brewRatioValue": {
     "placeholders": {
@@ -441,7 +415,6 @@
   "tasteBrewAgain": "Brew again",
   "tasteSaveSweetSpot": "Save sweet spot",
   "tasteSaveForLater": "Save for next time",
-  "tasteSavedForLater": "Saved for next time",
   "tasteNoteRecipe": "{action}: 1:{fromRatio} → 1:{toRatio}",
   "@tasteNoteRecipe": {
     "description": "The note after a yield or ratio fix: the ratio before and after.",
@@ -502,8 +475,6 @@
       }
     }
   },
-  "filterRecipe": "Recipe",
-  "filterCoffee": "Coffee",
   "filterRecipeDetail": "{dose} g · {water} g water · {temp} °C",
   "@filterRecipeDetail": {
     "placeholders": {
@@ -518,47 +489,8 @@
       }
     }
   },
-  "filterStepBloom": "Bloom",
-  "filterStepPulse": "Pulse {n}",
-  "@filterStepPulse": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "filterStepStir": "Stir",
-  "filterStepSwirl": "Swirl",
-  "filterStepRelease": "Open the valve",
-  "filterStepPress": "Press",
-  "filterKindPour": "Pour",
-  "filterPourTo": "Pour to {grams} g",
-  "@filterPourTo": {
-    "placeholders": {
-      "grams": {
-        "type": "int"
-      }
-    }
-  },
-  "filterBy": "by {time}",
-  "@filterBy": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "filterEnd": "Finish / abort",
   "filterEndSure": "Sure?",
-  "filterWait": "Wait",
-  "filterAt": "at {time}",
-  "@filterAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "filterNext": "At {time}: {step}",
   "@filterNext": {
     "placeholders": {
@@ -570,30 +502,8 @@
       }
     }
   },
-  "filterStepTo": "{step} to {grams} g",
-  "@filterStepTo": {
-    "placeholders": {
-      "step": {
-        "type": "String"
-      },
-      "grams": {
-        "type": "int"
-      }
-    }
-  },
-  "filterNextDrawdown": "Then let it drip",
   "filterReady": "Ready when you are",
   "filterReadyHint": "Start the timer with the first pour.",
-  "filterWaiting": "Get ready",
-  "filterDrawdown": "Let it drip",
-  "filterDrawdownHint": "Done at {time}",
-  "@filterDrawdownHint": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "filterFinished": "Done. Enjoy!",
   "filterStepLeft": "{time} left in this step",
   "@filterStepLeft": {
@@ -606,69 +516,19 @@
   "filterStart": "Start",
   "filterPause": "Pause",
   "filterResume": "Resume",
-  "dripperV60": "V60",
-  "dripperKalita": "Kalita",
-  "dripperChemex": "Chemex",
-  "dripperOrigami": "Origami",
-  "dripperAeroPress": "AeroPress",
-  "dripperSwitch": "Switch",
-  "dripperOther": "Other",
-  "filterLibrary": "Recipes",
   "filterNew": "New recipe",
   "filterImport": "Import",
   "filterScan": "Scan a QR code",
   "filterPaste": "Paste a link or text",
   "filterPasteHint": "A Dial In link or the shared text",
   "filterScanHint": "Point the camera at a recipe's QR code",
-  "filterSaved": "My recipes",
-  "filterTemplates": "Templates",
   "filterEdit": "Edit",
   "filterShare": "Share",
   "filterDeleted": "Recipe deleted",
   "filterEditRecipe": "Edit recipe",
   "filterName": "Name",
-  "filterTemp": "Temperature",
-  "filterWater": "Water",
-  "filterDegrees": "{temp} °C",
-  "@filterDegrees": {
-    "placeholders": {
-      "temp": {
-        "type": "int"
-      }
-    }
-  },
-  "filterBuilder": "Quick builder",
-  "filterBloomWater": "Bloom water",
-  "filterTimesDose": "{x}× coffee",
-  "@filterTimesDose": {
-    "placeholders": {
-      "x": {
-        "type": "String"
-      }
-    }
-  },
-  "filterBloomTime": "Bloom time",
-  "filterPulses": "Pulses",
-  "filterInterval": "Every",
-  "filterSecondsValue": "{s} s",
-  "@filterSecondsValue": {
-    "placeholders": {
-      "s": {
-        "type": "int"
-      }
-    }
-  },
-  "filterBuild": "Build the steps",
   "filterSteps": "Steps",
   "filterAddStep": "Add a step",
-  "filterFinishAt": "Done at",
-  "filterStepAt": "At",
-  "filterWaterTo": "Water to",
-  "filterNote": "Note",
-  "filterEditStep": "Edit step",
-  "filterUse": "Use",
-  "filterSaveCopy": "Save as new",
-  "filterSavedToLibrary": "Saved to your recipes",
   "filterShareTitle": "Share recipe",
   "filterCopyLink": "Copy link",
   "filterLinkCopied": "Link copied",
@@ -706,5 +566,58 @@
     "description": "Title of the sheet with the last brews, opened from Brew's app bar."
   },
   "brewHistoryEmpty": "No brews yet.",
-  "brewHistoryGood": "Good"
+  "brewHistoryGood": "Good",
+  "actionDone": "Done",
+  "filterStepOf": "Step {n} of {total}",
+  "@filterStepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "filterToGrams": "to {grams} g",
+  "@filterToGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "int"
+      }
+    }
+  },
+  "filterCueChimes": "Chimes",
+  "filterCueVibrate": "Vibrate",
+  "filterCueSilent": "Silent",
+  "filterPickRecipe": "Pick a recipe",
+  "filterCoffeeGrams": "Coffee (g)",
+  "filterWaterGrams": "Water (g)",
+  "filterTempC": "Temp (°C)",
+  "filterPrep": "Preparation",
+  "filterAddRecipe": "Add recipe",
+  "filterMethod": "Brewer",
+  "filterOtherMethod": "Other…",
+  "filterMethodHint": "e.g. Kono, Orea, Cafec",
+  "filterAmountHint": "In a step, {water} and {coffee} follow the amounts, e.g. {example}.",
+  "@filterAmountHint": {
+    "placeholders": {
+      "water": {
+        "type": "String"
+      },
+      "coffee": {
+        "type": "String"
+      },
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "filterStep": "Step",
+  "filterStepText": "What to do",
+  "filterStepSeconds": "Seconds",
+  "filterStepToGrams": "Water after (g)",
+  "filterStepToHint": "if it pours",
+  "filterMostUsed": "Most used",
+  "filterLink": "Link coffee and water"
 }

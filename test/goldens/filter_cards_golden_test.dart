@@ -6,15 +6,15 @@ import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/brew/pour_guide.dart';
+import 'package:dial_in/domain/brew/seed_recipes.dart';
 import 'package:dial_in/domain/brew/shot_timer.dart';
-import 'package:dial_in/domain/roast_level.dart';
 import 'package:dial_in/features/brew/widgets/pour_staircase.dart';
 import 'package:dial_in/features/brew/widgets/pour_step_card.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 final _t0 = DateTime(2026, 12, 3, 8);
-final FilterRecipe _recipe = FilterTemplate.v60.recipe(RoastBand.light);
+final FilterRecipe _recipe = seedRecipes().first;
 
 Widget _frame(Widget child) => Localizations(
   locale: const Locale('en'),
@@ -37,14 +37,18 @@ Widget _card(Duration? elapsed) {
   final timer = elapsed == null
       ? ShotTimer.idle
       : ShotTimer.idle.start(_t0.subtract(elapsed));
+  // The card fills the guide's height; give it a phone's share of one.
   return _frame(
-    PourStepCard(
-      recipe: _recipe,
-      guide: GuideState.of(_recipe, elapsed),
-      timer: timer,
-      onStart: () {},
-      onPause: () {},
-      onReset: () {},
+    SizedBox(
+      height: 460,
+      child: PourStepCard(
+        recipe: _recipe,
+        guide: GuideState.of(_recipe, elapsed),
+        timer: timer,
+        onStart: () {},
+        onPause: () {},
+        onReset: () {},
+      ),
     ),
   );
 }
@@ -76,7 +80,7 @@ void main() {
         ),
         GoldenTestScenario(
           name: 'step done',
-          child: _card(Duration(seconds: _recipe.finishSeconds + 5)),
+          child: _card(Duration(seconds: _recipe.totalSeconds + 5)),
         ),
       ],
     ),

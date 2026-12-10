@@ -9,29 +9,32 @@ part of 'filter_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The filter brew being prepared for a bean (`null` = without beans).
-/// Kept alive, so the recipe and a running guide survive leaving Brew; the
-/// guide's time comes from its start, so it stays right in the background.
+/// Kept alive, so the picked recipe and a running guide survive leaving
+/// Brew; the guide's time comes from its start, so it stays right in the
+/// background.
 ///
-/// Starts from the bean's last filter brew, or the V60 template for the
-/// bean's roast (CLAUDE.md §6.2), until the user edits or picks a recipe.
+/// Starts with no recipe: Brew lists the library until one is picked
+/// (CLAUDE.md §6.2, round 11).
 
 @ProviderFor(FilterController)
 final filterControllerProvider = FilterControllerFamily._();
 
 /// The filter brew being prepared for a bean (`null` = without beans).
-/// Kept alive, so the recipe and a running guide survive leaving Brew; the
-/// guide's time comes from its start, so it stays right in the background.
+/// Kept alive, so the picked recipe and a running guide survive leaving
+/// Brew; the guide's time comes from its start, so it stays right in the
+/// background.
 ///
-/// Starts from the bean's last filter brew, or the V60 template for the
-/// bean's roast (CLAUDE.md §6.2), until the user edits or picks a recipe.
+/// Starts with no recipe: Brew lists the library until one is picked
+/// (CLAUDE.md §6.2, round 11).
 final class FilterControllerProvider
     extends $NotifierProvider<FilterController, FilterDraft> {
   /// The filter brew being prepared for a bean (`null` = without beans).
-  /// Kept alive, so the recipe and a running guide survive leaving Brew; the
-  /// guide's time comes from its start, so it stays right in the background.
+  /// Kept alive, so the picked recipe and a running guide survive leaving
+  /// Brew; the guide's time comes from its start, so it stays right in the
+  /// background.
   ///
-  /// Starts from the bean's last filter brew, or the V60 template for the
-  /// bean's roast (CLAUDE.md §6.2), until the user edits or picks a recipe.
+  /// Starts with no recipe: Brew lists the library until one is picked
+  /// (CLAUDE.md §6.2, round 11).
   FilterControllerProvider._({
     required FilterControllerFamily super.from,
     required int? super.argument,
@@ -76,14 +79,15 @@ final class FilterControllerProvider
   }
 }
 
-String _$filterControllerHash() => r'3d2979f37f20ad1a42e2d3686d5fc965a38a02bd';
+String _$filterControllerHash() => r'9b8dbf16d7efe9f3351d331cbe09df38a152a80d';
 
 /// The filter brew being prepared for a bean (`null` = without beans).
-/// Kept alive, so the recipe and a running guide survive leaving Brew; the
-/// guide's time comes from its start, so it stays right in the background.
+/// Kept alive, so the picked recipe and a running guide survive leaving
+/// Brew; the guide's time comes from its start, so it stays right in the
+/// background.
 ///
-/// Starts from the bean's last filter brew, or the V60 template for the
-/// bean's roast (CLAUDE.md §6.2), until the user edits or picks a recipe.
+/// Starts with no recipe: Brew lists the library until one is picked
+/// (CLAUDE.md §6.2, round 11).
 
 final class FilterControllerFamily extends $Family
     with
@@ -104,11 +108,12 @@ final class FilterControllerFamily extends $Family
       );
 
   /// The filter brew being prepared for a bean (`null` = without beans).
-  /// Kept alive, so the recipe and a running guide survive leaving Brew; the
-  /// guide's time comes from its start, so it stays right in the background.
+  /// Kept alive, so the picked recipe and a running guide survive leaving
+  /// Brew; the guide's time comes from its start, so it stays right in the
+  /// background.
   ///
-  /// Starts from the bean's last filter brew, or the V60 template for the
-  /// bean's roast (CLAUDE.md §6.2), until the user edits or picks a recipe.
+  /// Starts with no recipe: Brew lists the library until one is picked
+  /// (CLAUDE.md §6.2, round 11).
 
   FilterControllerProvider call(int? beanId) =>
       FilterControllerProvider._(argument: beanId, from: this);
@@ -118,11 +123,12 @@ final class FilterControllerFamily extends $Family
 }
 
 /// The filter brew being prepared for a bean (`null` = without beans).
-/// Kept alive, so the recipe and a running guide survive leaving Brew; the
-/// guide's time comes from its start, so it stays right in the background.
+/// Kept alive, so the picked recipe and a running guide survive leaving
+/// Brew; the guide's time comes from its start, so it stays right in the
+/// background.
 ///
-/// Starts from the bean's last filter brew, or the V60 template for the
-/// bean's roast (CLAUDE.md §6.2), until the user edits or picks a recipe.
+/// Starts with no recipe: Brew lists the library until one is picked
+/// (CLAUDE.md §6.2, round 11).
 
 abstract class _$FilterController extends $Notifier<FilterDraft> {
   late final _$args = ref.$arg as int?;

@@ -43,7 +43,7 @@ TasteRepository tasteRepository(Ref ref) =>
 RecipeRepository recipeRepository(Ref ref) =>
     DriftRecipeRepository(ref.watch(appDatabaseProvider));
 
-/// The filter recipe library, newest first.
+/// The filter recipe library, most used first.
 @Riverpod(keepAlive: true)
 Stream<List<SavedRecipe>> savedRecipes(Ref ref) =>
     ref.watch(recipeRepositoryProvider).watchAll();

@@ -1,8 +1,8 @@
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
-import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/brew/recipe_codec.dart';
+import 'package:dial_in/domain/brew/seed_recipes.dart';
 import 'package:dial_in/features/brew/brew_screen.dart';
 import 'package:dial_in/features/brew/filter_guide_screen.dart';
 import 'package:dial_in/features/brew/widgets/recipe_import.dart';
@@ -20,33 +20,65 @@ Future<void> openFilter(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Brew → the full-screen guide.
+const hoffmann = 'James Hoffmann V60 - One cup recipe';
+
+/// Opens the V60 group of the list and picks Hoffmann's one cup.
+Future<void> pickHoffmann(WidgetTester tester) async {
+  final group = find.text('V60');
+  await tester.ensureVisible(group);
+  await tester.pumpAndSettle();
+  await tester.tap(group);
+  await tester.pumpAndSettle();
+  final row = find.text(hoffmann);
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}
+
+/// Brew → the full-screen guide, already running.
 Future<void> openGuide(WidgetTester tester) async {
   await openFilter(tester);
+  await pickHoffmann(tester);
   await tester.tap(find.widgetWithText(ChunkyButton, 'Brew'));
-  await tester.pumpAndSettle();
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 500));
   expect(find.byType(FilterGuideScreen), findsOneWidget);
 }
 
 void main() {
-  testWidgets('filter starts from the one-cup V60 template', (
+  testWidgets('filter lists the recipes; a pick shows coffee and water', (
     tester,
   ) async {
     final db = await tester.pumpDialIn(withGrinder: true);
     await openFilter(tester);
-    expect(find.text('Hoffmann V60 · 1 cup'), findsOneWidget);
-    expect(find.text(testGrinder), findsOneWidget);
-    expect(find.text('Ready when you are'), findsNothing);
+    expect(find.widgetWithText(ChunkyButton, 'Add recipe'), findsOneWidget);
+    expect(find.widgetWithText(ChunkyButton, 'Brew'), findsNothing);
+    await pickHoffmann(tester);
+    expect(find.text(hoffmann), findsOneWidget);
+    expect(find.byKey(const ValueKey('filter-coffee')), findsOneWidget);
+    expect(find.byKey(const ValueKey('filter-water')), findsOneWidget);
+    expect(find.text('Preparation'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChunkyButton, 'Brew'));
+    // The selector goes back to the list.
+    await tester.tap(find.text(hoffmann));
     await tester.pumpAndSettle();
-    expect(find.text('Ready when you are'), findsOneWidget);
+    expect(find.widgetWithText(ChunkyButton, 'Add recipe'), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
 
-    // Closing keeps the brew; Brew is the same screen as before.
+  testWidgets('Brew starts the guide; closing keeps the brew', (tester) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openGuide(tester);
+    expect(find.text('Ready when you are'), findsNothing);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(FilterGuideScreen), findsNothing);
     expect(find.byType(BrewScreen), findsOneWidget);
+    expect(
+      find.widgetWithText(ChunkyButton, 'Back to the brew'),
+      findsOneWidget,
+    );
     await tester.disposeDialIn(db);
   });
 
@@ -61,22 +93,17 @@ void main() {
       clock: () => now,
     );
     await openGuide(tester);
-    final recipe = FilterTemplate.v60OneCup.recipe();
-    final start = find.widgetWithText(ChunkyButton, 'Start');
-    await tester.ensureVisible(start);
-    await tester.pumpAndSettle();
-    await tester.tap(start);
-    await tester.pump(const Duration(milliseconds: 100));
+    final recipe = seedRecipes().first;
     expect(cues.awake, isTrue);
-    expect(cues.steps, 1, reason: 'the bloom starts at 0:00');
+    final before = cues.steps;
 
-    now = now.add(Duration(seconds: recipe.pours[1].atSeconds));
+    now = now.add(Duration(seconds: recipe.startOf(1)));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(cues.steps, 2);
+    expect(cues.steps, before + 1);
 
     // A tick that comes late still lands on the right step: the time comes
     // from the start, not from counting ticks.
-    now = now.add(Duration(seconds: recipe.finishSeconds));
+    now = now.add(Duration(seconds: recipe.totalSeconds));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
     expect(cues.dones, 1);
@@ -85,41 +112,30 @@ void main() {
     await tester.disposeDialIn(db);
   });
 
-  testWidgets('a template from the library becomes the recipe', (
-    tester,
-  ) async {
+  testWidgets('a new recipe is saved and picked', (tester) async {
     final db = await tester.pumpDialIn(withGrinder: true);
     await openFilter(tester);
-    await tester.tap(find.text('Hoffmann V60 · 1 cup'));
+    final add = find.widgetWithText(ChunkyButton, 'Add recipe');
+    await tester.ensureVisible(add);
     await tester.pumpAndSettle();
-    expect(find.text('Templates'), findsOneWidget);
-    await tester.tap(find.text('Hoffmann AeroPress'));
-    await tester.pumpAndSettle();
-    expect(find.text('Templates'), findsNothing);
-    expect(find.text('Hoffmann AeroPress'), findsOneWidget);
-    await tester.disposeDialIn(db);
-  });
-
-  testWidgets('the editor saves the recipe to the library', (tester) async {
-    final db = await tester.pumpDialIn(withGrinder: true);
-    await openFilter(tester);
-    await tester.tap(find.byTooltip('Edit recipe'));
+    await tester.tap(add);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Morning V60');
-    await tester.tap(find.widgetWithText(ChunkyButton, 'Save'));
+    final save = find.widgetWithText(ChunkyButton, 'Save');
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
     await settleDrift(tester);
 
-    expect(find.text('Saved to your recipes'), findsOneWidget);
     expect(find.text('Morning V60'), findsOneWidget);
+    expect(find.byKey(const ValueKey('filter-coffee')), findsOneWidget);
     final rows = await tester.runAsync(
       () => db.select(db.filterRecipes).get(),
     );
-    expect(rows, hasLength(1));
-    expect(RecipeCodec.decode(rows!.single.code)?.name, 'Morning V60');
-
-    await tester.tap(find.text('Morning V60'));
-    await tester.pumpAndSettle();
-    expect(find.text('My recipes'), findsOneWidget);
+    expect(
+      rows!.map((r) => RecipeCodec.decode(r.code)?.name),
+      contains('Morning V60'),
+    );
     await tester.disposeDialIn(db);
   });
 
@@ -128,14 +144,8 @@ void main() {
   ) async {
     final db = await tester.pumpDialIn(withGrinder: true);
     await openGuide(tester);
-    expect(find.widgetWithText(ChunkyButton, 'Finish'), findsNothing);
-    expect(find.widgetWithText(ChunkyButton, 'Fix taste'), findsNothing);
-
-    final start = find.widgetWithText(ChunkyButton, 'Start');
-    await tester.ensureVisible(start);
-    await tester.pumpAndSettle();
-    await tester.tap(start);
     await tester.pump(const Duration(milliseconds: 300));
+    expect(find.widgetWithText(ChunkyButton, 'Fix taste'), findsNothing);
     expect(find.widgetWithText(ChunkyButton, 'Finish'), findsNothing);
     await tester.tap(find.widgetWithText(ChunkyButton, 'Finish / abort'));
     await tester.pump();
@@ -156,7 +166,7 @@ void main() {
 
   testWidgets('a shared link opens the recipe, ready to brew', (tester) async {
     final db = await tester.pumpDialIn(withGrinder: true);
-    final shared = FilterTemplate.v60.recipe().copyWith(
+    final shared = seedRecipes().first.copyWith(
       name: 'Sunday Chemex',
     );
     final payload = RecipeCodec.encode(shared);
@@ -166,7 +176,14 @@ void main() {
     expect(find.byType(SharedRecipeScreen), findsOneWidget);
     expect(find.text('Sunday Chemex'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChunkyButton, 'Brew this'));
+    final brewThis = find.widgetWithText(ChunkyButton, 'Brew this');
+    await tester.scrollUntilVisible(
+      brewThis,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(brewThis);
     await tester.pumpAndSettle();
     expect(find.byType(BrewScreen), findsOneWidget);
     expect(find.text('Sunday Chemex'), findsOneWidget);

@@ -38,7 +38,7 @@ class RecipeEditor extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: _Value(
+            child: RecipeValue(
               label: l10n.brewInGrams,
               format: l10n.tenths,
               value: r.doseDg,
@@ -47,13 +47,15 @@ class RecipeEditor extends StatelessWidget {
               onChanged: onDose,
             ),
           ),
-          _LinkButton(
+          ChainLinkButton(
             active: link == ChainLink.inRatio,
             label: l10n.brewLinkInRatio,
-            onPressed: () => onLink(ChainLink.inRatio),
+            onPressed: link == ChainLink.inRatio
+                ? null
+                : () => onLink(ChainLink.inRatio),
           ),
           Expanded(
-            child: _Value(
+            child: RecipeValue(
               label: l10n.brewRatio,
               format: (v) => l10n.brewRatioValue(l10n.tenths(v)),
               editText: l10n.tenths,
@@ -61,13 +63,15 @@ class RecipeEditor extends StatelessWidget {
               onChanged: onRatio,
             ),
           ),
-          _LinkButton(
+          ChainLinkButton(
             active: link == ChainLink.ratioOut,
             label: l10n.brewLinkRatioOut,
-            onPressed: () => onLink(ChainLink.ratioOut),
+            onPressed: link == ChainLink.ratioOut
+                ? null
+                : () => onLink(ChainLink.ratioOut),
           ),
           Expanded(
-            child: _Value(
+            child: RecipeValue(
               label: l10n.brewOutGrams,
               format: l10n.tenths,
               value: r.yieldDg,
@@ -82,9 +86,10 @@ class RecipeEditor extends StatelessWidget {
   }
 }
 
-/// One of In, Ratio, Out: the label over a [SpinValue] in tenths.
-class _Value extends StatelessWidget {
-  const _Value({
+/// A labelled value over a [SpinValue], in tenths by default: In, Ratio,
+/// Out, or a filter recipe's coffee and water.
+class RecipeValue extends StatelessWidget {
+  const RecipeValue({
     required this.label,
     required this.format,
     required this.value,
@@ -92,6 +97,10 @@ class _Value extends StatelessWidget {
     this.editText,
     this.computed = false,
     this.step = 1,
+    this.min = 1,
+    this.max = 9999,
+    this.parse = tenthsFrom,
+    super.key,
   });
 
   final String label;
@@ -102,11 +111,15 @@ class _Value extends StatelessWidget {
   /// Outside the active link: it follows the other two, drawn in brown.
   final bool computed;
   final int step;
+  final int min;
+  final int max;
+  final int? Function(String text) parse;
   final ValueChanged<int> onChanged;
 
   /// `16.5`, `16,5` or `1:2.5` → tenths.
-  static int? _parse(String text) {
-    final number = text.contains(':') ? text.split(':').last : text;
+  static int? tenthsFrom(String text) {
+    final number = (text.contains(':') ? text.split(':').last : text)
+        .replaceAll(',', '.');
     final v = double.tryParse(number);
     return v == null || v <= 0 ? null : (v * 10).round();
   }
@@ -122,12 +135,12 @@ class _Value extends StatelessWidget {
           value: value,
           format: format,
           editText: editText,
-          parse: _parse,
+          parse: parse,
           onChanged: onChanged,
           label: label,
           step: step,
-          min: 1,
-          max: 9999,
+          min: min,
+          max: max,
           color: computed ? DialInColors.roast : null,
         ),
       ],
@@ -136,16 +149,20 @@ class _Value extends StatelessWidget {
 }
 
 /// A chain link between two values: closed and yellow when active.
-class _LinkButton extends StatelessWidget {
-  const _LinkButton({
+/// Without [onPressed] it shows its state only.
+class ChainLinkButton extends StatelessWidget {
+  const ChainLinkButton({
     required this.active,
     required this.label,
     required this.onPressed,
+    super.key,
   });
 
   final bool active;
   final String label;
-  final VoidCallback onPressed;
+
+  /// `null` = can't be tapped (e.g. the active one of two links).
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +175,7 @@ class _LinkButton extends StatelessWidget {
         child: Tooltip(
           message: active ? '$label · ${l10n.brewLinked}' : label,
           child: InkResponse(
-            onTap: active ? null : onPressed,
+            onTap: onPressed,
             radius: 22,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),

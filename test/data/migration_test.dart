@@ -1,6 +1,7 @@
 import 'package:dial_in/data/local/app_database.dart';
 import 'package:dial_in/data/local/drift_repositories.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/seed_recipes.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:drift/native.dart';
@@ -92,7 +93,11 @@ void main() {
     expect(setting.good, isFalse);
     expect(await db.select(db.brews).get(), isEmpty);
     expect(await db.select(db.tasteNotes).get(), isEmpty);
-    expect(await db.select(db.filterRecipes).get(), isEmpty);
+    // v10 starts the library with Timer.Coffee's recipes.
+    expect(
+      await db.select(db.filterRecipes).get(),
+      hasLength(seedRecipes().length),
+    );
     expect(await db.select(db.brewNotes).get(), isEmpty);
   });
 
@@ -131,7 +136,10 @@ void main() {
     ).watchLatest(beanId: null, method: BrewMethod.espresso).first;
     expect(brew?.espresso?.yieldDg, 360);
     expect((await db.select(db.brews).getSingle()).recipeCode, isNull);
-    expect(await DriftRecipeRepository(db).watchAll().first, isEmpty);
+    expect(
+      await DriftRecipeRepository(db).watchAll().first,
+      hasLength(seedRecipes().length),
+    );
   });
 
   test('v8 → v9 adds notes for the next brew, per bean × method', () async {
@@ -152,6 +160,12 @@ void main() {
               'INSERT INTO beans (title, roast_level, created_at) '
               "VALUES ('Guji', 'light', 1795000000)",
             )
+            ..execute('''
+              CREATE TABLE filter_recipes (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                code TEXT NOT NULL,
+                updated_at INTEGER NOT NULL
+              )''')
             ..userVersion = 8;
         },
       ),

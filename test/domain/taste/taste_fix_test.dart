@@ -1,6 +1,6 @@
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
-import 'package:dial_in/domain/brew/filter_recipe.dart';
+import 'package:dial_in/domain/brew/seed_recipes.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/taste/taste.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
@@ -178,7 +178,7 @@ void main() {
     });
 
     test('filter keeps the coffee and moves the ratio', () {
-      final v60 = FilterTemplate.v60OneCup.recipe(); // 15 g · 250 g
+      final v60 = seedRecipes().first; // 15 g · 250 g
       expect(
         filter(balanced, strong).recipeAfter(v60),
         (yieldDg: 2580, ratioX10: v60.ratioX10 + 5),

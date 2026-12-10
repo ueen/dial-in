@@ -1,7 +1,5 @@
-import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/data/providers.dart';
-import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/filter_draft.dart';
@@ -15,60 +13,43 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'filter_controller.g.dart';
 
 /// The filter brew being prepared for a bean (`null` = without beans).
-/// Kept alive, so the recipe and a running guide survive leaving Brew; the
-/// guide's time comes from its start, so it stays right in the background.
+/// Kept alive, so the picked recipe and a running guide survive leaving
+/// Brew; the guide's time comes from its start, so it stays right in the
+/// background.
 ///
-/// Starts from the bean's last filter brew, or the V60 template for the
-/// bean's roast (CLAUDE.md §6.2), until the user edits or picks a recipe.
+/// Starts with no recipe: Brew lists the library until one is picked
+/// (CLAUDE.md §6.2, round 11).
 @Riverpod(keepAlive: true)
 class FilterController extends _$FilterController {
   DateTime Function() get _now => ref.read(clockProvider);
 
   @override
-  FilterDraft build(int? beanId) {
-    final latest = latestBrewProvider(
-      beanId: beanId,
-      method: BrewMethod.filter,
-    );
-    ref.listen(latest, (_, next) {
-      final recipe = next.value?.filter;
-      if (recipe != null && !state.edited && state.timer.isIdle) {
-        state = FilterDraft(recipe: recipe);
-      }
-    });
-    final last = ref.read(latest).value?.filter;
-    if (last != null) return FilterDraft(recipe: last);
-    final beans = ref.read(beansProvider).value ?? const <Bean>[];
-    final roast = beans.where((b) => b.id == beanId).firstOrNull?.roastLevel;
-    return FilterDraft(recipe: FilterTemplate.v60OneCup.recipe(roast?.band));
-  }
+  FilterDraft build(int? beanId) => const FilterDraft();
+
+  /// A recipe from the library, with its coffee and water as saved.
+  void select(SavedRecipe saved) =>
+      state = state.picked(saved.recipe, savedId: saved.id);
+
+  /// A recipe that is not in the library (e.g. opened from a link).
+  void use(FilterRecipe recipe) => state = state.picked(recipe);
+
+  /// Back to the list.
+  void clear() => state = state.cleared();
+
+  void toggleLink() => state = state.toggledLink();
 
   void setDose(int doseDg) => state = state.withDose(doseDg);
 
   void setWater(int waterG) => state = state.withWater(waterG);
 
-  /// The recipe was edited (it stays linked to its library entry).
-  void edit(FilterRecipe recipe) => state = state.withRecipe(recipe);
-
-  /// A template or an imported recipe.
-  void use(FilterRecipe recipe) => state = state.withOtherRecipe(recipe);
-
-  /// A recipe from the library.
-  void useSaved(SavedRecipe saved) =>
-      state = state.withOtherRecipe(saved.recipe, savedId: saved.id);
-
-  /// Saves the recipe to the library: updates the one it came from, or
-  /// adds it.
-  Future<SavedRecipe> saveToLibrary({bool asNew = false}) async {
+  /// Starts or resumes the guide; the first start counts as a use.
+  void start() {
     final draft = state;
-    final saved = await ref
-        .read(recipeRepositoryProvider)
-        .save(draft.recipe, id: asNew ? null : draft.savedId);
-    state = state.withRecipe(saved.recipe, savedId: saved.id);
-    return saved;
+    if (draft.timer.isIdle && draft.savedId != null) {
+      ref.read(recipeRepositoryProvider).markUsed(draft.savedId!).ignore();
+    }
+    state = draft.withTimer(draft.timer.start(_now()));
   }
-
-  void start() => state = state.withTimer(state.timer.start(_now()));
 
   void pause() => state = state.withTimer(state.timer.stop(_now()));
 
@@ -94,7 +75,7 @@ class FilterController extends _$FilterController {
             grinderId: g?.id,
             grindTicks: g?.position,
             method: BrewMethod.filter,
-            recipe: draft.recipe,
+            recipe: draft.recipe!,
             shotTime: draft.timer.measured(now),
             outcome: outcome,
           ),
@@ -114,11 +95,7 @@ class FilterController extends _$FilterController {
       );
     }
     ref.read(workContextControllerProvider.notifier).selectBrew(brew.id);
-    state = FilterDraft(
-      recipe: draft.recipe,
-      edited: draft.edited,
-      savedId: draft.savedId,
-    );
+    state = draft.withTimer(ShotTimer.idle, ended: false);
     return brew;
   }
 }
