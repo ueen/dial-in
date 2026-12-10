@@ -67,6 +67,7 @@
   "grindSuggestion": "Vorschlag {setting}",
   "grindApplySuggestion": "Einstellen",
   "grindOnSuggestion": "Auf dem Vorschlag",
+  "grindPinSuggestion": "Als Vorschlag merken",
   "grindCapTapHint": "Tippe auf die Kappe, um zur letzten Einstellung zurückzukehren",
   "grindHistory": "Verlauf",
   "grindHistoryEmpty": "Für diese Bohnen ist auf dieser Mühle noch nichts gespeichert.",

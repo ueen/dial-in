@@ -65,6 +65,15 @@ Dial In is in alpha. Feedback and bug reports are welcome in
 
 - Filter recipes by James Hoffmann, from the library of [Timer.Coffee](https://www.timer.coffee) by Anton
   Karliner (GPL-3.0).
+- Freshness bands (when beans are resting, ideal or fading) are based on:
+  - Emma Sage, [What is the Shelf Life of Roasted Coffee? A Literature Review on Coffee
+    Staling](https://sca.coffee/sca-news/2012/02/15/what-is-the-shelf-life-of-roasted-coffee-a-literature-review-on-coffee-staling-bjcx7),
+    Specialty Coffee Association, 2012: when beans go stale.
+  - Xiuju Wang, [Understanding the Formation of CO2 and Its Degassing Behaviours in
+    Coffee](https://atrium.lib.uoguelph.ca/server/api/core/bitstreams/ee9d7e24-7df2-42b0-a66a-e88dc6f2c70e/content),
+    PhD thesis, University of Guelph, 2014: how long beans degas, and how roast level changes it.
+
+  The exact day counts per roast level are our own estimate from these sources.
 - Fonts: [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) and
   [Inter](https://fonts.google.com/specimen/Inter), SIL Open Font License.
 

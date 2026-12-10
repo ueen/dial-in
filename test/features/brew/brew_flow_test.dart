@@ -51,6 +51,31 @@ void main() {
     await tester.disposeDialIn(db);
   });
 
+  testWidgets('the pin makes the current setting the suggestion', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openBrew(tester);
+    await tester.tap(find.text(testGrinder));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Suggestion'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Make this the suggestion'));
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    final saved = await tester.runAsync(
+      () => db.select(db.grindSettings).get(),
+    );
+    expect(saved!.single.planned, isTrue);
+    expect(saved.single.good, isFalse, reason: 'no dot on the wheel');
+    expect(saved.single.ticks, 28);
+    expect(find.textContaining('Suggestion 2.1'), findsOneWidget);
+    expect(find.bySemanticsLabel('On the suggestion'), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+
   testWidgets('Finish saves a good brew and goes home', (tester) async {
     final db = await tester.pumpDialIn(withGrinder: true);
     await openBrew(tester);

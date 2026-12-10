@@ -96,6 +96,7 @@
   },
   "grindApplySuggestion": "Set",
   "grindOnSuggestion": "On the suggestion",
+  "grindPinSuggestion": "Make this the suggestion",
   "grindCapTapHint": "Tap the cap to go back to the last setting",
   "grindHistory": "History",
   "grindHistoryEmpty": "Nothing saved yet for these beans on this grinder.",

@@ -22,15 +22,23 @@ class BeanAge {
   final int days;
   final Freshness freshness;
 
-  /// Rest and fade per roast. Darker roasts degas faster (Wang & Lim 2014;
-  /// Smrke et al. 2018), so they are ready sooner and fade sooner; light
-  /// roasts are still degassing after weeks. The fade cut-offs are
-  /// judgement: no study compares staling by roast level.
+  /// Rest and fade per roast (sources in README, "Freshness").
+  ///
+  /// Fade: the SCA's literature review on staling (Sage 2012) puts the
+  /// fastest loss of freshness in the first month after roasting, so a
+  /// medium roast leaves its window after 30 days. Porosity speeds up
+  /// staling (same review) and darker roasts are more porous and degas
+  /// faster (Wang 2014), so dark roasts fade sooner and light ones later.
+  ///
+  /// Rest: whole beans release most of their CO2 over one to two weeks,
+  /// darker roasts faster (Wang 2014, Weibull scale 190–335 h), so the
+  /// window opens after about a week for medium. The exact days per band
+  /// are judgement; neither source splits staling by roast level.
   static ({int idealFrom, int idealUntil}) windowFor(RoastLevel roast) =>
       switch (roast.band) {
-        RoastBand.light => (idealFrom: 10, idealUntil: 56),
-        RoastBand.medium => (idealFrom: 5, idealUntil: 42),
-        RoastBand.dark => (idealFrom: 3, idealUntil: 30),
+        RoastBand.light => (idealFrom: 10, idealUntil: 42),
+        RoastBand.medium => (idealFrom: 7, idealUntil: 30),
+        RoastBand.dark => (idealFrom: 4, idealUntil: 21),
       };
 
   /// The age on [now], or `null` without a roast date. A roast date in the

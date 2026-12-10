@@ -19,26 +19,26 @@ void main() {
     );
   });
 
-  test('medium: < 5 days resting, 5–42 ideal, then fading', () {
+  test('medium: < 7 days resting, 7–30 ideal, then fading', () {
     expect(age(0), const BeanAge(days: 0, freshness: Freshness.resting));
-    expect(age(4)?.freshness, Freshness.resting);
-    expect(age(5)?.freshness, Freshness.ideal);
-    expect(age(42)?.freshness, Freshness.ideal);
-    expect(age(43)?.freshness, Freshness.fading);
+    expect(age(6)?.freshness, Freshness.resting);
+    expect(age(7)?.freshness, Freshness.ideal);
+    expect(age(30)?.freshness, Freshness.ideal);
+    expect(age(31)?.freshness, Freshness.fading);
   });
 
   test('dark roasts are ready and fade sooner', () {
-    expect(age(2, RoastLevel.dark)?.freshness, Freshness.resting);
-    expect(age(3, RoastLevel.dark)?.freshness, Freshness.ideal);
-    expect(age(30, RoastLevel.dark)?.freshness, Freshness.ideal);
-    expect(age(31, RoastLevel.dark)?.freshness, Freshness.fading);
+    expect(age(3, RoastLevel.dark)?.freshness, Freshness.resting);
+    expect(age(4, RoastLevel.dark)?.freshness, Freshness.ideal);
+    expect(age(21, RoastLevel.dark)?.freshness, Freshness.ideal);
+    expect(age(22, RoastLevel.dark)?.freshness, Freshness.fading);
   });
 
   test('light roasts peak later', () {
     expect(age(8, RoastLevel.light)?.freshness, Freshness.resting);
     expect(age(10, RoastLevel.mediumLight)?.freshness, Freshness.ideal);
-    expect(age(50, RoastLevel.extremelyLight)?.freshness, Freshness.ideal);
-    expect(age(57, RoastLevel.light)?.freshness, Freshness.fading);
+    expect(age(42, RoastLevel.extremelyLight)?.freshness, Freshness.ideal);
+    expect(age(43, RoastLevel.light)?.freshness, Freshness.fading);
   });
 
   test('counts calendar days, whatever the time of day', () {
