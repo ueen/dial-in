@@ -13,7 +13,7 @@ import 'package:dial_in/domain/taste/taste_round.dart';
 // with Drift (lib/data/local), a sync layer can be added next to it later.
 
 abstract interface class BeanRepository {
-  /// All beans, newest first.
+  /// All beans, newest first; empty bags after the others.
   Stream<List<Bean>> watchAll();
 
   Future<Bean?> byId(int id);
@@ -67,18 +67,28 @@ abstract interface class GrindSettingRepository {
     int limit = 200,
   });
 
-  /// Saves a try (or a good setting with [good]).
+  /// Saves a try (or a good setting with [good], a plan with [planned]).
   Future<GrindSetting> add({
     required int? beanId,
     required int grinderId,
     required BrewMethod method,
     required int ticks,
     bool good = false,
+    bool planned = false,
   });
 
   /// Marks [ticks] as good for this bean × grinder × method: the newest
   /// saved setting if it is at [ticks], else a new good one.
   Future<GrindSetting> markGood({
+    required int? beanId,
+    required int grinderId,
+    required BrewMethod method,
+    required int ticks,
+  });
+
+  /// Plans [ticks] for the next brew of this bean × grinder × method (a
+  /// taste fix): the suggestion goes there.
+  Future<GrindSetting> plan({
     required int? beanId,
     required int grinderId,
     required BrewMethod method,
@@ -114,10 +124,11 @@ abstract interface class BrewRepository {
   });
 
   /// Brews for this bean (or without one) × method, newest first: Brew's
-  /// history. [allBeans] lists every bean's brews instead.
+  /// history. [allBeans] lists every bean's brews instead, a `null`
+  /// [method] every method's.
   Stream<List<Brew>> watchHistory({
     required int? beanId,
-    required BrewMethod method,
+    required BrewMethod? method,
     int limit = 5,
     bool allBeans = false,
   });
@@ -143,10 +154,11 @@ abstract interface class TasteRepository {
   Future<TasteRound> add(TasteRoundDraft round);
 
   /// Rounds for this bean (or without one) × method, newest first: the
-  /// session's history. [allBeans] lists every bean's rounds instead.
+  /// session's history. [allBeans] lists every bean's rounds instead, a
+  /// `null` [method] every method's.
   Stream<List<TasteRound>> watchHistory({
     required int? beanId,
-    required BrewMethod method,
+    required BrewMethod? method,
     int limit = 12,
     bool allBeans = false,
   });

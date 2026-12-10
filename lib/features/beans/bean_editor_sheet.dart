@@ -8,11 +8,10 @@ import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/number_stepper.dart';
 import 'package:dial_in/core/widgets/roast_spectrum.dart';
 import 'package:dial_in/data/providers.dart';
-import 'package:dial_in/data/services/photo_picker.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/beans/bean_age.dart';
 import 'package:dial_in/domain/roast_level.dart';
-import 'package:dial_in/features/beans/photo/bean_photo_flow.dart';
+import 'package:dial_in/features/beans/photo/bean_camera_screen.dart';
 import 'package:dial_in/features/beans/widgets/bean_photo.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -45,6 +44,7 @@ class _BeanEditorSheetState extends ConsumerState<BeanEditorSheet> {
   final _title = TextEditingController();
   RoastLevel _roast = RoastLevel.medium;
   DateTime? _roastDate;
+  bool _empty = false;
   Uint8List? _photo;
   bool _photoChanged = false;
   late bool _loading = widget.beanId != null;
@@ -77,13 +77,14 @@ class _BeanEditorSheetState extends ConsumerState<BeanEditorSheet> {
       _title.text = bean.title ?? '';
       _roast = bean.roastLevel;
       _roastDate = bean.roastDate;
+      _empty = bean.empty;
       _photo = photo;
       _loading = false;
     });
   }
 
-  Future<void> _pickPhoto(PhotoSource source) async {
-    final jpeg = await pickBeanPhoto(context, ref, source);
+  Future<void> _takePhoto() async {
+    final jpeg = await showBeanCamera(context);
     if (jpeg == null || !mounted) return;
     setState(() {
       _photo = jpeg;
@@ -114,6 +115,7 @@ class _BeanEditorSheetState extends ConsumerState<BeanEditorSheet> {
       title: _title.text,
       roastLevel: _roast,
       roastDate: _roastDate,
+      empty: _empty,
     );
     final id = widget.beanId;
     final Bean bean;
@@ -192,12 +194,25 @@ class _BeanEditorSheetState extends ConsumerState<BeanEditorSheet> {
                         style: text.titleLarge,
                       ),
                     ),
-                    if (!_isNew)
+                    if (!_isNew) ...[
+                      FilterChip(
+                        label: Text(l10n.beanEmpty),
+                        avatar: const Icon(Icons.inventory_2_outlined),
+                        selected: _empty,
+                        showCheckmark: false,
+                        selectedColor: DialInColors.yellow,
+                        side: const BorderSide(
+                          color: DialInColors.ink,
+                          width: 2,
+                        ),
+                        onSelected: (on) => setState(() => _empty = on),
+                      ),
                       IconButton(
                         tooltip: l10n.actionDelete,
                         icon: const Icon(Icons.delete_outline_rounded),
                         onPressed: () => unawaited(_delete()),
                       ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -257,68 +272,52 @@ class _BeanEditorSheetState extends ConsumerState<BeanEditorSheet> {
   }
 
   /// The photo, or a big "+" that says a photo can be added (optional).
-  /// Tapping it offers camera and photos.
+  /// Tapping it opens the bean camera.
   Widget _photoSquare() {
     final l10n = context.l10n;
     final ink = Theme.of(context).colorScheme.onSurface;
-    final canUseCamera = ref.watch(photoPickerProvider).canUseCamera;
     final photo = _photo;
-    return MenuAnchor(
-      menuChildren: [
-        if (canUseCamera)
-          MenuItemButton(
-            leadingIcon: const Icon(Icons.photo_camera_rounded),
-            onPressed: () => unawaited(_pickPhoto(PhotoSource.camera)),
-            child: Text(l10n.beanPhotoCamera),
-          ),
-        MenuItemButton(
-          leadingIcon: const Icon(Icons.photo_library_rounded),
-          onPressed: () => unawaited(_pickPhoto(PhotoSource.gallery)),
-          child: Text(l10n.beanPhotoGallery),
-        ),
-      ],
-      builder: (context, menu, _) => Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: Semantics(
-              button: true,
-              label: photo == null ? l10n.beanPhotoAdd : l10n.beanPhotoChange,
-              excludeSemantics: true,
-              child: GestureDetector(
-                onTap: () => menu.isOpen ? menu.close() : menu.open(),
-                child: ChunkySurface(
-                  color: DialInColors.cream,
-                  radius: 14,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: photo != null
-                        ? BeanImage(roast: _roast, photo: photo)
-                        : Center(
-                            child: Icon(
-                              Icons.add_rounded,
-                              size: 64,
-                              color: ink.withValues(alpha: 0.7),
-                            ),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: Semantics(
+            button: true,
+            label: photo == null ? l10n.beanPhotoAdd : l10n.beanPhotoChange,
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: () => unawaited(_takePhoto()),
+              child: ChunkySurface(
+                color: DialInColors.cream,
+                radius: 14,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: photo != null
+                      ? BeanImage(roast: _roast, photo: photo)
+                      : Center(
+                          child: Icon(
+                            Icons.add_rounded,
+                            size: 64,
+                            color: ink.withValues(alpha: 0.7),
                           ),
-                  ),
+                        ),
                 ),
               ),
             ),
           ),
-          if (photo != null)
-            Positioned(
-              top: -8,
-              right: -8,
-              child: StepButton(
-                icon: Icons.close_rounded,
-                label: l10n.beanPhotoRemove,
-                size: 32,
-                onStep: _removePhoto,
-              ),
+        ),
+        if (photo != null)
+          Positioned(
+            top: -8,
+            right: -8,
+            child: StepButton(
+              icon: Icons.close_rounded,
+              label: l10n.beanPhotoRemove,
+              size: 32,
+              onStep: _removePhoto,
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 

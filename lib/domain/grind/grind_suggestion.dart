@@ -6,7 +6,7 @@ import 'package:meta/meta.dart';
 /// Where a suggested setting comes from, in order of preference.
 enum SuggestionSource {
   /// A setting saved for this bean on this grinder × method: the newest
-  /// good one, else the newest try.
+  /// good or planned one, else the newest try.
   thisBean,
 
   /// Good settings of other beans on this grinder × method, adjusted for
@@ -47,8 +47,9 @@ class GrindSuggestion {
 /// first, for any bean. [roastOf] looks up a bean's roast level.
 /// Returns `null` until something usable was saved.
 ///
-/// 1. This bean: its newest good setting, else its newest try (you pick up
-///    where you left off while dialing in).
+/// 1. This bean: its newest good or planned setting (a taste fix says
+///    where to go next), else its newest try (you pick up where you left
+///    off while dialing in).
 /// 2. Otherwise the newest *good* setting of every other bean, shifted by
 ///    the roast difference ([roastOffset]), and the median of those.
 GrindSuggestion? suggestGrind({
@@ -59,7 +60,8 @@ GrindSuggestion? suggestGrind({
   RoastLevel? Function(int? beanId)? roastOf,
 }) {
   final own = history.where((s) => s.beanId == beanId);
-  final mine = own.where((s) => s.good).firstOrNull ?? own.firstOrNull;
+  final mine =
+      own.where((s) => s.good || s.planned).firstOrNull ?? own.firstOrNull;
   if (mine != null) {
     return GrindSuggestion(
       scale.toClick(mine.ticks),

@@ -12,6 +12,7 @@ class Bean {
     this.title,
     this.roastDate,
     this.photoAt,
+    this.empty = false,
   });
 
   final int id;
@@ -24,6 +25,9 @@ class Bean {
   final DateTime? photoAt;
   final DateTime createdAt;
 
+  /// The bag is used up: shown greyed, after the others.
+  final bool empty;
+
   /// Whether the user gave this bean a title (otherwise the UI shows
   /// "Bean #id").
   bool get hasTitle => title != null && title!.trim().isNotEmpty;
@@ -31,8 +35,12 @@ class Bean {
   bool get hasPhoto => photoAt != null;
 
   /// The editable fields, to start an edit from.
-  BeanDraft get draft =>
-      BeanDraft(roastLevel: roastLevel, title: title, roastDate: roastDate);
+  BeanDraft get draft => BeanDraft(
+    roastLevel: roastLevel,
+    title: title,
+    roastDate: roastDate,
+    empty: empty,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -42,21 +50,28 @@ class Bean {
       other.roastLevel == roastLevel &&
       other.roastDate == roastDate &&
       other.photoAt == photoAt &&
-      other.createdAt == createdAt;
+      other.createdAt == createdAt &&
+      other.empty == empty;
 
   @override
   int get hashCode =>
-      Object.hash(id, title, roastLevel, roastDate, photoAt, createdAt);
+      Object.hash(id, title, roastLevel, roastDate, photoAt, createdAt, empty);
 }
 
 /// The fields a user edits on a [Bean]; the repository assigns id and dates.
 @immutable
 class BeanDraft {
-  const BeanDraft({required this.roastLevel, this.title, this.roastDate});
+  const BeanDraft({
+    required this.roastLevel,
+    this.title,
+    this.roastDate,
+    this.empty = false,
+  });
 
   final String? title;
   final RoastLevel roastLevel;
   final DateTime? roastDate;
+  final bool empty;
 
   /// The title trimmed, or `null` when it is blank.
   String? get cleanTitle {

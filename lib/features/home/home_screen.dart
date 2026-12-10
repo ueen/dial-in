@@ -1,10 +1,13 @@
+import 'dart:async';
+
 import 'package:dial_in/app/router.dart';
 import 'package:dial_in/app/state/selection.dart';
-import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
+import 'package:dial_in/core/widgets/round_icon_button.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/beans/widgets/bean_bar.dart';
+import 'package:dial_in/features/settings/settings_sheet.dart';
 import 'package:dial_in/features/workflow/workflow_style.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -28,9 +31,25 @@ class HomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(l10n.appTitle, style: text.displaySmall),
-                  const SizedBox(height: 2),
-                  Text(l10n.homeTagline, style: text.bodyMedium),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l10n.appTitle, style: text.displaySmall),
+                            const SizedBox(height: 2),
+                            Text(l10n.homeTagline, style: text.bodyMedium),
+                          ],
+                        ),
+                      ),
+                      RoundIconButton(
+                        icon: Icons.settings_rounded,
+                        label: l10n.settingsTitle,
+                        onPressed: () => unawaited(showSettings(context)),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 16),
                   const SessionBar(),
                   const SizedBox(height: 16),
@@ -106,7 +125,6 @@ class WorkflowTile extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _NumberBadge(workflow.number),
                 Expanded(
                   child: Center(
                     child: ComicIcon(workflow.icon, size: iconSize),
@@ -133,29 +151,4 @@ class WorkflowTile extends StatelessWidget {
       ),
     );
   }
-}
-
-class _NumberBadge extends StatelessWidget {
-  const _NumberBadge(this.number);
-
-  final int number;
-
-  @override
-  Widget build(BuildContext context) => Transform.rotate(
-    angle: -0.06,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-      decoration: BoxDecoration(
-        color: DialInColors.ink,
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        '$number',
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: DialInColors.cream,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    ),
-  );
 }

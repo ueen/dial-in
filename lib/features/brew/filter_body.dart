@@ -84,28 +84,59 @@ class _RecipeList extends ConsumerWidget {
           leading: const Icon(Icons.add_rounded),
           onPressed: () => unawaited(showRecipeEditor(context, bean: bean)),
         ),
-        for (final m in methods) ...[
+        // Every brew method in one card, one fold each.
+        if (methods.isNotEmpty) ...[
           const SizedBox(height: 10),
           ChunkyCard(
             padding: EdgeInsets.zero,
-            child: Theme(
-              data: Theme.of(
-                context,
-              ).copyWith(dividerColor: Colors.transparent),
-              child: ExpansionTile(
-                key: PageStorageKey('filter-method-$m'),
-                shape: const Border(),
-                collapsedShape: const Border(),
-                tilePadding: const EdgeInsets.symmetric(horizontal: 14),
-                childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-                title: Text(BrewMethods.label(m), style: text.titleMedium),
-                subtitle: Text('${groups[m]!.length}', style: text.bodySmall),
-                children: [
-                  for (final s in groups[m]!) ...[
-                    _RecipeRow(bean: bean, saved: s, dense: true),
-                    const SizedBox(height: 8),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Theme(
+                data: Theme.of(
+                  context,
+                ).copyWith(dividerColor: Colors.transparent),
+                child: Column(
+                  children: [
+                    for (final (i, m) in methods.indexed) ...[
+                      if (i > 0)
+                        const Divider(
+                          height: 2,
+                          thickness: 1.5,
+                          indent: 14,
+                          endIndent: 14,
+                          color: DialInColors.ink,
+                        ),
+                      ExpansionTile(
+                        key: PageStorageKey('filter-method-$m'),
+                        shape: const Border(),
+                        collapsedShape: const Border(),
+                        tilePadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                        ),
+                        childrenPadding: const EdgeInsets.fromLTRB(
+                          10,
+                          0,
+                          10,
+                          10,
+                        ),
+                        title: Text(
+                          BrewMethods.label(m),
+                          style: text.titleMedium,
+                        ),
+                        subtitle: Text(
+                          '${groups[m]!.length}',
+                          style: text.bodySmall,
+                        ),
+                        children: [
+                          for (final s in groups[m]!) ...[
+                            _RecipeRow(bean: bean, saved: s, dense: true),
+                            const SizedBox(height: 8),
+                          ],
+                        ],
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

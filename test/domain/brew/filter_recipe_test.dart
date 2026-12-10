@@ -152,8 +152,9 @@ void main() {
   group('seed recipes', () {
     final seeds = seedRecipes();
 
-    test('are many, named and runnable', () {
-      expect(seeds.length, greaterThan(30));
+    test("are Hoffmann's, named and runnable", () {
+      expect(seeds, hasLength(10));
+      expect(seeds.every((r) => r.name.contains('Hoffmann')), isTrue);
       for (final r in seeds) {
         expect(r.name, isNotEmpty);
         expect(r.steps, isNotEmpty, reason: r.name);

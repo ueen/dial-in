@@ -1,4 +1,3 @@
-import 'package:dial_in/core/haptics.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
@@ -40,7 +39,6 @@ class TitleTabs<T> extends StatelessWidget {
             fontSize: fontSize,
             onPressed: () {
               if (o.value == selected) return;
-              Haptics.tick();
               onChanged(o.value);
             },
           ),

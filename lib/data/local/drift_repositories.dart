@@ -28,11 +28,13 @@ class DriftBeanRepository implements BeanRepository {
     roastDate: r.roastDate,
     photoAt: r.photoAt,
     createdAt: r.createdAt,
+    empty: r.empty,
   );
 
   @override
   Stream<List<Bean>> watchAll() =>
       (_db.select(_db.beans)..orderBy([
+            (t) => OrderingTerm.asc(t.empty),
             (t) => OrderingTerm.desc(t.createdAt),
             (t) => OrderingTerm.desc(t.id),
           ]))
@@ -54,6 +56,7 @@ class DriftBeanRepository implements BeanRepository {
             roastLevel: bean.roastLevel,
             roastDate: Value(bean.cleanRoastDate),
             createdAt: DateTime.now(),
+            empty: Value(bean.empty),
           ),
         );
     return _toDomain(row);
@@ -67,6 +70,7 @@ class DriftBeanRepository implements BeanRepository {
             title: Value(bean.cleanTitle),
             roastLevel: Value(bean.roastLevel),
             roastDate: Value(bean.cleanRoastDate),
+            empty: Value(bean.empty),
           ),
         );
     if (rows.isEmpty) throw StateError('No bean $id');
@@ -210,6 +214,7 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
     ticks: r.ticks,
     savedAt: r.savedAt,
     good: r.good,
+    planned: r.planned,
   );
 
   @override
@@ -263,6 +268,7 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
     required BrewMethod method,
     required int ticks,
     bool good = false,
+    bool planned = false,
   }) async {
     final row = await _db
         .into(_db.grindSettings)
@@ -273,6 +279,7 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
             method: method.name,
             ticks: ticks,
             good: Value(good),
+            planned: Value(planned),
             savedAt: DateTime.now(),
           ),
         );
@@ -294,6 +301,20 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
   );
 
   @override
+  Future<GrindSetting> plan({
+    required int? beanId,
+    required int grinderId,
+    required BrewMethod method,
+    required int ticks,
+  }) => _record(
+    beanId: beanId,
+    grinderId: grinderId,
+    method: method,
+    ticks: ticks,
+    planned: true,
+  );
+
+  @override
   Future<GrindSetting> logTry({
     required int? beanId,
     required int grinderId,
@@ -304,17 +325,17 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
     grinderId: grinderId,
     method: method,
     ticks: ticks,
-    good: false,
   );
 
-  /// Reuses the newest setting when it is at [ticks] (marking it good if
-  /// [good]), else adds one.
+  /// Reuses the newest setting when it is at [ticks] (marking it good or
+  /// planned), else adds one.
   Future<GrindSetting> _record({
     required int? beanId,
     required int grinderId,
     required BrewMethod method,
     required int ticks,
-    required bool good,
+    bool good = false,
+    bool planned = false,
   }) => _db.transaction(() async {
     final newest = await watchHistory(
       beanId: beanId,
@@ -324,10 +345,20 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
     ).first;
     final last = newest.firstOrNull;
     if (last != null && last.ticks == ticks) {
-      if (last.good || !good) return last;
-      await (_db.update(_db.grindSettings)..where((t) => t.id.equals(last.id)))
-          .write(const GrindSettingsCompanion(good: Value(true)));
-      return last.copyWith(good: true);
+      final next = last.copyWith(
+        good: last.good || good,
+        planned: last.planned || planned,
+      );
+      if (next == last) return last;
+      await (_db.update(
+        _db.grindSettings,
+      )..where((t) => t.id.equals(last.id))).write(
+        GrindSettingsCompanion(
+          good: Value(next.good),
+          planned: Value(next.planned),
+        ),
+      );
+      return next;
     }
     return add(
       beanId: beanId,
@@ -335,6 +366,7 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
       method: method,
       ticks: ticks,
       good: good,
+      planned: planned,
     );
   });
 }
@@ -453,14 +485,16 @@ class DriftBrewRepository implements BrewRepository {
   @override
   Stream<List<Brew>> watchHistory({
     required int? beanId,
-    required BrewMethod method,
+    required BrewMethod? method,
     int limit = 5,
     bool allBeans = false,
   }) =>
       (_db.select(_db.brews)
             ..where(
               (t) =>
-                  t.method.equals(method.name) &
+                  (method == null
+                      ? const Constant(true)
+                      : t.method.equals(method.name)) &
                   (allBeans
                       ? const Constant(true)
                       : beanId == null
@@ -520,14 +554,16 @@ class DriftTasteRepository implements TasteRepository {
   @override
   Stream<List<TasteRound>> watchHistory({
     required int? beanId,
-    required BrewMethod method,
+    required BrewMethod? method,
     int limit = 12,
     bool allBeans = false,
   }) =>
       (_db.select(_db.tasteNotes)
             ..where(
               (t) =>
-                  t.method.equals(method.name) &
+                  (method == null
+                      ? const Constant(true)
+                      : t.method.equals(method.name)) &
                   (allBeans
                       ? const Constant(true)
                       : beanId == null

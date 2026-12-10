@@ -1,10 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
-import 'package:dial_in/core/haptics.dart';
 import 'package:flutter/material.dart';
 
 /// Press behaviour shared by all chunky controls: a quick "squish" on press,
-/// a springy release, a haptic tick, keyboard activation and semantics.
+/// a springy release, keyboard activation and semantics. Silent: only
+/// the grinder and the filter guide buzz.
 ///
 /// [builder] receives the press amount (0 = up, 1 = fully pressed).
 class Pressable extends StatefulWidget {
@@ -44,6 +45,9 @@ class _PressableState extends State<Pressable>
 
   bool get _enabled => widget.onPressed != null;
 
+  /// A pointer over it (web, desktop): it starts to sink.
+  bool _hovered = false;
+
   @override
   void dispose() {
     _press.dispose();
@@ -52,7 +56,6 @@ class _PressableState extends State<Pressable>
 
   void _down() {
     if (!_enabled) return;
-    Haptics.tap();
     unawaited(_press.forward());
   }
 
@@ -60,7 +63,6 @@ class _PressableState extends State<Pressable>
 
   Future<void> _activate() async {
     if (!_enabled) return;
-    Haptics.tap();
     await _press.forward();
     await _press.reverse();
     widget.onPressed?.call();
@@ -79,6 +81,7 @@ class _PressableState extends State<Pressable>
         mouseCursor: _enabled
             ? SystemMouseCursors.click
             : SystemMouseCursors.basic,
+        onShowHoverHighlight: (on) => setState(() => _hovered = on),
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(
             onInvoke: (_) => _activate(),
@@ -91,18 +94,22 @@ class _PressableState extends State<Pressable>
           onTapUp: (_) => _up(),
           onTapCancel: _up,
           onTap: widget.onPressed,
-          child: AnimatedBuilder(
-            animation: _curve,
-            builder: (context, _) {
-              final t = _curve.value.clamp(0.0, 1.0);
-              return Transform.scale(
-                scale: 1 - 0.03 * t,
-                child: Opacity(
-                  opacity: _enabled ? 1 : 0.5,
-                  child: widget.builder(context, t),
-                ),
-              );
-            },
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: _hovered && _enabled ? 0.25 : 0),
+            duration: const Duration(milliseconds: 120),
+            builder: (context, hover, _) => AnimatedBuilder(
+              animation: _curve,
+              builder: (context, _) {
+                final t = math.max(_curve.value.clamp(0.0, 1.0), hover);
+                return Transform.scale(
+                  scale: 1 - 0.03 * t,
+                  child: Opacity(
+                    opacity: _enabled ? 1 : 0.5,
+                    child: widget.builder(context, t),
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),

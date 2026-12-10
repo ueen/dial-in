@@ -15,6 +15,7 @@ void main() {
     int clicks, {
     int daysAgo = 0,
     bool good = true,
+    bool planned = false,
   }) => GrindSetting(
     id: nextId++,
     beanId: beanId,
@@ -23,6 +24,7 @@ void main() {
     ticks: GrinderScale.ticksOf(clicks),
     savedAt: DateTime(2026, 11, 27).subtract(Duration(days: daysAgo)),
     good: good,
+    planned: planned,
   );
 
   final roasts = {
@@ -73,6 +75,17 @@ void main() {
       )?.ticks,
       5 * tpc,
       reason: 'without a good one, pick up from the newest try',
+    );
+  });
+
+  test('a planned fix beats an older good setting', () {
+    final history = [
+      saved(1, 6, good: false, planned: true),
+      saved(1, 8, daysAgo: 1),
+    ];
+    expect(
+      suggestGrind(scale: scale, history: history, beanId: 1)?.ticks,
+      6 * tpc,
     );
   });
 

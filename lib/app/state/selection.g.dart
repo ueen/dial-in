@@ -431,13 +431,13 @@ final class LatestBrewFamily extends $Family
 }
 
 /// The last brews for a bean × method, newest first; every bean's with
-/// [allBeans].
+/// [allBeans], every method's without a [method].
 
 @ProviderFor(brewHistory)
 final brewHistoryProvider = BrewHistoryFamily._();
 
 /// The last brews for a bean × method, newest first; every bean's with
-/// [allBeans].
+/// [allBeans], every method's without a [method].
 
 final class BrewHistoryProvider
     extends
@@ -448,10 +448,10 @@ final class BrewHistoryProvider
         >
     with $FutureModifier<List<Brew>>, $StreamProvider<List<Brew>> {
   /// The last brews for a bean × method, newest first; every bean's with
-  /// [allBeans].
+  /// [allBeans], every method's without a [method].
   BrewHistoryProvider._({
     required BrewHistoryFamily super.from,
-    required ({int? beanId, BrewMethod method, bool allBeans}) super.argument,
+    required ({int? beanId, BrewMethod? method, bool allBeans}) super.argument,
   }) : super(
          retry: null,
          name: r'brewHistoryProvider',
@@ -478,7 +478,7 @@ final class BrewHistoryProvider
   @override
   Stream<List<Brew>> create(Ref ref) {
     final argument =
-        this.argument as ({int? beanId, BrewMethod method, bool allBeans});
+        this.argument as ({int? beanId, BrewMethod? method, bool allBeans});
     return brewHistory(
       ref,
       beanId: argument.beanId,
@@ -498,16 +498,16 @@ final class BrewHistoryProvider
   }
 }
 
-String _$brewHistoryHash() => r'1d87c332b5bf293f724cf97e567f513d9709de66';
+String _$brewHistoryHash() => r'012c24e893cc198327787b8d1e00078f72de8f87';
 
 /// The last brews for a bean × method, newest first; every bean's with
-/// [allBeans].
+/// [allBeans], every method's without a [method].
 
 final class BrewHistoryFamily extends $Family
     with
         $FunctionalFamilyOverride<
           Stream<List<Brew>>,
-          ({int? beanId, BrewMethod method, bool allBeans})
+          ({int? beanId, BrewMethod? method, bool allBeans})
         > {
   BrewHistoryFamily._()
     : super(
@@ -519,11 +519,11 @@ final class BrewHistoryFamily extends $Family
       );
 
   /// The last brews for a bean × method, newest first; every bean's with
-  /// [allBeans].
+  /// [allBeans], every method's without a [method].
 
   BrewHistoryProvider call({
     required int? beanId,
-    required BrewMethod method,
+    required BrewMethod? method,
     bool allBeans = false,
   }) => BrewHistoryProvider._(
     argument: (beanId: beanId, method: method, allBeans: allBeans),
@@ -633,61 +633,51 @@ final class GoodBrewsFamily extends $Family
   String toString() => r'goodBrewsProvider';
 }
 
-/// Whether Brew's history lists every bean's brews instead of only the
-/// picked bean's (CLAUDE.md §21). Remembered across starts.
+@ProviderFor(HistoryScope)
+final historyScopeProvider = HistoryScopeProvider._();
 
-@ProviderFor(HistoryAllBeans)
-final historyAllBeansProvider = HistoryAllBeansProvider._();
-
-/// Whether Brew's history lists every bean's brews instead of only the
-/// picked bean's (CLAUDE.md §21). Remembered across starts.
-final class HistoryAllBeansProvider
-    extends $NotifierProvider<HistoryAllBeans, bool> {
-  /// Whether Brew's history lists every bean's brews instead of only the
-  /// picked bean's (CLAUDE.md §21). Remembered across starts.
-  HistoryAllBeansProvider._()
+final class HistoryScopeProvider
+    extends $NotifierProvider<HistoryScope, HistoryFilter> {
+  HistoryScopeProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'historyAllBeansProvider',
+        name: r'historyScopeProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$historyAllBeansHash();
+  String debugGetCreateSourceHash() => _$historyScopeHash();
 
   @$internal
   @override
-  HistoryAllBeans create() => HistoryAllBeans();
+  HistoryScope create() => HistoryScope();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(bool value) {
+  Override overrideWithValue(HistoryFilter value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<bool>(value),
+      providerOverride: $SyncValueProvider<HistoryFilter>(value),
     );
   }
 }
 
-String _$historyAllBeansHash() => r'784189a2484021738a367196a57fbd4a80533dce';
+String _$historyScopeHash() => r'3c61fecd55e33010b69d95a553c3cf140839d251';
 
-/// Whether Brew's history lists every bean's brews instead of only the
-/// picked bean's (CLAUDE.md §21). Remembered across starts.
-
-abstract class _$HistoryAllBeans extends $Notifier<bool> {
-  bool build();
+abstract class _$HistoryScope extends $Notifier<HistoryFilter> {
+  HistoryFilter build();
   @$mustCallSuper
   @override
   void runBuild() {
-    final ref = this.ref as $Ref<bool, bool>;
+    final ref = this.ref as $Ref<HistoryFilter, HistoryFilter>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<bool, bool>,
-              bool,
+              AnyNotifier<HistoryFilter, HistoryFilter>,
+              HistoryFilter,
               Object?,
               Object?
             >;

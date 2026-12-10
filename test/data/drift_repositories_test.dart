@@ -465,4 +465,27 @@ void main() {
     );
     expect(await loadWorkContext(settings), ctx);
   });
+
+  test('empty bags sort below the active beans', () async {
+    final beans = DriftBeanRepository(db);
+    final first = await beans.add(
+      const BeanDraft(title: 'First', roastLevel: RoastLevel.light),
+    );
+    await beans.add(
+      const BeanDraft(title: 'Second', roastLevel: RoastLevel.dark),
+    );
+    await beans.update(
+      first.id,
+      const BeanDraft(
+        title: 'First',
+        roastLevel: RoastLevel.light,
+        empty: true,
+      ),
+    );
+    final all = await beans.watchAll().first;
+    expect(all.map((b) => (b.title, b.empty)), [
+      ('Second', false),
+      ('First', true),
+    ]);
+  });
 }

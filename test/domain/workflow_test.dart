@@ -10,10 +10,6 @@ void main() {
       expect(Workflow.brew.next, Workflow.taste);
       expect(Workflow.taste.next, Workflow.grind);
     });
-
-    test('numbers the tiles 1–4 in grid order', () {
-      expect(Workflow.values.map((w) => w.number), [1, 2, 3, 4]);
-    });
   });
 
   group('RoastLevel', () {

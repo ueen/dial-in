@@ -4,10 +4,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'photo_picker.g.dart';
 
-enum PhotoSource { camera, gallery }
-
-/// Thrown when the device can't take a photo (e.g. no camera, permission
-/// denied).
+/// Thrown when the device can't take or pick a photo (e.g. no camera,
+/// permission denied).
 class PhotoUnavailable implements Exception {
   const PhotoUnavailable(this.cause);
 
@@ -17,19 +15,18 @@ class PhotoUnavailable implements Exception {
   String toString() => 'PhotoUnavailable($cause)';
 }
 
-/// Gets a photo from the camera or the gallery. Behind an interface so
-/// tests (and later platforms) can swap it.
+/// Picks a photo from the gallery. Behind an interface so tests can swap
+/// it. The camera is `LiveCamera`, with the frame on the preview.
+// A seam for tests, like the other services.
+// ignore: one_member_abstracts
 abstract interface class PhotoPicker {
-  /// Whether [PhotoSource.camera] is worth offering here.
-  bool get canUseCamera;
-
   /// The picked image's bytes, or `null` when the user cancelled.
   /// Throws [PhotoUnavailable].
-  Future<Uint8List?> pick(PhotoSource source);
+  Future<Uint8List?> pickFromGallery();
 }
 
-/// [PhotoPicker] on `image_picker`: camera/photos on mobile, the file
-/// picker (or the phone camera) on web.
+/// [PhotoPicker] on `image_picker`: photos on mobile, the file picker on
+/// web.
 class ImagePickerPhotoPicker implements PhotoPicker {
   ImagePickerPhotoPicker([ImagePicker? picker])
     : _picker = picker ?? ImagePicker();
@@ -37,20 +34,14 @@ class ImagePickerPhotoPicker implements PhotoPicker {
   final ImagePicker _picker;
 
   /// Plenty for a crop down to the stored square (ADR 0008), and keeps the
-  /// crop screen quick.
+  /// adjust view quick.
   static const double _maxSide = 1800;
 
   @override
-  bool get canUseCamera => _picker.supportsImageSource(ImageSource.camera);
-
-  @override
-  Future<Uint8List?> pick(PhotoSource source) async {
+  Future<Uint8List?> pickFromGallery() async {
     try {
       final file = await _picker.pickImage(
-        source: switch (source) {
-          PhotoSource.camera => ImageSource.camera,
-          PhotoSource.gallery => ImageSource.gallery,
-        },
+        source: ImageSource.gallery,
         maxWidth: _maxSide,
         maxHeight: _maxSide,
         imageQuality: 92,

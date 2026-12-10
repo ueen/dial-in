@@ -70,12 +70,12 @@ Stream<Brew?> latestBrew(
     .watchLatest(beanId: beanId, method: method);
 
 /// The last brews for a bean × method, newest first; every bean's with
-/// [allBeans].
+/// [allBeans], every method's without a [method].
 @riverpod
 Stream<List<Brew>> brewHistory(
   Ref ref, {
   required int? beanId,
-  required BrewMethod method,
+  required BrewMethod? method,
   bool allBeans = false,
 }) => ref
     .watch(brewRepositoryProvider)
@@ -83,7 +83,7 @@ Stream<List<Brew>> brewHistory(
       beanId: beanId,
       method: method,
       allBeans: allBeans,
-      limit: allBeans ? 20 : 5,
+      limit: allBeans || method == null ? 20 : 10,
     );
 
 /// Finished brews that recorded their grind, newest first.
@@ -97,26 +97,42 @@ Stream<List<Brew>> goodBrews(
     .watch(brewRepositoryProvider)
     .watchGood(beanId: beanId, grinderId: grinderId, method: method);
 
-/// Whether Brew's history lists every bean's brews instead of only the
-/// picked bean's (CLAUDE.md §21). Remembered across starts.
+/// Which brews the history lists (CLAUDE.md §21): only the picked bean's
+/// (`bean`) and only the brew's method's (`method`). Both chips can be let
+/// go; remembered across starts.
+typedef HistoryFilter = ({bool bean, bool method});
+
 @Riverpod(keepAlive: true)
-class HistoryAllBeans extends _$HistoryAllBeans {
-  static const _key = 'history_all_beans';
+class HistoryScope extends _$HistoryScope {
+  static const _key = 'history_filter';
+
+  /// Before v0.7: only the bean, as an "All beans" toggle.
+  static const _oldKey = 'history_all_beans';
 
   @override
-  bool build() {
+  HistoryFilter build() {
     unawaited(_load());
-    return false;
+    return (bean: true, method: true);
   }
 
   Future<void> _load() async {
-    final raw = await ref.read(settingsRepositoryProvider).read(_key);
-    if (ref.mounted && raw == 'true') state = true;
+    final settings = ref.read(settingsRepositoryProvider);
+    final raw = await settings.read(_key);
+    final old = raw == null ? await settings.read(_oldKey) : null;
+    if (!ref.mounted) return;
+    if (raw != null) {
+      final off = raw.split(',');
+      state = (bean: !off.contains('bean'), method: !off.contains('method'));
+    } else if (old == 'true') {
+      state = (bean: false, method: true);
+    }
   }
 
-  void set({required bool allBeans}) {
-    if (allBeans == state) return;
-    state = allBeans;
-    unawaited(ref.read(settingsRepositoryProvider).write(_key, '$allBeans'));
+  void set(HistoryFilter filter) {
+    if (filter == state) return;
+    state = filter;
+    // Stored as the chips that are off.
+    final off = [if (!filter.bean) 'bean', if (!filter.method) 'method'];
+    unawaited(ref.read(settingsRepositoryProvider).write(_key, off.join(',')));
   }
 }

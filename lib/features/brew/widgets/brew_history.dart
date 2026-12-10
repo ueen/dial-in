@@ -4,7 +4,6 @@ import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
-import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:dial_in/core/widgets/round_icon_button.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
@@ -12,6 +11,7 @@ import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/taste/taste_round.dart';
+import 'package:dial_in/features/beans/widgets/bean_bar.dart';
 import 'package:dial_in/features/brew/espresso_controller.dart';
 import 'package:dial_in/features/brew/filter_controller.dart';
 import 'package:dial_in/features/taste/taste_controller.dart';
@@ -22,8 +22,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 /// "Last brews" in Brew's app bar: a round archive button that opens the
-/// last few brews of these beans × method (good ones starred) and their
-/// taste rounds as a sheet.
+/// last brews of these beans × method (good ones starred) and their taste
+/// rounds as a sheet.
 class BrewHistoryButton extends StatelessWidget {
   const BrewHistoryButton({
     required this.beanId,
@@ -40,71 +40,150 @@ class BrewHistoryButton extends StatelessWidget {
     label: context.l10n.brewHistory,
     size: 40,
     color: DialInColors.yellow,
-    onPressed: () => unawaited(
-      showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        builder: (context) => BrewHistorySheet(beanId: beanId, method: method),
-      ),
-    ),
+    onPressed: () =>
+        unawaited(showBrewHistory(context, beanId: beanId, method: method)),
   );
 }
 
-/// The last brews of these beans × method, in the design of Taste & Fix's
-/// old "Last rounds": each brew with its recipe, grind and time, and the
-/// taste rounds that followed it nested below. Rounds tasted without a
-/// brew stand on their own.
+/// Opens [BrewHistorySheet]. A picked brew goes to [onPick]; without it,
+/// its recipe and grind are loaded into Brew.
+Future<void> showBrewHistory(
+  BuildContext context, {
+  required int? beanId,
+  required BrewMethod method,
+  ValueChanged<Brew>? onPick,
+  int? currentId,
+}) => showModalBottomSheet<void>(
+  context: context,
+  showDragHandle: true,
+  isScrollControlled: true,
+  builder: (context) => ConstrainedBox(
+    constraints: BoxConstraints(
+      maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+    ),
+    child: BrewHistorySheet(
+      beanId: beanId,
+      method: method,
+      onPick: onPick,
+      currentId: currentId,
+    ),
+  ),
+);
+
+/// The last brews, each in its own card with its recipe, grind and time,
+/// and the taste rounds that followed it nested inside. Rounds tasted
+/// without a brew stand on their own.
 ///
-/// With a bean picked, a toggle shows the filter: this bean, or every
-/// bean (remembered). Without one, every bean's brews are listed. A tap
-/// on a brew loads its recipe, grinder and grind into Brew (§21).
+/// Two chips filter it: the picked bean and the brew's method. Letting go
+/// of one lists every bean's (or every method's) brews (remembered); the
+/// list changes in place. Without a bean, every bean's brews are listed.
+/// A tap on a brew hands it to [onPick], or loads its recipe, grinder and
+/// grind into Brew (§21).
 class BrewHistorySheet extends ConsumerWidget {
   const BrewHistorySheet({
     required this.beanId,
     required this.method,
+    this.onPick,
+    this.currentId,
     super.key,
   });
 
   final int? beanId;
   final BrewMethod method;
+  final ValueChanged<Brew>? onPick;
+
+  /// The brew being worked on, highlighted.
+  final int? currentId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final beanId = this.beanId;
-    final all = beanId == null || ref.watch(historyAllBeansProvider);
-    final brews =
-        ref
-            .watch(
-              brewHistoryProvider(
-                beanId: beanId,
-                method: method,
-                allBeans: all,
-              ),
-            )
-            .value ??
-        const <Brew>[];
-    final rounds =
-        ref
-            .watch(
-              tasteHistoryProvider(
-                beanId: beanId,
-                method: method,
-                allBeans: all,
-              ),
-            )
-            .value ??
-        const <TasteRound>[];
+    final filter = ref.watch(historyScopeProvider);
+    final beanOn = beanId != null && filter.bean;
+    final methodOn = filter.method;
+
+    // Every filter is watched, so a chip only shows or hides cards.
+    ({List<HistoryEntry> entries, bool ready}) scope({
+      required bool bean,
+      required bool method,
+    }) {
+      final m = method ? this.method : null;
+      final brews = ref.watch(
+        brewHistoryProvider(beanId: beanId, method: m, allBeans: !bean),
+      );
+      final rounds = ref.watch(
+        tasteHistoryProvider(beanId: beanId, method: m, allBeans: !bean),
+      );
+      return (
+        entries: historyEntries(
+          brews.value ?? const [],
+          rounds.value ?? const [],
+        ),
+        ready: brews.hasValue && rounds.hasValue,
+      );
+    }
+
+    final current = scope(bean: beanOn, method: methodOn);
+    final all = <String, HistoryEntry>{
+      for (final e in current.entries) e.key: e,
+    };
+    for (final bean in [if (beanId != null) true, false]) {
+      for (final method in [true, false]) {
+        if (bean == beanOn && method == methodOn) continue;
+        for (final e in scope(bean: bean, method: method).entries) {
+          all.putIfAbsent(e.key, () => e);
+        }
+      }
+    }
+    final entries = all.values.toList()..sort((a, b) => b.at.compareTo(a.at));
+    final shown = {for (final e in current.entries) e.key};
+
     final grinders = ref.watch(grindersProvider).value ?? const <Grinder>[];
     final beans = ref.watch(beansProvider).value ?? const <Bean>[];
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final time = DateFormat.MMMd(l10n.localeName).add_Hm();
-    final entries = historyEntries(brews, rounds);
     final bean = beans.where((b) => b.id == beanId).firstOrNull;
     String beanOf(Brew b) {
       final bean = beans.where((x) => x.id == b.beanId).firstOrNull;
       return bean == null ? l10n.beanNone : l10n.beanName(bean);
     }
+
+    Widget card(HistoryEntry entry) => switch (entry) {
+      BrewEntry(:final brew, :final rounds) => ChunkyCard(
+        padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+        color: brew.id == currentId ? DialInColors.yellow : null,
+        semanticLabel: l10n.brewHistoryLoad,
+        onTap: () => _pick(context, ref, brew),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _BrewRow(
+              brew: brew,
+              detail: [
+                if (!methodOn) l10n.methodName(brew.method),
+                if (!beanOn) beanOf(brew),
+                ?_detail(l10n, brew, grinders),
+              ].join(' · '),
+              time: time.format(brew.brewedAt),
+            ),
+            for (final round in rounds)
+              Padding(
+                padding: const EdgeInsets.only(left: 30, top: 8),
+                child: TasteRoundRow(round: round, grinders: grinders),
+              ),
+          ],
+        ),
+      ),
+      RoundEntry(:final round) => ChunkyCard(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        child: TasteRoundRow(
+          round: round,
+          grinders: grinders,
+          time: time.format(round.tastedAt),
+        ),
+      ),
+    };
 
     return ListView(
       shrinkWrap: true,
@@ -113,80 +192,72 @@ class BrewHistorySheet extends ConsumerWidget {
         Text(l10n.brewHistory, style: text.headlineSmall),
         const SizedBox(height: 8),
         // The filter, shown so a short list never hides other brews.
-        if (bean != null) ...[
-          PillToggle<bool>(
-            key: const ValueKey('history-scope'),
-            options: [
-              PillOption(false, l10n.beanName(bean)),
-              PillOption(true, l10n.brewHistoryAllBeans),
-            ],
-            selected: all,
-            onChanged: (v) =>
-                ref.read(historyAllBeansProvider.notifier).set(allBeans: v),
-          ),
-          const SizedBox(height: 12),
-        ] else
-          const SizedBox(height: 4),
-        if (entries.isEmpty)
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            if (bean != null)
+              _ScopeChip(
+                key: const ValueKey('history-bean'),
+                label: l10n.beanName(bean),
+                avatar: BeanSwatch(bean: bean, size: 22),
+                selected: filter.bean,
+                onSelected: (on) => ref.read(historyScopeProvider.notifier).set(
+                  (bean: on, method: filter.method),
+                ),
+              ),
+            _ScopeChip(
+              key: const ValueKey('history-method'),
+              label: l10n.methodName(method),
+              avatar: Icon(
+                method == BrewMethod.espresso
+                    ? Icons.coffee_rounded
+                    : Icons.water_drop_rounded,
+                size: 18,
+                color: DialInColors.ink,
+              ),
+              selected: filter.method,
+              onSelected: (on) => ref.read(historyScopeProvider.notifier).set((
+                bean: filter.bean,
+                method: on,
+              )),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (current.ready && shown.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Text(l10n.brewHistoryEmpty, style: text.bodyMedium),
-          )
-        else
-          ChunkyCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, entry) in entries.indexed)
-                  Padding(
-                    padding: EdgeInsets.only(top: i == 0 ? 0 : 14),
-                    child: switch (entry) {
-                      BrewEntry(:final brew, :final rounds) => Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _BrewRow(
-                            brew: brew,
-                            detail: [
-                              if (all) beanOf(brew),
-                              ?_detail(l10n, brew, grinders),
-                            ].join(' · '),
-                            time: time.format(brew.brewedAt),
-                            onTap: () => _load(context, ref, brew),
-                          ),
-                          for (final round in rounds)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 30, top: 8),
-                              child: TasteRoundRow(
-                                round: round,
-                                grinders: grinders,
-                              ),
-                            ),
-                        ],
-                      ),
-                      RoundEntry(:final round) => TasteRoundRow(
-                        round: round,
-                        grinders: grinders,
-                        time: time.format(round.tastedAt),
-                      ),
-                    },
-                  ),
-              ],
+          ),
+        for (final entry in entries)
+          _Reveal(
+            key: ValueKey(entry.key),
+            visible: shown.contains(entry.key),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: card(
+                shown.contains(entry.key)
+                    ? current.entries.firstWhere((e) => e.key == entry.key)
+                    : entry,
+              ),
             ),
           ),
       ],
     );
   }
 
-  /// Loads [brew]'s recipe, grinder and grind into the brew being
-  /// prepared (for the picked bean), and closes the sheet.
-  void _load(BuildContext context, WidgetRef ref, Brew brew) {
+  /// Hands [brew] to [onPick], or loads its recipe, grinder and grind into
+  /// the brew being prepared (for the picked bean); closes the sheet.
+  void _pick(BuildContext context, WidgetRef ref, Brew brew) {
+    Navigator.of(context).pop();
+    if (onPick case final pick?) return pick(brew);
     final work = ref.read(workContextControllerProvider.notifier);
     if (brew.espresso case final r?) {
       ref.read(espressoControllerProvider(beanId).notifier).load(r);
     } else if (brew.filter case final r?) {
       ref.read(filterControllerProvider(beanId).notifier).use(r);
     }
-    Navigator.of(context).pop();
     unawaited(work.useGrindOf(brew));
   }
 
@@ -209,25 +280,78 @@ class BrewHistorySheet extends ConsumerWidget {
   }
 }
 
+/// A filter chip of the history: on (yellow) or let go.
+class _ScopeChip extends StatelessWidget {
+  const _ScopeChip({
+    required this.label,
+    required this.avatar,
+    required this.selected,
+    required this.onSelected,
+    super.key,
+  });
+
+  final String label;
+  final Widget avatar;
+  final bool selected;
+  final ValueChanged<bool> onSelected;
+
+  @override
+  Widget build(BuildContext context) => FilterChip(
+    label: Text(label),
+    avatar: avatar,
+    selected: selected,
+    showCheckmark: false,
+    selectedColor: DialInColors.yellow,
+    side: const BorderSide(color: DialInColors.ink, width: 2),
+    onSelected: onSelected,
+  );
+}
+
+/// Shows or hides a card of the list: it fades, then the gap closes (and
+/// the other way round).
+class _Reveal extends StatelessWidget {
+  const _Reveal({required this.visible, required this.child, super.key});
+
+  final bool visible;
+  final Widget child;
+
+  static const _duration = Duration(milliseconds: 220);
+
+  @override
+  Widget build(BuildContext context) => AnimatedSize(
+    duration: _duration,
+    curve: Curves.easeOutCubic,
+    alignment: Alignment.topCenter,
+    child: AnimatedSwitcher(
+      duration: _duration,
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.topCenter,
+        children: [...previous, ?current],
+      ),
+      child: visible
+          ? KeyedSubtree(key: const ValueKey(true), child: child)
+          : const SizedBox(key: ValueKey(false), width: double.infinity),
+    ),
+  );
+}
+
 /// A brew (star when good) with its recipe, grind and time.
 class _BrewRow extends StatelessWidget {
   const _BrewRow({
     required this.brew,
     required this.detail,
     required this.time,
-    required this.onTap,
   });
 
   final Brew brew;
   final String detail;
   final String time;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final row = Row(
+    return Row(
       children: [
         SizedBox(
           width: 20,
@@ -256,18 +380,6 @@ class _BrewRow extends StatelessWidget {
         const Icon(Icons.chevron_right_rounded, size: 20),
       ],
     );
-    return Semantics(
-      button: true,
-      hint: l10n.brewHistoryLoad,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          child: row,
-        ),
-      ),
-    );
   }
 }
 
@@ -276,6 +388,12 @@ sealed class HistoryEntry {
   const HistoryEntry(this.at);
 
   final DateTime at;
+
+  /// Stays the same while the list is filtered.
+  String get key => switch (this) {
+    BrewEntry(:final brew) => 'brew-${brew.id}',
+    RoundEntry(:final round) => 'round-${round.id}',
+  };
 }
 
 /// A brew and the taste rounds that followed it, oldest round first.

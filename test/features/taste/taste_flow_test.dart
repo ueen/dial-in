@@ -96,7 +96,7 @@ void main() {
     await tester.disposeDialIn(db);
   });
 
-  testWidgets('save for next time keeps the grinder and leaves a note', (
+  testWidgets('Save keeps the grinder, plans the grind, leaves a note', (
     tester,
   ) async {
     final db = await tester.pumpDialIn(withGrinder: true);
@@ -107,7 +107,7 @@ void main() {
     expect(find.text('Set & grind'), findsNothing);
     // The note is a draft until it is saved.
     await saveNote(tester);
-    await tester.tap(find.widgetWithText(ChunkyButton, 'Save for next time'));
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Save'));
     await settleDrift(tester);
 
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -115,6 +115,11 @@ void main() {
       () => db.select(db.grinders).getSingle(),
     );
     expect(grinder!.position, 28, reason: 'the grinder stays');
+    final settings = await tester.runAsync(
+      () => db.select(db.grindSettings).get(),
+    );
+    final plan = settings!.singleWhere((s) => s.planned);
+    expect(plan.ticks, 24, reason: 'the suggestion ring goes to 2');
     final notes = await tester.runAsync(() => db.select(db.brewNotes).get());
     expect(notes!.single.note, 'Grind finer: 2.1 → 2');
     expect(notes.single.method, 'espresso');

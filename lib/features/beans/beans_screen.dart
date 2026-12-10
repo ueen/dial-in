@@ -4,10 +4,10 @@ import 'package:dial_in/app/router.dart';
 import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
-import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/pressable.dart';
+import 'package:dial_in/core/widgets/round_icon_button.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/beans/bean_age.dart';
@@ -20,11 +20,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// The Beans workflow: every bag as a photo card, plus "+ New bean".
+/// The Beans workflow: every bag as a photo card and a round "+" to add
+/// one.
 ///
 /// The whole screen is the bean selector (CLAUDE.md §13): tapping a bean
-/// picks it and moves on to Brew, or back to Grind when Grind sent us here.
-/// The pencil on a card opens the editor.
+/// picks it and moves on to Brew, or back to Grind when Grind sent us here,
+/// so there is no "Next" button. The pencil on a card opens the editor.
+/// Brewing without a bean is picked in the bean bar elsewhere.
 class BeansScreen extends ConsumerWidget {
   const BeansScreen({this.needForGrind = false, super.key});
 
@@ -37,12 +39,6 @@ class BeansScreen extends ConsumerWidget {
     context.go(
       Routes.workflow(needForGrind ? Workflow.grind : Workflow.brew),
     );
-  }
-
-  /// "Without beans": clears the pick and moves on, like a bean would.
-  void _pickNone(BuildContext context, WidgetRef ref) {
-    ref.read(workContextControllerProvider.notifier).selectBean(null);
-    context.go(Routes.workflow(Workflow.brew));
   }
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {
@@ -61,6 +57,13 @@ class BeansScreen extends ConsumerWidget {
     return WorkflowScaffold(
       workflow: Workflow.beans,
       showBeanBar: false,
+      showNext: false,
+      fab: RoundIconButton(
+        icon: Icons.add_rounded,
+        label: l10n.beanNew,
+        size: 64,
+        onPressed: () => unawaited(_add(context, ref)),
+      ),
       body: CustomScrollView(
         slivers: [
           SliverList.list(
@@ -89,27 +92,9 @@ class BeansScreen extends ConsumerWidget {
               crossAxisSpacing: 14,
               childAspectRatio: 0.68,
             ),
-            // Grind needs a bean, so it gets no "without beans" tile.
-            itemCount: beans.length + (needForGrind ? 1 : 2),
+            itemCount: beans.length,
             itemBuilder: (context, i) {
-              if (i == 0) {
-                return _ActionTile(
-                  icon: Icons.add_rounded,
-                  label: l10n.beanNew,
-                  color: DialInColors.yellow,
-                  onTap: () => unawaited(_add(context, ref)),
-                );
-              }
-              if (!needForGrind && i == 1) {
-                return _ActionTile(
-                  key: const ValueKey('bean-none'),
-                  icon: Icons.not_interested_rounded,
-                  label: l10n.beanNone,
-                  selected: selected == null,
-                  onTap: () => _pickNone(context, ref),
-                );
-              }
-              final b = beans[i - (needForGrind ? 1 : 2)];
+              final b = beans[i];
               return BeanCard(
                 bean: b,
                 selected: b.id == selected?.id,
@@ -123,68 +108,9 @@ class BeansScreen extends ConsumerWidget {
               );
             },
           ),
-          // Room for the last card's shadow.
-          const SliverToBoxAdapter(child: SizedBox(height: 8)),
+          // Room to scroll the last cards out from under the "+".
+          const SliverToBoxAdapter(child: SizedBox(height: 88)),
         ],
-      ),
-    );
-  }
-}
-
-/// A tile beside the beans: "New bean", or "Without beans" (yellow when
-/// no bean is picked).
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.color,
-    this.selected = false,
-    super.key,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  /// Fixed colour; without it the tile is a card, yellow when [selected].
-  final Color? color;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Pressable(
-      semanticLabel: label,
-      selected: selected,
-      onPressed: onTap,
-      builder: (context, pressed) => ChunkySurface(
-        color:
-            color ??
-            (selected
-                ? DialInColors.yellow
-                : Theme.of(context).colorScheme.surfaceContainerLowest),
-        radius: 14,
-        pressed: pressed,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 48, color: DialInColors.ink),
-            const SizedBox(height: 4),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: DialInFonts.display,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 18,
-                  color: DialInColors.ink,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -212,8 +138,9 @@ class BeanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final age = this.age;
-    return Stack(
+    final age = bean.empty ? null : this.age;
+    // An empty bag fades to grey, still there to look up and pick.
+    final card = Stack(
       children: [
         Positioned.fill(
           child: Pressable(
@@ -256,7 +183,9 @@ class BeanCard extends StatelessWidget {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: FreshnessChip(age: age),
-                      ),
+                      )
+                    else if (bean.empty)
+                      Text(l10n.beanEmpty, style: text.labelLarge),
                   ],
                 ),
               ),
@@ -273,7 +202,19 @@ class BeanCard extends StatelessWidget {
         ),
       ],
     );
+    if (!bean.empty) return card;
+    return Opacity(
+      opacity: 0.6,
+      child: ColorFiltered(colorFilter: _greyscale, child: card),
+    );
   }
+
+  static const _greyscale = ColorFilter.matrix([
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0, 0, 0, 1, 0, //
+  ]);
 }
 
 /// The round pencil on a bean card's photo.

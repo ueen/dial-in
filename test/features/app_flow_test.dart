@@ -42,15 +42,11 @@ void main() {
     await tester.disposeDialIn(db);
   });
 
-  testWidgets('walks the loop Beans → Grind → Brew → Taste → Grind', (
+  testWidgets('walks the loop Grind → Brew → Taste → Brew', (
     tester,
   ) async {
     final db = await tester.pumpDialIn(withGrinder: true);
-    await tester.tap(find.widgetWithText(WorkflowTile, 'Beans'));
-    await tester.pumpAndSettle();
-    expect(find.text('Next: Grind'), findsOneWidget);
-
-    await tester.tap(find.text('Next: Grind'));
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Grind'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next: Brew'));
     await tester.pumpAndSettle();

@@ -20,6 +20,7 @@ import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/taste/taste.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
 import 'package:dial_in/domain/workflow.dart';
+import 'package:dial_in/features/brew/widgets/brew_history.dart';
 import 'package:dial_in/features/taste/taste_controller.dart';
 import 'package:dial_in/features/taste/widgets/fix_card.dart';
 import 'package:dial_in/features/taste/widgets/taste_cards.dart';
@@ -266,6 +267,7 @@ class _NoteField extends StatelessWidget {
             child: TextField(
               controller: controller,
               onChanged: onEdited,
+              onTapOutside: (_) => FocusScope.of(context).unfocus(),
               minLines: 1,
               maxLines: 4,
               textCapitalization: TextCapitalization.sentences,
@@ -421,7 +423,17 @@ class BrewProcessBar extends ConsumerWidget {
       title: l10n.recipeSummary(brew.recipe),
       detail: _detail(context, brew, grinder),
       color: DialInColors.lime,
-      onPressed: () => context.go(Routes.workflow(Workflow.brew)),
+      // Which brew to fix: the last brews of this bean × method.
+      onPressed: () => unawaited(
+        showBrewHistory(
+          context,
+          beanId: brew.beanId,
+          method: brew.method,
+          currentId: brew.id,
+          onPick: (b) =>
+              ref.read(workContextControllerProvider.notifier).selectBrew(b.id),
+        ),
+      ),
       trailing: IconButton(
         tooltip: l10n.tasteProcessClear,
         icon: const Icon(Icons.close_rounded),

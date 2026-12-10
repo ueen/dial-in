@@ -9,9 +9,10 @@ environment:
 dependencies:
   archive: ^4.7.1
   audioplayers: ^6.7.1
-  crop_your_image: ^2.0.1
+  camera: ^0.12.0+2
   drift: ^2.31.0
   drift_flutter: ^0.2.8
+  file_selector: ^1.1.0
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -28,6 +29,7 @@ dependencies:
   qr_flutter: ^4.1.0
   riverpod_annotation: 4.0.2
   share_plus: ^13.3.1
+  url_launcher: ^6.3.3
   vibration: 3.2.1
   wakelock_plus: ^1.7.0
 

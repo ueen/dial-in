@@ -18,6 +18,8 @@ class WorkflowScaffold extends StatelessWidget {
     this.actions,
     this.bottom,
     this.header,
+    this.showNext = true,
+    this.fab,
     super.key,
   });
 
@@ -37,10 +39,20 @@ class WorkflowScaffold extends StatelessWidget {
   /// Replaces the "Next →" button, e.g. with Brew's Finish / Fix taste.
   final Widget? bottom;
 
+  /// Beans has no "Next →": a picked bean moves on by itself.
+  final bool showNext;
+
+  /// A round action at the bottom right, e.g. Beans' "+".
+  final Widget? fab;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // While typing (a value, a note), the buttons at the bottom step aside
+    // instead of riding up on the keyboard.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
+      floatingActionButton: fab,
       appBar: AppBar(
         leading: BackButton(onPressed: () => context.go(Routes.home)),
         title: Text(l10n.workflowTitle(workflow)),
@@ -61,13 +73,17 @@ class WorkflowScaffold extends StatelessWidget {
                     const SizedBox(height: 12),
                   ],
                   Expanded(child: body),
-                  const SizedBox(height: 12),
-                  bottom ??
-                      ChunkyButton.next(
-                        label: l10n.nextTo(l10n.workflowTitle(workflow.next)),
-                        onPressed: () =>
-                            context.go(Routes.workflow(workflow.next)),
-                      ),
+                  if ((bottom != null || showNext) && !typing) ...[
+                    const SizedBox(height: 12),
+                    bottom ??
+                        ChunkyButton.next(
+                          label: l10n.nextTo(
+                            l10n.workflowTitle(workflow.next),
+                          ),
+                          onPressed: () =>
+                              context.go(Routes.workflow(workflow.next)),
+                        ),
+                  ],
                 ],
               ),
             ),

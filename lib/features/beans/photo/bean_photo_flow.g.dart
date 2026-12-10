@@ -9,43 +9,43 @@ part of 'bean_photo_flow.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(cropPhoto)
-final cropPhotoProvider = CropPhotoProvider._();
+@ProviderFor(cutPhoto)
+final cutPhotoProvider = CutPhotoProvider._();
 
-final class CropPhotoProvider
-    extends $FunctionalProvider<CropPhoto, CropPhoto, CropPhoto>
-    with $Provider<CropPhoto> {
-  CropPhotoProvider._()
+final class CutPhotoProvider
+    extends $FunctionalProvider<CutPhoto, CutPhoto, CutPhoto>
+    with $Provider<CutPhoto> {
+  CutPhotoProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'cropPhotoProvider',
+        name: r'cutPhotoProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$cropPhotoHash();
+  String debugGetCreateSourceHash() => _$cutPhotoHash();
 
   @$internal
   @override
-  $ProviderElement<CropPhoto> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<CutPhoto> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  CropPhoto create(Ref ref) {
-    return cropPhoto(ref);
+  CutPhoto create(Ref ref) {
+    return cutPhoto(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(CropPhoto value) {
+  Override overrideWithValue(CutPhoto value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<CropPhoto>(value),
+      providerOverride: $SyncValueProvider<CutPhoto>(value),
     );
   }
 }
 
-String _$cropPhotoHash() => r'0386c197528d0b61f63d223f6bff4a491a96437c';
+String _$cutPhotoHash() => r'ad8daa268dea7991a63930994add16d75b2f1d79';

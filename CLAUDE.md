@@ -46,8 +46,8 @@ spectrum (drives brew defaults: light/medium/dark bands), optional roast date �
 Header: bean selector, then Espresso / Filter as title tabs (ink + slanted yellow marker) with a grind bubble
 (mini wheel + reading) that opens Grind as a sheet. Brew remembers grinder + setting per bean × method. Brew
 saves the grind: **Finish** marks it good, **Fix taste** logs a try. Yellow history button → sheet of last brews
-(good ones starred, taste rounds under their brew; rows reload recipe + grind into the current bean; "All
-beans" toggle, remembered; no bean → all).
+(good ones starred, taste rounds under their brew, one card each; rows reload recipe + grind into the current bean; bean and method
+chips can each be let go (remembered, list changes in place); no bean → all).
 - **Espresso:** In (g) · Ratio · Out (g) as big spinners (tap to type), 0.5 g steps. Chain link: the value
   outside the link is free; editing it moves the ratio, editing a linked value recalculates it; past limits
   the edited value wins. Defaults: medium/no bean 1:2.0, light 1:2.5, dark 1:1.8, 16 g. Presets ristretto ·
@@ -57,11 +57,12 @@ beans" toggle, remembered; no bean → all).
   is name, brew method (or custom), coffee & water, temperature, preparation, steps (description + duration).
   Picking one shows coffee (1 g) / water (10 g, optional link) and the preparation; Brew starts the full-screen
   guide: coffee-coloured wavy staircase + big step card, chime/vibrate/silent cue toggle, wakelock, time from the
-  start timestamp, Finish/abort → "Sure?". Library = Timer.Coffee's 43 recipes (GPL-3.0, `tool/seed_recipes.py`);
+  start timestamp, Finish/abort → "Sure?". Library = Timer.Coffee's Hoffmann recipes for now (GPL-3.0, `tool/seed_recipes.py`);
   sharing uses Timer.Coffee's JSON shape (link, QR, text), import in the new-recipe sheet.
 
 ## Taste & Fix
-Previous brew (this session only) in a selector-like box with a clear button. 3×3 grid: Sour · Balanced · Bitter
+Previous brew (this session only) in a selector-like box with a clear button; tapping it opens the history
+to pick which brew to fix. 3×3 grid: Sour · Balanced · Bitter
 × Thick/Silky/Watery (espresso, cheat-sheet cells) or Strong/Medium/Weak (filter, approved table); body label in
 the silky band; dashed "Channeling" pill → puck prep / even bed, grind stays. Cheat-sheet wording ("**grind**
 pulls extraction and body", yield fine-tunes body). The only computed value is the new grind (signed like the
@@ -70,7 +71,7 @@ button or when edited. Tip card: sour at the tongue's tip and sides, gone in 5 s
 lingers.
 
 ## Engineering
-- Flutter 3.41 / Dart 3.11, Riverpod 3 codegen, go_router, Drift (schema 10), freezed-free plain domain models
+- Flutter 3.41 / Dart 3.11, Riverpod 3 codegen, go_router, Drift (schema 12), freezed-free plain domain models
   in pure Dart (`lib/domain`), feature-first `lib/{app,core,features,domain,data}`, repositories behind
   interfaces, very_good_analysis, alchemist goldens. Don't reinvent wheels; custom code only for what is unique.
 - Commands (always `export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`): `flutter gen-l10n` · `dart run build_runner

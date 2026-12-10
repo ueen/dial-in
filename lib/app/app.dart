@@ -1,5 +1,6 @@
 import 'package:dial_in/app/config/flavor.dart';
 import 'package:dial_in/app/router.dart';
+import 'package:dial_in/app/state/app_settings.dart';
 import 'package:dial_in/app/style_settings.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/l10n/l10n.dart';
@@ -12,6 +13,8 @@ class DialInApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final depth = ref.watch(surfaceDepthSettingProvider);
+    // Loads the saved switch so the wheel and the guide respect it.
+    ref.watch(hapticsOnProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dial_in/core/haptics.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
@@ -34,7 +33,6 @@ class NumberStepper extends StatelessWidget {
   void _by(int delta) {
     final next = (value + delta).clamp(min, max);
     if (next != value) {
-      Haptics.tick();
       onChanged?.call(next);
     }
   }

@@ -74,12 +74,13 @@ TasteContext tasteContext(Ref ref) {
 }
 
 /// Taste & Fix rounds for a bean × method, newest first (the session's
-/// history, §7); every bean's with [allBeans].
+/// history, §7); every bean's with [allBeans], every method's without a
+/// [method].
 @riverpod
 Stream<List<TasteRound>> tasteHistory(
   Ref ref, {
   required int? beanId,
-  required BrewMethod method,
+  required BrewMethod? method,
   bool allBeans = false,
 }) => ref
     .watch(tasteRepositoryProvider)
@@ -87,7 +88,7 @@ Stream<List<TasteRound>> tasteHistory(
       beanId: beanId,
       method: method,
       allBeans: allBeans,
-      limit: allBeans ? 40 : 12,
+      limit: allBeans || method == null ? 40 : 20,
     );
 
 /// The taste picked on the grid (or channeling); `null` until one is
@@ -108,8 +109,9 @@ class TasteController extends _$TasteController {
 
   /// Logs the round and applies the fix for the picked taste:
   ///
-  /// * a grind fix turns the grinder to the new setting with [setGrinder]
-  ///   ("Set & brew"; "Save for next time" leaves the grinder alone);
+  /// * a grind fix plans the new setting for this bean, so Grind suggests
+  ///   it, and turns the grinder there with [setGrinder] ("Set & brew";
+  ///   "Save" leaves the grinder alone);
   /// * the sweet spot finishes the brew and marks its grind good for the
   ///   bean (§16.4);
   /// * yield, ratio and channeling fixes are advice only (§16.7).
@@ -137,8 +139,18 @@ class TasteController extends _$TasteController {
             toTicks: to,
           ),
         );
-    if (setGrinder && grinder != null && to != null) {
-      await ref.read(grinderRepositoryProvider).setPosition(grinder.id, to);
+    if (grinder != null && to != null) {
+      await ref
+          .read(grindSettingRepositoryProvider)
+          .plan(
+            beanId: c.beanId,
+            grinderId: grinder.id,
+            method: c.method,
+            ticks: to,
+          );
+      if (setGrinder) {
+        await ref.read(grinderRepositoryProvider).setPosition(grinder.id, to);
+      }
     }
     if (fix.action == FixAction.sweetSpot) {
       final brew = c.brew;

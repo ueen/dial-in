@@ -72,6 +72,19 @@ class $BeansTable extends Beans with TableInfo<$BeansTable, BeanRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _emptyMeta = const VerificationMeta('empty');
+  @override
+  late final GeneratedColumn<bool> empty = GeneratedColumn<bool>(
+    'empty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("empty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -80,6 +93,7 @@ class $BeansTable extends Beans with TableInfo<$BeansTable, BeanRow> {
     roastDate,
     photoAt,
     createdAt,
+    empty,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -122,6 +136,12 @@ class $BeansTable extends Beans with TableInfo<$BeansTable, BeanRow> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('empty')) {
+      context.handle(
+        _emptyMeta,
+        empty.isAcceptableOrUnknown(data['empty']!, _emptyMeta),
+      );
+    }
     return context;
   }
 
@@ -157,6 +177,10 @@ class $BeansTable extends Beans with TableInfo<$BeansTable, BeanRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      empty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}empty'],
+      )!,
     );
   }
 
@@ -176,6 +200,9 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
   final DateTime? roastDate;
   final DateTime? photoAt;
   final DateTime createdAt;
+
+  /// The bag is used up (v11).
+  final bool empty;
   const BeanRow({
     required this.id,
     this.title,
@@ -183,6 +210,7 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
     this.roastDate,
     this.photoAt,
     required this.createdAt,
+    required this.empty,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -203,6 +231,7 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
       map['photo_at'] = Variable<DateTime>(photoAt);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    map['empty'] = Variable<bool>(empty);
     return map;
   }
 
@@ -220,6 +249,7 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
           ? const Value.absent()
           : Value(photoAt),
       createdAt: Value(createdAt),
+      empty: Value(empty),
     );
   }
 
@@ -237,6 +267,7 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
       roastDate: serializer.fromJson<DateTime?>(json['roastDate']),
       photoAt: serializer.fromJson<DateTime?>(json['photoAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      empty: serializer.fromJson<bool>(json['empty']),
     );
   }
   @override
@@ -251,6 +282,7 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
       'roastDate': serializer.toJson<DateTime?>(roastDate),
       'photoAt': serializer.toJson<DateTime?>(photoAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'empty': serializer.toJson<bool>(empty),
     };
   }
 
@@ -261,6 +293,7 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
     Value<DateTime?> roastDate = const Value.absent(),
     Value<DateTime?> photoAt = const Value.absent(),
     DateTime? createdAt,
+    bool? empty,
   }) => BeanRow(
     id: id ?? this.id,
     title: title.present ? title.value : this.title,
@@ -268,6 +301,7 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
     roastDate: roastDate.present ? roastDate.value : this.roastDate,
     photoAt: photoAt.present ? photoAt.value : this.photoAt,
     createdAt: createdAt ?? this.createdAt,
+    empty: empty ?? this.empty,
   );
   BeanRow copyWithCompanion(BeansCompanion data) {
     return BeanRow(
@@ -279,6 +313,7 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
       roastDate: data.roastDate.present ? data.roastDate.value : this.roastDate,
       photoAt: data.photoAt.present ? data.photoAt.value : this.photoAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      empty: data.empty.present ? data.empty.value : this.empty,
     );
   }
 
@@ -290,14 +325,15 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
           ..write('roastLevel: $roastLevel, ')
           ..write('roastDate: $roastDate, ')
           ..write('photoAt: $photoAt, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('empty: $empty')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, title, roastLevel, roastDate, photoAt, createdAt);
+      Object.hash(id, title, roastLevel, roastDate, photoAt, createdAt, empty);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -307,7 +343,8 @@ class BeanRow extends DataClass implements Insertable<BeanRow> {
           other.roastLevel == this.roastLevel &&
           other.roastDate == this.roastDate &&
           other.photoAt == this.photoAt &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.empty == this.empty);
 }
 
 class BeansCompanion extends UpdateCompanion<BeanRow> {
@@ -317,6 +354,7 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
   final Value<DateTime?> roastDate;
   final Value<DateTime?> photoAt;
   final Value<DateTime> createdAt;
+  final Value<bool> empty;
   const BeansCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -324,6 +362,7 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
     this.roastDate = const Value.absent(),
     this.photoAt = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.empty = const Value.absent(),
   });
   BeansCompanion.insert({
     this.id = const Value.absent(),
@@ -332,6 +371,7 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
     this.roastDate = const Value.absent(),
     this.photoAt = const Value.absent(),
     required DateTime createdAt,
+    this.empty = const Value.absent(),
   }) : roastLevel = Value(roastLevel),
        createdAt = Value(createdAt);
   static Insertable<BeanRow> custom({
@@ -341,6 +381,7 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
     Expression<DateTime>? roastDate,
     Expression<DateTime>? photoAt,
     Expression<DateTime>? createdAt,
+    Expression<bool>? empty,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -349,6 +390,7 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
       if (roastDate != null) 'roast_date': roastDate,
       if (photoAt != null) 'photo_at': photoAt,
       if (createdAt != null) 'created_at': createdAt,
+      if (empty != null) 'empty': empty,
     });
   }
 
@@ -359,6 +401,7 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
     Value<DateTime?>? roastDate,
     Value<DateTime?>? photoAt,
     Value<DateTime>? createdAt,
+    Value<bool>? empty,
   }) {
     return BeansCompanion(
       id: id ?? this.id,
@@ -367,6 +410,7 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
       roastDate: roastDate ?? this.roastDate,
       photoAt: photoAt ?? this.photoAt,
       createdAt: createdAt ?? this.createdAt,
+      empty: empty ?? this.empty,
     );
   }
 
@@ -393,6 +437,9 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (empty.present) {
+      map['empty'] = Variable<bool>(empty.value);
+    }
     return map;
   }
 
@@ -404,7 +451,8 @@ class BeansCompanion extends UpdateCompanion<BeanRow> {
           ..write('roastLevel: $roastLevel, ')
           ..write('roastDate: $roastDate, ')
           ..write('photoAt: $photoAt, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('empty: $empty')
           ..write(')'))
         .toString();
   }
@@ -1300,6 +1348,21 @@ class $GrindSettingsTable extends GrindSettings
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _plannedMeta = const VerificationMeta(
+    'planned',
+  );
+  @override
+  late final GeneratedColumn<bool> planned = GeneratedColumn<bool>(
+    'planned',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("planned" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _savedAtMeta = const VerificationMeta(
     'savedAt',
   );
@@ -1319,6 +1382,7 @@ class $GrindSettingsTable extends GrindSettings
     method,
     ticks,
     good,
+    planned,
     savedAt,
   ];
   @override
@@ -1372,6 +1436,12 @@ class $GrindSettingsTable extends GrindSettings
         good.isAcceptableOrUnknown(data['good']!, _goodMeta),
       );
     }
+    if (data.containsKey('planned')) {
+      context.handle(
+        _plannedMeta,
+        planned.isAcceptableOrUnknown(data['planned']!, _plannedMeta),
+      );
+    }
     if (data.containsKey('saved_at')) {
       context.handle(
         _savedAtMeta,
@@ -1413,6 +1483,10 @@ class $GrindSettingsTable extends GrindSettings
         DriftSqlType.bool,
         data['${effectivePrefix}good'],
       )!,
+      planned: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}planned'],
+      )!,
       savedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}saved_at'],
@@ -1435,6 +1509,9 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
   /// Ticks, 4 per click since v6 (10 in v5; was `clicks`).
   final int ticks;
   final bool good;
+
+  /// Where Taste & Fix says to go next time; wins over older good ones.
+  final bool planned;
   final DateTime savedAt;
   const GrindSettingRow({
     required this.id,
@@ -1443,6 +1520,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
     required this.method,
     required this.ticks,
     required this.good,
+    required this.planned,
     required this.savedAt,
   });
   @override
@@ -1456,6 +1534,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
     map['method'] = Variable<String>(method);
     map['ticks'] = Variable<int>(ticks);
     map['good'] = Variable<bool>(good);
+    map['planned'] = Variable<bool>(planned);
     map['saved_at'] = Variable<DateTime>(savedAt);
     return map;
   }
@@ -1470,6 +1549,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
       method: Value(method),
       ticks: Value(ticks),
       good: Value(good),
+      planned: Value(planned),
       savedAt: Value(savedAt),
     );
   }
@@ -1486,6 +1566,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
       method: serializer.fromJson<String>(json['method']),
       ticks: serializer.fromJson<int>(json['ticks']),
       good: serializer.fromJson<bool>(json['good']),
+      planned: serializer.fromJson<bool>(json['planned']),
       savedAt: serializer.fromJson<DateTime>(json['savedAt']),
     );
   }
@@ -1499,6 +1580,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
       'method': serializer.toJson<String>(method),
       'ticks': serializer.toJson<int>(ticks),
       'good': serializer.toJson<bool>(good),
+      'planned': serializer.toJson<bool>(planned),
       'savedAt': serializer.toJson<DateTime>(savedAt),
     };
   }
@@ -1510,6 +1592,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
     String? method,
     int? ticks,
     bool? good,
+    bool? planned,
     DateTime? savedAt,
   }) => GrindSettingRow(
     id: id ?? this.id,
@@ -1518,6 +1601,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
     method: method ?? this.method,
     ticks: ticks ?? this.ticks,
     good: good ?? this.good,
+    planned: planned ?? this.planned,
     savedAt: savedAt ?? this.savedAt,
   );
   GrindSettingRow copyWithCompanion(GrindSettingsCompanion data) {
@@ -1528,6 +1612,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
       method: data.method.present ? data.method.value : this.method,
       ticks: data.ticks.present ? data.ticks.value : this.ticks,
       good: data.good.present ? data.good.value : this.good,
+      planned: data.planned.present ? data.planned.value : this.planned,
       savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
     );
   }
@@ -1541,6 +1626,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
           ..write('method: $method, ')
           ..write('ticks: $ticks, ')
           ..write('good: $good, ')
+          ..write('planned: $planned, ')
           ..write('savedAt: $savedAt')
           ..write(')'))
         .toString();
@@ -1548,7 +1634,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
 
   @override
   int get hashCode =>
-      Object.hash(id, beanId, grinderId, method, ticks, good, savedAt);
+      Object.hash(id, beanId, grinderId, method, ticks, good, planned, savedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1559,6 +1645,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
           other.method == this.method &&
           other.ticks == this.ticks &&
           other.good == this.good &&
+          other.planned == this.planned &&
           other.savedAt == this.savedAt);
 }
 
@@ -1569,6 +1656,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
   final Value<String> method;
   final Value<int> ticks;
   final Value<bool> good;
+  final Value<bool> planned;
   final Value<DateTime> savedAt;
   const GrindSettingsCompanion({
     this.id = const Value.absent(),
@@ -1577,6 +1665,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
     this.method = const Value.absent(),
     this.ticks = const Value.absent(),
     this.good = const Value.absent(),
+    this.planned = const Value.absent(),
     this.savedAt = const Value.absent(),
   });
   GrindSettingsCompanion.insert({
@@ -1586,6 +1675,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
     required String method,
     required int ticks,
     this.good = const Value.absent(),
+    this.planned = const Value.absent(),
     required DateTime savedAt,
   }) : grinderId = Value(grinderId),
        method = Value(method),
@@ -1598,6 +1688,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
     Expression<String>? method,
     Expression<int>? ticks,
     Expression<bool>? good,
+    Expression<bool>? planned,
     Expression<DateTime>? savedAt,
   }) {
     return RawValuesInsertable({
@@ -1607,6 +1698,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
       if (method != null) 'method': method,
       if (ticks != null) 'ticks': ticks,
       if (good != null) 'good': good,
+      if (planned != null) 'planned': planned,
       if (savedAt != null) 'saved_at': savedAt,
     });
   }
@@ -1618,6 +1710,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
     Value<String>? method,
     Value<int>? ticks,
     Value<bool>? good,
+    Value<bool>? planned,
     Value<DateTime>? savedAt,
   }) {
     return GrindSettingsCompanion(
@@ -1627,6 +1720,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
       method: method ?? this.method,
       ticks: ticks ?? this.ticks,
       good: good ?? this.good,
+      planned: planned ?? this.planned,
       savedAt: savedAt ?? this.savedAt,
     );
   }
@@ -1652,6 +1746,9 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
     if (good.present) {
       map['good'] = Variable<bool>(good.value);
     }
+    if (planned.present) {
+      map['planned'] = Variable<bool>(planned.value);
+    }
     if (savedAt.present) {
       map['saved_at'] = Variable<DateTime>(savedAt.value);
     }
@@ -1667,6 +1764,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
           ..write('method: $method, ')
           ..write('ticks: $ticks, ')
           ..write('good: $good, ')
+          ..write('planned: $planned, ')
           ..write('savedAt: $savedAt')
           ..write(')'))
         .toString();
@@ -3961,6 +4059,7 @@ typedef $$BeansTableCreateCompanionBuilder =
       Value<DateTime?> roastDate,
       Value<DateTime?> photoAt,
       required DateTime createdAt,
+      Value<bool> empty,
     });
 typedef $$BeansTableUpdateCompanionBuilder =
     BeansCompanion Function({
@@ -3970,6 +4069,7 @@ typedef $$BeansTableUpdateCompanionBuilder =
       Value<DateTime?> roastDate,
       Value<DateTime?> photoAt,
       Value<DateTime> createdAt,
+      Value<bool> empty,
     });
 
 final class $$BeansTableReferences
@@ -4104,6 +4204,11 @@ class $$BeansTableFilterComposer extends Composer<_$AppDatabase, $BeansTable> {
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get empty => $composableBuilder(
+    column: $table.empty,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4271,6 +4376,11 @@ class $$BeansTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get empty => $composableBuilder(
+    column: $table.empty,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BeansTableAnnotationComposer
@@ -4302,6 +4412,9 @@ class $$BeansTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get empty =>
+      $composableBuilder(column: $table.empty, builder: (column) => column);
 
   Expression<T> beanPhotosRefs<T extends Object>(
     Expression<T> Function($$BeanPhotosTableAnnotationComposer a) f,
@@ -4469,6 +4582,7 @@ class $$BeansTableTableManager
                 Value<DateTime?> roastDate = const Value.absent(),
                 Value<DateTime?> photoAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<bool> empty = const Value.absent(),
               }) => BeansCompanion(
                 id: id,
                 title: title,
@@ -4476,6 +4590,7 @@ class $$BeansTableTableManager
                 roastDate: roastDate,
                 photoAt: photoAt,
                 createdAt: createdAt,
+                empty: empty,
               ),
           createCompanionCallback:
               ({
@@ -4485,6 +4600,7 @@ class $$BeansTableTableManager
                 Value<DateTime?> roastDate = const Value.absent(),
                 Value<DateTime?> photoAt = const Value.absent(),
                 required DateTime createdAt,
+                Value<bool> empty = const Value.absent(),
               }) => BeansCompanion.insert(
                 id: id,
                 title: title,
@@ -4492,6 +4608,7 @@ class $$BeansTableTableManager
                 roastDate: roastDate,
                 photoAt: photoAt,
                 createdAt: createdAt,
+                empty: empty,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -5499,6 +5616,7 @@ typedef $$GrindSettingsTableCreateCompanionBuilder =
       required String method,
       required int ticks,
       Value<bool> good,
+      Value<bool> planned,
       required DateTime savedAt,
     });
 typedef $$GrindSettingsTableUpdateCompanionBuilder =
@@ -5509,6 +5627,7 @@ typedef $$GrindSettingsTableUpdateCompanionBuilder =
       Value<String> method,
       Value<int> ticks,
       Value<bool> good,
+      Value<bool> planned,
       Value<DateTime> savedAt,
     });
 
@@ -5585,6 +5704,11 @@ class $$GrindSettingsTableFilterComposer
 
   ColumnFilters<bool> get good => $composableBuilder(
     column: $table.good,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get planned => $composableBuilder(
+    column: $table.planned,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5669,6 +5793,11 @@ class $$GrindSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get planned => $composableBuilder(
+    column: $table.planned,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get savedAt => $composableBuilder(
     column: $table.savedAt,
     builder: (column) => ColumnOrderings(column),
@@ -5741,6 +5870,9 @@ class $$GrindSettingsTableAnnotationComposer
 
   GeneratedColumn<bool> get good =>
       $composableBuilder(column: $table.good, builder: (column) => column);
+
+  GeneratedColumn<bool> get planned =>
+      $composableBuilder(column: $table.planned, builder: (column) => column);
 
   GeneratedColumn<DateTime> get savedAt =>
       $composableBuilder(column: $table.savedAt, builder: (column) => column);
@@ -5826,6 +5958,7 @@ class $$GrindSettingsTableTableManager
                 Value<String> method = const Value.absent(),
                 Value<int> ticks = const Value.absent(),
                 Value<bool> good = const Value.absent(),
+                Value<bool> planned = const Value.absent(),
                 Value<DateTime> savedAt = const Value.absent(),
               }) => GrindSettingsCompanion(
                 id: id,
@@ -5834,6 +5967,7 @@ class $$GrindSettingsTableTableManager
                 method: method,
                 ticks: ticks,
                 good: good,
+                planned: planned,
                 savedAt: savedAt,
               ),
           createCompanionCallback:
@@ -5844,6 +5978,7 @@ class $$GrindSettingsTableTableManager
                 required String method,
                 required int ticks,
                 Value<bool> good = const Value.absent(),
+                Value<bool> planned = const Value.absent(),
                 required DateTime savedAt,
               }) => GrindSettingsCompanion.insert(
                 id: id,
@@ -5852,6 +5987,7 @@ class $$GrindSettingsTableTableManager
                 method: method,
                 ticks: ticks,
                 good: good,
+                planned: planned,
                 savedAt: savedAt,
               ),
           withReferenceMapper: (p0) => p0

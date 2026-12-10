@@ -1,4 +1,3 @@
-import 'package:dial_in/core/haptics.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/number_stepper.dart';
 import 'package:flutter/foundation.dart';
@@ -112,7 +111,6 @@ class _SpinValueState extends State<SpinValue> {
     }
     v = v.clamp(widget.min, widget.max);
     if (v == widget.value) return;
-    Haptics.tick();
     widget.onChanged(v);
   }
 

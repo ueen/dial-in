@@ -1,3 +1,4 @@
+import 'package:dial_in/data/local/retired_seeds.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/recipe_codec.dart';
 import 'package:dial_in/domain/brew/seed_recipes.dart';
@@ -15,6 +16,9 @@ class Beans extends Table {
   DateTimeColumn get roastDate => dateTime().nullable()();
   DateTimeColumn get photoAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime()();
+
+  /// The bag is used up (v11).
+  BoolColumn get empty => boolean().withDefault(const Constant(false))();
 }
 
 /// The square label photo of a bean as JPEG bytes, kept apart from [Beans]
@@ -61,6 +65,9 @@ class GrindSettings extends Table {
   /// Ticks, 4 per click since v6 (10 in v5; was `clicks`).
   IntColumn get ticks => integer()();
   BoolColumn get good => boolean().withDefault(const Constant(false))();
+
+  /// Where Taste & Fix says to go next time; wins over older good ones.
+  BoolColumn get planned => boolean().withDefault(const Constant(false))();
   DateTimeColumn get savedAt => dateTime()();
 }
 
@@ -187,7 +194,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -265,11 +272,31 @@ class AppDatabase extends _$AppDatabase {
         }
         await _seedRecipes();
       }
+      if (from < 11) {
+        // v11: a bean can be marked empty.
+        await m.addColumn(beans, beans.empty);
+      }
+      if (from < 12) {
+        // v12 (round 13): a taste fix plans the next grind; the library
+        // keeps only James Hoffmann's recipes for now (seeded again above
+        // when coming from before v10).
+        await m.addColumn(grindSettings, grindSettings.planned);
+        if (from >= 10) await _retireSeeds();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<void> _retireSeeds() async {
+    final rows = await select(filterRecipes).get();
+    final retired = [
+      for (final r in rows)
+        if (retiredSeedNames.contains(RecipeCodec.decode(r.code)?.name)) r.id,
+    ];
+    await (delete(filterRecipes)..where((t) => t.id.isIn(retired))).go();
+  }
 
   /// Timer.Coffee's recipes, in the order they are listed before anything
   /// was brewed.

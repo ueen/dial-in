@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:dial_in/features/beans/photo/crop_screen.dart';
+import 'package:dial_in/features/beans/photo/bean_camera_screen.dart';
 import 'package:dial_in/features/beans/photo/square_jpeg.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';

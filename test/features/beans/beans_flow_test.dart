@@ -1,7 +1,7 @@
 import 'package:dial_in/data/local/drift_repositories.dart';
-import 'package:dial_in/data/services/photo_picker.dart';
 import 'package:dial_in/features/beans/bean_editor_sheet.dart';
 import 'package:dial_in/features/beans/beans_screen.dart';
+import 'package:dial_in/features/beans/photo/bean_camera_screen.dart';
 import 'package:dial_in/features/beans/widgets/bean_bar.dart';
 import 'package:dial_in/features/grind/grind_screen.dart';
 import 'package:dial_in/features/home/home_screen.dart';
@@ -16,10 +16,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> addPhotoFrom(WidgetTester tester, String source) async {
+  Future<void> openCamera(WidgetTester tester) async {
     await tester.tap(find.bySemanticsLabel('Add a photo (optional)'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(source));
+    expect(find.byType(BeanCameraScreen), findsOneWidget);
+  }
+
+  /// Taps [label] on the camera screen; the photo decodes for real.
+  Future<void> cameraTap(WidgetTester tester, String label) async {
+    await tester.runAsync(() async {
+      await tester.tap(find.byTooltip(label));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> addBean(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('New bean'));
     await tester.pumpAndSettle();
   }
 
@@ -31,14 +44,20 @@ void main() {
   testWidgets('new bean with photo and title lands on Brew, selected', (
     tester,
   ) async {
-    final picker = FakePhotoPicker();
-    final db = await tester.pumpDialIn(withBean: false, photoPicker: picker);
+    final camera = FakeLiveCamera();
+    final db = await tester.pumpDialIn(withBean: false, camera: camera);
     await openBeans(tester);
-    await tapText(tester, 'New bean');
+    await addBean(tester);
     expect(find.byType(BeanEditorSheet), findsOneWidget);
 
-    await addPhotoFrom(tester, 'Photos');
-    expect(picker.picked, [PhotoSource.gallery]);
+    await openCamera(tester);
+    expect(camera.isOpen, isTrue);
+    await cameraTap(tester, 'Take photo');
+    expect(camera.shots, 1);
+    expect(camera.isOpen, isFalse); // let go while framing
+    await tester.tap(find.text('Use photo'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BeanCameraScreen), findsNothing);
     expect(find.bySemanticsLabel('Remove photo'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Kenya Nyeri');
@@ -64,14 +83,57 @@ void main() {
     await tester.disposeDialIn(db);
   });
 
-  testWidgets('a cancelled pick changes nothing', (tester) async {
+  testWidgets('retake goes back to the live camera; close keeps nothing', (
+    tester,
+  ) async {
+    final camera = FakeLiveCamera();
+    final db = await tester.pumpDialIn(withBean: false, camera: camera);
+    await openBeans(tester);
+    await addBean(tester);
+    await openCamera(tester);
+    await cameraTap(tester, 'Take photo');
+    expect(find.text('Use photo'), findsOneWidget);
+    await cameraTap(tester, 'Retake');
+    expect(find.text('Use photo'), findsNothing);
+    expect(camera.isOpen, isTrue);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BeanCameraScreen), findsNothing);
+    expect(find.bySemanticsLabel('Remove photo'), findsNothing);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('without a camera, a photo comes from the gallery', (
+    tester,
+  ) async {
+    final picker = FakePhotoPicker();
+    final db = await tester.pumpDialIn(
+      withBean: false,
+      photoPicker: picker,
+      camera: FakeLiveCamera(available: false),
+    );
+    await openBeans(tester);
+    await addBean(tester);
+    await openCamera(tester);
+    expect(find.text('No camera here. Pick one from your photos.'), findsOne);
+    await cameraTap(tester, 'Photos');
+    expect(picker.picks, 1);
+    await tester.tap(find.text('Use photo'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Remove photo'), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('a cancelled gallery pick stays on the camera', (tester) async {
     final picker = FakePhotoPicker()..cancel = true;
     final db = await tester.pumpDialIn(withBean: false, photoPicker: picker);
     await openBeans(tester);
-    await tapText(tester, 'New bean');
-    await addPhotoFrom(tester, 'Camera');
-    expect(picker.picked, [PhotoSource.camera]);
-    expect(find.bySemanticsLabel('Remove photo'), findsNothing);
+    await addBean(tester);
+    await openCamera(tester);
+    await cameraTap(tester, 'Photos');
+    expect(picker.picks, 1);
+    expect(find.text('Use photo'), findsNothing);
+    expect(find.byType(BeanCameraScreen), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 
@@ -128,7 +190,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Grinding needs beans'), findsOneWidget);
 
-    await tapText(tester, 'New bean');
+    await addBean(tester);
     await tapText(tester, 'Save');
     expect(find.byType(GrindScreen), findsOneWidget);
     expect(find.text('Bean #1'), findsOneWidget);
@@ -157,21 +219,17 @@ void main() {
     await tester.disposeDialIn(db);
   });
 
-  testWidgets('"Without beans" clears the pick and opens Brew', (
+  testWidgets('Beans is only beans: no "Without beans", no Next', (
     tester,
   ) async {
     final db = await tester.pumpDialIn();
     await openBeans(tester);
-    await tester.tap(find.byKey(const ValueKey('bean-none')));
+    expect(find.text('Without beans'), findsNothing);
+    expect(find.textContaining('Next'), findsNothing);
+    expect(find.byTooltip('New bean'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(testBean));
     await tester.pumpAndSettle();
     expect(find.text('Finish'), findsOneWidget); // on Brew
-    expect(
-      find.descendant(
-        of: find.byType(BeanBar),
-        matching: find.text('Without beans'),
-      ),
-      findsOneWidget,
-    );
     await tester.disposeDialIn(db);
   });
 }

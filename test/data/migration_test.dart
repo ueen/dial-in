@@ -1,6 +1,8 @@
 import 'package:dial_in/data/local/app_database.dart';
 import 'package:dial_in/data/local/drift_repositories.dart';
+import 'package:dial_in/data/local/retired_seeds.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/recipe_codec.dart';
 import 'package:dial_in/domain/brew/seed_recipes.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
@@ -107,6 +109,25 @@ void main() {
         setup: (raw) {
           raw
             ..execute('''
+              CREATE TABLE beans (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                title TEXT NULL,
+                roast_level TEXT NOT NULL,
+                roast_date INTEGER NULL,
+                photo_at INTEGER NULL,
+                created_at INTEGER NOT NULL
+              )''')
+            ..execute('''
+              CREATE TABLE grind_settings (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                bean_id INTEGER NULL,
+                grinder_id INTEGER NOT NULL,
+                method TEXT NOT NULL,
+                ticks INTEGER NOT NULL,
+                good INTEGER NOT NULL DEFAULT 0,
+                saved_at INTEGER NOT NULL
+              )''')
+            ..execute('''
               CREATE TABLE brews (
                 id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
                 bean_id INTEGER NULL,
@@ -161,6 +182,16 @@ void main() {
               "VALUES ('Guji', 'light', 1795000000)",
             )
             ..execute('''
+              CREATE TABLE grind_settings (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                bean_id INTEGER NULL,
+                grinder_id INTEGER NOT NULL,
+                method TEXT NOT NULL,
+                ticks INTEGER NOT NULL,
+                good INTEGER NOT NULL DEFAULT 0,
+                saved_at INTEGER NOT NULL
+              )''')
+            ..execute('''
               CREATE TABLE filter_recipes (
                 id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
                 code TEXT NOT NULL,
@@ -189,5 +220,56 @@ void main() {
     );
     await notes.write(beanId: 1, method: BrewMethod.espresso, note: '  ');
     expect(await db.select(db.brewNotes).get(), isEmpty);
+  });
+
+  test("v11 → v12 plans grinds and keeps only Hoffmann's seeds", () async {
+    final retired = seedRecipes().first.copyWith(name: retiredSeedNames.first);
+    final mine = seedRecipes().first.copyWith(name: 'My V60');
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw
+            ..execute('''
+              CREATE TABLE grind_settings (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                bean_id INTEGER NULL,
+                grinder_id INTEGER NOT NULL,
+                method TEXT NOT NULL,
+                ticks INTEGER NOT NULL,
+                good INTEGER NOT NULL DEFAULT 0,
+                saved_at INTEGER NOT NULL
+              )''')
+            ..execute(
+              'INSERT INTO grind_settings '
+              '(grinder_id, method, ticks, saved_at) '
+              "VALUES (1, 'espresso', 40, 1795000000)",
+            )
+            ..execute('''
+              CREATE TABLE filter_recipes (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                code TEXT NOT NULL,
+                updated_at INTEGER NOT NULL,
+                uses INTEGER NOT NULL DEFAULT 0,
+                last_used_at INTEGER NULL
+              )''');
+          for (final r in [retired, mine]) {
+            raw.execute(
+              'INSERT INTO filter_recipes (code, updated_at) VALUES (?, 1)',
+              [RecipeCodec.encode(r)],
+            );
+          }
+          raw.userVersion = 11;
+        },
+      ),
+    );
+    addTearDown(db.close);
+
+    final setting = (await db.select(db.grindSettings).get()).single;
+    expect(setting.planned, isFalse);
+    final names = [
+      for (final r in await db.select(db.filterRecipes).get())
+        RecipeCodec.decode(r.code)?.name,
+    ];
+    expect(names, ['My V60']);
   });
 }

@@ -17,6 +17,7 @@ class GrindSetting {
     required this.savedAt,
     this.beanId,
     this.good = false,
+    this.planned = false,
   });
 
   final int id;
@@ -32,7 +33,11 @@ class GrindSetting {
   final DateTime savedAt;
   final bool good;
 
-  GrindSetting copyWith({bool? good}) => GrindSetting(
+  /// Where Taste & Fix said to go next time. Wins over older good ones in
+  /// the suggestion.
+  final bool planned;
+
+  GrindSetting copyWith({bool? good, bool? planned}) => GrindSetting(
     id: id,
     beanId: beanId,
     grinderId: grinderId,
@@ -40,6 +45,7 @@ class GrindSetting {
     ticks: ticks,
     savedAt: savedAt,
     good: good ?? this.good,
+    planned: planned ?? this.planned,
   );
 
   @override
@@ -51,14 +57,15 @@ class GrindSetting {
       other.method == method &&
       other.ticks == ticks &&
       other.savedAt == savedAt &&
-      other.good == good;
+      other.good == good &&
+      other.planned == planned;
 
   @override
   int get hashCode =>
-      Object.hash(id, beanId, grinderId, method, ticks, savedAt, good);
+      Object.hash(id, beanId, grinderId, method, ticks, savedAt, good, planned);
 
   @override
   String toString() =>
       'GrindSetting($id, bean $beanId, ${method.name}, $ticks'
-      '${good ? ', good' : ''})';
+      '${good ? ', good' : ''}${planned ? ', planned' : ''})';
 }

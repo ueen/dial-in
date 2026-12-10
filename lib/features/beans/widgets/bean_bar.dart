@@ -128,6 +128,24 @@ class _BeanPickerSheet extends ConsumerWidget {
             color: DialInColors.yellow,
             onTap: () => Navigator.of(context).pop(true),
           ),
+          // Only beans in the cupboard (and the picked one, even when
+          // its bag is empty); "without beans" below them.
+          for (final b in beans)
+            if (!b.empty || b.id == selectedId) ...[
+              const SizedBox(height: 10),
+              Opacity(
+                opacity: b.empty ? 0.5 : 1,
+                child: PickerRow(
+                  leading: BeanSwatch(bean: b),
+                  title: l10n.beanName(b),
+                  subtitle: b.empty
+                      ? '${l10n.roastName(b.roastLevel)} · ${l10n.beanEmpty}'
+                      : l10n.roastName(b.roastLevel),
+                  selected: b.id == selectedId,
+                  onTap: () => pick(b.id),
+                ),
+              ),
+            ],
           if (!beanRequired) ...[
             const SizedBox(height: 10),
             PickerRow(
@@ -136,16 +154,6 @@ class _BeanPickerSheet extends ConsumerWidget {
               subtitle: l10n.beanNoneHint,
               selected: selectedId == null,
               onTap: () => pick(null),
-            ),
-          ],
-          for (final b in beans) ...[
-            const SizedBox(height: 10),
-            PickerRow(
-              leading: BeanSwatch(bean: b),
-              title: l10n.beanName(b),
-              subtitle: l10n.roastName(b.roastLevel),
-              selected: b.id == selectedId,
-              onTap: () => pick(b.id),
             ),
           ],
         ],

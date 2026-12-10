@@ -13,7 +13,7 @@ import 'package:flutter/services.dart';
 /// The optional shot timer (CLAUDE.md §6.1). The time comes from the start
 /// timestamp, so it stays right in the background; the card only repaints
 /// while it runs. With a timer of their own, users tap the time and type
-/// it ([onTyped]).
+/// it in place ([onTyped]).
 class ShotTimerCard extends StatefulWidget {
   const ShotTimerCard({
     required this.timer,
@@ -44,11 +44,17 @@ class ShotTimerCard extends StatefulWidget {
 
 class _ShotTimerCardState extends State<ShotTimerCard> {
   Timer? _repaint;
+  final _text = TextEditingController();
+  final _focus = FocusNode();
+  bool _editing = false;
 
   @override
   void initState() {
     super.initState();
     _sync();
+    _focus.addListener(() {
+      if (!_focus.hasFocus && _editing) _commit();
+    });
   }
 
   @override
@@ -60,6 +66,8 @@ class _ShotTimerCardState extends State<ShotTimerCard> {
   @override
   void dispose() {
     _repaint?.cancel();
+    _text.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -94,46 +102,64 @@ class _ShotTimerCardState extends State<ShotTimerCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(l10n.brewTimer, style: text.labelLarge),
-                Semantics(
-                  liveRegion: !timer.isRunning,
-                  button: !timer.isRunning,
-                  label: timer.isRunning
-                      ? null
-                      : l10n.brewEnterValue(l10n.brewShotTime),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: timer.isRunning
+                if (_editing)
+                  TextField(
+                    controller: _text,
+                    focusNode: _focus,
+                    style: text.displaySmall,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+                    ],
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                      suffixText: l10n.brewSeconds('').trim(),
+                    ),
+                    onSubmitted: (_) => _focus.unfocus(),
+                    onTapOutside: (_) => _focus.unfocus(),
+                  )
+                else
+                  Semantics(
+                    liveRegion: !timer.isRunning,
+                    button: !timer.isRunning,
+                    label: timer.isRunning
                         ? null
-                        : () => unawaited(_type(context, seconds)),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              l10n.brewSeconds(shown),
-                              style: text.displaySmall?.copyWith(
-                                color: !timer.isIdle && inTarget
-                                    ? DialInColors.roast
-                                    : null,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+                        : l10n.brewEnterValue(l10n.brewShotTime),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: timer.isRunning ? null : () => _edit(seconds),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                l10n.brewSeconds(shown),
+                                style: text.displaySmall?.copyWith(
+                                  color: !timer.isIdle && inTarget
+                                      ? DialInColors.roast
+                                      : null,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        if (!timer.isRunning)
-                          const Padding(
-                            padding: EdgeInsets.only(left: 6),
-                            child: Icon(Icons.edit_rounded, size: 18),
-                          ),
-                      ],
+                          if (!timer.isRunning)
+                            const Padding(
+                              padding: EdgeInsets.only(left: 6),
+                              child: Icon(Icons.edit_rounded, size: 18),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
@@ -158,44 +184,20 @@ class _ShotTimerCardState extends State<ShotTimerCard> {
     );
   }
 
-  Future<void> _type(BuildContext context, double seconds) async {
-    final l10n = context.l10n;
-    final field = TextEditingController(
-      text: seconds == 0 ? '' : seconds.toStringAsFixed(1),
-    );
-    final result = await showDialog<int>(
-      context: context,
-      builder: (context) {
-        void submit() {
-          final v = double.tryParse(field.text.trim().replaceAll(',', '.'));
-          Navigator.of(context).pop(v == null ? null : (v * 10).round());
-        }
+  void _edit(double seconds) {
+    _text
+      ..text = seconds == 0 ? '' : seconds.toStringAsFixed(1)
+      ..selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _text.text.length,
+      );
+    setState(() => _editing = true);
+    _focus.requestFocus();
+  }
 
-        return AlertDialog(
-          title: Text(l10n.brewEnterValue(l10n.brewShotTime)),
-          content: TextField(
-            controller: field,
-            autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-            ],
-            decoration: InputDecoration(
-              suffixText: l10n.brewSeconds('').trim(),
-            ),
-            onSubmitted: (_) => submit(),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.actionCancel),
-            ),
-            ChunkyButton(label: l10n.actionSave, onPressed: submit),
-          ],
-        );
-      },
-    );
-    field.dispose();
-    if (result != null) widget.onTyped(result);
+  void _commit() {
+    final v = double.tryParse(_text.text.trim().replaceAll(',', '.'));
+    setState(() => _editing = false);
+    if (v != null) widget.onTyped((v * 10).round());
   }
 }

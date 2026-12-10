@@ -98,6 +98,13 @@ class _EditorSheetState extends ConsumerState<_EditorSheet> {
     _set(_recipe.copyWith(method: BrewMethods.keyOf(typed)));
   }
 
+  void _moveStep(int from, int to) {
+    final steps = [..._recipe.steps];
+    final step = steps.removeAt(from);
+    steps.insert(to > from ? to - 1 : to, step);
+    _set(_recipe.copyWith(steps: steps));
+  }
+
   Future<void> _editStep(int? index) async {
     final result = await showDialog<({RecipeStep? step})>(
       context: context,
@@ -273,12 +280,36 @@ class _EditorSheetState extends ConsumerState<_EditorSheet> {
                   const SizedBox(height: 16),
                   Text(l10n.filterSteps, style: text.titleMedium),
                   const SizedBox(height: 6),
-                  for (var i = 0; i < r.steps.length; i++)
-                    _StepRow(
-                      recipe: r,
-                      index: i,
-                      onTap: () => unawaited(_editStep(i)),
+                  // Drag the handle (or long-press a step) to move it.
+                  ReorderableListView(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    buildDefaultDragHandles: false,
+                    proxyDecorator: (child, _, _) => Material(
+                      color: DialInColors.cream,
+                      shape: RoundedRectangleBorder(
+                        side: const BorderSide(
+                          color: DialInColors.ink,
+                          width: 2,
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: child,
                     ),
+                    onReorder: _moveStep,
+                    children: [
+                      for (var i = 0; i < r.steps.length; i++)
+                        ReorderableDelayedDragStartListener(
+                          key: ObjectKey(r.steps[i]),
+                          index: i,
+                          child: _StepRow(
+                            recipe: r,
+                            index: i,
+                            onTap: () => unawaited(_editStep(i)),
+                          ),
+                        ),
+                    ],
+                  ),
                   if (r.steps.length < FilterRecipe.maxSteps)
                     Align(
                       alignment: Alignment.centerLeft,
@@ -377,7 +408,19 @@ class _StepRow extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.edit_rounded, size: 18, color: DialInColors.ink),
+            ReorderableDragStartListener(
+              index: index,
+              child: Tooltip(
+                message: l10n.filterMoveStep,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 6),
+                  child: Icon(
+                    Icons.drag_indicator_rounded,
+                    color: DialInColors.ink,
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),

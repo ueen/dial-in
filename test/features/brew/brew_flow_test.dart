@@ -6,6 +6,7 @@ import 'package:dial_in/features/brew/brew_screen.dart';
 import 'package:dial_in/features/grind/widgets/grind_panel.dart';
 import 'package:dial_in/features/home/home_screen.dart';
 import 'package:dial_in/features/taste/taste_screen.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_dial_in.dart';
@@ -158,6 +159,101 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
     expect(find.textContaining('2.1 · $testGrinder'), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('history chips can be let go; the list changes in place', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openBrew(tester);
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
+    await settleDrift(tester);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Brew'));
+    await settleDrift(tester);
+    await tester.tap(find.text('Filter'));
+    await settleDrift(tester);
+
+    // Filter brews of this bean: none yet.
+    await tester.tap(find.byTooltip('Last brews'));
+    await settleDrift(tester);
+    expect(find.text('No brews yet.'), findsOneWidget);
+
+    // Letting go of the method shows the espresso, named as such.
+    await tester.tap(find.byKey(const ValueKey('history-method')));
+    await settleDrift(tester);
+    expect(find.text('No brews yet.'), findsNothing);
+    expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
+    expect(find.textContaining('Espresso · 2.1'), findsOneWidget);
+
+    // Letting go of the bean too keeps it, with the bean's name.
+    await tester.tap(find.byKey(const ValueKey('history-bean')));
+    await settleDrift(tester);
+    expect(find.textContaining('Espresso · $testBean'), findsOneWidget);
+
+    // Both back on: gone again.
+    await tester.tap(find.byKey(const ValueKey('history-bean')));
+    await tester.tap(find.byKey(const ValueKey('history-method')));
+    await settleDrift(tester);
+    expect(find.text('16 g → 40 g · 1:2.5'), findsNothing);
+    expect(find.text('No brews yet.'), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('Taste & Fix picks which brew to fix from the history', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openBrew(tester);
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
+    await settleDrift(tester);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Brew'));
+    await settleDrift(tester);
+    await tester.tap(find.text('Lungo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
+    await settleDrift(tester);
+    expect(find.byType(TasteScreen), findsOneWidget);
+    expect(find.text('16 g → 56 g · 1:3.5'), findsOneWidget);
+
+    await tester.tap(find.text('16 g → 56 g · 1:3.5'));
+    await settleDrift(tester);
+    expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
+    await tester.tap(find.text('16 g → 40 g · 1:2.5'));
+    await settleDrift(tester);
+    expect(find.byType(TasteScreen), findsOneWidget);
+    expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
+    expect(find.text('16 g → 56 g · 1:3.5'), findsNothing);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('the shot time is typed in place; buttons step aside', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openBrew(tester);
+    await tester.scrollUntilVisible(
+      find.text('Shot timer'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('0.0 s'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.enterText(find.byType(TextField), '28,4');
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ChunkyButton, 'Finish'), findsNothing);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    expect(find.text('28.4 s'), findsOneWidget);
+    expect(find.widgetWithText(ChunkyButton, 'Finish'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 

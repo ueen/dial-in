@@ -15,7 +15,4 @@ enum Workflow {
     // A taste fix usually changes the grind, so the loop closes there.
     Workflow.taste => Workflow.grind,
   };
-
-  /// 1-based number shown on the home tile.
-  int get number => index + 1;
 }
