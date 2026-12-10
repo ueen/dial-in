@@ -303,6 +303,29 @@ void main() {
       isNull,
     );
 
+    final loose = await repo.add(
+      const BrewDraft(
+        method: BrewMethod.espresso,
+        recipe: EspressoRecipe.standard,
+        outcome: BrewOutcome.finished,
+      ),
+    );
+    Future<List<int>> history({int? beanId, bool all = false}) async =>
+        (await repo
+                .watchHistory(
+                  beanId: beanId,
+                  method: BrewMethod.espresso,
+                  limit: 20,
+                  allBeans: all,
+                )
+                .first)
+            .map((x) => x.id)
+            .toList();
+    expect(await history(beanId: bean.id), hasLength(3));
+    expect(await history(), [loose.id]);
+    expect(await history(beanId: bean.id, all: true), hasLength(4));
+    expect((await history(all: true)).first, loose.id);
+
     await repo.setOutcome(b.id, BrewOutcome.finished);
     expect((await good().first).map((x) => x.id), [b.id, a.id]);
     expect((await repo.watch(b.id).first)?.isGood, isTrue);
@@ -397,6 +420,17 @@ void main() {
       first.id,
     ]);
     expect(await history(null).first, hasLength(1));
+    expect(
+      await repo
+          .watchHistory(
+            beanId: bean.id,
+            method: BrewMethod.espresso,
+            allBeans: true,
+          )
+          .first,
+      hasLength(3),
+      reason: 'all beans: this bean and no bean, espresso only',
+    );
 
     await beans.delete(bean.id);
     expect(await history(bean.id).first, isEmpty);
