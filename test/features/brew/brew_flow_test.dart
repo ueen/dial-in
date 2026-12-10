@@ -3,6 +3,7 @@ import 'package:dial_in/data/local/drift_repositories.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/features/brew/brew_screen.dart';
+import 'package:dial_in/features/brew/widgets/grind_row.dart';
 import 'package:dial_in/features/grind/widgets/grind_panel.dart';
 import 'package:dial_in/features/home/home_screen.dart';
 import 'package:dial_in/features/taste/taste_screen.dart';
@@ -228,6 +229,34 @@ void main() {
     expect(find.byType(TasteScreen), findsOneWidget);
     expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
     expect(find.text('16 g → 56 g · 1:3.5'), findsNothing);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('Taste & Fix offers the grind bubble and the guess', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openBrew(tester);
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Finish'));
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+    tester
+        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first)
+        .removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(WorkflowTile, 'Brew'));
+    await settleDrift(tester);
+    await tester.tap(find.text('Lungo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
+    await settleDrift(tester);
+    expect(find.byType(TasteScreen), findsOneWidget);
+    expect(find.byType(GrindBubble), findsOneWidget);
+    expect(find.textContaining('Guess for this recipe'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 

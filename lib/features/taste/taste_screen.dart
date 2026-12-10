@@ -16,11 +16,13 @@ import 'package:dial_in/data/repositories/repositories.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/espresso_recipe.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/taste/taste.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/brew/widgets/brew_history.dart';
+import 'package:dial_in/features/brew/widgets/grind_row.dart';
 import 'package:dial_in/features/taste/taste_controller.dart';
 import 'package:dial_in/features/taste/widgets/fix_card.dart';
 import 'package:dial_in/features/taste/widgets/taste_cards.dart';
@@ -134,6 +136,12 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
     final taste = ref.watch(tasteControllerProvider);
     final method = work.method;
     final fix = taste == null ? null : TasteFix.of(method, taste);
+    final bean = work.beanId == null
+        ? null
+        : (ref.watch(beansProvider).value ?? const <Bean>[])
+              .where((b) => b.id == work.beanId)
+              .firstOrNull;
+    final guessRecipe = _guessRecipe(work.brew, fix);
     if (taste != null && fix != null) {
       _syncNote(taste, _notePrefill(l10n, work, fix));
     }
@@ -152,19 +160,28 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
           children: [
             const BrewProcessBar(),
             const SizedBox(height: 14),
-            if (work.brew == null) ...[
-              TitleTabs<BrewMethod>(
-                options: [
-                  for (final m in BrewMethod.values)
-                    PillOption(m, l10n.methodName(m)),
-                ],
-                selected: method,
-                onChanged: ref
-                    .read(workContextControllerProvider.notifier)
-                    .selectMethod,
-              ),
-              const SizedBox(height: 14),
-            ],
+            Row(
+              children: [
+                if (work.brew == null)
+                  Expanded(
+                    child: TitleTabs<BrewMethod>(
+                      options: [
+                        for (final m in BrewMethod.values)
+                          PillOption(m, l10n.methodName(m)),
+                      ],
+                      selected: method,
+                      onChanged: ref
+                          .read(workContextControllerProvider.notifier)
+                          .selectMethod,
+                    ),
+                  )
+                else
+                  const Spacer(),
+                const SizedBox(width: 8),
+                GrindBubble(bean: bean),
+              ],
+            ),
+            const SizedBox(height: 14),
             TasteGrid(method: method, selected: taste, onPick: _pick),
             const SizedBox(height: 16),
             Center(
@@ -187,6 +204,10 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
                       .setStep(grinder, clicks),
                 ),
               ),
+            ],
+            if (guessRecipe != null)
+              GrindGuess(bean: bean, recipe: guessRecipe),
+            if (fix != null) ...[
               const SizedBox(height: 12),
               _NoteField(
                 controller: _note,
@@ -243,6 +264,16 @@ String _notePrefill(AppLocalizations l10n, TasteContext work, TasteFix fix) {
 ///
 /// The fix is only a draft: nothing is saved until the save button is
 /// tapped or the text is edited, which saves it as it is typed.
+/// The shot the grind guess is for: the tasted espresso, with the yield
+/// or ratio the fix asks for.
+EspressoRecipe? _guessRecipe(Brew? brew, TasteFix? fix) {
+  final shot = brew?.espresso;
+  if (shot == null) return null;
+  final after = fix?.recipeAfter(shot);
+  if (after == null) return shot;
+  return EspressoRecipe(doseDg: shot.doseDg, ratioX10: after.ratioX10);
+}
+
 class _NoteField extends StatelessWidget {
   const _NoteField({
     required this.controller,
