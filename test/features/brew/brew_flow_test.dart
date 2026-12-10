@@ -63,10 +63,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(
-      find.text('Saved. 2.1 is a good grind for $testBean.'),
-      findsOneWidget,
-    );
     final brews = await tester.runAsync(() => db.select(db.brews).get());
     expect(brews!.single.outcome, BrewOutcome.finished);
     expect(brews.single.grindTicks, 28);
@@ -111,7 +107,6 @@ void main() {
     );
     await tester.tap(find.widgetWithText(ChunkyButton, 'Finish'));
     await tester.pumpAndSettle();
-    expect(find.text('Brew saved.'), findsOneWidget);
     final brews = await tester.runAsync(
       () => DriftBrewRepository(db)
           .watchGood(
@@ -232,7 +227,7 @@ void main() {
     await tester.disposeDialIn(db);
   });
 
-  testWidgets('Taste & Fix offers the grind bubble and the guess', (
+  testWidgets('the Fix card holds the grind bubble and the new grind', (
     tester,
   ) async {
     final db = await tester.pumpDialIn(withGrinder: true);
@@ -244,19 +239,17 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
-    tester
-        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first)
-        .removeCurrentSnackBar();
-    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(WorkflowTile, 'Brew'));
     await settleDrift(tester);
-    await tester.tap(find.text('Lungo'));
-    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
     await settleDrift(tester);
     expect(find.byType(TasteScreen), findsOneWidget);
+    // Nothing tasted yet: no card, no bubble.
+    expect(find.byType(GrindBubble), findsNothing);
+    await tester.tap(find.text('Sharp, tangy'));
+    await tester.pumpAndSettle();
     expect(find.byType(GrindBubble), findsOneWidget);
-    expect(find.textContaining('Guess for this recipe'), findsOneWidget);
+    expect(find.byType(GrindSetLine), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 

@@ -7,6 +7,7 @@ import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/number_stepper.dart';
 import 'package:dial_in/core/widgets/roast_spectrum.dart';
+import 'package:dial_in/core/widgets/round_icon_button.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/beans/bean_age.dart';
@@ -195,21 +196,22 @@ class _BeanEditorSheetState extends ConsumerState<BeanEditorSheet> {
                       ),
                     ),
                     if (!_isNew) ...[
-                      FilterChip(
-                        label: Text(l10n.beanEmpty),
-                        avatar: const Icon(Icons.inventory_2_outlined),
-                        selected: _empty,
-                        showCheckmark: false,
-                        selectedColor: DialInColors.yellow,
-                        side: const BorderSide(
-                          color: DialInColors.ink,
-                          width: 2,
-                        ),
-                        onSelected: (on) => setState(() => _empty = on),
+                      // Empty (or full again) saves and closes at once.
+                      RoundIconButton(
+                        icon: Icons.local_mall_outlined,
+                        label: _empty ? l10n.beanNotEmpty : l10n.beanEmpty,
+                        color: _empty ? DialInColors.yellow : null,
+                        onPressed: _saving
+                            ? null
+                            : () {
+                                setState(() => _empty = !_empty);
+                                unawaited(_save());
+                              },
                       ),
-                      IconButton(
-                        tooltip: l10n.actionDelete,
-                        icon: const Icon(Icons.delete_outline_rounded),
+                      const SizedBox(width: 10),
+                      RoundIconButton(
+                        icon: Icons.delete_outline_rounded,
+                        label: l10n.actionDelete,
                         onPressed: () => unawaited(_delete()),
                       ),
                     ],

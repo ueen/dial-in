@@ -190,7 +190,6 @@ class _GuessLine extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
     final good =
         ref
             .watch(
@@ -209,7 +208,6 @@ class _GuessLine extends ConsumerWidget {
       ratioX10: recipe.ratioX10,
     );
     if (guess == null) return const _Appear(null);
-    final onGuess = guess.ticks == grinder.scale.snap(grinder.position);
     final source = switch (guess.basis) {
       GuessBasis.model => l10n.brewGuessFrom(
         l10n.recipeSummary(guess.reference.recipe),
@@ -220,44 +218,71 @@ class _GuessLine extends ConsumerWidget {
       Padding(
         key: const ValueKey('guess'),
         padding: const EdgeInsets.only(top: 10),
-        child: Row(
-          children: [
-            const Icon(Icons.auto_awesome_rounded, size: 18),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: l10n.brewGuess(
-                        l10n.grind(grinder.scale, guess.ticks),
-                      ),
-                      style: text.titleSmall,
-                    ),
-                    TextSpan(text: ' · $source', style: text.bodySmall),
-                  ],
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: 8),
-            RoundIconButton(
-              icon: onGuess ? Icons.check_rounded : Icons.adjust_rounded,
-              label: onGuess ? l10n.brewOnGuess : l10n.grindApplySuggestion,
-              size: 40,
-              color: onGuess ? null : DialInColors.yellow,
-              onPressed: onGuess
-                  ? () {}
-                  : () => unawaited(
-                      ref
-                          .read(grinderRepositoryProvider)
-                          .setPosition(grinder.id, guess.ticks),
-                    ),
-            ),
-          ],
+        child: GrindSetLine(
+          grinder: grinder,
+          ticks: guess.ticks,
+          title: l10n.brewGuess(l10n.grind(grinder.scale, guess.ticks)),
+          source: source,
         ),
       ),
+    );
+  }
+}
+
+/// A suggested setting with a round Set button that turns the grinder
+/// there (a check once it is there). Brew's guess and the Fix card share it.
+class GrindSetLine extends ConsumerWidget {
+  const GrindSetLine({
+    required this.grinder,
+    required this.ticks,
+    required this.title,
+    this.source,
+    super.key,
+  });
+
+  final Grinder grinder;
+  final int ticks;
+  final String title;
+  final String? source;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final source = this.source;
+    final onIt = ticks == grinder.scale.snap(grinder.position);
+    return Row(
+      children: [
+        const Icon(Icons.auto_awesome_rounded, size: 18),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: title, style: text.titleSmall),
+                if (source != null)
+                  TextSpan(text: ' · $source', style: text.bodySmall),
+              ],
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: 8),
+        RoundIconButton(
+          icon: onIt ? Icons.check_rounded : Icons.adjust_rounded,
+          label: onIt ? l10n.brewOnGuess : l10n.grindApplySuggestion,
+          size: 40,
+          color: onIt ? null : DialInColors.yellow,
+          onPressed: onIt
+              ? () {}
+              : () => unawaited(
+                  ref
+                      .read(grinderRepositoryProvider)
+                      .setPosition(grinder.id, ticks),
+                ),
+        ),
+      ],
     );
   }
 }

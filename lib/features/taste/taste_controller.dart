@@ -175,9 +175,4 @@ class TasteController extends _$TasteController {
     if (ref.mounted) state = null;
     return round;
   }
-
-  /// "My grinder needs 2 clicks to notice" (§7).
-  Future<void> setStep(Grinder grinder, int clicks) => ref
-      .read(grinderRepositoryProvider)
-      .save(grinder.copyWith(fixStepClicks: clicks));
 }

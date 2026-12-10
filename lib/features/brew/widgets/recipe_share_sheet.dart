@@ -80,7 +80,6 @@ class _ShareSheet extends StatelessWidget {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final link = RecipeCodec.link(recipe, recipeShareBase());
-    final messenger = ScaffoldMessenger.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       child: Column(
@@ -116,18 +115,7 @@ class _ShareSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          ChunkyButton(
-            label: l10n.filterCopyLink,
-            color: DialInColors.latte,
-            expand: true,
-            leading: const Icon(Icons.link_rounded),
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: link));
-              messenger
-                ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(content: Text(l10n.filterLinkCopied)));
-            },
-          ),
+          _CopyLinkButton(link: link),
           const SizedBox(height: 10),
           ChunkyButton(
             label: l10n.filterShareText,
@@ -151,4 +139,31 @@ class _ShareSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Copies the link; a check on the button says it worked, no toast.
+class _CopyLinkButton extends StatefulWidget {
+  const _CopyLinkButton({required this.link});
+
+  final String link;
+
+  @override
+  State<_CopyLinkButton> createState() => _CopyLinkButtonState();
+}
+
+class _CopyLinkButtonState extends State<_CopyLinkButton> {
+  bool _copied = false;
+
+  @override
+  Widget build(BuildContext context) => ChunkyButton(
+    label: context.l10n.filterCopyLink,
+    color: DialInColors.latte,
+    expand: true,
+    leading: Icon(_copied ? Icons.check_rounded : Icons.link_rounded),
+    onPressed: () async {
+      await Clipboard.setData(ClipboardData(text: widget.link));
+      unawaited(HapticFeedback.lightImpact());
+      if (mounted) setState(() => _copied = true);
+    },
+  );
 }

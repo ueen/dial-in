@@ -22,13 +22,15 @@ class BeanAge {
   final int days;
   final Freshness freshness;
 
-  /// The cheat sheet's bands: < 7 days resting, 7–42 days ideal, then
-  /// fading. Light roasts are denser and peak later, so their window starts
-  /// at 10 days and lasts 8 weeks.
+  /// Rest and fade per roast. Darker roasts degas faster (Wang & Lim 2014;
+  /// Smrke et al. 2018), so they are ready sooner and fade sooner; light
+  /// roasts are still degassing after weeks. The fade cut-offs are
+  /// judgement: no study compares staling by roast level.
   static ({int idealFrom, int idealUntil}) windowFor(RoastLevel roast) =>
       switch (roast.band) {
         RoastBand.light => (idealFrom: 10, idealUntil: 56),
-        RoastBand.medium || RoastBand.dark => (idealFrom: 7, idealUntil: 42),
+        RoastBand.medium => (idealFrom: 5, idealUntil: 42),
+        RoastBand.dark => (idealFrom: 3, idealUntil: 30),
       };
 
   /// The age on [now], or `null` without a roast date. A roast date in the

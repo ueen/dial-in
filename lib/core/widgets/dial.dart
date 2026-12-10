@@ -66,6 +66,7 @@ class Dial extends StatefulWidget {
     this.finerTurn,
     this.finerLabel,
     this.onCapTap,
+    this.onGhostTap,
     this.capTapHint,
     this.semanticLabel,
     this.semanticValueFor,
@@ -106,6 +107,9 @@ class Dial extends StatefulWidget {
   /// A tap on the cap in the middle (e.g. back to the last setting).
   final VoidCallback? onCapTap;
 
+  /// A tap on the [ghostValue] ring (e.g. turn there).
+  final VoidCallback? onGhostTap;
+
   /// What a tap on the cap does, for screen readers.
   final String? capTapHint;
   final String? semanticLabel;
@@ -137,6 +141,9 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
 
   /// Where a finger went down on the cap, for [Dial.onCapTap].
   Offset? _capDown;
+
+  /// Where a finger went down on the ghost ring, for [Dial.onGhostTap].
+  Offset? _ghostDown;
 
   /// How far the cap is pushed in (0–1): it sinks into its shadow under
   /// the finger, like a button.
@@ -304,16 +311,39 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
     );
   }
 
+  /// Whether [local] is on the ghost ring (with a finger-sized margin).
+  bool _onGhost(Offset local) {
+    final ghost = widget.ghostValue;
+    if (ghost == null || widget.onGhostTap == null) return false;
+    final side = _radius * 2;
+    final (:center, :ring) = DialPainter.ghostAt(
+      size: Size.square(side),
+      radius: _radius,
+      position: _magnet(_position),
+      ghost: _clicksOf(ghost),
+      clicksPerTurn: widget.clicksPerTurn,
+    );
+    return (local - center).distance < math.max(24, ring * 2);
+  }
+
   void _onPointerDown(PointerDownEvent e) {
-    final onCap = (e.localPosition - _center).distance < _radius * 0.32;
+    final onCap =
+        widget.onCapTap != null &&
+        (e.localPosition - _center).distance < _radius * 0.32;
     _capDown = onCap ? e.localPosition : null;
     if (onCap) unawaited(_press.forward());
+    _ghostDown = !onCap && _onGhost(e.localPosition) ? e.localPosition : null;
   }
 
   void _onPointerMove(PointerMoveEvent e) {
     final down = _capDown;
     if (down != null && (e.localPosition - down).distance > kTouchSlop) {
       _releaseCap();
+    }
+    final ghostDown = _ghostDown;
+    if (ghostDown != null &&
+        (e.localPosition - ghostDown).distance > kTouchSlop) {
+      _ghostDown = null;
     }
   }
 
@@ -323,6 +353,14 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
   }
 
   void _onPointerUp(PointerUpEvent e) {
+    final ghostDown = _ghostDown;
+    _ghostDown = null;
+    if (ghostDown != null &&
+        (e.localPosition - ghostDown).distance <= kTouchSlop) {
+      Haptics.press();
+      widget.onGhostTap?.call();
+      return;
+    }
     final down = _capDown;
     if (down == null) return;
     _capDown = null;
@@ -418,12 +456,17 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
                 ),
               ),
             );
-            if (widget.onCapTap == null) return RepaintBoundary(child: wheel);
+            if (widget.onCapTap == null && widget.onGhostTap == null) {
+              return RepaintBoundary(child: wheel);
+            }
             return Listener(
               onPointerDown: _onPointerDown,
               onPointerMove: _onPointerMove,
               onPointerUp: _onPointerUp,
-              onPointerCancel: (_) => _releaseCap(),
+              onPointerCancel: (_) {
+                _ghostDown = null;
+                _releaseCap();
+              },
               child: RepaintBoundary(child: wheel),
             );
           },
@@ -526,6 +569,26 @@ class DialPainter extends CustomPainter {
   /// Where value 0 sits on the face before it turns: at the bottom, under
   /// the pointer.
   static const double _zero = math.pi / 2;
+
+  /// Where the ghost ring sits on screen (centre and ring radius), so the
+  /// wheel can tell a tap on it.
+  static ({Offset center, double ring}) ghostAt({
+    required Size size,
+    required double radius,
+    required double position,
+    required double ghost,
+    required int clicksPerTurn,
+  }) {
+    final shadow = math.max(4, radius * 0.035).toDouble();
+    final c = Offset(size.width / 2 - shadow / 2, size.height / 2 - shadow / 2);
+    final outer = size.shortestSide / 2 - shadow / 2 - 2;
+    final faceR = outer * 0.84 - 3;
+    final a = (ghost - position) * 2 * math.pi / clicksPerTurn + _zero;
+    return (
+      center: c + Offset(math.cos(a), math.sin(a)) * (faceR * _ghostBand),
+      ring: faceR * 0.085,
+    );
+  }
 
   @override
   void paint(Canvas canvas, Size size) {

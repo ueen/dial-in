@@ -148,6 +148,7 @@
   },
   "beanEditTitle": "Edit bean",
   "beanEmpty": "Empty",
+  "beanNotEmpty": "Not empty",
   "cameraShutter": "Take photo",
   "cameraRetake": "Retake",
   "beanPhotoGallery": "Photos",
@@ -289,18 +290,6 @@
   },
   "brewFinish": "Finish",
   "brewFixTaste": "Fix taste",
-  "brewFinished": "Saved. {setting} is a good grind for {bean}.",
-  "@brewFinished": {
-    "placeholders": {
-      "setting": {
-        "type": "String"
-      },
-      "bean": {
-        "type": "String"
-      }
-    }
-  },
-  "brewFinishedPlain": "Brew saved.",
   "brewEnterValue": "Enter {field}",
   "@brewEnterValue": {
     "placeholders": {
@@ -399,16 +388,6 @@
     }
   },
   "tasteNoGrinder": "Set up a grinder to get the new setting.",
-  "tasteStep": "Step",
-  "tasteStepClicks": "{count, plural, =1{1 click} other{{count} clicks}}",
-  "@tasteStepClicks": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "tasteStepHint": "Bigger if your grinder needs more clicks to taste a change.",
   "tasteTipHotterWater": "Hotter water helps too.",
   "tasteTipCoolerWater": "Cooler water helps too.",
   "tasteTipAlsoWeaker": "Coarser also makes the cup a little weaker.",
@@ -436,18 +415,6 @@
   "brewNoteHint": "What to change on the next brew?",
   "brewNoteEdit": "Edit note",
   "brewNoteClear": "Clear note",
-  "tasteSweetSpotSaved": "Sweet spot! {setting} is a good grind for {bean}.",
-  "@tasteSweetSpotSaved": {
-    "placeholders": {
-      "setting": {
-        "type": "String"
-      },
-      "bean": {
-        "type": "String"
-      }
-    }
-  },
-  "tasteSweetSpotSavedPlain": "Sweet spot! Saved.",
   "tasteHelpTitle": "Sour or bitter?",
   "tasteHelpSour": "Comes first, on the tip and sides of the tongue. Sharp. Gone within 5 s.",
   "tasteHelpBitter": "Builds late, at the back of the mouth. Dry, ashy. Still there after 5 s.",
@@ -527,14 +494,12 @@
   "filterScanHint": "Point the camera at a recipe's QR code",
   "filterEdit": "Edit",
   "filterShare": "Share",
-  "filterDeleted": "Recipe deleted",
   "filterEditRecipe": "Edit recipe",
   "filterName": "Name",
   "filterSteps": "Steps",
   "filterAddStep": "Add a step",
   "filterShareTitle": "Share recipe",
   "filterCopyLink": "Copy link",
-  "filterLinkCopied": "Link copied",
   "filterShareText": "Share as text",
   "filterShareOpen": "Open in Dial In: {link}",
   "@filterShareOpen": {

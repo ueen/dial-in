@@ -163,6 +163,8 @@ class _ShotTimerCardState extends State<ShotTimerCard> {
               ],
             ),
           ),
+          // Room between the typed time and the buttons.
+          const SizedBox(width: 12),
           if (!timer.isIdle && !timer.isRunning) ...[
             StepButton(
               icon: Icons.restart_alt_rounded,

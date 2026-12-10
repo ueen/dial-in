@@ -230,6 +230,9 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
               marks: marks,
               onChanged: (v) => _turn(grinder, v),
               onCapTap: resetTo == null ? null : () => _turn(grinder, resetTo),
+              onGhostTap: suggestion == null
+                  ? null
+                  : () => _turn(grinder, suggestion.ticks),
             ),
           ),
         ),

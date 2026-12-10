@@ -31,17 +31,38 @@ class FilterBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final recipe = ref.watch(filterControllerProvider(bean?.id)).recipe;
-    return recipe == null
-        ? _RecipeList(bean: bean)
-        : _Picked(bean: bean, recipe: recipe);
+    // Picking a recipe slides it up under the selector; the list just
+    // fades back in. Only the new child is shown, nothing crosses over.
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 280),
+      switchInCurve: Curves.easeOutCubic,
+      layoutBuilder: (current, _) => current ?? const SizedBox.shrink(),
+      transitionBuilder: (child, animation) {
+        final fade = FadeTransition(opacity: animation, child: child);
+        if (child.key != _pickedKey) return fade;
+        return SlideTransition(
+          position: Tween(
+            begin: const Offset(0, 0.12),
+            end: Offset.zero,
+          ).animate(animation),
+          child: fade,
+        );
+      },
+      child: recipe == null
+          ? _RecipeList(key: _listKey, bean: bean)
+          : _Picked(key: _pickedKey, bean: bean, recipe: recipe),
+    );
   }
+
+  static const ValueKey<String> _listKey = ValueKey('list');
+  static const ValueKey<String> _pickedKey = ValueKey('picked');
 }
 
 /// How many of the most used recipes go on top.
 const _topCount = 5;
 
 class _RecipeList extends ConsumerWidget {
-  const _RecipeList({required this.bean});
+  const _RecipeList({required this.bean, super.key});
 
   final Bean? bean;
 
@@ -181,8 +202,6 @@ class _RecipeRow extends ConsumerWidget {
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
     await ref.read(recipeRepositoryProvider).delete(saved.id);
     // A brew picked from it keeps the recipe, no longer linked to it.
     final provider = filterControllerProvider(bean?.id);
@@ -190,16 +209,13 @@ class _RecipeRow extends ConsumerWidget {
     if (draft.savedId == saved.id && draft.recipe != null) {
       ref.read(provider.notifier).use(draft.recipe!);
     }
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.filterDeleted)));
   }
 }
 
 /// The picked recipe: back to the list from the selector, coffee and water
 /// (optionally chained), the preparation and the staircase.
 class _Picked extends ConsumerWidget {
-  const _Picked({required this.bean, required this.recipe});
+  const _Picked({required this.bean, required this.recipe, super.key});
 
   final Bean? bean;
   final FilterRecipe recipe;

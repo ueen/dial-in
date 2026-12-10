@@ -62,13 +62,11 @@ class BrewActions extends ConsumerWidget {
     WidgetRef ref,
     BrewOutcome outcome,
   ) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final bean = this.bean;
     // A grind belongs to beans: without beans, only the recipe is kept.
     final grinder = bean == null ? null : ref.read(selectedGrinderProvider);
-    final brew = await switch (method) {
+    await switch (method) {
       BrewMethod.espresso =>
         ref
             .read(espressoControllerProvider(bean?.id).notifier)
@@ -80,21 +78,6 @@ class BrewActions extends ConsumerWidget {
     };
     switch (outcome) {
       case BrewOutcome.finished:
-        final ticks = brew.grindTicks;
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                bean != null && grinder != null && ticks != null
-                    ? l10n.brewFinished(
-                        l10n.grind(grinder.scale, ticks),
-                        l10n.beanName(bean),
-                      )
-                    : l10n.brewFinishedPlain,
-              ),
-            ),
-          );
         router.go(Routes.home);
       case BrewOutcome.tasting:
         router.go(Routes.workflow(Workflow.taste));

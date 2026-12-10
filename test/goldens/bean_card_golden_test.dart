@@ -39,6 +39,7 @@ Widget _card(Bean bean, {bool selected = false, int? ageDays}) => ProviderScope(
                     ),
               onTap: () {},
               onEdit: () {},
+              onEmpty: () {},
             ),
           ),
         ),

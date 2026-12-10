@@ -22,7 +22,6 @@ import 'package:dial_in/domain/taste/taste.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/brew/widgets/brew_history.dart';
-import 'package:dial_in/features/brew/widgets/grind_row.dart';
 import 'package:dial_in/features/taste/taste_controller.dart';
 import 'package:dial_in/features/taste/widgets/fix_card.dart';
 import 'package:dial_in/features/taste/widgets/taste_cards.dart';
@@ -160,27 +159,17 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
           children: [
             const BrewProcessBar(),
             const SizedBox(height: 14),
-            Row(
-              children: [
-                if (work.brew == null)
-                  Expanded(
-                    child: TitleTabs<BrewMethod>(
-                      options: [
-                        for (final m in BrewMethod.values)
-                          PillOption(m, l10n.methodName(m)),
-                      ],
-                      selected: method,
-                      onChanged: ref
-                          .read(workContextControllerProvider.notifier)
-                          .selectMethod,
-                    ),
-                  )
-                else
-                  const Spacer(),
-                const SizedBox(width: 8),
-                GrindBubble(bean: bean),
-              ],
-            ),
+            if (work.brew == null)
+              TitleTabs<BrewMethod>(
+                options: [
+                  for (final m in BrewMethod.values)
+                    PillOption(m, l10n.methodName(m)),
+                ],
+                selected: method,
+                onChanged: ref
+                    .read(workContextControllerProvider.notifier)
+                    .selectMethod,
+              ),
             const SizedBox(height: 14),
             TasteGrid(method: method, selected: taste, onPick: _pick),
             const SizedBox(height: 16),
@@ -198,15 +187,10 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
                 key: _fixKey,
                 work: work,
                 fix: fix,
-                onStep: (grinder, clicks) => unawaited(
-                  ref
-                      .read(tasteControllerProvider.notifier)
-                      .setStep(grinder, clicks),
-                ),
+                bean: bean,
+                guessRecipe: guessRecipe,
               ),
             ],
-            if (guessRecipe != null)
-              GrindGuess(bean: bean, recipe: guessRecipe),
             if (fix != null) ...[
               const SizedBox(height: 12),
               _NoteField(
@@ -396,29 +380,9 @@ class _FixActions extends ConsumerWidget {
   }
 
   Future<void> _sweetSpot(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
-    final beans = ref.read(beansProvider).value ?? const <Bean>[];
-    final bean = beans.where((b) => b.id == work.beanId).firstOrNull;
-    final grinder = work.grinder;
-    final ticks = work.ticks;
     await beforeLeave();
     await ref.read(tasteControllerProvider.notifier).apply(work);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            bean != null && grinder != null && ticks != null
-                ? l10n.tasteSweetSpotSaved(
-                    l10n.grind(grinder.scale, ticks),
-                    l10n.beanName(bean),
-                  )
-                : l10n.tasteSweetSpotSavedPlain,
-          ),
-        ),
-      );
     router.go(Routes.home);
   }
 }

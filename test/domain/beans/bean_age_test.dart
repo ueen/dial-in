@@ -19,13 +19,19 @@ void main() {
     );
   });
 
-  test('medium and dark: < 7 days resting, 7–42 ideal, then fading', () {
+  test('medium: < 5 days resting, 5–42 ideal, then fading', () {
     expect(age(0), const BeanAge(days: 0, freshness: Freshness.resting));
-    expect(age(6)?.freshness, Freshness.resting);
-    expect(age(7)?.freshness, Freshness.ideal);
+    expect(age(4)?.freshness, Freshness.resting);
+    expect(age(5)?.freshness, Freshness.ideal);
     expect(age(42)?.freshness, Freshness.ideal);
     expect(age(43)?.freshness, Freshness.fading);
-    expect(age(20, RoastLevel.dark)?.freshness, Freshness.ideal);
+  });
+
+  test('dark roasts are ready and fade sooner', () {
+    expect(age(2, RoastLevel.dark)?.freshness, Freshness.resting);
+    expect(age(3, RoastLevel.dark)?.freshness, Freshness.ideal);
+    expect(age(30, RoastLevel.dark)?.freshness, Freshness.ideal);
+    expect(age(31, RoastLevel.dark)?.freshness, Freshness.fading);
   });
 
   test('light roasts peak later', () {

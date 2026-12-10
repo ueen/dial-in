@@ -74,6 +74,14 @@ class BeanDraft {
   final bool empty;
 
   /// The title trimmed, or `null` when it is blank.
+  /// The same bag, marked [empty] or not.
+  BeanDraft withEmpty({required bool empty}) => BeanDraft(
+    title: title,
+    roastLevel: roastLevel,
+    roastDate: roastDate,
+    empty: empty,
+  );
+
   String? get cleanTitle {
     final t = title?.trim();
     return t == null || t.isEmpty ? null : t;

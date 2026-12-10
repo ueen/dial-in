@@ -14,6 +14,7 @@ class GrinderDial extends StatelessWidget {
     this.ghost,
     this.marks = const [],
     this.onCapTap,
+    this.onGhostTap,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class GrinderDial extends StatelessWidget {
 
   /// A tap on the cap: back to the last setting.
   final VoidCallback? onCapTap;
+
+  /// A tap on the [ghost] ring.
+  final VoidCallback? onGhostTap;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +60,7 @@ class GrinderDial extends StatelessWidget {
       semanticValueFor: (v) => l10n.grind(scale, v),
       onChanged: onChanged,
       onCapTap: onCapTap,
+      onGhostTap: onGhostTap,
       capTapHint: l10n.grindCapTapHint,
     );
   }

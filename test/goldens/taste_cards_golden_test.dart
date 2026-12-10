@@ -2,6 +2,7 @@
 // ignore_for_file: discarded_futures
 
 import 'package:alchemist/alchemist.dart';
+import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
@@ -15,6 +16,7 @@ import 'package:dial_in/features/taste/widgets/taste_cards.dart';
 import 'package:dial_in/features/taste/widgets/taste_grid.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const _grinder = Grinder(
   id: 1,
@@ -42,11 +44,15 @@ Widget _grid(BrewMethod method, Taste? selected) => _frame(
   TasteGrid(method: method, selected: selected, onPick: (_) {}),
 );
 
-Widget _fix(BrewMethod method, Taste taste) => _frame(
-  FixCard(
-    work: TasteContext(method: method, grinder: _grinder, ticks: 28),
-    fix: TasteFix.of(method, taste),
-    onStep: (_, _) {},
+// Without beans the bubble asks for them, and no guess is shown.
+Widget _fix(BrewMethod method, Taste taste) => ProviderScope(
+  overrides: [selectedGrinderProvider.overrideWithValue(_grinder)],
+  child: _frame(
+    FixCard(
+      work: TasteContext(method: method, grinder: _grinder, ticks: 28),
+      fix: TasteFix.of(method, taste),
+      bean: null,
+    ),
   ),
 );
 

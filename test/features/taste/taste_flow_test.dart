@@ -138,10 +138,6 @@ void main() {
     await settleDrift(tester);
 
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(
-      find.text('Sweet spot! 2.1 is a good grind for $testBean.'),
-      findsOneWidget,
-    );
     final brews = await tester.runAsync(() => db.select(db.brews).get());
     expect(brews!.single.outcome, BrewOutcome.finished);
     final settings = await tester.runAsync(

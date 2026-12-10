@@ -105,6 +105,11 @@ class BeansScreen extends ConsumerWidget {
                 ),
                 onTap: () => _pick(context, ref, b),
                 onEdit: () => unawaited(showBeanEditor(context, beanId: b.id)),
+                onEmpty: () => unawaited(
+                  ref
+                      .read(beanRepositoryProvider)
+                      .update(b.id, b.draft.withEmpty(empty: !b.empty)),
+                ),
               );
             },
           ),
@@ -123,6 +128,7 @@ class BeanCard extends StatelessWidget {
     required this.bean,
     required this.onTap,
     required this.onEdit,
+    this.onEmpty,
     this.selected = false,
     this.age,
     super.key,
@@ -133,6 +139,9 @@ class BeanCard extends StatelessWidget {
   final BeanAge? age;
   final VoidCallback onTap;
   final VoidCallback onEdit;
+
+  /// Marks the bag empty (or full again).
+  final VoidCallback? onEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -192,10 +201,21 @@ class BeanCard extends StatelessWidget {
             ),
           ),
         ),
+        if (onEmpty != null)
+          Positioned(
+            top: 14,
+            left: 14,
+            child: _Badge(
+              icon: Icons.local_mall_outlined,
+              label: bean.empty ? l10n.beanNotEmpty : l10n.beanEmpty,
+              onPressed: onEmpty!,
+            ),
+          ),
         Positioned(
           top: 14,
           right: 14,
-          child: _EditBadge(
+          child: _Badge(
+            icon: Icons.edit_rounded,
             label: l10n.beanEditTitle,
             onPressed: onEdit,
           ),
@@ -217,10 +237,15 @@ class BeanCard extends StatelessWidget {
   ]);
 }
 
-/// The round pencil on a bean card's photo.
-class _EditBadge extends StatelessWidget {
-  const _EditBadge({required this.label, required this.onPressed});
+/// A small round button on a bean card's photo (empty, edit).
+class _Badge extends StatelessWidget {
+  const _Badge({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
 
+  final IconData icon;
   final String label;
   final VoidCallback onPressed;
 
@@ -236,11 +261,7 @@ class _EditBadge extends StatelessWidget {
         shadowOffset: const Offset(2, 2),
         pressed: pressed,
         padding: const EdgeInsets.all(6),
-        child: const Icon(
-          Icons.edit_rounded,
-          size: 18,
-          color: DialInColors.ink,
-        ),
+        child: Icon(icon, size: 18, color: DialInColors.ink),
       ),
     ),
   );

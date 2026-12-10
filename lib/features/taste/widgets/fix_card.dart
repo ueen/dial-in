@@ -2,30 +2,34 @@ import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/marked_text.dart';
-import 'package:dial_in/core/widgets/number_stepper.dart';
-import 'package:dial_in/domain/grind/grinder.dart';
+import 'package:dial_in/domain/beans/bean.dart';
+import 'package:dial_in/domain/brew/espresso_recipe.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
+import 'package:dial_in/features/brew/widgets/grind_row.dart';
 import 'package:dial_in/features/taste/taste_controller.dart';
 import 'package:dial_in/features/taste/widgets/fix_badge.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// The one thing to do (CLAUDE.md §7, §16.7). A grind fix shows the new
-/// setting in the grinder's notation and the step size; yield and ratio
-/// fixes are advice only.
+/// setting in the grinder's notation; yield and ratio fixes are advice.
+/// Below, the grind bubble and, like on Brew, the setting to try with a
+/// Set button: the fixed grind, or the espresso guess for the new ratio.
 class FixCard extends StatelessWidget {
   const FixCard({
     required this.work,
     required this.fix,
-    required this.onStep,
+    required this.bean,
+    this.guessRecipe,
     super.key,
   });
 
   final TasteContext work;
   final TasteFix fix;
+  final Bean? bean;
 
-  /// Saves the grinder's step size.
-  final void Function(Grinder grinder, int clicks) onStep;
+  /// The shot the espresso grind guess is for (with the fixed ratio).
+  final EspressoRecipe? guessRecipe;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +37,8 @@ class FixCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final tip = fix.tip;
     final sweet = fix.action == FixAction.sweetSpot;
+    final grinder = work.grinder;
+    final target = work.grindAfter(fix);
     return ChunkyCard(
       color: sweet ? DialInColors.yellow : null,
       child: Column(
@@ -62,7 +68,7 @@ class FixCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           if (fix.action.changesGrind)
-            _GrindChange(work: work, fix: fix, onStep: onStep)
+            _GrindChange(work: work, fix: fix)
           else
             Text(l10n.fixAdvice(fix.action), style: text.bodyLarge),
           if (tip != null) ...[
@@ -76,6 +82,26 @@ class FixCard extends StatelessWidget {
               ],
             ),
           ],
+          if (!sweet) ...[
+            const SizedBox(height: 14),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: GrindBubble(bean: bean),
+            ),
+            if (grinder != null && target != null && fix.action.changesGrind)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: GrindSetLine(
+                  grinder: grinder,
+                  ticks: target,
+                  title: l10n.grindSuggestion(
+                    l10n.grind(grinder.scale, target),
+                  ),
+                ),
+              )
+            else if (guessRecipe != null)
+              GrindGuess(bean: bean, recipe: guessRecipe!),
+          ],
         ],
       ),
     );
@@ -83,15 +109,10 @@ class FixCard extends StatelessWidget {
 }
 
 class _GrindChange extends StatelessWidget {
-  const _GrindChange({
-    required this.work,
-    required this.fix,
-    required this.onStep,
-  });
+  const _GrindChange({required this.work, required this.fix});
 
   final TasteContext work;
   final TasteFix fix;
-  final void Function(Grinder grinder, int clicks) onStep;
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +124,6 @@ class _GrindChange extends StatelessWidget {
     if (grinder == null || from == null || to == null) {
       return Text(l10n.tasteNoGrinder, style: text.bodyLarge);
     }
-    final down = fix.numberDirection(grinder.scale) < 0;
     const reading = TextStyle(
       fontFamily: DialInFonts.display,
       fontWeight: FontWeight.w800,
@@ -137,26 +157,6 @@ class _GrindChange extends StatelessWidget {
           l10n.tasteGrindBody(grinder.name),
           style: text.bodyMedium,
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(child: Text(l10n.tasteStep, style: text.titleMedium)),
-            const SizedBox(width: 8),
-            // Signed like the scale: finer on a grinder that is finer
-            // towards lower numbers reads −2, and − adds a click.
-            NumberStepper(
-              value: down ? -grinder.fixStepClicks : grinder.fixStepClicks,
-              min: down ? -9 : 1,
-              max: down ? -1 : 9,
-              format: (v) =>
-                  '${v < 0 ? '−' : '+'}${l10n.tasteStepClicks(v.abs())}',
-              semanticLabel: l10n.tasteStep,
-              onChanged: (v) => onStep(grinder, v.abs()),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(l10n.tasteStepHint, style: text.bodySmall),
       ],
     );
   }
