@@ -455,12 +455,15 @@ class DriftBrewRepository implements BrewRepository {
     required int? beanId,
     required BrewMethod method,
     int limit = 5,
+    bool allBeans = false,
   }) =>
       (_db.select(_db.brews)
             ..where(
               (t) =>
                   t.method.equals(method.name) &
-                  (beanId == null
+                  (allBeans
+                      ? const Constant(true)
+                      : beanId == null
                       ? t.beanId.isNull()
                       : t.beanId.equals(beanId)),
             )
@@ -519,12 +522,15 @@ class DriftTasteRepository implements TasteRepository {
     required int? beanId,
     required BrewMethod method,
     int limit = 12,
+    bool allBeans = false,
   }) =>
       (_db.select(_db.tasteNotes)
             ..where(
               (t) =>
                   t.method.equals(method.name) &
-                  (beanId == null
+                  (allBeans
+                      ? const Constant(true)
+                      : beanId == null
                       ? t.beanId.isNull()
                       : t.beanId.equals(beanId)),
             )

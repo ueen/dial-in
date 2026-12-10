@@ -74,15 +74,21 @@ TasteContext tasteContext(Ref ref) {
 }
 
 /// Taste & Fix rounds for a bean × method, newest first (the session's
-/// history, §7).
+/// history, §7); every bean's with [allBeans].
 @riverpod
 Stream<List<TasteRound>> tasteHistory(
   Ref ref, {
   required int? beanId,
   required BrewMethod method,
+  bool allBeans = false,
 }) => ref
     .watch(tasteRepositoryProvider)
-    .watchHistory(beanId: beanId, method: method);
+    .watchHistory(
+      beanId: beanId,
+      method: method,
+      allBeans: allBeans,
+      limit: allBeans ? 40 : 12,
+    );
 
 /// The taste picked on the grid (or channeling); `null` until one is
 /// tapped. A new brew process starts with nothing picked.
@@ -108,12 +114,10 @@ class TasteController extends _$TasteController {
   ///   bean (§16.4);
   /// * yield, ratio and channeling fixes are advice only (§16.7).
   ///
-  /// [note] becomes the note for the next brew of the bean (or without one)
-  /// with this method; empty removes it.
+  /// The note for the next brew is saved by the screen on its own (§21.6).
   Future<TasteRound> apply(
     TasteContext c, {
     bool setGrinder = true,
-    String? note,
   }) async {
     final taste = state!;
     final fix = TasteFix.of(c.method, taste);
@@ -133,9 +137,6 @@ class TasteController extends _$TasteController {
             toTicks: to,
           ),
         );
-    await ref
-        .read(brewNoteRepositoryProvider)
-        .write(beanId: c.beanId, method: c.method, note: note);
     if (setGrinder && grinder != null && to != null) {
       await ref.read(grinderRepositoryProvider).setPosition(grinder.id, to);
     }

@@ -1,6 +1,7 @@
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
+import 'package:dial_in/core/widgets/marked_text.dart';
 import 'package:dial_in/core/widgets/number_stepper.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
@@ -102,6 +103,7 @@ class _GrindChange extends StatelessWidget {
     if (grinder == null || from == null || to == null) {
       return Text(l10n.tasteNoGrinder, style: text.bodyLarge);
     }
+    final down = fix.numberDirection(grinder.scale) < 0;
     const reading = TextStyle(
       fontFamily: DialInFonts.display,
       fontWeight: FontWeight.w800,
@@ -131,19 +133,25 @@ class _GrindChange extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(l10n.tasteGrindBody(grinder.name), style: text.bodyMedium),
+        MarkedText(
+          l10n.tasteGrindBody(grinder.name),
+          style: text.bodyMedium,
+        ),
         const SizedBox(height: 12),
         Row(
           children: [
             Expanded(child: Text(l10n.tasteStep, style: text.titleMedium)),
             const SizedBox(width: 8),
+            // Signed like the scale: finer on a grinder that is finer
+            // towards lower numbers reads −2, and − adds a click.
             NumberStepper(
-              value: grinder.fixStepClicks,
-              min: 1,
-              max: 9,
-              format: l10n.tasteStepClicks,
+              value: down ? -grinder.fixStepClicks : grinder.fixStepClicks,
+              min: down ? -9 : 1,
+              max: down ? -1 : 9,
+              format: (v) =>
+                  '${v < 0 ? '−' : '+'}${l10n.tasteStepClicks(v.abs())}',
               semanticLabel: l10n.tasteStep,
-              onChanged: (clicks) => onStep(grinder, clicks),
+              onChanged: (v) => onStep(grinder, v.abs()),
             ),
           ],
         ),

@@ -156,4 +156,22 @@ void main() {
     );
     await tester.disposeDialIn(db);
   });
+
+  testWidgets('"Without beans" clears the pick and opens Brew', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn();
+    await openBeans(tester);
+    await tester.tap(find.byKey(const ValueKey('bean-none')));
+    await tester.pumpAndSettle();
+    expect(find.text('Finish'), findsOneWidget); // on Brew
+    expect(
+      find.descendant(
+        of: find.byType(BeanBar),
+        matching: find.text('Without beans'),
+      ),
+      findsOneWidget,
+    );
+    await tester.disposeDialIn(db);
+  });
 }

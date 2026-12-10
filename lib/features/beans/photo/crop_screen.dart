@@ -21,8 +21,12 @@ Future<Uint8List?> showCropScreen(BuildContext context, Uint8List image) =>
     );
 
 /// crop_your_image draws the gestures; the pixels are cut by
-/// [squareJpeg] from the rect it reports, so a big photo is decoded and
-/// encoded only once.
+/// [squareJpeg], so a big photo is decoded and encoded only once.
+///
+/// The square stays put and the image moves under it. crop_your_image
+/// reports a pan or zoom only through `onImageMoved` (`onMoved` fires for
+/// the square alone), so both rects are tracked here and the cut is where
+/// the square sits on the image.
 class CropScreen extends StatefulWidget {
   const CropScreen({required this.image, super.key});
 
@@ -33,7 +37,9 @@ class CropScreen extends StatefulWidget {
 }
 
 class _CropScreenState extends State<CropScreen> {
-  Rect? _area;
+  /// The fixed square and the image, both in the crop view's coordinates.
+  Rect? _square;
+  Rect? _image;
   bool _ready = false;
   bool _busy = false;
 
@@ -42,17 +48,10 @@ class _CropScreenState extends State<CropScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     setState(() => _busy = true);
-    final a = _area;
     try {
       final jpeg = await squareJpegAsync(
         widget.image,
-        area: a == null
-            ? null
-            : (
-                x: a.left.round(),
-                y: a.top.round(),
-                side: math.min(a.width, a.height).round(),
-              ),
+        fraction: cropFraction(_square, _image),
       );
       if (mounted) navigator.pop(jpeg);
     } on FormatException {
@@ -106,7 +105,8 @@ class _CropScreenState extends State<CropScreen> {
                           progressIndicator: const CircularProgressIndicator(
                             color: DialInColors.yellow,
                           ),
-                          onMoved: (_, imageRect) => _area = imageRect,
+                          onMoved: (square, _) => _square = square,
+                          onImageMoved: (image) => _image = image,
                           onStatusChanged: (s) {
                             if (mounted) {
                               setState(() => _ready = s == CropStatus.ready);
@@ -144,4 +144,17 @@ class _CropScreenState extends State<CropScreen> {
       ),
     );
   }
+}
+
+/// Where [square] sits on [image] (both on screen), as parts of the image;
+/// `null` (the centred square) until both are known.
+@visibleForTesting
+PhotoFraction? cropFraction(Rect? square, Rect? image) {
+  if (square == null || image == null || image.isEmpty) return null;
+  final side = math.min(square.width, square.height);
+  return (
+    left: (square.left - image.left) / image.width,
+    top: (square.top - image.top) / image.height,
+    side: side / image.width,
+  );
 }

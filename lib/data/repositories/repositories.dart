@@ -114,11 +114,12 @@ abstract interface class BrewRepository {
   });
 
   /// Brews for this bean (or without one) × method, newest first: Brew's
-  /// history.
+  /// history. [allBeans] lists every bean's brews instead.
   Stream<List<Brew>> watchHistory({
     required int? beanId,
     required BrewMethod method,
     int limit = 5,
+    bool allBeans = false,
   });
 
   Future<void> setOutcome(int id, BrewOutcome outcome);
@@ -142,11 +143,12 @@ abstract interface class TasteRepository {
   Future<TasteRound> add(TasteRoundDraft round);
 
   /// Rounds for this bean (or without one) × method, newest first: the
-  /// session's history.
+  /// session's history. [allBeans] lists every bean's rounds instead.
   Stream<List<TasteRound>> watchHistory({
     required int? beanId,
     required BrewMethod method,
     int limit = 12,
+    bool allBeans = false,
   });
 }
 

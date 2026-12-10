@@ -8,9 +8,11 @@ import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
+import 'package:dial_in/core/widgets/round_icon_button.dart';
 import 'package:dial_in/core/widgets/selector_bar.dart';
 import 'package:dial_in/core/widgets/title_tabs.dart';
 import 'package:dial_in/data/providers.dart';
+import 'package:dial_in/data/repositories/repositories.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
@@ -41,15 +43,55 @@ class TasteScreen extends ConsumerStatefulWidget {
 class _TasteScreenState extends ConsumerState<TasteScreen> {
   final GlobalKey _fixKey = GlobalKey();
 
-  /// The note for the next brew, prefilled from the fix.
+  /// The note for the next brew, prefilled from the fix. It is only
+  /// saved when asked to (its button) or once it is edited (§21.6).
   final TextEditingController _note = TextEditingController();
   Taste? _noteTaste;
   String _prefill = '';
 
+  /// What this screen last saved as the note (`null`: nothing yet).
+  String? _savedNote;
+  Timer? _noteEdit;
+
+  /// Held from the start: [dispose] saves a pending edit, and `ref` can no
+  /// longer be used there.
+  late final BrewNoteRepository _notes;
+  late TasteContext _work;
+
+  @override
+  void initState() {
+    super.initState();
+    _notes = ref.read(brewNoteRepositoryProvider);
+    _note.addListener(_onNoteText);
+  }
+
   @override
   void dispose() {
+    if (_noteEdit?.isActive ?? false) unawaited(_saveNote());
+    _noteEdit?.cancel();
     _note.dispose();
     super.dispose();
+  }
+
+  /// Redraws the save button when the text changes.
+  void _onNoteText() => setState(() {});
+
+  /// The user typed: save a moment after they stop.
+  void _onNoteEdited(String _) {
+    _noteEdit?.cancel();
+    _noteEdit = Timer(const Duration(milliseconds: 600), _saveNote);
+  }
+
+  Future<void> _saveNote() async {
+    _noteEdit?.cancel();
+    final text = _note.text.trim();
+    if (mounted) setState(() => _savedNote = _note.text);
+    await _notes.write(beanId: _work.beanId, method: _work.method, note: text);
+  }
+
+  /// Saves an edit that is still waiting, before leaving the screen.
+  Future<void> _flushNote() async {
+    if (_noteEdit?.isActive ?? false) await _saveNote();
   }
 
   /// Prefills the note with the fix for [taste]. A new taste always
@@ -87,7 +129,7 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final work = ref.watch(tasteContextProvider);
+    final work = _work = ref.watch(tasteContextProvider);
     final taste = ref.watch(tasteControllerProvider);
     final method = work.method;
     final fix = taste == null ? null : TasteFix.of(method, taste);
@@ -99,7 +141,7 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
       workflow: Workflow.taste,
       bottom: fix == null
           ? const SizedBox.shrink()
-          : _FixActions(work: work, fix: fix, note: _note),
+          : _FixActions(work: work, fix: fix, beforeLeave: _flushNote),
       // Not lazy: the result card must be built for ensureVisible to reach
       // it below the grid.
       body: SingleChildScrollView(
@@ -145,7 +187,14 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              _NoteField(controller: _note),
+              _NoteField(
+                controller: _note,
+                saved: _savedNote != null && _savedNote == _note.text,
+                onEdited: _onNoteEdited,
+                onSave: _note.text.trim().isEmpty && _savedNote == null
+                    ? null
+                    : () => unawaited(_saveNote()),
+              ),
             ],
             const SizedBox(height: 16),
             const TasteHelpCard(),
@@ -190,45 +239,73 @@ String _notePrefill(AppLocalizations l10n, TasteContext work, TasteFix fix) {
 
 /// The note for the next brew of these beans (or without beans), shown
 /// on Brew.
+///
+/// The fix is only a draft: nothing is saved until the save button is
+/// tapped or the text is edited, which saves it as it is typed.
 class _NoteField extends StatelessWidget {
-  const _NoteField({required this.controller});
+  const _NoteField({
+    required this.controller,
+    required this.saved,
+    required this.onEdited,
+    required this.onSave,
+  });
 
   final TextEditingController controller;
+  final bool saved;
+  final ValueChanged<String> onEdited;
+  final VoidCallback? onSave;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return ChunkyCard(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-      child: TextField(
-        controller: controller,
-        minLines: 1,
-        maxLines: 4,
-        textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(
-          labelText: l10n.brewNoteLabel,
-          hintText: l10n.brewNoteHint,
-          icon: const Icon(Icons.sticky_note_2_outlined),
-          border: InputBorder.none,
-          focusedBorder: InputBorder.none,
-        ),
+      padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: controller,
+              onChanged: onEdited,
+              minLines: 1,
+              maxLines: 4,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.brewNoteLabel,
+                hintText: l10n.brewNoteHint,
+                icon: const Icon(Icons.sticky_note_2_outlined),
+                border: InputBorder.none,
+                focusedBorder: InputBorder.none,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          RoundIconButton(
+            icon: saved ? Icons.check_rounded : Icons.bookmark_add_outlined,
+            label: saved ? l10n.tasteNoteSaved : l10n.tasteNoteSave,
+            color: saved ? null : DialInColors.yellow,
+            // Saved: the check only says so.
+            onPressed: saved ? () {} : onSave,
+          ),
+        ],
       ),
     );
   }
 }
 
 /// What to do with the fix: set the grinder and brew again, or save it
-/// for next time (the note goes along either way); or save the sweet spot.
+/// for next time; or save the sweet spot. The note saves on its own.
 class _FixActions extends ConsumerWidget {
   const _FixActions({
     required this.work,
     required this.fix,
-    required this.note,
+    required this.beforeLeave,
   });
 
   final TasteContext work;
   final TasteFix fix;
-  final TextEditingController note;
+
+  /// Saves a note edit that is still waiting.
+  final Future<void> Function() beforeLeave;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -270,18 +347,18 @@ class _FixActions extends ConsumerWidget {
   /// Sets the grinder (for a grind fix) and goes to Brew.
   Future<void> _brew(BuildContext context, WidgetRef ref) async {
     final router = GoRouter.of(context);
-    await ref
-        .read(tasteControllerProvider.notifier)
-        .apply(work, note: note.text);
+    await beforeLeave();
+    await ref.read(tasteControllerProvider.notifier).apply(work);
     router.go(Routes.workflow(Workflow.brew));
   }
 
   /// Logs the round and keeps the note; the grinder stays where it is.
   Future<void> _saveForLater(BuildContext context, WidgetRef ref) async {
     final router = GoRouter.of(context);
+    await beforeLeave();
     await ref
         .read(tasteControllerProvider.notifier)
-        .apply(work, setGrinder: false, note: note.text);
+        .apply(work, setGrinder: false);
     router.go(Routes.home);
   }
 
@@ -293,9 +370,8 @@ class _FixActions extends ConsumerWidget {
     final bean = beans.where((b) => b.id == work.beanId).firstOrNull;
     final grinder = work.grinder;
     final ticks = work.ticks;
-    await ref
-        .read(tasteControllerProvider.notifier)
-        .apply(work, note: note.text);
+    await beforeLeave();
+    await ref.read(tasteControllerProvider.notifier).apply(work);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(

@@ -40,6 +40,10 @@ class EspressoController extends _$EspressoController {
     return EspressoDraft(recipe: RoastDefaults.of(roast?.band).recipe);
   }
 
+  /// A recipe from the brew history: it replaces the draft as if typed.
+  void load(EspressoRecipe recipe) =>
+      state = EspressoDraft(recipe: recipe, link: state.link, edited: true);
+
   void setDose(int doseDg) => state = state.withDose(doseDg);
 
   void setRatio(int ratioX10) => state = state.withRatio(ratioX10);

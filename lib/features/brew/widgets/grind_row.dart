@@ -144,9 +144,34 @@ class GrindGuess extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bean = this.bean;
     final grinder = ref.watch(selectedGrinderProvider);
-    if (bean == null || grinder == null) return const SizedBox.shrink();
+    if (bean == null || grinder == null) return const _Appear(null);
     return _GuessLine(bean: bean, grinder: grinder, recipe: recipe);
   }
+}
+
+/// Grows [child] in and shrinks it out (nothing when `null`), so the
+/// guess line below the recipe slides in without moving it.
+class _Appear extends StatelessWidget {
+  const _Appear(this.child);
+
+  final Widget? child;
+
+  static const _duration = Duration(milliseconds: 220);
+
+  @override
+  Widget build(BuildContext context) => AnimatedSize(
+    duration: _duration,
+    curve: Curves.easeOutCubic,
+    alignment: Alignment.topCenter,
+    child: AnimatedSwitcher(
+      duration: _duration,
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      child:
+          child ??
+          const SizedBox(key: ValueKey('none'), width: double.infinity),
+    ),
+  );
 }
 
 /// "Guess for this recipe: 2.1 · from your good shot at 17 g → 34 g" with
@@ -183,7 +208,7 @@ class _GuessLine extends ConsumerWidget {
       doseDg: recipe.doseDg,
       ratioX10: recipe.ratioX10,
     );
-    if (guess == null) return const SizedBox.shrink();
+    if (guess == null) return const _Appear(null);
     final onGuess = guess.ticks == grinder.scale.snap(grinder.position);
     final source = switch (guess.basis) {
       GuessBasis.model => l10n.brewGuessFrom(
@@ -191,44 +216,47 @@ class _GuessLine extends ConsumerWidget {
       ),
       GuessBasis.learned => l10n.brewGuessLearned,
     };
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        children: [
-          const Icon(Icons.auto_awesome_rounded, size: 18),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: l10n.brewGuess(
-                      l10n.grind(grinder.scale, guess.ticks),
+    return _Appear(
+      Padding(
+        key: const ValueKey('guess'),
+        padding: const EdgeInsets.only(top: 10),
+        child: Row(
+          children: [
+            const Icon(Icons.auto_awesome_rounded, size: 18),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: l10n.brewGuess(
+                        l10n.grind(grinder.scale, guess.ticks),
+                      ),
+                      style: text.titleSmall,
                     ),
-                    style: text.titleSmall,
-                  ),
-                  TextSpan(text: ' · $source', style: text.bodySmall),
-                ],
+                    TextSpan(text: ' · $source', style: text.bodySmall),
+                  ],
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
-          ),
-          const SizedBox(width: 8),
-          RoundIconButton(
-            icon: onGuess ? Icons.check_rounded : Icons.adjust_rounded,
-            label: onGuess ? l10n.brewOnGuess : l10n.grindApplySuggestion,
-            size: 40,
-            color: onGuess ? null : DialInColors.yellow,
-            onPressed: onGuess
-                ? () {}
-                : () => unawaited(
-                    ref
-                        .read(grinderRepositoryProvider)
-                        .setPosition(grinder.id, guess.ticks),
-                  ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            RoundIconButton(
+              icon: onGuess ? Icons.check_rounded : Icons.adjust_rounded,
+              label: onGuess ? l10n.brewOnGuess : l10n.grindApplySuggestion,
+              size: 40,
+              color: onGuess ? null : DialInColors.yellow,
+              onPressed: onGuess
+                  ? () {}
+                  : () => unawaited(
+                      ref
+                          .read(grinderRepositoryProvider)
+                          .setPosition(grinder.id, guess.ticks),
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
@@ -67,15 +69,22 @@ Stream<Brew?> latestBrew(
     .watch(brewRepositoryProvider)
     .watchLatest(beanId: beanId, method: method);
 
-/// The last brews for a bean × method, newest first.
+/// The last brews for a bean × method, newest first; every bean's with
+/// [allBeans].
 @riverpod
 Stream<List<Brew>> brewHistory(
   Ref ref, {
   required int? beanId,
   required BrewMethod method,
+  bool allBeans = false,
 }) => ref
     .watch(brewRepositoryProvider)
-    .watchHistory(beanId: beanId, method: method);
+    .watchHistory(
+      beanId: beanId,
+      method: method,
+      allBeans: allBeans,
+      limit: allBeans ? 20 : 5,
+    );
 
 /// Finished brews that recorded their grind, newest first.
 @riverpod
@@ -87,3 +96,27 @@ Stream<List<Brew>> goodBrews(
 }) => ref
     .watch(brewRepositoryProvider)
     .watchGood(beanId: beanId, grinderId: grinderId, method: method);
+
+/// Whether Brew's history lists every bean's brews instead of only the
+/// picked bean's (CLAUDE.md §21). Remembered across starts.
+@Riverpod(keepAlive: true)
+class HistoryAllBeans extends _$HistoryAllBeans {
+  static const _key = 'history_all_beans';
+
+  @override
+  bool build() {
+    unawaited(_load());
+    return false;
+  }
+
+  Future<void> _load() async {
+    final raw = await ref.read(settingsRepositoryProvider).read(_key);
+    if (ref.mounted && raw == 'true') state = true;
+  }
+
+  void set({required bool allBeans}) {
+    if (allBeans == state) return;
+    state = allBeans;
+    unawaited(ref.read(settingsRepositoryProvider).write(_key, '$allBeans'));
+  }
+}

@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
+import 'package:dial_in/features/beans/photo/crop_screen.dart';
 import 'package:dial_in/features/beans/photo/square_jpeg.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
@@ -44,6 +46,20 @@ void main() {
     )!;
     expect((right.width, right.height), (400, 400));
     expect(right.getPixel(5, 200).b, greaterThan(200));
+  });
+
+  test('the crop follows the image under the square', () {
+    // An 800 × 400 photo shown 2× zoomed (1600 × 800 on screen) and moved
+    // so the square (300 × 300 at 50, 50) covers its right half.
+    const square = Rect.fromLTWH(50, 50, 300, 300);
+    const image = Rect.fromLTWH(-750, 50, 1600, 800);
+    final fraction = cropFraction(square, image)!;
+    expect(areaOf(fraction, 800, 400), (x: 400, y: 0, side: 150));
+    final right = img.decodeJpg(squareJpeg(png(800, 400), fraction: fraction))!;
+    expect((right.width, right.height), (150, 150));
+    expect(right.getPixel(75, 75).b, greaterThan(200));
+    // Not moved yet: the centred square.
+    expect(cropFraction(square, null), isNull);
   });
 
   test('bytes that are no image are rejected', () {

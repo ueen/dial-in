@@ -376,11 +376,11 @@
   "tasteOverExtracted": "over-extracted",
   "tasteAxisBody": "Body / concentration",
   "tasteLegendGrind": "Grind",
-  "tasteLegendGrindText": "pulls extraction and body together",
+  "tasteLegendGrindText": "pulls **extraction** and body",
   "tasteLegendYield": "Yield",
-  "tasteLegendYieldEspresso": "fine-tunes body",
+  "tasteLegendYieldEspresso": "fine-tunes **body**",
   "tasteLegendRatio": "Water",
-  "tasteLegendRatioFilter": "mainly moves concentration",
+  "tasteLegendRatioFilter": "mainly moves **concentration**",
   "tasteLongerYieldBody": "Let a little more run into the cup.",
   "tasteShorterYieldBody": "Stop the shot a little earlier.",
   "tasteMoreWaterBody": "A little more water for the same coffee.",
@@ -388,7 +388,7 @@
   "tasteSweetSpotBody": "Keep everything as it is. Saving marks this grind as good.",
   "tastePuckPrepBody": "Sour and bitter in one sip? Water found a gap in the puck. Fix prep (break up clumps, level, tamp flat). Don't touch the grind.",
   "tasteEvenBedBody": "Sour and bitter in one sip? Water found a gap in the bed. Swirl after the bloom, pour gently into the centre, check that the filter sits well. Don't touch the grind.",
-  "tasteGrindBody": "On {grinder}. Grind pulls extraction and body together.",
+  "tasteGrindBody": "On {grinder}. Grind pulls **extraction** and body.",
   "@tasteGrindBody": {
     "placeholders": {
       "grinder": {
@@ -447,8 +447,8 @@
   },
   "tasteSweetSpotSavedPlain": "Sweet spot! Saved.",
   "tasteHelpTitle": "Sour or bitter?",
-  "tasteHelpSour": "Comes first, at the tip and sides. Sharp. Gone within 5 s.",
-  "tasteHelpBitter": "Builds late, at the back. Dry, ashy. Still there after 5 s.",
+  "tasteHelpSour": "Comes first, on the tip and sides of the tongue. Sharp. Gone within 5 s.",
+  "tasteHelpBitter": "Builds late, at the back of the mouth. Dry, ashy. Still there after 5 s.",
   "tasteHistory": "Last rounds",
   "tasteRoundTaste": "{extraction} · {strength}",
   "@tasteRoundTaste": {
@@ -567,6 +567,8 @@
   },
   "brewHistoryEmpty": "No brews yet.",
   "brewHistoryGood": "Good",
+  "brewHistoryAllBeans": "All beans",
+  "brewHistoryLoad": "Load this brew",
   "actionDone": "Done",
   "filterStepOf": "Step {n} of {total}",
   "@filterStepOf": {
@@ -619,5 +621,7 @@
   "filterStepToGrams": "Water after (g)",
   "filterStepToHint": "if it pours",
   "filterMostUsed": "Most used",
-  "filterLink": "Link coffee and water"
+  "filterLink": "Link coffee and water",
+  "tasteNoteSave": "Save note",
+  "tasteNoteSaved": "Note saved"
 }

@@ -2,16 +2,16 @@ import 'package:dial_in/domain/brew/brew_recipe.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:meta/meta.dart';
 
-/// Which two of In · Ratio · Out are chained (CLAUDE.md §11.2). The value
-/// outside the link is always the one that gets calculated, and the ratio
-/// only changes when it is edited directly.
+/// Which two of In · Ratio · Out are chained (CLAUDE.md §21.3). The value
+/// outside the link is the free one: editing it moves the ratio, and
+/// editing either linked value calculates it.
 enum ChainLink {
-  /// In↔Ratio, "keep dose" (default): editing In or Ratio moves Out;
-  /// editing Out moves In.
+  /// In↔Ratio (default): editing In or Ratio moves Out; editing Out moves
+  /// the ratio, so In stays.
   inRatio,
 
-  /// Ratio↔Out, "keep yield": editing Out or Ratio moves In; editing In
-  /// moves Out.
+  /// Ratio↔Out: editing Out or Ratio moves In; editing In moves the ratio,
+  /// so Out stays.
   ratioOut,
 }
 
@@ -44,6 +44,24 @@ class EspressoRecipe implements BrewRecipe {
     return EspressoRecipe.exact(d, ratioX10, y);
   }
 
+  /// In and Out as given; the ratio follows from them (rounded to 0.1).
+  /// When that ratio is past its limits, the edited value wins (In when
+  /// [doseEdited], else Out) and the other follows the clamped ratio.
+  factory EspressoRecipe._fromBoth(
+    int doseDg,
+    int yieldDg, {
+    required bool doseEdited,
+  }) {
+    final d = doseDg.clamp(minDoseDg, maxDoseDg);
+    final y = yieldDg.clamp(minYieldDg, maxYieldDg);
+    final exact = (y * 10 / d).round();
+    final r = exact.clamp(minRatioX10, maxRatioX10);
+    if (r == exact) return EspressoRecipe.exact(d, r, y);
+    return doseEdited
+        ? EspressoRecipe(doseDg: d, ratioX10: r)
+        : EspressoRecipe._fromYield(y, r);
+  }
+
   /// 16 g in, 1:2, 32 g out.
   static const standard = EspressoRecipe.exact(160, 20, 320);
 
@@ -69,9 +87,17 @@ class EspressoRecipe implements BrewRecipe {
   static int _in(int yieldDg, int ratioX10) =>
       (yieldDg * 10 / ratioX10).round();
 
-  /// In edited. Out = In × Ratio, whichever link is active.
-  EspressoRecipe withDose(int doseDg) =>
-      EspressoRecipe(doseDg: doseDg, ratioX10: ratioX10);
+  /// In edited. In↔Ratio: Out = In × Ratio. Ratio↔Out: Out stays and the
+  /// ratio becomes Out ÷ In.
+  EspressoRecipe withDose(int doseDg, [ChainLink link = ChainLink.inRatio]) =>
+      switch (link) {
+        ChainLink.inRatio => EspressoRecipe(doseDg: doseDg, ratioX10: ratioX10),
+        ChainLink.ratioOut => EspressoRecipe._fromBoth(
+          doseDg,
+          yieldDg,
+          doseEdited: true,
+        ),
+      };
 
   /// Ratio edited: the unlinked value follows.
   EspressoRecipe withRatio(int ratioX10, ChainLink link) {
@@ -82,9 +108,17 @@ class EspressoRecipe implements BrewRecipe {
     };
   }
 
-  /// Out edited. In = Out ÷ Ratio, whichever link is active.
-  EspressoRecipe withYield(int yieldDg) =>
-      EspressoRecipe._fromYield(yieldDg, ratioX10);
+  /// Out edited. In↔Ratio: In stays and the ratio becomes Out ÷ In.
+  /// Ratio↔Out: In = Out ÷ Ratio.
+  EspressoRecipe withYield(int yieldDg, [ChainLink link = ChainLink.inRatio]) =>
+      switch (link) {
+        ChainLink.inRatio => EspressoRecipe._fromBoth(
+          doseDg,
+          yieldDg,
+          doseEdited: false,
+        ),
+        ChainLink.ratioOut => EspressoRecipe._fromYield(yieldDg, ratioX10),
+      };
 
   @override
   bool operator ==(Object other) =>

@@ -1,6 +1,7 @@
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
+import 'package:dial_in/core/widgets/marked_text.dart';
 import 'package:dial_in/core/widgets/pressable.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/taste/taste.dart';
@@ -452,8 +453,8 @@ class _Cell extends StatelessWidget {
   }
 }
 
-/// `(↗) Grind pulls extraction and body together  💧  (↓) Yield
-/// fine-tunes body`.
+/// `(↗) Grind pulls **extraction** and body  💧  (↓) Yield
+/// fine-tunes **body**`.
 class _Legend extends StatelessWidget {
   const _Legend({required this.method});
 
@@ -475,6 +476,7 @@ class _Legend extends StatelessWidget {
       fontWeight: FontWeight.w800,
       fontSize: 12.5,
     );
+    const strong = TextStyle(fontWeight: FontWeight.w800);
     Widget half(IconData icon, Color color, String name, String what) => Row(
       children: [
         ArrowDisc(icon: icon, color: color, size: 18),
@@ -484,7 +486,7 @@ class _Legend extends StatelessWidget {
             TextSpan(
               children: [
                 TextSpan(text: '$name ', style: bold),
-                TextSpan(text: what),
+                ...markedSpans(what, bold: strong),
               ],
             ),
             style: style,

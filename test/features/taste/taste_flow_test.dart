@@ -18,7 +18,32 @@ Future<void> openTaste(WidgetTester tester) async {
   expect(find.byType(TasteScreen), findsOneWidget);
 }
 
+/// Taps the note's save button.
+Future<void> saveNote(WidgetTester tester) async {
+  final save = find.byTooltip('Save note');
+  await tester.ensureVisible(save);
+  await tester.pumpAndSettle();
+  await tester.tap(save);
+  await settleDrift(tester);
+  expect(find.byTooltip('Note saved'), findsOneWidget);
+}
+
 void main() {
+  testWidgets('the fix is only a draft note: nothing saved by default', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openTaste(tester);
+    await tester.tap(find.text('Sharp, tangy'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChunkyButton, 'Set & brew'));
+    await settleDrift(tester);
+    expect(find.byType(BrewScreen), findsOneWidget);
+    expect(find.text('Note for next time'), findsNothing);
+    expect(await tester.runAsync(() => db.select(db.brewNotes).get()), isEmpty);
+    await tester.disposeDialIn(db);
+  });
+
   testWidgets('sour + silky → grind finer: 2.1 → 2, set & brew with a note', (
     tester,
   ) async {
@@ -80,6 +105,8 @@ void main() {
     await tester.tap(find.text('Sharp, tangy'));
     await tester.pumpAndSettle();
     expect(find.text('Set & grind'), findsNothing);
+    // The note is a draft until it is saved.
+    await saveNote(tester);
     await tester.tap(find.widgetWithText(ChunkyButton, 'Save for next time'));
     await settleDrift(tester);
 
@@ -133,6 +160,7 @@ void main() {
       findsWidgets,
     );
     expect(find.text('Set & brew'), findsNothing);
+    await saveNote(tester);
     await tester.tap(find.widgetWithText(ChunkyButton, 'Brew again'));
     await settleDrift(tester);
     expect(find.byType(BrewScreen), findsOneWidget);
@@ -162,6 +190,7 @@ void main() {
     await settleDrift(tester);
     await tester.tap(find.text('Sour but syrupy'));
     await tester.pumpAndSettle();
+    await saveNote(tester);
     await tester.tap(find.widgetWithText(ChunkyButton, 'Brew again'));
     await settleDrift(tester);
     expect(find.byType(BrewScreen), findsOneWidget);

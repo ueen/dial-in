@@ -25,12 +25,13 @@ class EspressoDraft {
       .where((p) => p.ratioX10 == recipe.ratioX10)
       .firstOrNull;
 
-  EspressoDraft withDose(int doseDg) => _edit(recipe.withDose(doseDg));
+  EspressoDraft withDose(int doseDg) => _edit(recipe.withDose(doseDg, link));
 
   EspressoDraft withRatio(int ratioX10) =>
       _edit(recipe.withRatio(ratioX10, link));
 
-  EspressoDraft withYield(int yieldDg) => _edit(recipe.withYield(yieldDg));
+  EspressoDraft withYield(int yieldDg) =>
+      _edit(recipe.withYield(yieldDg, link));
 
   EspressoDraft withPreset(EspressoPreset preset) => withRatio(preset.ratioX10);
 

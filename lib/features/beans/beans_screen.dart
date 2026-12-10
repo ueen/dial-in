@@ -39,6 +39,12 @@ class BeansScreen extends ConsumerWidget {
     );
   }
 
+  /// "Without beans": clears the pick and moves on, like a bean would.
+  void _pickNone(BuildContext context, WidgetRef ref) {
+    ref.read(workContextControllerProvider.notifier).selectBean(null);
+    context.go(Routes.workflow(Workflow.brew));
+  }
+
   Future<void> _add(BuildContext context, WidgetRef ref) async {
     final bean = await showBeanEditor(context);
     if (bean == null || !context.mounted) return;
@@ -83,10 +89,27 @@ class BeansScreen extends ConsumerWidget {
               crossAxisSpacing: 14,
               childAspectRatio: 0.68,
             ),
-            itemCount: beans.length + 1,
+            // Grind needs a bean, so it gets no "without beans" tile.
+            itemCount: beans.length + (needForGrind ? 1 : 2),
             itemBuilder: (context, i) {
-              if (i == 0) return _NewBeanTile(onTap: () => _add(context, ref));
-              final b = beans[i - 1];
+              if (i == 0) {
+                return _ActionTile(
+                  icon: Icons.add_rounded,
+                  label: l10n.beanNew,
+                  color: DialInColors.yellow,
+                  onTap: () => unawaited(_add(context, ref)),
+                );
+              }
+              if (!needForGrind && i == 1) {
+                return _ActionTile(
+                  key: const ValueKey('bean-none'),
+                  icon: Icons.not_interested_rounded,
+                  label: l10n.beanNone,
+                  selected: selected == null,
+                  onTap: () => _pickNone(context, ref),
+                );
+              }
+              final b = beans[i - (needForGrind ? 1 : 2)];
               return BeanCard(
                 bean: b,
                 selected: b.id == selected?.id,
@@ -108,34 +131,56 @@ class BeansScreen extends ConsumerWidget {
   }
 }
 
-class _NewBeanTile extends StatelessWidget {
-  const _NewBeanTile({required this.onTap});
+/// A tile beside the beans: "New bean", or "Without beans" (yellow when
+/// no bean is picked).
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.color,
+    this.selected = false,
+    super.key,
+  });
 
-  final Future<void> Function() onTap;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  /// Fixed colour; without it the tile is a card, yellow when [selected].
+  final Color? color;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     return Pressable(
-      semanticLabel: l10n.beanNew,
-      onPressed: () => unawaited(onTap()),
+      semanticLabel: label,
+      selected: selected,
+      onPressed: onTap,
       builder: (context, pressed) => ChunkySurface(
-        color: DialInColors.yellow,
+        color:
+            color ??
+            (selected
+                ? DialInColors.yellow
+                : Theme.of(context).colorScheme.surfaceContainerLowest),
         radius: 14,
         pressed: pressed,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.add_rounded, size: 48, color: DialInColors.ink),
+            Icon(icon, size: 48, color: DialInColors.ink),
             const SizedBox(height: 4),
-            Text(
-              l10n.beanNew,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: DialInFonts.display,
-                fontWeight: FontWeight.w800,
-                fontSize: 18,
-                color: DialInColors.ink,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: DialInFonts.display,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 18,
+                  color: DialInColors.ink,
+                ),
               ),
             ),
           ],

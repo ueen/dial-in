@@ -138,6 +138,16 @@ void main() {
       expect(fix.grindAfter(scale, 7 * tpc), 8 * tpc);
     });
 
+    test('the step is signed like the numbers move', () {
+      const up = GrinderScale(higherIsFiner: true);
+      const finer = TasteFix(FixAction.grindFiner);
+      const coarser = TasteFix(FixAction.grindCoarser);
+      expect(finer.numberDirection(scale), -1);
+      expect(coarser.numberDirection(scale), 1);
+      expect(finer.numberDirection(up), 1);
+      expect(const TasteFix(FixAction.sweetSpot).numberDirection(scale), 0);
+    });
+
     test('the direction follows the grinder', () {
       const up = GrinderScale(higherIsFiner: true);
       expect(

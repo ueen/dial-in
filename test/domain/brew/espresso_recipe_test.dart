@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const r = EspressoRecipe.standard; // 16 g, 1:2, 32 g
 
-  group('In↔Ratio linked (keep dose)', () {
+  group('In↔Ratio linked: Out is free', () {
     const link = ChainLink.inRatio;
 
     test('edit In → Out = In × R', () {
@@ -17,12 +17,14 @@ void main() {
       expect(r.withRatio(25, link), const EspressoRecipe.exact(160, 25, 400));
     });
 
-    test('edit Out → In = Out ÷ R', () {
-      expect(r.withYield(400), const EspressoRecipe.exact(200, 20, 400));
+    test('edit Out → the ratio moves, In stays', () {
+      expect(r.withYield(400), const EspressoRecipe.exact(160, 25, 400));
+      // The ratio rounds to 0.1; Out stays as typed.
+      expect(r.withYield(365), const EspressoRecipe.exact(160, 23, 365));
     });
   });
 
-  group('Ratio↔Out linked (keep yield)', () {
+  group('Ratio↔Out linked: In is free', () {
     const link = ChainLink.ratioOut;
 
     test('edit Ratio → In = Out ÷ R', () {
@@ -30,20 +32,32 @@ void main() {
     });
 
     test('edit Out → In = Out ÷ R', () {
-      expect(r.withYield(360), const EspressoRecipe.exact(180, 20, 360));
+      expect(r.withYield(360, link), const EspressoRecipe.exact(180, 20, 360));
     });
 
-    test('edit In → Out = In × R', () {
-      expect(r.withDose(170), const EspressoRecipe.exact(170, 20, 340));
+    test('edit In → the ratio moves, Out stays', () {
+      expect(r.withDose(200, link), const EspressoRecipe.exact(200, 16, 320));
     });
   });
 
-  test('the ratio only changes when edited directly', () {
+  test('a linked value never moves the ratio', () {
     var x = r;
     for (final dg in [171, 183, 95, 222]) {
-      x = x.withDose(dg).withYield(dg * 2 + 7);
+      x = x.withDose(dg).withYield(dg * 2 + 7, ChainLink.ratioOut);
       expect(x.ratioX10, 20);
     }
+  });
+
+  test('past the ratio limits, the edited value wins', () {
+    // 96 g on 16 g is 1:6, the most: more Out pulls In up with it.
+    final long = r.withYield(1200);
+    expect(long, const EspressoRecipe.exact(200, 60, 1200));
+    // 1:0.5 is the least: 8 g out on 20 g in, more In pulls Out up.
+    const short = EspressoRecipe.exact(160, 5, 80);
+    expect(
+      short.withDose(200, ChainLink.ratioOut),
+      const EspressoRecipe.exact(200, 5, 100),
+    );
   });
 
   test('values are clamped to their limits', () {
@@ -95,6 +109,9 @@ void main() {
         linked.withRatio(25).recipe,
         const EspressoRecipe.exact(128, 25, 320),
       );
+      // In is free here: editing it moves the ratio.
+      expect(linked.withDose(200).recipe.ratioX10, 16);
+      expect(d.withYield(400).recipe.ratioX10, 25);
     });
   });
 }

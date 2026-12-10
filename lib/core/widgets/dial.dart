@@ -125,6 +125,12 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
   /// This is where the finger put it; the wheel shows [_magnet] of it.
   late double _position = _unmagnet(_clicksOf(widget.value));
   late final AnimationController _motion;
+
+  /// Spins the wheel to a value set from outside (a reset or a
+  /// suggestion): fast, easing out, through every click on the way.
+  late final AnimationController _spin;
+  double _spinFrom = 0;
+  double _spinTo = 0;
   Offset _center = Offset.zero;
   double _radius = 1;
   double? _lastAngle;
@@ -175,6 +181,7 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
     super.initState();
     _motion = AnimationController.unbounded(vsync: this)
       ..addListener(_onMotionTick);
+    _spin = AnimationController(vsync: this)..addListener(_onSpinTick);
     _press = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 70),
@@ -187,13 +194,33 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
     super.didUpdateWidget(old);
     final dragging = _lastAngle != null || _motion.isAnimating;
     if (!dragging && widget.value != _valueAt(_position)) {
-      _position = _unmagnet(_clicksOf(widget.value));
+      _spinToValue(widget.value);
     }
+  }
+
+  /// Turns the shown wheel from where it is to [value], so the face
+  /// visibly travels there instead of jumping.
+  void _spinToValue(int value) {
+    _spinFrom = _magnet(_position);
+    _spinTo = _clicksOf(value);
+    final clicks = (_spinTo - _spinFrom).abs();
+    // About a fifth of a second for a click, never more than 0.6 s.
+    final ms = (180 + 45 * math.sqrt(clicks)).clamp(180, 600).round();
+    _spin
+      ..duration = Duration(milliseconds: ms)
+      ..stop();
+    unawaited(_spin.forward(from: 0));
+  }
+
+  void _onSpinTick() {
+    final t = Curves.easeOutCubic.transform(_spin.value);
+    _moveTo(_unmagnet(_spinFrom + (_spinTo - _spinFrom) * t));
   }
 
   @override
   void dispose() {
     _motion.dispose();
+    _spin.dispose();
     _press.dispose();
     super.dispose();
   }
@@ -225,6 +252,7 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
 
   void _onPanStart(DragStartDetails d) {
     _motion.stop();
+    _spin.stop();
     _lastAngle = _angleOf(d.localPosition);
   }
 
@@ -315,6 +343,7 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
   /// One click up or down (screen readers), from the click the wheel is on.
   void _step(int by) {
     _motion.stop();
+    _spin.stop();
     final m = _magnet(_position);
     final from = by > 0 ? m.floorToDouble() : m.ceilToDouble();
     _moveTo(_unmagnet(from + by));

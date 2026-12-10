@@ -319,12 +319,12 @@ final class RecipeRepositoryProvider
 
 String _$recipeRepositoryHash() => r'bf804706006f4fff734de390bf228dcff9c84af0';
 
-/// The filter recipe library, newest first.
+/// The filter recipe library, most used first.
 
 @ProviderFor(savedRecipes)
 final savedRecipesProvider = SavedRecipesProvider._();
 
-/// The filter recipe library, newest first.
+/// The filter recipe library, most used first.
 
 final class SavedRecipesProvider
     extends
@@ -336,7 +336,7 @@ final class SavedRecipesProvider
     with
         $FutureModifier<List<SavedRecipe>>,
         $StreamProvider<List<SavedRecipe>> {
-  /// The filter recipe library, newest first.
+  /// The filter recipe library, most used first.
   SavedRecipesProvider._()
     : super(
         from: null,

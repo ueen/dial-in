@@ -105,6 +105,12 @@ class TasteFix {
     }
   }
 
+  /// Which way the fix moves the numbers on [scale]: −1 towards lower
+  /// numbers, +1 towards higher ones, 0 for no grind change. Finer is
+  /// lower on most grinders, so "grind finer" usually goes negative.
+  int numberDirection(GrinderScale scale) =>
+      action.finerSteps * (scale.higherIsFiner ? 1 : -1);
+
   /// The grind after this fix, from [ticks], moving [stepClicks] clicks per
   /// step. `null` when the fix does not touch the grind.
   int? grindAfter(GrinderScale scale, int ticks, {int stepClicks = 1}) =>

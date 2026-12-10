@@ -119,7 +119,6 @@ class _EspressoBody extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GrindGuess(bean: bean, recipe: draft.recipe),
         RecipeEditor(
           draft: draft,
           onDose: controller.setDose,
@@ -127,6 +126,8 @@ class _EspressoBody extends ConsumerWidget {
           onYield: controller.setYield,
           onLink: controller.link,
         ),
+        // Below the recipe, so In · Ratio · Out never move when it shows.
+        GrindGuess(bean: bean, recipe: draft.recipe),
         const SizedBox(height: 14),
         // Normale is the roast's own ratio: tapping the picked preset
         // again goes back to it.

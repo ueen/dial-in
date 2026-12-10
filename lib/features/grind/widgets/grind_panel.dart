@@ -323,50 +323,55 @@ class _SuggestionLine extends StatelessWidget {
         suggestion.basedOn,
       ),
     };
-    return SizedBox(
-      height: 48,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 14,
-            height: 14,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: DialInColors.ink, width: 2),
-              color: DialInColors.ink.withValues(alpha: 0.15),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: l10n.grindSuggestion(
-                      l10n.grind(scale, suggestion.ticks),
-                    ),
-                    style: text.titleSmall,
-                  ),
-                  TextSpan(text: ' · $source', style: text.bodySmall),
-                ],
+    // A tap anywhere on the line spins the wheel to the suggestion too.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onSuggestion ? null : onApply,
+      child: SizedBox(
+        height: 48,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: DialInColors.ink, width: 2),
+                color: DialInColors.ink.withValues(alpha: 0.15),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
-          ),
-          const SizedBox(width: 8),
-          // On the suggestion, the button shows a check and does nothing.
-          RoundIconButton(
-            icon: onSuggestion ? Icons.check_rounded : Icons.adjust_rounded,
-            label: onSuggestion
-                ? l10n.grindOnSuggestion
-                : l10n.grindApplySuggestion,
-            size: 48,
-            color: onSuggestion ? null : DialInColors.yellow,
-            onPressed: onSuggestion ? () {} : onApply,
-          ),
-        ],
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: l10n.grindSuggestion(
+                        l10n.grind(scale, suggestion.ticks),
+                      ),
+                      style: text.titleSmall,
+                    ),
+                    TextSpan(text: ' · $source', style: text.bodySmall),
+                  ],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
+            // On the suggestion, the button shows a check and does nothing.
+            RoundIconButton(
+              icon: onSuggestion ? Icons.check_rounded : Icons.adjust_rounded,
+              label: onSuggestion
+                  ? l10n.grindOnSuggestion
+                  : l10n.grindApplySuggestion,
+              size: 48,
+              color: onSuggestion ? null : DialInColors.yellow,
+              onPressed: onSuggestion ? () {} : onApply,
+            ),
+          ],
+        ),
       ),
     );
   }

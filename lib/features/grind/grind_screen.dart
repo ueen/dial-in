@@ -43,7 +43,7 @@ class GrindScreen extends ConsumerWidget {
       beanRequired: true,
       body: bean == null
           ? const Center(child: CircularProgressIndicator())
-          : GrindPanel(bean: bean),
+          : GrindPanel(key: ValueKey(bean.id), bean: bean),
     );
   }
 }

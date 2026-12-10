@@ -55,13 +55,13 @@ final class TasteContextProvider
 String _$tasteContextHash() => r'e6f1c806c7fe1ebcc27d3502c7bdcd44baf44654';
 
 /// Taste & Fix rounds for a bean × method, newest first (the session's
-/// history, §7).
+/// history, §7); every bean's with [allBeans].
 
 @ProviderFor(tasteHistory)
 final tasteHistoryProvider = TasteHistoryFamily._();
 
 /// Taste & Fix rounds for a bean × method, newest first (the session's
-/// history, §7).
+/// history, §7); every bean's with [allBeans].
 
 final class TasteHistoryProvider
     extends
@@ -72,10 +72,10 @@ final class TasteHistoryProvider
         >
     with $FutureModifier<List<TasteRound>>, $StreamProvider<List<TasteRound>> {
   /// Taste & Fix rounds for a bean × method, newest first (the session's
-  /// history, §7).
+  /// history, §7); every bean's with [allBeans].
   TasteHistoryProvider._({
     required TasteHistoryFamily super.from,
-    required ({int? beanId, BrewMethod method}) super.argument,
+    required ({int? beanId, BrewMethod method, bool allBeans}) super.argument,
   }) : super(
          retry: null,
          name: r'tasteHistoryProvider',
@@ -102,8 +102,14 @@ final class TasteHistoryProvider
 
   @override
   Stream<List<TasteRound>> create(Ref ref) {
-    final argument = this.argument as ({int? beanId, BrewMethod method});
-    return tasteHistory(ref, beanId: argument.beanId, method: argument.method);
+    final argument =
+        this.argument as ({int? beanId, BrewMethod method, bool allBeans});
+    return tasteHistory(
+      ref,
+      beanId: argument.beanId,
+      method: argument.method,
+      allBeans: argument.allBeans,
+    );
   }
 
   @override
@@ -117,16 +123,16 @@ final class TasteHistoryProvider
   }
 }
 
-String _$tasteHistoryHash() => r'96684c28b521a41c4acdf2963e1378355bec3e56';
+String _$tasteHistoryHash() => r'6411a5d9790444ad4bd38003d178f866fcb2db04';
 
 /// Taste & Fix rounds for a bean × method, newest first (the session's
-/// history, §7).
+/// history, §7); every bean's with [allBeans].
 
 final class TasteHistoryFamily extends $Family
     with
         $FunctionalFamilyOverride<
           Stream<List<TasteRound>>,
-          ({int? beanId, BrewMethod method})
+          ({int? beanId, BrewMethod method, bool allBeans})
         > {
   TasteHistoryFamily._()
     : super(
@@ -138,13 +144,14 @@ final class TasteHistoryFamily extends $Family
       );
 
   /// Taste & Fix rounds for a bean × method, newest first (the session's
-  /// history, §7).
+  /// history, §7); every bean's with [allBeans].
 
   TasteHistoryProvider call({
     required int? beanId,
     required BrewMethod method,
+    bool allBeans = false,
   }) => TasteHistoryProvider._(
-    argument: (beanId: beanId, method: method),
+    argument: (beanId: beanId, method: method, allBeans: allBeans),
     from: this,
   );
 
@@ -191,7 +198,7 @@ final class TasteControllerProvider
   }
 }
 
-String _$tasteControllerHash() => r'6b786f6ade3f981c029bf1f29879a596a058fadd';
+String _$tasteControllerHash() => r'4b5a33155423c317c3fe1467031318faf6b258a9';
 
 /// The taste picked on the grid (or channeling); `null` until one is
 /// tapped. A new brew process starts with nothing picked.
