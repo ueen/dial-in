@@ -9,7 +9,7 @@ abstract final class DialInFonts {
 
 /// Material 3 theme skinned with the cheat-sheet brand.
 abstract final class DialInTheme {
-  static ThemeData light({SurfaceDepth depth = SurfaceDepth.satin}) {
+  static ThemeData light({SurfaceDepth depth = SurfaceDepth.inked}) {
     const ink = DialInColors.ink;
     const scheme = ColorScheme(
       brightness: Brightness.light,

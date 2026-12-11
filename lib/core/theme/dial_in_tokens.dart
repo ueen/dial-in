@@ -5,14 +5,18 @@ import 'package:flutter/material.dart';
 
 /// How much skeuomorphic realism is layered on top of the flat comic style.
 ///
-/// The style lab offers all of them; [satin] is the owner's pick and the
-/// default.
+/// The style lab offers all of them; [inked] is the owner's pick and the
+/// default (docs/adr/0014).
 enum SurfaceDepth {
+  /// Hand-inked (C4): flat fills, wobbly brush-pen outlines and shadows and
+  /// a white swash in the top-left corner: the default.
+  inked,
+
   /// The cheat sheet as-is: solid fills, ink outlines, hard offset shadows.
   flat,
 
-  /// Flat fills with a soft sheen across the top and a small glint: the
-  /// default ("flat with a little gloss").
+  /// Flat fills with a soft sheen across the top and a small glint ("flat
+  /// with a little gloss", the default until the C4 restyle).
   satin,
 
   /// Flat + soft top-to-bottom shading and a crisp comic highlight.
@@ -37,10 +41,10 @@ class DialInTokens extends ThemeExtension<DialInTokens> {
   static const light = DialInTokens(
     ink: DialInColors.ink,
     paper: DialInColors.cream,
-    outlineWidth: 2,
+    outlineWidth: 2.5,
     radius: 14,
     shadowOffset: Offset(4, 4),
-    depth: SurfaceDepth.satin,
+    depth: SurfaceDepth.inked,
   );
 
   /// Outline and hard-shadow colour.

@@ -6,10 +6,18 @@ import 'package:flutter/painting.dart';
 /// Visual identity of each workflow (tile colour, icon).
 extension WorkflowStyle on Workflow {
   Color get color => switch (this) {
-    Workflow.beans => DialInColors.latte,
+    Workflow.beans => DialInColors.sand,
     Workflow.grind => DialInColors.yellow,
-    Workflow.brew => DialInColors.orange,
-    Workflow.taste => DialInColors.lime,
+    Workflow.brew => DialInColors.water,
+    Workflow.taste => DialInColors.apricot,
+  };
+
+  /// The darker "floor" ellipse the tile's symbol stands on.
+  Color get floor => switch (this) {
+    Workflow.beans => DialInColors.latte,
+    Workflow.grind => const Color(0xFFEFB43A),
+    Workflow.brew => const Color(0xFF55ACD4),
+    Workflow.taste => DialInColors.orange,
   };
 
   ComicIconKind get icon => switch (this) {

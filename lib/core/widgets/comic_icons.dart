@@ -1,13 +1,15 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_tokens.dart';
+import 'package:dial_in/core/widgets/ink_line.dart';
 import 'package:flutter/material.dart';
 
-/// Emoji-free, hand-drawn-looking icons in the comic style: chunky filled
-/// shapes with ink outlines. Symbols and beans are always drawn flat (owner
-/// decision, CLAUDE.md §13); only buttons, cards and the dial follow the
-/// selected surface depth.
+/// The four symbols of the C4 hand-inked style (docs/adr/0014): flat fills
+/// with one hard shade, a wobbly ink outline, a hard ink shadow and a white
+/// swash. Each is drawn on a 240 × 240 grid (the design canvas's units) and
+/// scaled to fit.
 enum ComicIconKind { bean, dial, cup, tasteGrid }
 
 class ComicIcon extends StatelessWidget {
@@ -28,28 +30,21 @@ class ComicIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = DialInTokens.of(context);
-    const depth = SurfaceDepth.flat;
+    final ink = DialInTokens.of(context).ink;
     final painter = switch (kind) {
       ComicIconKind.bean => BeanPainter(
         color: color ?? DialInColors.roast,
-        ink: tokens.ink,
-        depth: depth,
+        ink: ink,
       ),
       ComicIconKind.dial => _DialIconPainter(
         color: color ?? DialInColors.yellow,
-        ink: tokens.ink,
-        depth: depth,
+        ink: ink,
       ),
       ComicIconKind.cup => _CupPainter(
-        color: color ?? DialInColors.cream,
-        ink: tokens.ink,
-        depth: depth,
+        color: color ?? DialInColors.cup,
+        ink: ink,
       ),
-      ComicIconKind.tasteGrid => _TasteGridPainter(
-        ink: tokens.ink,
-        depth: depth,
-      ),
+      ComicIconKind.tasteGrid => _TasteGridPainter(ink: ink),
     };
     return Semantics(
       label: semanticLabel,
@@ -60,279 +55,271 @@ class ComicIcon extends StatelessWidget {
   }
 }
 
-Paint _outline(Color ink, Size size) => Paint()
-  ..color = ink
-  ..style = PaintingStyle.stroke
-  ..strokeWidth = math.max(2, size.shortestSide * 0.045)
-  ..strokeJoin = StrokeJoin.round
-  ..strokeCap = StrokeCap.round;
+/// Shared drawing for the symbols, in 240-unit space.
+abstract class _C4Painter extends CustomPainter {
+  const _C4Painter({required this.ink});
 
-Offset _shadowOf(Size size) {
-  final d = math.max(2, size.shortestSide * 0.05).toDouble();
-  return Offset(d, d);
-}
-
-Shader _gloss(Rect r, Color c, SurfaceDepth depth) => switch (depth) {
-  SurfaceDepth.flat => LinearGradient(colors: [c, c]).createShader(r),
-  SurfaceDepth.satin => RadialGradient(
-    center: const Alignment(-0.4, -0.5),
-    radius: 1.1,
-    colors: [Color.lerp(c, Colors.white, 0.22)!, c, c],
-    stops: const [0, 0.45, 1],
-  ).createShader(r),
-  _ => RadialGradient(
-    center: const Alignment(-0.4, -0.5),
-    radius: 1.05,
-    colors: [
-      Color.lerp(c, Colors.white, 0.45)!,
-      c,
-      Color.lerp(c, Colors.black, 0.3)!,
-    ],
-    stops: const [0, 0.5, 1],
-  ).createShader(r),
-};
-
-void _glint(Canvas canvas, Offset at, double w, double h, SurfaceDepth depth) {
-  if (depth == SurfaceDepth.flat) return;
-  final satin = depth == SurfaceDepth.satin;
-  canvas.drawOval(
-    Rect.fromCenter(
-      center: at,
-      width: satin ? w * 0.75 : w,
-      height: satin ? h * 0.75 : h,
-    ),
-    Paint()..color = Colors.white.withValues(alpha: satin ? 0.6 : 0.8),
-  );
-}
-
-/// A glossy coffee bean with its centre crease. Also used for the roast
-/// spectrum, so [color] is the roast colour.
-class BeanPainter extends CustomPainter {
-  const BeanPainter({
-    required this.color,
-    required this.ink,
-    required this.depth,
-  });
-
-  final Color color;
   final Color ink;
-  final SurfaceDepth depth;
+
+  static const _grid = 240.0;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = _shadowOf(size);
-    final w = size.width - s.dx;
-    final h = size.height - s.dy;
-    final c = Offset(w / 2, h / 2);
+    final side = size.shortestSide;
+    if (side <= 0) return;
+    final k = side / _grid;
+    // Outline: about 4 % of the icon, never thinner than 2 px or bolder
+    // than the cards' line.
+    final line = (side * 0.04).clamp(2.0, 4.5) / k;
     canvas
       ..save()
-      ..translate(c.dx, c.dy)
-      ..rotate(-0.5);
-    final body = Rect.fromCenter(
-      center: Offset.zero,
-      width: w * 0.66,
-      height: h * 0.9,
-    );
-    final rotatedShadow = Offset(
-      s.dx * math.cos(0.5) - s.dy * math.sin(0.5),
-      s.dx * math.sin(0.5) + s.dy * math.cos(0.5),
-    );
-    canvas
-      ..drawOval(body.shift(rotatedShadow), Paint()..color = ink)
-      ..drawOval(body, Paint()..shader = _gloss(body, color, depth));
-    final crease = Path()
-      ..moveTo(0, -body.height * 0.40)
-      ..cubicTo(
-        body.width * 0.22,
-        -body.height * 0.12,
-        -body.width * 0.22,
-        body.height * 0.12,
-        0,
-        body.height * 0.40,
-      );
-    canvas
-      ..drawPath(crease, _outline(ink, size))
-      ..drawOval(body, _outline(ink, size));
-    _glint(
-      canvas,
-      Offset(-body.width * 0.2, -body.height * 0.22),
-      body.width * 0.18,
-      body.height * 0.2,
-      depth,
-    );
+      ..translate((size.width - side) / 2, (size.height - side) / 2)
+      ..scale(k);
+    draw(canvas, line);
     canvas.restore();
   }
 
+  void draw(Canvas canvas, double line);
+
+  /// [shape] with a hand-inked wobble, about a pixel at 56 px.
+  Path wobble(Path shape, int seed) =>
+      inkWobble(shape, amplitude: 1.6, seed: seed);
+
+  Paint fill(Color color) => Paint()..color = color;
+
+  Paint stroke(double width, [Color? color]) => Paint()
+    ..color = color ?? ink
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = width
+    ..strokeJoin = StrokeJoin.round
+    ..strokeCap = StrokeCap.round;
+
+  /// Fill, then the ink line on top.
+  void inked(Canvas canvas, Path shape, Color color, double line) => canvas
+    ..drawPath(shape, fill(color))
+    ..drawPath(shape, stroke(line));
+
+  Paint swash(double width, {double opacity = 0.8}) =>
+      stroke(width, Colors.white.withValues(alpha: opacity));
+
   @override
-  bool shouldRepaint(BeanPainter old) =>
-      old.color != color || old.ink != ink || old.depth != depth;
+  bool shouldRepaint(covariant _C4Painter old) => old.ink != ink;
 }
 
-class _DialIconPainter extends CustomPainter {
-  const _DialIconPainter({
-    required this.color,
-    required this.ink,
-    required this.depth,
-  });
+/// A coffee bean with its crease and one hard shade. Also used on the roast
+/// spectrum and for photo-less beans, so [color] is the roast colour.
+class BeanPainter extends _C4Painter {
+  const BeanPainter({required this.color, required super.ink});
 
   final Color color;
-  final Color ink;
-  final SurfaceDepth depth;
+
+  // The design canvas's bean, on a 70-unit grid.
+  static final _bean = Path()
+    ..moveTo(36, 6)
+    ..cubicTo(52, 6, 62, 22, 58, 40)
+    ..cubicTo(54, 58, 40, 68, 28, 64)
+    ..cubicTo(14, 60, 8, 44, 12, 28)
+    ..cubicTo(16, 14, 24, 6, 36, 6)
+    ..close();
+
+  static final _shade = Path()
+    ..moveTo(44, 0)
+    ..cubicTo(66, 20, 62, 54, 30, 72)
+    ..lineTo(80, 72)
+    ..lineTo(80, 0)
+    ..close();
+
+  static final _crease = Path()
+    ..moveTo(39, 12)
+    ..cubicTo(28, 26, 44, 42, 31, 60);
+
+  static final _glint = Path()
+    ..moveTo(20, 24)
+    ..cubicTo(22, 16, 28, 11, 34, 10);
+
+  static final Float64List _place =
+      (Matrix4.identity()
+            ..translateByDouble(116, 116, 0, 1)
+            ..rotateZ(-26 * math.pi / 180)
+            ..scaleByDouble(2.8, 2.8, 1, 1)
+            ..translateByDouble(-35, -35, 0, 1))
+          .storage;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final s = _shadowOf(size);
-    final r = (size.shortestSide - s.dx) / 2 - 1;
-    final c = Offset(r + 1, r + 1);
-    final outline = _outline(ink, size);
-    final rect = Rect.fromCircle(center: c, radius: r);
+  void draw(Canvas canvas, double line) {
+    final body = wobble(_bean.transform(_place), 3);
     canvas
-      ..drawCircle(c + s, r, Paint()..color = ink)
-      ..drawCircle(
-        c,
-        r,
-        Paint()
-          ..shader = const SweepGradient(
-            colors: [
-              DialInColors.metalLight,
-              DialInColors.metalDark,
-              DialInColors.metalLight,
-              DialInColors.metalMid,
-              DialInColors.metalLight,
-            ],
-          ).createShader(rect),
-      );
-    // Knurl.
-    final knurl = Paint()
-      ..color = ink
-      ..strokeWidth = outline.strokeWidth * 0.6;
-    for (var i = 0; i < 24; i++) {
-      final a = i * math.pi / 12;
-      final d = Offset(math.cos(a), math.sin(a));
-      canvas.drawLine(c + d * r * 0.78, c + d * r * 0.95, knurl);
-    }
-    canvas.drawCircle(c, r, outline);
-    final capR = r * 0.45;
-    final cap = Rect.fromCircle(center: c, radius: capR);
-    canvas
-      ..drawCircle(c, capR, Paint()..shader = _gloss(cap, color, depth))
-      ..drawCircle(c, capR, outline);
-    _glint(
-      canvas,
-      c + Offset(-capR * 0.3, -capR * 0.4),
-      capR * 0.7,
-      capR * 0.35,
-      depth,
+      ..drawPath(body.shift(const Offset(8, 8)), fill(ink))
+      ..drawPath(body, fill(color))
+      ..save()
+      ..clipPath(body)
+      ..drawPath(
+        _shade.transform(_place),
+        fill(Color.lerp(color, DialInColors.ink, 0.32)!),
+      )
+      ..restore()
+      ..drawPath(_glint.transform(_place), swash(line * 0.9, opacity: 0.6))
+      ..drawPath(body, stroke(line))
+      ..drawPath(_crease.transform(_place), stroke(line * 0.85));
+  }
+
+  @override
+  bool shouldRepaint(BeanPainter old) => old.color != color || old.ink != ink;
+}
+
+/// The grinder dial from above: cream face with ticks, a [color] cap and the
+/// orange marker at the front.
+class _DialIconPainter extends _C4Painter {
+  const _DialIconPainter({required this.color, required super.ink});
+
+  final Color color;
+
+  static const _c = Offset(120, 104);
+  static const _r = 86.0;
+  static const _capR = 36.0;
+
+  @override
+  void draw(Canvas canvas, double line) {
+    final face = wobble(
+      Path()..addOval(Rect.fromCircle(center: _c, radius: _r)),
+      5,
     );
-    // Pointer, at the bottom like on most grinders.
-    final p = Path()
-      ..moveTo(c.dx, c.dy + r * 0.62)
-      ..lineTo(c.dx - r * 0.18, c.dy + r * 1.02)
-      ..lineTo(c.dx + r * 0.18, c.dy + r * 1.02)
+    canvas.drawPath(face.shift(const Offset(8, 8)), fill(ink));
+    inked(canvas, face, DialInColors.dialFace, line);
+    final ticks = stroke(line * 0.8);
+    for (var i = 0; i < 24; i++) {
+      final a = 2 * math.pi * i / 24;
+      final d = Offset(math.cos(a), math.sin(a));
+      final from = i.isEven && i % 4 == 0 ? 0.68 : 0.78;
+      canvas.drawLine(_c + d * _r * from, _c + d * _r * 0.9, ticks);
+    }
+    canvas.drawArc(
+      Rect.fromCircle(center: _c, radius: _capR + 12),
+      math.pi * 1.1,
+      math.pi * 0.32,
+      false,
+      swash(line * 1.1),
+    );
+    final cap = wobble(
+      Path()..addOval(Rect.fromCircle(center: _c, radius: _capR)),
+      7,
+    );
+    canvas.drawPath(cap.shift(const Offset(6, 6)), fill(ink));
+    inked(canvas, cap, color, line);
+    canvas.drawArc(
+      Rect.fromCircle(center: _c, radius: _capR - 12),
+      math.pi * 1.08,
+      math.pi * 0.4,
+      false,
+      swash(line, opacity: 0.9),
+    );
+    final marker = Path()
+      ..moveTo(_c.dx, _c.dy + _r - 16)
+      ..lineTo(_c.dx - 16, _c.dy + _r + 18)
+      ..lineTo(_c.dx + 16, _c.dy + _r + 18)
       ..close();
     canvas
-      ..drawPath(p, Paint()..color = DialInColors.orange)
-      ..drawPath(p, outline);
+      ..drawPath(marker, fill(DialInColors.orange))
+      ..drawPath(marker, stroke(line));
   }
 
   @override
   bool shouldRepaint(_DialIconPainter old) =>
-      old.color != color || old.ink != ink || old.depth != depth;
+      old.color != color || old.ink != ink;
 }
 
-class _CupPainter extends CustomPainter {
-  const _CupPainter({
-    required this.color,
-    required this.ink,
-    required this.depth,
-  });
+/// A round cup of coffee on a saucer, steaming.
+class _CupPainter extends _C4Painter {
+  const _CupPainter({required this.color, required super.ink});
 
   final Color color;
-  final Color ink;
-  final SurfaceDepth depth;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final s = _shadowOf(size);
-    final w = size.width - s.dx;
-    final h = size.height - s.dy;
-    final outline = _outline(ink, size);
-    // Handle.
-    final handle = Rect.fromLTWH(w * 0.62, h * 0.36, w * 0.3, h * 0.3);
-    canvas.drawOval(
-      handle,
-      Paint()
-        ..color = ink
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = outline.strokeWidth * 2.6,
+  void draw(Canvas canvas, double line) {
+    canvas
+      ..save()
+      ..translate(-4, -10);
+    final saucer = wobble(
+      Path()..addOval(
+        Rect.fromCenter(center: const Offset(118, 204), width: 192, height: 36),
+      ),
+      11,
     );
-    final body = Path()
-      ..moveTo(w * 0.1, h * 0.3)
-      ..lineTo(w * 0.74, h * 0.3)
-      ..quadraticBezierTo(w * 0.74, h * 0.86, w * 0.42, h * 0.86)
-      ..quadraticBezierTo(w * 0.1, h * 0.86, w * 0.1, h * 0.3)
-      ..close();
-    final bodyRect = Rect.fromLTWH(w * 0.1, h * 0.3, w * 0.64, h * 0.56);
+    canvas.drawPath(saucer.shift(const Offset(7, 7)), fill(ink));
+    inked(canvas, saucer, color, line);
+    final handle = Path()
+      ..moveTo(180, 124)
+      ..cubicTo(214, 116, 222, 160, 176, 166);
     canvas
-      ..drawPath(body.shift(s), Paint()..color = ink)
+      ..drawPath(handle, stroke(line + 17))
+      ..drawPath(handle, stroke(17, color));
+    final body = wobble(
+      Path()
+        ..moveTo(46, 104)
+        ..cubicTo(46, 170, 78, 198, 116, 198)
+        ..cubicTo(154, 198, 186, 170, 186, 104)
+        ..close(),
+      13,
+    );
+    canvas
+      ..drawPath(body, fill(color))
+      ..save()
+      ..clipPath(body)
       ..drawPath(
-        body,
-        Paint()
-          ..shader = depth == SurfaceDepth.flat || depth == SurfaceDepth.satin
-              ? LinearGradient(colors: [color, color]).createShader(bodyRect)
-              : LinearGradient(
-                  colors: [
-                    Colors.white,
-                    color,
-                    Color.lerp(color, DialInColors.latte, 0.6)!,
-                  ],
-                  stops: const [0, 0.45, 1],
-                ).createShader(bodyRect),
-      );
-    // Crema.
-    final crema = Rect.fromLTWH(w * 0.1, h * 0.24, w * 0.64, h * 0.13);
-    canvas
-      ..drawOval(crema, Paint()..color = DialInColors.caramel)
-      ..drawOval(
-        crema.deflate(crema.height * 0.22),
-        Paint()..color = DialInColors.latte,
+        Path()
+          ..moveTo(150, 96)
+          ..cubicTo(170, 140, 160, 180, 120, 206)
+          ..lineTo(200, 206)
+          ..lineTo(200, 96)
+          ..close(),
+        fill(DialInColors.cupShade),
       )
-      ..drawOval(crema, outline)
-      ..drawPath(body, outline);
-    // Steam squiggles.
-    final steam = Paint()
-      ..color = ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = outline.strokeWidth * 0.8
-      ..strokeCap = StrokeCap.round;
-    for (final x in [0.3, 0.52]) {
+      ..restore()
+      ..drawPath(body, stroke(line));
+    final rim = wobble(
+      Path()..addOval(
+        Rect.fromCenter(center: const Offset(116, 104), width: 140, height: 36),
+      ),
+      17,
+    );
+    inked(canvas, rim, DialInColors.dialFace, line);
+    canvas
+      ..drawOval(
+        Rect.fromCenter(center: const Offset(116, 107), width: 112, height: 21),
+        fill(DialInColors.espresso),
+      )
+      ..drawPath(
+        Path()
+          ..moveTo(92, 104)
+          ..cubicTo(100, 100, 112, 99, 124, 100),
+        stroke(line * 0.8, DialInColors.latte),
+      )
+      ..drawPath(
+        Path()
+          ..moveTo(62, 128)
+          ..cubicTo(66, 152, 78, 170, 96, 180),
+        swash(line * 1.2),
+      );
+    final steam = stroke(line);
+    for (final x in [98.0, 134.0]) {
       canvas.drawPath(
         Path()
-          ..moveTo(w * x, h * 0.18)
-          ..cubicTo(
-            w * (x - 0.06),
-            h * 0.12,
-            w * (x + 0.06),
-            h * 0.08,
-            w * x,
-            h * 0.02,
-          ),
+          ..moveTo(x, 76)
+          ..cubicTo(x - 10, 62, x + 10, 52, x, 36),
         steam,
       );
     }
-    _glint(canvas, Offset(w * 0.22, h * 0.5), w * 0.07, h * 0.18, depth);
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_CupPainter old) =>
-      old.color != color || old.ink != ink || old.depth != depth;
+  bool shouldRepaint(_CupPainter old) => old.color != color || old.ink != ink;
 }
 
-class _TasteGridPainter extends CustomPainter {
-  const _TasteGridPainter({required this.ink, required this.depth});
-
-  final Color ink;
-  final SurfaceDepth depth;
+/// Taste & Fix's 3 × 3 grid: sour, balanced and bitter columns, the sweet
+/// spot ticked.
+class _TasteGridPainter extends _C4Painter {
+  const _TasteGridPainter({required super.ink});
 
   static const List<Color> _cells = [
     DialInColors.yellow, DialInColors.latte, DialInColors.bitter, //
@@ -340,38 +327,49 @@ class _TasteGridPainter extends CustomPainter {
     DialInColors.lime, DialInColors.latte, DialInColors.roast,
   ];
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = _shadowOf(size);
-    final side = size.shortestSide - s.dx;
-    final gap = side * 0.06;
-    final cell = (side - 2 * gap) / 3;
-    final outline = _outline(ink, size)..strokeWidth *= 0.8;
-    for (var i = 0; i < 9; i++) {
-      final r = Rect.fromLTWH(
-        (i % 3) * (cell + gap),
-        (i ~/ 3) * (cell + gap),
-        cell,
-        cell,
-      );
-      final rr = RRect.fromRectAndRadius(r, Radius.circular(cell * 0.25));
-      canvas
-        ..drawRRect(rr.shift(s * 0.6), Paint()..color = ink)
-        ..drawRRect(rr, Paint()..shader = _gloss(r, _cells[i], depth))
-        ..drawRRect(rr, outline);
-    }
-    // Check mark on the sweet spot.
-    final m = Rect.fromLTWH(cell + gap, cell + gap, cell, cell);
-    canvas.drawPath(
-      Path()
-        ..moveTo(m.left + m.width * 0.24, m.center.dy)
-        ..lineTo(m.left + m.width * 0.44, m.bottom - m.height * 0.26)
-        ..lineTo(m.right - m.width * 0.2, m.top + m.height * 0.26),
-      _outline(ink, size)..strokeWidth *= 1.1,
-    );
-  }
+  static const _cell = 60.0;
+  static const _gap = 10.0;
+  static const _origin = 16.0;
 
   @override
-  bool shouldRepaint(_TasteGridPainter old) =>
-      old.ink != ink || old.depth != depth;
+  void draw(Canvas canvas, double line) {
+    for (var i = 0; i < 9; i++) {
+      final at = Offset(
+        _origin + (i % 3) * (_cell + _gap),
+        _origin + (i ~/ 3) * (_cell + _gap),
+      );
+      final cell = wobble(
+        Path()..addRRect(
+          RRect.fromRectAndRadius(
+            at & const Size.square(_cell),
+            const Radius.circular(14),
+          ),
+        ),
+        19 + i,
+      );
+      canvas.drawPath(cell.shift(const Offset(5, 5)), fill(ink));
+      inked(canvas, cell, _cells[i], line * 0.85);
+      canvas.drawPath(
+        Path()
+          ..moveTo(at.dx + 12, at.dy + 26)
+          ..cubicTo(
+            at.dx + 13,
+            at.dy + 17,
+            at.dx + 17,
+            at.dy + 13,
+            at.dx + 26,
+            at.dy + 12,
+          ),
+        swash(line * 0.8, opacity: 0.75),
+      );
+    }
+    const m = Offset(_origin + _cell + _gap, _origin + _cell + _gap);
+    canvas.drawPath(
+      Path()
+        ..moveTo(m.dx + 15, m.dy + 31)
+        ..lineTo(m.dx + 26, m.dy + 43)
+        ..lineTo(m.dx + 46, m.dy + 18),
+      stroke(line * 1.3),
+    );
+  }
 }

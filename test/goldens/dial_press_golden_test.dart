@@ -19,7 +19,7 @@ Widget _dial(double press, TurnDirection finer) => SizedBox.square(
       ghost: null,
       capColor: DialInColors.yellow,
       ink: DialInColors.ink,
-      depth: SurfaceDepth.satin,
+      depth: SurfaceDepth.inked,
       radius: 160,
       finerTurn: finer,
       finerLabel: 'Finer',

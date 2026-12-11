@@ -28,6 +28,16 @@ abstract final class DialInColors {
 
   static const error = Color(0xFFD64545);
 
+  /// C4 symbol tones: china, its shade, and the dial's cream face.
+  static const cup = Color(0xFFFFF6E6);
+  static const cupShade = Color(0xFFECD3AB);
+  static const dialFace = Color(0xFFF4E2C4);
+
+  /// C4 Home tiles: the cream label band, the Beans and Taste tile fills.
+  static const paper = Color(0xFFFFFCF5);
+  static const sand = Color(0xFFECCA96);
+  static const apricot = Color(0xFFFF9A4D);
+
   /// Metal tones for brushed-aluminium surfaces (grinder dial, rims).
   static const metalLight = Color(0xFFF2F0EC);
   static const metalMid = Color(0xFFC9C5BE);

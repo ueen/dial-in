@@ -11,6 +11,7 @@ class ChunkyCard extends StatelessWidget {
     this.onTap,
     this.padding = const EdgeInsets.all(16),
     this.semanticLabel,
+    this.band,
     super.key,
   });
 
@@ -22,11 +23,19 @@ class ChunkyCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final String? semanticLabel;
 
+  /// See [ChunkySurface.band].
+  final (double, Color)? band;
+
   @override
   Widget build(BuildContext context) {
     final fill = color ?? Theme.of(context).colorScheme.surfaceContainerLowest;
     if (onTap == null) {
-      return ChunkySurface(color: fill, padding: padding, child: child);
+      return ChunkySurface(
+        color: fill,
+        padding: padding,
+        band: band,
+        child: child,
+      );
     }
     return Pressable(
       onPressed: onTap,
@@ -35,6 +44,7 @@ class ChunkyCard extends StatelessWidget {
         color: fill,
         pressed: pressed,
         padding: padding,
+        band: band,
         child: child,
       ),
     );

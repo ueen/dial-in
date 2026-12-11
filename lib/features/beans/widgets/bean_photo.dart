@@ -42,7 +42,6 @@ class BeanImage extends StatelessWidget {
               painter: BeanPainter(
                 color: roast.color,
                 ink: DialInTokens.of(context).ink,
-                depth: SurfaceDepth.flat,
               ),
             ),
           ),

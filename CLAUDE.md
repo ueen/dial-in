@@ -18,8 +18,9 @@ Beans).
 Cheat-sheet palette: cream `#fff8ec`, ink `#1d1a17`, yellow `#ffd25e` (selected states, primary buttons),
 latte (secondary), orange `#ff7a1a`, browns `#d6a56a #8a5a36 #8c5524 #4a2c20`, filter water blue `#7CC6E8`.
 Sour lime `#c8e35a` and bitter grey-green `#5d6b56` are **taste colours, only in Taste & Fix**. Bricolage
-Grotesque 800 + Inter. 14 px cards, 2 px ink outlines, hard 3–4 px offset shadows, **satin** depth for buttons,
-cards and the dial; icons and beans flat. Comic, not photo-real. Round yellow icon buttons for actions like
+Grotesque 800 + Inter. **C4 hand-inked** (ADR 0014): flat fills with one hard shade, 14 px cards, 2.5 px wobbly
+ink outlines, wobbly hard 4 px shadows, a white swash top-left instead of gloss; text and numbers stay crisp.
+Symbols: bean, dial, round cup, taste grid. Home tiles: colour top + cream label band. Comic, not photo-real. Round yellow icon buttons for actions like
 Set and history. Less text: controls speak for themselves.
 
 ## Beans

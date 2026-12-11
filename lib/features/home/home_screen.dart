@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:dial_in/app/router.dart';
 import 'package:dial_in/app/state/selection.dart';
+import 'package:dial_in/core/theme/dial_in_colors.dart';
+import 'package:dial_in/core/widgets/app_mark.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/round_icon_button.dart';
@@ -33,14 +36,14 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      const AppMark(),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l10n.appTitle, style: text.displaySmall),
-                            const SizedBox(height: 2),
-                            Text(l10n.homeTagline, style: text.bodyMedium),
-                          ],
+                        child: Text(
+                          l10n.appTitle,
+                          style: text.displaySmall,
+                          semanticsLabel:
+                              '${l10n.appTitle}. ${l10n.homeTagline}',
                         ),
                       ),
                       RoundIconButton(
@@ -56,7 +59,7 @@ class HomeScreen extends StatelessWidget {
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, c) {
-                        const gap = 14.0;
+                        const gap = 16.0;
                         final w = (c.maxWidth - gap) / 2;
                         final h = (c.maxHeight - gap) / 2;
                         return Wrap(
@@ -108,6 +111,9 @@ class WorkflowTile extends StatelessWidget {
 
   final Workflow workflow;
 
+  /// Height of the cream label band at the bottom.
+  static const band = 62.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -116,39 +122,87 @@ class WorkflowTile extends StatelessWidget {
     return ChunkyCard(
       color: workflow.color,
       semanticLabel: title,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      padding: EdgeInsets.zero,
+      band: (band, DialInColors.paper),
       onTap: () => context.go(Routes.workflow(workflow)),
       child: ExcludeSemantics(
-        child: LayoutBuilder(
-          builder: (context, c) {
-            final iconSize = (c.maxHeight * 0.42).clamp(32.0, 96.0);
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Center(
-                    child: ComicIcon(workflow.icon, size: iconSize),
-                  ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final size = math.min(c.maxWidth - 20, c.maxHeight - 14);
+                  return CustomPaint(
+                    painter: _FloorPainter(workflow.floor),
+                    child: Center(
+                      child: ComicIcon(
+                        workflow.icon,
+                        size: size.clamp(32, 160),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            SizedBox(
+              height: band,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 9, 12, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Long titles ("Schmecken & Fixen") shrink to fit
+                    // instead of being cut off.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(title, style: text.titleLarge, maxLines: 1),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.workflowHint(workflow),
+                      style: text.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: DialInColors.caramel,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
-                // Long titles ("Schmecken & Fixen") shrink to fit
-                // instead of being cut off.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(title, style: text.titleLarge, maxLines: 1),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.workflowHint(workflow),
-                  style: text.bodySmall,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            );
-          },
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// The flat ellipse under a tile's symbol, cut by the label band.
+class _FloorPainter extends CustomPainter {
+  const _FloorPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = math.min(size.width * 0.86, size.height * 1.2);
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size)
+      ..drawOval(
+        Rect.fromCenter(
+          center: Offset(size.width / 2, size.height - 6),
+          width: w,
+          height: w * 0.27,
+        ),
+        Paint()..color = color,
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_FloorPainter old) => old.color != color;
 }

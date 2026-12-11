@@ -38,6 +38,7 @@ class StyleLabScreen extends ConsumerWidget {
               const SizedBox(height: 12),
               PillToggle<SurfaceDepth>(
                 options: [
+                  PillOption(SurfaceDepth.inked, l10n.depthInked),
                   PillOption(SurfaceDepth.flat, l10n.depthFlat),
                   PillOption(SurfaceDepth.satin, l10n.depthSatin),
                   PillOption(SurfaceDepth.glossy, l10n.depthGlossy),

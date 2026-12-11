@@ -5,6 +5,7 @@ import 'package:dial_in/core/haptics.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/theme/dial_in_tokens.dart';
+import 'package:dial_in/core/widgets/ink_line.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -605,10 +606,18 @@ class DialPainter extends CustomPainter {
       ..strokeWidth = stroke
       ..strokeJoin = StrokeJoin.round;
     final faceAngle = -position * 2 * math.pi / clicksPerTurn;
+    final inked = depth == SurfaceDepth.inked;
 
     // Hard shadow, then the knurled rim (which rotates with the face).
+    if (inked) {
+      canvas.drawPath(
+        _inkCircle(outer, 1).shift(c + Offset(shadow, shadow)),
+        ink,
+      );
+    } else {
+      canvas.drawCircle(c + Offset(shadow, shadow), outer, ink);
+    }
     canvas
-      ..drawCircle(c + Offset(shadow, shadow), outer, ink)
       ..save()
       ..translate(c.dx, c.dy)
       ..rotate(faceAngle);
@@ -627,21 +636,36 @@ class DialPainter extends CustomPainter {
         ..lineTo(r0 * math.cos(a2), r0 * math.sin(a2));
     }
     rim.close();
-    canvas.drawPath(
-      rim,
-      Paint()
-        ..shader = SweepGradient(
-          colors: const [
-            DialInColors.metalLight,
-            DialInColors.metalDark,
-            DialInColors.metalMid,
-            DialInColors.metalLight,
-            DialInColors.metalDark,
-            DialInColors.metalLight,
-          ],
-          transform: GradientRotation(-faceAngle),
-        ).createShader(Rect.fromCircle(center: Offset.zero, radius: outer)),
-    );
+    if (inked) {
+      // C4: flat metal with one hard shade that stays bottom right while
+      // the wheel turns.
+      canvas
+        ..drawPath(rim, Paint()..color = DialInColors.metalMid)
+        ..save()
+        ..clipPath(rim)
+        ..rotate(-faceAngle)
+        ..drawPath(
+          _crescent(outer, 0.1),
+          Paint()..color = DialInColors.metalDark,
+        )
+        ..restore();
+    } else {
+      canvas.drawPath(
+        rim,
+        Paint()
+          ..shader = SweepGradient(
+            colors: const [
+              DialInColors.metalLight,
+              DialInColors.metalDark,
+              DialInColors.metalMid,
+              DialInColors.metalLight,
+              DialInColors.metalDark,
+              DialInColors.metalLight,
+            ],
+            transform: GradientRotation(-faceAngle),
+          ).createShader(Rect.fromCircle(center: Offset.zero, radius: outer)),
+      );
+    }
     // Knurl grooves.
     final groove = Paint()
       ..color = this.ink.withValues(alpha: 0.35)
@@ -654,31 +678,57 @@ class DialPainter extends CustomPainter {
         groove,
       );
     }
-    canvas
-      ..drawPath(rim, outline)
-      ..drawCircle(Offset.zero, rimInner, outline);
+    canvas.drawPath(rim, outline);
+    if (!inked) canvas.drawCircle(Offset.zero, rimInner, outline);
 
-    // Brushed metal face.
+    // Brushed metal face; C4: flat cream with a hard shade and a swash.
     final faceRect = Rect.fromCircle(center: Offset.zero, radius: faceR);
-    canvas.drawCircle(
-      Offset.zero,
-      faceR,
-      Paint()
-        ..shader = SweepGradient(
-          colors: const [
-            DialInColors.metalLight,
-            DialInColors.metalMid,
-            Color(0xFFFFFFFF),
-            DialInColors.metalMid,
-            DialInColors.metalLight,
-            DialInColors.metalMid,
-            Color(0xFFFFFFFF),
-            DialInColors.metalMid,
-            DialInColors.metalLight,
-          ],
-          transform: GradientRotation(-faceAngle + math.pi / 8),
-        ).createShader(faceRect),
-    );
+    if (inked) {
+      canvas
+        ..drawCircle(
+          Offset.zero,
+          rimInner,
+          Paint()..color = DialInColors.dialFace,
+        )
+        ..save()
+        ..rotate(-faceAngle)
+        ..drawPath(
+          _crescent(faceR, 0.09),
+          Paint()..color = DialInColors.cupShade,
+        )
+        ..drawArc(
+          Rect.fromCircle(center: Offset.zero, radius: faceR * 0.5),
+          math.pi * 1.1,
+          math.pi * 0.3,
+          false,
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.85)
+            ..style = PaintingStyle.stroke
+            ..strokeCap = StrokeCap.round
+            ..strokeWidth = stroke * 2,
+        )
+        ..restore();
+    } else {
+      canvas.drawCircle(
+        Offset.zero,
+        faceR,
+        Paint()
+          ..shader = SweepGradient(
+            colors: const [
+              DialInColors.metalLight,
+              DialInColors.metalMid,
+              Color(0xFFFFFFFF),
+              DialInColors.metalMid,
+              DialInColors.metalLight,
+              DialInColors.metalMid,
+              Color(0xFFFFFFFF),
+              DialInColors.metalMid,
+              DialInColors.metalLight,
+            ],
+            transform: GradientRotation(-faceAngle + math.pi / 8),
+          ).createShader(faceRect),
+      );
+    }
     if (depth == SurfaceDepth.glossy || depth == SurfaceDepth.rich) {
       final brush = Paint()
         ..style = PaintingStyle.stroke
@@ -747,9 +797,15 @@ class DialPainter extends CustomPainter {
         );
     }
 
-    canvas
-      ..drawCircle(Offset.zero, faceR, outline)
-      ..restore();
+    if (inked) {
+      canvas
+        ..restore()
+        ..drawPath(_inkCircle(rimInner, 2).shift(c), outline);
+    } else {
+      canvas
+        ..drawCircle(Offset.zero, faceR, outline)
+        ..restore();
+    }
 
     // Glossy cap (does not rotate, so its highlight stays put). Pushed in,
     // it sinks into its shadow, shrinks a little and gets an inner shadow.
@@ -758,67 +814,72 @@ class DialPainter extends CustomPainter {
     final capC = c + capShadow * p;
     final capR = faceR * 0.36 * (1 - 0.03 * p);
     final capRect = Rect.fromCircle(center: capC, radius: capR);
-    canvas
-      ..drawCircle(c + capShadow, faceR * 0.36, ink)
-      ..drawCircle(
-        capC,
-        capR,
-        Paint()
-          ..shader = (switch (depth) {
-            SurfaceDepth.flat => LinearGradient(
-              colors: [capColor, capColor],
-            ),
-            SurfaceDepth.satin => RadialGradient(
-              center: const Alignment(-0.35, -0.45),
-              radius: 1.1,
-              colors: [
-                Color.lerp(capColor, Colors.white, 0.25)!,
-                capColor,
-                capColor,
-              ],
-              stops: const [0, 0.5, 1],
-            ),
-            _ => RadialGradient(
-              center: const Alignment(-0.35, -0.45),
-              radius: 1.1,
-              colors: [
-                Color.lerp(capColor, Colors.white, 0.55)!,
-                capColor,
-                Color.lerp(capColor, Colors.black, 0.25)!,
-              ],
-              stops: const [0, 0.5, 1],
-            ),
-          }).createShader(capRect),
-      );
-    if (depth != SurfaceDepth.flat) {
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: capC + Offset(-capR * 0.28, -capR * 0.42),
-          width: capR * 0.9,
-          height: capR * 0.42,
-        ),
-        Paint()
-          ..color = Colors.white.withValues(
-            alpha: (depth == SurfaceDepth.satin ? 0.45 : 0.7) * (1 - p * 0.6),
-          ),
-      );
-    }
-    if (p > 0) {
+    if (inked) {
+      _paintInkedCap(canvas, c + capShadow, capC, capR, faceR * 0.36, stroke);
+      _paintFinerArrow(canvas, capC, capR, stroke);
+    } else {
       canvas
-        ..save()
-        ..clipPath(Path()..addOval(capRect))
+        ..drawCircle(c + capShadow, faceR * 0.36, ink)
         ..drawCircle(
-          capC + Offset(capR * 0.14, capR * 0.14),
+          capC,
           capR,
           Paint()
-            ..color = this.ink.withValues(alpha: 0.28 * p)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = capR * 0.26,
-        )
-        ..restore();
+            ..shader = (switch (depth) {
+              SurfaceDepth.flat => LinearGradient(
+                colors: [capColor, capColor],
+              ),
+              SurfaceDepth.satin => RadialGradient(
+                center: const Alignment(-0.35, -0.45),
+                radius: 1.1,
+                colors: [
+                  Color.lerp(capColor, Colors.white, 0.25)!,
+                  capColor,
+                  capColor,
+                ],
+                stops: const [0, 0.5, 1],
+              ),
+              _ => RadialGradient(
+                center: const Alignment(-0.35, -0.45),
+                radius: 1.1,
+                colors: [
+                  Color.lerp(capColor, Colors.white, 0.55)!,
+                  capColor,
+                  Color.lerp(capColor, Colors.black, 0.25)!,
+                ],
+                stops: const [0, 0.5, 1],
+              ),
+            }).createShader(capRect),
+        );
+      if (depth != SurfaceDepth.flat) {
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: capC + Offset(-capR * 0.28, -capR * 0.42),
+            width: capR * 0.9,
+            height: capR * 0.42,
+          ),
+          Paint()
+            ..color = Colors.white.withValues(
+              alpha: (depth == SurfaceDepth.satin ? 0.45 : 0.7) * (1 - p * 0.6),
+            ),
+        );
+      }
+      if (p > 0) {
+        canvas
+          ..save()
+          ..clipPath(Path()..addOval(capRect))
+          ..drawCircle(
+            capC + Offset(capR * 0.14, capR * 0.14),
+            capR,
+            Paint()
+              ..color = this.ink.withValues(alpha: 0.28 * p)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = capR * 0.26,
+          )
+          ..restore();
+      }
+      canvas.drawCircle(capC, capR, outline);
+      _paintFinerArrow(canvas, capC, capR, stroke);
     }
-    canvas.drawCircle(capC, capR, outline);
-    _paintFinerArrow(canvas, capC, capR, stroke);
 
     // Fixed pointer at the bottom, pointing up into the face.
     final tipY = c.dy + faceR - faceR * 0.16;
@@ -834,6 +895,91 @@ class DialPainter extends CustomPainter {
       ..drawPath(pointer, Paint()..color = DialInColors.orange)
       ..drawPath(pointer, outline);
   }
+
+  /// C4 cap: flat [capColor], one hard shade, a white swash, a wobbly line.
+  void _paintInkedCap(
+    Canvas canvas,
+    Offset shadowAt,
+    Offset at,
+    double r,
+    double restR,
+    double stroke,
+  ) {
+    final p = capPress;
+    final shape = _inkCircle(r, 3).shift(at);
+    canvas
+      ..drawPath(_inkCircle(restR, 4).shift(shadowAt), Paint()..color = ink)
+      ..drawPath(shape, Paint()..color = capColor)
+      ..save()
+      ..clipPath(shape)
+      ..drawPath(
+        _crescent(r, 0.16).shift(at),
+        Paint()..color = Color.lerp(capColor, DialInColors.orange, 0.3)!,
+      )
+      ..drawArc(
+        Rect.fromCircle(center: at, radius: r * 0.66),
+        math.pi * 1.08,
+        math.pi * 0.4,
+        false,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.9 * (1 - p * 0.6))
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = math.max(3, r * 0.1),
+      );
+    if (p > 0) {
+      canvas.drawCircle(
+        at + Offset(r * 0.14, r * 0.14),
+        r,
+        Paint()
+          ..color = ink.withValues(alpha: 0.28 * p)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r * 0.26,
+      );
+    }
+    canvas
+      ..restore()
+      ..drawPath(
+        shape,
+        Paint()
+          ..color = ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke,
+      );
+  }
+
+  /// The bottom-right sliver of a circle of radius [r] at the origin left
+  /// over when the circle is shifted up-left by [share] of [r]: a hard shade.
+  static Path _crescent(double r, double share) {
+    final key = (r, share);
+    return _crescents[key] ??= () {
+      if (_crescents.length > 24) _crescents.clear();
+      return Path.combine(
+        PathOperation.difference,
+        Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: r)),
+        Path()..addOval(
+          Rect.fromCircle(center: Offset(-r * share, -r * share), radius: r),
+        ),
+      );
+    }();
+  }
+
+  static final _crescents = <(double, double), Path>{};
+
+  /// A hand-inked circle of radius [r] at the origin, cached per size.
+  static Path _inkCircle(double r, int seed) {
+    final key = (r, seed);
+    return _inkCircles[key] ??= () {
+      if (_inkCircles.length > 24) _inkCircles.clear();
+      return inkWobble(
+        Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: r)),
+        amplitude: 1.1,
+        seed: seed,
+      );
+    }();
+  }
+
+  static final _inkCircles = <(double, int), Path>{};
 
   /// A curved arrow along the cap's bottom, next to the pointer, showing
   /// the way the wheel turns to grind finer, with [finerLabel] above it.

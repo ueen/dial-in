@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:dial_in/core/theme/dial_in_tokens.dart';
+import 'package:dial_in/core/widgets/ink_line.dart';
 import 'package:flutter/material.dart';
 
 /// The base look of every chunky control: a filled rounded shape with an ink
@@ -18,11 +19,16 @@ class ChunkySurface extends StatelessWidget {
     this.padding = EdgeInsets.zero,
     this.depth,
     this.dashed = false,
+    this.band,
     super.key,
   });
 
   final Color color;
   final Widget? child;
+
+  /// A strip of another colour along the bottom with an ink line on top,
+  /// like the Home tiles' cream label band: (height, colour).
+  final (double, Color)? band;
 
   /// A dashed outline, like the cheat sheet's "sour and bitter" sticker.
   final bool dashed;
@@ -55,6 +61,7 @@ class ChunkySurface extends StatelessWidget {
         pressed: pressed,
         depth: depth ?? tokens.depth,
         dashed: dashed,
+        band: band,
       ),
       child: Padding(
         padding: EdgeInsets.only(right: offset.dx, bottom: offset.dy),
@@ -77,6 +84,7 @@ class ChunkySurfacePainter extends CustomPainter {
     required this.pressed,
     required this.depth,
     this.dashed = false,
+    this.band,
   });
 
   final Color color;
@@ -87,6 +95,7 @@ class ChunkySurfacePainter extends CustomPainter {
   final double pressed;
   final SurfaceDepth depth;
   final bool dashed;
+  final (double, Color)? band;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -101,6 +110,11 @@ class ChunkySurfacePainter extends CustomPainter {
       shadowOffset * pressed * ChunkySurface.pressTravel,
     );
 
+    if (depth == SurfaceDepth.inked) {
+      _paintInked(canvas, base, face, r);
+      return;
+    }
+
     // Hard shadow: stays put while the face moves onto it.
     canvas.drawRRect(
       RRect.fromRectAndRadius(base.shift(shadowOffset), Radius.circular(r)),
@@ -109,19 +123,87 @@ class ChunkySurfacePainter extends CustomPainter {
 
     final rrect = RRect.fromRectAndRadius(face, Radius.circular(r));
     paintSkeuoFill(canvas, rrect, color, depth);
+    _paintBand(canvas, Path()..addRRect(rrect), face);
 
+    _stroke(canvas, Path()..addRRect(rrect.deflate(outlineWidth / 2)));
+  }
+
+  /// C4: the same shapes, drawn through [inkWobble]. The shadow keeps its
+  /// own wobble while the face (fill, swash, outline) moves onto it.
+  void _paintInked(Canvas canvas, Rect base, Rect face, double r) {
+    final shadow = _inkedShape(base.size, r, inset: 0, seedShift: 1);
+    final shape = _inkedShape(base.size, r, inset: outlineWidth / 2);
+    final rrect = RRect.fromRectAndRadius(face, Radius.circular(r));
+    canvas
+      ..drawPath(shadow.shift(shadowOffset), Paint()..color = ink)
+      ..drawPath(shape.shift(face.topLeft), Paint()..color = color)
+      ..save()
+      ..clipRRect(rrect);
+    paintInkSwash(canvas, rrect);
+    canvas.restore();
+    _paintBand(canvas, shape.shift(face.topLeft), face);
+    _stroke(canvas, shape.shift(face.topLeft));
+  }
+
+  void _paintBand(Canvas canvas, Path clip, Rect face) {
+    final (height, fill) = band ?? (0.0, color);
+    if (height <= 0) return;
+    final top = face.bottom - height;
+    canvas
+      ..save()
+      ..clipPath(clip)
+      ..drawRect(
+        Rect.fromLTRB(face.left, top, face.right, face.bottom),
+        Paint()..color = fill,
+      )
+      ..drawLine(
+        Offset(face.left, top),
+        Offset(face.right, top),
+        Paint()
+          ..color = ink
+          ..strokeWidth = outlineWidth,
+      )
+      ..restore();
+  }
+
+  /// Wobbly rounded rect at the origin, cached: buttons repaint on every
+  /// press frame.
+  static Path _inkedShape(
+    Size size,
+    double r, {
+    required double inset,
+    int seedShift = 0,
+  }) {
+    final key = (size, r, inset, seedShift);
+    final hit = _cache.remove(key);
+    if (hit != null) return _cache[key] = hit;
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(r),
+    ).deflate(inset);
+    final path = inkWobble(
+      Path()..addRRect(rrect),
+      amplitude: inkAmplitude(size),
+      seed: inkSeed(size) + seedShift,
+    );
+    if (_cache.length >= 96) _cache.remove(_cache.keys.first);
+    return _cache[key] = path;
+  }
+
+  static final _cache = <(Size, double, double, int), Path>{};
+
+  void _stroke(Canvas canvas, Path path) {
     final outline = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = outlineWidth
+      ..strokeJoin = StrokeJoin.round
       ..color = ink;
     if (!dashed) {
-      canvas.drawRRect(rrect.deflate(outlineWidth / 2), outline);
+      canvas.drawPath(path, outline);
       return;
     }
     outline.strokeCap = StrokeCap.round;
-    final path = Path()..addRRect(rrect.deflate(outlineWidth / 2));
     for (final metric in path.computeMetrics()) {
-      // Spread the dashes evenly, so the seam does not show.
       final count = math.max((metric.length / _dashPeriod).round(), 1);
       final period = metric.length / count;
       for (var i = 0; i < count; i++) {
@@ -145,7 +227,8 @@ class ChunkySurfacePainter extends CustomPainter {
       old.shadowOffset != shadowOffset ||
       old.pressed != pressed ||
       old.depth != depth ||
-      old.dashed != dashed;
+      old.dashed != dashed ||
+      old.band != band;
 }
 
 Color _tint(Color c, double amount) => Color.lerp(c, Colors.white, amount)!;
@@ -162,7 +245,7 @@ void paintSkeuoFill(
   SurfaceDepth depth,
 ) {
   final rect = rrect.outerRect;
-  if (depth == SurfaceDepth.flat) {
+  if (depth == SurfaceDepth.flat || depth == SurfaceDepth.inked) {
     canvas.drawRRect(rrect, Paint()..color = color);
     return;
   }

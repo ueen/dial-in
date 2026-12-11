@@ -40,7 +40,6 @@ class RoastSpectrum extends StatelessWidget {
                       painter: BeanPainter(
                         color: r.color,
                         ink: tokens.ink,
-                        depth: SurfaceDepth.flat,
                       ),
                     ),
                   ),
