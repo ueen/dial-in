@@ -92,7 +92,7 @@ final class WorkContextControllerProvider
 }
 
 String _$workContextControllerHash() =>
-    r'a5d338eeebb2c68ae201e858bd8a046cdb03130b';
+    r'3c4f90f2f7b34eced69a7f46782cba83d34ab0ac';
 
 /// The shared bean / grinder / method selection. Every change is persisted.
 

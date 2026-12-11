@@ -6,6 +6,7 @@ import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/brew_recipe.dart';
 import 'package:dial_in/domain/brew/espresso_plan.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
+import 'package:dial_in/domain/brew/filter_plan.dart';
 import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/brew/recipe_codec.dart';
 import 'package:dial_in/domain/brew/saved_recipe.dart';
@@ -626,6 +627,44 @@ class DriftEspressoPlanRepository implements EspressoPlanRepository {
       .into(_db.appSettings)
       .insertOnConflictUpdate(
         AppSettingsCompanion.insert(key: _key(beanId), value: plan.code),
+      );
+}
+
+/// Filter plans live in the settings table too, one row per bean × recipe.
+class DriftFilterPlanRepository implements FilterPlanRepository {
+  DriftFilterPlanRepository(this._db);
+
+  final AppDatabase _db;
+
+  static String _prefix(int? beanId) => 'filterPlan.${beanId ?? 'none'}.';
+
+  @override
+  Stream<Map<int, FilterPlan>> watch({required int? beanId}) {
+    final prefix = _prefix(beanId);
+    return (_db.select(
+      _db.appSettings,
+    )..where((t) => t.key.like('$prefix%'))).watch().map(
+      (rows) => {
+        for (final r in rows)
+          ?int.tryParse(r.key.substring(prefix.length)): ?FilterPlan.decode(
+            r.value,
+          ),
+      },
+    );
+  }
+
+  @override
+  Future<void> write({
+    required int? beanId,
+    required int recipeId,
+    required FilterPlan plan,
+  }) => _db
+      .into(_db.appSettings)
+      .insertOnConflictUpdate(
+        AppSettingsCompanion.insert(
+          key: '${_prefix(beanId)}$recipeId',
+          value: plan.code,
+        ),
       );
 }
 

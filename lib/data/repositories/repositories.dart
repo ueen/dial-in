@@ -4,6 +4,7 @@ import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/espresso_plan.dart';
+import 'package:dial_in/domain/brew/filter_plan.dart';
 import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/brew/saved_recipe.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
@@ -185,6 +186,18 @@ abstract interface class EspressoPlanRepository {
   Stream<EspressoPlan?> watch({required int? beanId});
 
   Future<void> write({required int? beanId, required EspressoPlan plan});
+}
+
+/// A bean's own coffee and water per library recipe (a `null` bean =
+/// brews without a bean), keyed by the recipe's id.
+abstract interface class FilterPlanRepository {
+  Stream<Map<int, FilterPlan>> watch({required int? beanId});
+
+  Future<void> write({
+    required int? beanId,
+    required int recipeId,
+    required FilterPlan plan,
+  });
 }
 
 /// Small key → value store for app state (current context, preferences).

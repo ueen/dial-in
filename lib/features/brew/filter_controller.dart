@@ -3,6 +3,7 @@ import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/filter_draft.dart';
+import 'package:dial_in/domain/brew/filter_plan.dart';
 import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/brew/saved_recipe.dart';
 import 'package:dial_in/domain/brew/shot_timer.dart';
@@ -24,11 +25,26 @@ class FilterController extends _$FilterController {
   DateTime Function() get _now => ref.read(clockProvider);
 
   @override
-  FilterDraft build(int? beanId) => const FilterDraft();
+  FilterDraft build(int? beanId) {
+    // Kept loaded, so picking a recipe finds the bean's amounts at once.
+    ref.listen(filterPlansProvider(beanId: beanId), (_, _) {});
+    return const FilterDraft();
+  }
 
-  /// A recipe from the library, with its coffee and water as saved.
-  void select(SavedRecipe saved) =>
+  /// A recipe from the library, with this bean's own coffee and water when
+  /// Taste & Fix left some for it, else as saved.
+  void select(SavedRecipe saved) {
+    final plan = ref.read(filterPlansProvider(beanId: beanId)).value?[saved.id];
+    if (plan == null) {
       state = state.picked(saved.recipe, savedId: saved.id);
+      return;
+    }
+    state = FilterDraft(
+      recipe: plan.apply(saved.recipe),
+      savedId: saved.id,
+      linked: plan.linked,
+    );
+  }
 
   /// A recipe that is not in the library (e.g. opened from a link).
   void use(FilterRecipe recipe) => state = state.picked(recipe);
@@ -43,11 +59,11 @@ class FilterController extends _$FilterController {
   void setWater(int waterG) => state = state.withWater(waterG);
 
   /// The next cup as Taste & Fix suggests it: put in place unless a guide
-  /// is running, and its coffee and water kept in the library recipe of
-  /// the same name, so the recipe starts there next time.
+  /// is running, and its coffee and water remembered for this bean and the
+  /// library recipe of the same name. The library recipe itself stays as it
+  /// is: it is the template, the amounts are the bean's.
   Future<void> plan(FilterRecipe recipe, {required bool linked}) async {
-    final recipes = ref.read(recipeRepositoryProvider);
-    final saved = (await recipes.watchAll().first)
+    final saved = (await ref.read(recipeRepositoryProvider).watchAll().first)
         .where(
           (s) =>
               s.recipe.name == recipe.name && s.recipe.method == recipe.method,
@@ -62,8 +78,17 @@ class FilterController extends _$FilterController {
       );
     }
     if (saved != null) {
-      final kept = saved.recipe.withWater(recipe.waterG);
-      await recipes.save(kept.withDose(recipe.doseDg), id: saved.id);
+      await ref
+          .read(filterPlanRepositoryProvider)
+          .write(
+            beanId: beanId,
+            recipeId: saved.id,
+            plan: FilterPlan(
+              doseDg: recipe.doseDg,
+              waterG: recipe.waterG,
+              linked: linked,
+            ),
+          );
     }
   }
 

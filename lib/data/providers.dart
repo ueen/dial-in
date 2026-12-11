@@ -6,6 +6,7 @@ import 'package:dial_in/data/repositories/repositories.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/espresso_plan.dart';
+import 'package:dial_in/domain/brew/filter_plan.dart';
 import 'package:dial_in/domain/brew/saved_recipe.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -74,6 +75,15 @@ EspressoPlanRepository espressoPlanRepository(Ref ref) =>
 @riverpod
 Stream<EspressoPlan?> espressoPlan(Ref ref, {required int? beanId}) =>
     ref.watch(espressoPlanRepositoryProvider).watch(beanId: beanId);
+
+@Riverpod(keepAlive: true)
+FilterPlanRepository filterPlanRepository(Ref ref) =>
+    DriftFilterPlanRepository(ref.watch(appDatabaseProvider));
+
+/// The bean's own coffee and water per library recipe id.
+@riverpod
+Stream<Map<int, FilterPlan>> filterPlans(Ref ref, {required int? beanId}) =>
+    ref.watch(filterPlanRepositoryProvider).watch(beanId: beanId);
 
 @Riverpod(keepAlive: true)
 SettingsRepository settingsRepository(Ref ref) =>

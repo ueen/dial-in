@@ -635,6 +635,140 @@ final class EspressoPlanFamily extends $Family
   String toString() => r'espressoPlanProvider';
 }
 
+@ProviderFor(filterPlanRepository)
+final filterPlanRepositoryProvider = FilterPlanRepositoryProvider._();
+
+final class FilterPlanRepositoryProvider
+    extends
+        $FunctionalProvider<
+          FilterPlanRepository,
+          FilterPlanRepository,
+          FilterPlanRepository
+        >
+    with $Provider<FilterPlanRepository> {
+  FilterPlanRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'filterPlanRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$filterPlanRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<FilterPlanRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  FilterPlanRepository create(Ref ref) {
+    return filterPlanRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(FilterPlanRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<FilterPlanRepository>(value),
+    );
+  }
+}
+
+String _$filterPlanRepositoryHash() =>
+    r'b2474f891102eb6883bebefaf002ea476eebe19b';
+
+/// The bean's own coffee and water per library recipe id.
+
+@ProviderFor(filterPlans)
+final filterPlansProvider = FilterPlansFamily._();
+
+/// The bean's own coffee and water per library recipe id.
+
+final class FilterPlansProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<int, FilterPlan>>,
+          Map<int, FilterPlan>,
+          Stream<Map<int, FilterPlan>>
+        >
+    with
+        $FutureModifier<Map<int, FilterPlan>>,
+        $StreamProvider<Map<int, FilterPlan>> {
+  /// The bean's own coffee and water per library recipe id.
+  FilterPlansProvider._({
+    required FilterPlansFamily super.from,
+    required int? super.argument,
+  }) : super(
+         retry: null,
+         name: r'filterPlansProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$filterPlansHash();
+
+  @override
+  String toString() {
+    return r'filterPlansProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<Map<int, FilterPlan>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<Map<int, FilterPlan>> create(Ref ref) {
+    final argument = this.argument as int?;
+    return filterPlans(ref, beanId: argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is FilterPlansProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$filterPlansHash() => r'f03b225030b45832477b6fee249593f6cecd9917';
+
+/// The bean's own coffee and water per library recipe id.
+
+final class FilterPlansFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<Map<int, FilterPlan>>, int?> {
+  FilterPlansFamily._()
+    : super(
+        retry: null,
+        name: r'filterPlansProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The bean's own coffee and water per library recipe id.
+
+  FilterPlansProvider call({required int? beanId}) =>
+      FilterPlansProvider._(argument: beanId, from: this);
+
+  @override
+  String toString() => r'filterPlansProvider';
+}
+
 @ProviderFor(settingsRepository)
 final settingsRepositoryProvider = SettingsRepositoryProvider._();
 
