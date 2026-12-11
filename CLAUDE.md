@@ -20,7 +20,7 @@ latte (secondary), orange `#ff7a1a`, browns `#d6a56a #8a5a36 #8c5524 #4a2c20`, f
 Sour lime `#c8e35a` and bitter grey-green `#5d6b56` are **taste colours, only in Taste & Fix**. Bricolage
 Grotesque 800 + Inter. **C4 hand-inked** (ADR 0014): flat fills with one hard shade, 14 px cards, 2.5 px wobbly
 ink outlines, wobbly hard 4 px shadows, a white swash top-left instead of gloss; text and numbers stay crisp.
-Symbols: bean, dial, round cup, taste grid. Home tiles: colour top + cream label band. Comic, not photo-real. Round yellow icon buttons for actions like
+Symbols: bean, dial, round cup, taste grid. Home tiles: colour top (symbol, no shadow) + cream label band with one live line (bean age, last setting, last brew, last fix); Brew orange with a coffee stream pouring into the cup, Taste & Fix a lime → bitter fade. Grinder caps are yellow. App icon: the pouring cup on yellow (`tool/app_icon`). Comic, not photo-real. Round yellow icon buttons for actions like
 Set and history. Less text: controls speak for themselves.
 
 ## Beans

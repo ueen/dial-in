@@ -66,14 +66,5 @@ class GrinderDial extends StatelessWidget {
   }
 }
 
-/// Each grinder gets its own cap colour, picked from its id, so grinders
-/// are easy to tell apart without setting anything up.
-Color grinderColor(Grinder grinder) =>
-    _capColors[grinder.id.abs() % _capColors.length];
-
-const List<Color> _capColors = [
-  DialInColors.yellow,
-  DialInColors.orange,
-  DialInColors.water,
-  DialInColors.latte,
-];
+/// The dial's cap colour: Grind's yellow for every grinder.
+Color grinderColor(Grinder grinder) => DialInColors.yellow;

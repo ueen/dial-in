@@ -61,6 +61,34 @@
   "beanNone": "Without beans",
   "beanNoneHint": "This step works without beans too.",
   "homeBeanPick": "Tap to pick beans.",
+  "homeBeanBags": "{count, plural, =1{1 bag} other{{count} bags}}",
+  "@homeBeanBags": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeGrindAt": "{setting} on {grinder}",
+  "@homeGrindAt": {
+    "placeholders": {
+      "setting": {
+        "type": "String"
+      },
+      "grinder": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGrindNeedsBean": "Pick a bean first",
+  "homeLast": "Last: {what}",
+  "@homeLast": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
   "beanUntitled": "Bean #{id}",
   "@beanUntitled": {
     "placeholders": {

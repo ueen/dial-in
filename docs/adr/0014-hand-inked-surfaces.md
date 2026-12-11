@@ -16,8 +16,17 @@ whole app. Satin gradients read slightly iOS; the cheat sheet the app grew from 
   frame and press; paths are cached per size (buttons repaint on every press frame).
 - **Symbols** (`ComicIcon`): bean, dial from above, round cup on a saucer, 3 × 3 taste grid. Each is drawn on
   a 240-unit grid in flat fills with one hard shade, wobbly ink and a swash, matching the design canvas.
-- **Home tiles** get a colour top with a darker "floor" ellipse under the symbol and a cream label band
-  (`ChunkySurface.band`). Tile colours: sand (Beans), yellow (Grind), water blue (Brew), apricot (Taste).
+  Symbols cast no shadow (owner round 2026-12-11); only cards and buttons do.
+- **Home tiles** get a colour top with the symbol (no floor, no shadow) and a cream label band
+  (`ChunkySurface.band`) with the title and one live line: freshness and age of the picked bean (else the
+  bag count), its newest setting on the picked grinder, the newest brew, the newest fix; the hint until
+  there is one. Tile colours: sand (Beans), yellow (Grind), the taste grid's sweet-spot orange (Brew), and
+  for Taste & Fix a left-to-right fade from sour lime to bitter grey-green (the one gradient, an inked fill
+  option `fadeTo`). The cup has no steam; on the Brew tile a coffee stream pours into it from the tile's top
+  edge, with a ripple and three drops.
+- **Grinder cap:** Grind's yellow for every grinder (it used to vary by grinder id).
+- **App icon:** the pouring cup on yellow, rendered from `ComicIcon` by `tool/app_icon/render_test.dart`
+  and spread to Android (adaptive + themed), iOS and web by `flutter_launcher_icons`.
 - **Dial:** flat grey rim and cream face, each with one hard shade that stays bottom right while the wheel
   turns, a flat cap with a swash, and wobbly ink circles. The ticks and numbers stay crisp.
 

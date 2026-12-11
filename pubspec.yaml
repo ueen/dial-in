@@ -37,6 +37,7 @@ dev_dependencies:
   alchemist: ^0.14.1
   build_runner: ^2.15.1
   drift_dev: ^2.31.0
+  flutter_launcher_icons: ^0.14.4
   flutter_test:
     sdk: flutter
   riverpod_generator: 4.0.3

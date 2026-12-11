@@ -8,9 +8,17 @@ import 'package:dial_in/core/widgets/app_mark.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/round_icon_button.dart';
+import 'package:dial_in/data/providers.dart';
+import 'package:dial_in/domain/beans/bean.dart';
+import 'package:dial_in/domain/beans/bean_age.dart';
+import 'package:dial_in/domain/brew/brew.dart';
+import 'package:dial_in/domain/brew/filter_recipe.dart';
+import 'package:dial_in/domain/grind/grind_setting.dart';
+import 'package:dial_in/domain/taste/taste_round.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/beans/widgets/bean_bar.dart';
 import 'package:dial_in/features/settings/settings_sheet.dart';
+import 'package:dial_in/features/taste/taste_controller.dart';
 import 'package:dial_in/features/workflow/workflow_style.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -121,6 +129,7 @@ class WorkflowTile extends StatelessWidget {
     final title = l10n.workflowTitle(workflow);
     return ChunkyCard(
       color: workflow.color,
+      fadeTo: workflow.fadeTo,
       semanticLabel: title,
       padding: EdgeInsets.zero,
       band: (band, DialInColors.paper),
@@ -132,14 +141,17 @@ class WorkflowTile extends StatelessWidget {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, c) {
-                  final size = math.min(c.maxWidth - 20, c.maxHeight - 14);
-                  return CustomPaint(
-                    painter: _FloorPainter(workflow.floor),
-                    child: Center(
-                      child: ComicIcon(
-                        workflow.icon,
-                        size: size.clamp(32, 160),
-                      ),
+                  final size = math
+                      .min(c.maxWidth - 20, c.maxHeight - 14)
+                      .clamp(32.0, 160.0);
+                  return Center(
+                    child: ComicIcon(
+                      workflow.icon,
+                      size: size,
+                      // Brew pours from the tile's top edge into the cup.
+                      pour: workflow == Workflow.brew
+                          ? (c.maxHeight - size) / 2
+                          : null,
                     ),
                   );
                 },
@@ -160,15 +172,7 @@ class WorkflowTile extends StatelessWidget {
                       child: Text(title, style: text.titleLarge, maxLines: 1),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      l10n.workflowHint(workflow),
-                      style: text.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: DialInColors.caramel,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    TileDetail(workflow: workflow),
                   ],
                 ),
               ),
@@ -180,29 +184,110 @@ class WorkflowTile extends StatelessWidget {
   }
 }
 
-/// The flat ellipse under a tile's symbol, cut by the label band.
-class _FloorPainter extends CustomPainter {
-  const _FloorPainter(this.color);
+/// The tile's one live line: where the picked bean stands in this
+/// workflow, or the workflow's hint when there is nothing to show yet.
+///
+/// Beans: freshness and age, else how many bags. Grind: the newest setting
+/// for the bean on the picked grinder. Brew: the newest recipe. Taste &
+/// Fix: the newest fix. Brew and Taste & Fix look at every bean when none
+/// is picked, as their histories do.
+class TileDetail extends ConsumerWidget {
+  const TileDetail({required this.workflow, super.key});
 
-  final Color color;
+  final Workflow workflow;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final w = math.min(size.width * 0.86, size.height * 1.2);
-    canvas
-      ..save()
-      ..clipRect(Offset.zero & size)
-      ..drawOval(
-        Rect.fromCenter(
-          center: Offset(size.width / 2, size.height - 6),
-          width: w,
-          height: w * 0.27,
-        ),
-        Paint()..color = color,
-      )
-      ..restore();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final bean = ref.watch(selectedBeanProvider);
+    final detail = switch (workflow) {
+      Workflow.beans => _beans(ref, l10n, bean),
+      Workflow.grind => _grind(ref, l10n, bean),
+      Workflow.brew => _brew(ref, l10n, bean),
+      Workflow.taste => _taste(ref, l10n, bean),
+    };
+    return Text(
+      detail ?? l10n.workflowHint(workflow),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+        fontWeight: FontWeight.w700,
+        color: DialInColors.caramel,
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
   }
 
-  @override
-  bool shouldRepaint(_FloorPainter old) => old.color != color;
+  String? _beans(WidgetRef ref, AppLocalizations l10n, Bean? bean) {
+    final age = bean == null
+        ? null
+        : BeanAge.of(
+            roastDate: bean.roastDate,
+            roast: bean.roastLevel,
+            now: DateTime.now(),
+          );
+    if (age != null) {
+      final name = switch (age.freshness) {
+        Freshness.resting => l10n.freshnessResting,
+        Freshness.ideal => l10n.freshnessIdeal,
+        Freshness.fading => l10n.freshnessFading,
+      };
+      return '$name · ${l10n.beanAgeShort(age.days)}';
+    }
+    final count = ref.watch(beansProvider).value?.length ?? 0;
+    return count == 0 ? null : l10n.homeBeanBags(count);
+  }
+
+  String? _grind(WidgetRef ref, AppLocalizations l10n, Bean? bean) {
+    if (bean == null) return l10n.homeGrindNeedsBean;
+    final grinder = ref.watch(selectedGrinderProvider);
+    if (grinder == null) return null;
+    final settings =
+        ref.watch(grinderHistoryProvider(grinderId: grinder.id)).value ??
+        const <GrindSetting>[];
+    final last = settings
+        .where((s) => s.beanId == bean.id && !s.planned)
+        .firstOrNull;
+    if (last == null) return null;
+    return l10n.homeGrindAt(
+      l10n.grind(grinder.scale, last.ticks),
+      grinder.name,
+    );
+  }
+
+  String? _brew(WidgetRef ref, AppLocalizations l10n, Bean? bean) {
+    final brews =
+        ref
+            .watch(
+              brewHistoryProvider(
+                beanId: bean?.id,
+                method: null,
+                allBeans: bean == null,
+              ),
+            )
+            .value ??
+        const <Brew>[];
+    final last = brews.firstOrNull;
+    if (last == null) return null;
+    final what = switch (last.recipe) {
+      final FilterRecipe r when r.name.trim().isNotEmpty => r.name.trim(),
+      final r => l10n.recipeSummary(r),
+    };
+    return l10n.homeLast(what);
+  }
+
+  String? _taste(WidgetRef ref, AppLocalizations l10n, Bean? bean) {
+    final rounds =
+        ref
+            .watch(
+              tasteHistoryProvider(
+                beanId: bean?.id,
+                method: null,
+                allBeans: bean == null,
+              ),
+            )
+            .value ??
+        const <TasteRound>[];
+    final last = rounds.firstOrNull;
+    return last == null ? null : l10n.homeLast(l10n.fixActionName(last.action));
+  }
 }

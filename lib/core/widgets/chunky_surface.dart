@@ -20,11 +20,16 @@ class ChunkySurface extends StatelessWidget {
     this.depth,
     this.dashed = false,
     this.band,
+    this.fadeTo,
     super.key,
   });
 
   final Color color;
   final Widget? child;
+
+  /// When set, the inked fill fades from [color] on the left to this colour
+  /// on the right (Taste & Fix's sour → bitter tile).
+  final Color? fadeTo;
 
   /// A strip of another colour along the bottom with an ink line on top,
   /// like the Home tiles' cream label band: (height, colour).
@@ -62,6 +67,7 @@ class ChunkySurface extends StatelessWidget {
         depth: depth ?? tokens.depth,
         dashed: dashed,
         band: band,
+        fadeTo: fadeTo,
       ),
       child: Padding(
         padding: EdgeInsets.only(right: offset.dx, bottom: offset.dy),
@@ -85,9 +91,11 @@ class ChunkySurfacePainter extends CustomPainter {
     required this.depth,
     this.dashed = false,
     this.band,
+    this.fadeTo,
   });
 
   final Color color;
+  final Color? fadeTo;
   final Color ink;
   final double outlineWidth;
   final double radius;
@@ -136,13 +144,21 @@ class ChunkySurfacePainter extends CustomPainter {
     final rrect = RRect.fromRectAndRadius(face, Radius.circular(r));
     canvas
       ..drawPath(shadow.shift(shadowOffset), Paint()..color = ink)
-      ..drawPath(shape.shift(face.topLeft), Paint()..color = color)
+      ..drawPath(shape.shift(face.topLeft), _fill(face))
       ..save()
       ..clipRRect(rrect);
     paintInkSwash(canvas, rrect);
     canvas.restore();
     _paintBand(canvas, shape.shift(face.topLeft), face);
     _stroke(canvas, shape.shift(face.topLeft));
+  }
+
+  Paint _fill(Rect face) {
+    final paint = Paint()..color = color;
+    final to = fadeTo;
+    if (to == null) return paint;
+    return paint
+      ..shader = LinearGradient(colors: [color, to]).createShader(face);
   }
 
   void _paintBand(Canvas canvas, Path clip, Rect face) {
@@ -228,7 +244,8 @@ class ChunkySurfacePainter extends CustomPainter {
       old.pressed != pressed ||
       old.depth != depth ||
       old.dashed != dashed ||
-      old.band != band;
+      old.band != band ||
+      old.fadeTo != fadeTo;
 }
 
 Color _tint(Color c, double amount) => Color.lerp(c, Colors.white, amount)!;

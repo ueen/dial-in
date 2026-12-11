@@ -7,8 +7,8 @@ import 'package:dial_in/core/widgets/ink_line.dart';
 import 'package:flutter/material.dart';
 
 /// The four symbols of the C4 hand-inked style (docs/adr/0014): flat fills
-/// with one hard shade, a wobbly ink outline, a hard ink shadow and a white
-/// swash. Each is drawn on a 240 × 240 grid (the design canvas's units) and
+/// with one hard shade, a wobbly ink outline and a white swash, no
+/// shadow. Each is drawn on a 240 × 240 grid (the design canvas's units) and
 /// scaled to fit.
 enum ComicIconKind { bean, dial, cup, tasteGrid }
 
@@ -18,11 +18,17 @@ class ComicIcon extends StatelessWidget {
     this.size = 56,
     this.color,
     this.semanticLabel,
+    this.pour,
     super.key,
   });
 
   final ComicIconKind kind;
   final double size;
+
+  /// Cup only: a coffee stream poured from this far (logical pixels) above
+  /// the icon's top into the cup, with a little splash. The Home tile pours
+  /// from its top edge.
+  final double? pour;
 
   /// Main fill colour; each icon has a sensible default.
   final Color? color;
@@ -43,6 +49,7 @@ class ComicIcon extends StatelessWidget {
       ComicIconKind.cup => _CupPainter(
         color: color ?? DialInColors.cup,
         ink: ink,
+        pour: pour == null || !size.isFinite ? null : pour! * 240 / size,
       ),
       ComicIconKind.tasteGrid => _TasteGridPainter(ink: ink),
     };
@@ -149,7 +156,6 @@ class BeanPainter extends _C4Painter {
   void draw(Canvas canvas, double line) {
     final body = wobble(_bean.transform(_place), 3);
     canvas
-      ..drawPath(body.shift(const Offset(8, 8)), fill(ink))
       ..drawPath(body, fill(color))
       ..save()
       ..clipPath(body)
@@ -184,7 +190,6 @@ class _DialIconPainter extends _C4Painter {
       Path()..addOval(Rect.fromCircle(center: _c, radius: _r)),
       5,
     );
-    canvas.drawPath(face.shift(const Offset(8, 8)), fill(ink));
     inked(canvas, face, DialInColors.dialFace, line);
     final ticks = stroke(line * 0.8);
     for (var i = 0; i < 24; i++) {
@@ -204,7 +209,6 @@ class _DialIconPainter extends _C4Painter {
       Path()..addOval(Rect.fromCircle(center: _c, radius: _capR)),
       7,
     );
-    canvas.drawPath(cap.shift(const Offset(6, 6)), fill(ink));
     inked(canvas, cap, color, line);
     canvas.drawArc(
       Rect.fromCircle(center: _c, radius: _capR - 12),
@@ -228,24 +232,31 @@ class _DialIconPainter extends _C4Painter {
       old.color != color || old.ink != ink;
 }
 
-/// A round cup of coffee on a saucer, steaming.
+/// A round cup of coffee on a saucer; with [pour], a stream of coffee falls
+/// into it from above and splashes.
 class _CupPainter extends _C4Painter {
-  const _CupPainter({required this.color, required super.ink});
+  const _CupPainter({required this.color, required super.ink, this.pour});
 
   final Color color;
+
+  /// Height of the stream above the icon box, in grid units.
+  final double? pour;
+
+  static const _dy = -24.0;
+  static const _surface = Offset(116, 107);
+  static const _impact = Offset(124, 106);
 
   @override
   void draw(Canvas canvas, double line) {
     canvas
       ..save()
-      ..translate(-4, -10);
+      ..translate(-4, _dy);
     final saucer = wobble(
       Path()..addOval(
         Rect.fromCenter(center: const Offset(118, 204), width: 192, height: 36),
       ),
       11,
     );
-    canvas.drawPath(saucer.shift(const Offset(7, 7)), fill(ink));
     inked(canvas, saucer, color, line);
     final handle = Path()
       ..moveTo(180, 124)
@@ -283,37 +294,82 @@ class _CupPainter extends _C4Painter {
       17,
     );
     inked(canvas, rim, DialInColors.dialFace, line);
+    final coffee = Rect.fromCenter(center: _surface, width: 112, height: 21);
     canvas
-      ..drawOval(
-        Rect.fromCenter(center: const Offset(116, 107), width: 112, height: 21),
-        fill(DialInColors.espresso),
-      )
-      ..drawPath(
-        Path()
-          ..moveTo(92, 104)
-          ..cubicTo(100, 100, 112, 99, 124, 100),
-        stroke(line * 0.8, DialInColors.latte),
-      )
+      ..drawOval(coffee, fill(DialInColors.espresso))
       ..drawPath(
         Path()
           ..moveTo(62, 128)
           ..cubicTo(66, 152, 78, 170, 96, 180),
         swash(line * 1.2),
       );
-    final steam = stroke(line);
-    for (final x in [98.0, 134.0]) {
+    final top = pour;
+    if (top == null) {
       canvas.drawPath(
         Path()
-          ..moveTo(x, 76)
-          ..cubicTo(x - 10, 62, x + 10, 52, x, 36),
-        steam,
+          ..moveTo(92, 104)
+          ..cubicTo(100, 100, 112, 99, 124, 100),
+        stroke(line * 0.8, DialInColors.latte),
       );
+    } else {
+      _pour(canvas, coffee, -_dy - top, line);
     }
     canvas.restore();
   }
 
+  /// The stream from [from] (y, grid units) down to the coffee, a ripple
+  /// round where it lands and three drops thrown up.
+  void _pour(Canvas canvas, Rect coffee, double from, double line) {
+    canvas
+      ..save()
+      ..clipPath(Path()..addOval(coffee))
+      ..drawOval(
+        Rect.fromCenter(
+          center: _impact + const Offset(0, 2),
+          width: 54,
+          height: 10,
+        ),
+        stroke(line * 0.8, DialInColors.latte),
+      )
+      ..restore();
+    final x = _impact.dx;
+    final stream = wobble(
+      Path()
+        ..moveTo(x - 11, from)
+        ..lineTo(x + 11, from)
+        ..cubicTo(x + 10, from + 40, x + 7, 80, x + 8, _impact.dy + 8)
+        ..lineTo(x - 8, _impact.dy + 8)
+        ..cubicTo(x - 7, 80, x - 10, from + 40, x - 11, from)
+        ..close(),
+      23,
+    );
+    // Cut where it meets the coffee, so it runs into the cup.
+    canvas
+      ..save()
+      ..clipRect(Rect.fromLTRB(x - 40, from - 40, x + 40, _impact.dy - 1))
+      ..drawPath(stream, fill(DialInColors.espresso))
+      ..drawPath(stream, stroke(line))
+      ..restore()
+      ..drawLine(
+        Offset(x - 4, from + 6),
+        Offset(x - 3, _impact.dy - 18),
+        stroke(line * 0.7, DialInColors.latte),
+      );
+    for (final (at, r) in const [
+      (Offset(100, 90), 7.0),
+      (Offset(150, 88), 6.0),
+      (Offset(140, 72), 4.5),
+    ]) {
+      final drop = Path()..addOval(Rect.fromCircle(center: at, radius: r));
+      canvas
+        ..drawPath(drop, fill(DialInColors.espresso))
+        ..drawPath(drop, stroke(line * 0.7));
+    }
+  }
+
   @override
-  bool shouldRepaint(_CupPainter old) => old.color != color || old.ink != ink;
+  bool shouldRepaint(_CupPainter old) =>
+      old.color != color || old.ink != ink || old.pour != pour;
 }
 
 /// Taste & Fix's 3 × 3 grid: sour, balanced and bitter columns, the sweet
@@ -347,7 +403,6 @@ class _TasteGridPainter extends _C4Painter {
         ),
         19 + i,
       );
-      canvas.drawPath(cell.shift(const Offset(5, 5)), fill(ink));
       inked(canvas, cell, _cells[i], line * 0.85);
       canvas.drawPath(
         Path()

@@ -3,21 +3,20 @@ import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:flutter/painting.dart';
 
-/// Visual identity of each workflow (tile colour, icon).
+/// Visual identity of each workflow (tile colour, icon). Brew wears the
+/// taste grid's sweet-spot orange.
 extension WorkflowStyle on Workflow {
   Color get color => switch (this) {
     Workflow.beans => DialInColors.sand,
     Workflow.grind => DialInColors.yellow,
-    Workflow.brew => DialInColors.water,
-    Workflow.taste => DialInColors.apricot,
+    Workflow.brew => DialInColors.orange,
+    Workflow.taste => DialInColors.lime,
   };
 
-  /// The darker "floor" ellipse the tile's symbol stands on.
-  Color get floor => switch (this) {
-    Workflow.beans => DialInColors.latte,
-    Workflow.grind => const Color(0xFFEFB43A),
-    Workflow.brew => const Color(0xFF55ACD4),
-    Workflow.taste => DialInColors.orange,
+  /// Taste & Fix fades from sour (left) to bitter (right), like its grid.
+  Color? get fadeTo => switch (this) {
+    Workflow.taste => DialInColors.bitter,
+    _ => null,
   };
 
   ComicIconKind get icon => switch (this) {
