@@ -19,9 +19,9 @@ Cheat-sheet palette: cream `#fff8ec`, ink `#1d1a17`, yellow `#ffd25e` (selected 
 latte (secondary), orange `#ff7a1a`, browns `#d6a56a #8a5a36 #8c5524 #4a2c20`, filter water blue `#7CC6E8`.
 Sour lime `#c8e35a` and bitter grey-green `#5d6b56` are **taste colours, only in Taste & Fix**. Bricolage
 Grotesque 800 + Inter. **C4 hand-inked** (ADR 0014): flat fills with one hard shade, 14 px cards, 2.5 px ink
-outlines with a light wobble (as calm as the logo: two long waves, shadow follows the face), wobbly hard 4 px shadows, a long white swash down the top-left corner instead of gloss; text and numbers stay crisp.
+outlines with a light wobble (as calm as the logo: two long waves, shadow follows the face), wobbly 4 px shadows, slightly soft, that never cover the card's line; a white swash down the top-left corner instead of gloss, sparse and small (none under 48 px, smaller on selectors and taste cells, blurred on the dial's rim, clear of the range arcs); text and numbers stay crisp.
 Symbols: bean, dial, round cup, taste grid. Home tiles: colour top (symbol with a hard drop shadow on a darker ground ellipse) + cream label band with one live line (bean age, last setting, last brew, last fix); Brew orange (plain cup filled to the brim: no front rim, saucer, steam or shadow), Taste & Fix plain sour lime. Grinder caps are yellow. App icon and home mark: the dial-cup logo (the canvas's C4 as drawn, saucer and tilt included, coffee almost to the brim, C2's squiggly heat curl; `DialCupLogo`, `tool/app_icon`), a drawing separate from the Brew cup; home shows the same logo tile.
-Pickers mark the picked row by its fill only (no check mark); a bean without a photo shows as a bean in its roast colour. Comic, not photo-real. Round yellow icon buttons for actions like
+Selectors carry no title ("Beans", "Grinder"): the symbol says it. Settings: Home's gear symbol on a yellow disc; vibration and grind guess (on by default) switches. Pickers mark the picked row by its fill only (no check mark); a bean without a photo shows as a bean in its roast colour. Comic, not photo-real. Round yellow icon buttons for actions like
 Set and history. Less text: controls speak for themselves.
 
 ## Beans
@@ -51,7 +51,7 @@ oval beans / empty bag with a floor line). An empty bag greys the card out, no "
 
 ## Brew
 Header: bean selector, then Espresso / Filter as title tabs (ink; the picked one has a wobbly yellow marker stroke behind its lower half) with a grind bubble
-(mini wheel + reading) that opens Grind as a sheet. Brew remembers grinder + setting per bean × method. Brew
+(mini wheel + reading) that opens Grind as a sheet. Brew remembers grinder + setting per bean × method, except a dial turned by hand stays through Espresso / Filter switches until the next brew is saved or the bean changes. Brew
 saves the grind: **Finish** marks it good, **Fix taste** logs a try. Yellow history button → sheet of last brews
 (good ones starred, taste rounds under their brew, one card each; rows reload recipe + grind into the current bean; bean and method
 chips can each be let go (remembered, list changes in place); no bean → all).
@@ -60,10 +60,11 @@ chips can each be let go (remembered, list changes in place); no bean → all).
   the edited value wins. Defaults: medium/no bean 1:2.0, light 1:2.5, dark 1:1.8, 16 g. Presets ristretto ·
   lungo · turbo (tap again → back to normal), plus a custom chip with the bean's own recipe (last custom shot or
   Taste & Fix's next shot). Grind guess for a new dose/ratio below the recipe, animated
-  (ADR 0009). Optional shot timer, editable time. Notes at the bottom.
+  (ADR 0009; off in settings hides it). The bean's note above the optional shot timer (editable time), preloaded and animated in, never
+  popping; for filter the note sits at the bottom.
 - **Filter:** recipe list directly under the tab (5 most used first, the rest grouped per brew method). A recipe
   is name, brew method (or custom), coffee & water, temperature, preparation, steps (description + duration).
-  Picking one shows the recipe card (slightly tilted, water-blue head with name + total time, tap → back to the list;
+  Picking one shows the recipe card (tilted no more than the list's cards, name on up to two lines, water-blue head with name + total time, tap → back to the list;
   COFFEE (1 g) / WATER (10 g, optional link) / TEMP boxes, dashed line, preparation) and the staircase under it
   (hand-drawn, only slightly wavy; while brewing it ripples only at the pour); Brew starts the full-screen
   guide: coffee-coloured staircase + big step card, chime/vibrate/silent cue toggle, wakelock, time from the
@@ -78,12 +79,11 @@ to pick which brew to fix. 3×3 grid: Sour · Balanced · Bitter
 × Thick/Silky/Watery (espresso, cheat-sheet cells) or Strong/Medium/Weak (filter, approved table); body label in
 the silky band; dashed "Channeling" pill → puck prep / even bed, grind stays. Cheat-sheet wording ("**grind**
 pulls extraction and body", yield fine-tunes body). The only computed value is the new grind (signed like the
-scale, per-grinder step); yield/ratio advice is text plus a ratio note for Brew. The fix card wears its cell's tint and words ("Bitter but hollow") with its table beside them ("Espresso · Turbo",
-"Filter · <recipe>"); turbo (1:3, ≤ 20 s) runs longer before finer (ADR 0015). The legend adds dose ("also pulls **extraction** and body") as a
+scale, per-grinder step); yield/ratio advice is text plus a ratio note for Brew. The fix card sits above the extraction legend (below the grid only for Channeling) and wears its cell's tint and words ("Bitter but hollow") alone, for both methods; turbo (1:3, ≤ 20 s) runs longer before finer (ADR 0015). The legend adds dose ("also pulls **extraction** and body") as a
 secondary extraction lever (deeper bed, slower flow, like a notch finer), never the fix; body cells offer it as a dashed "Or: More/Less dose" chip. The grind
 bubble (right) shows only for a grind fix, beside the Or chip; a yield or dose fix brings the next shot's
-In · Ratio · Out, saved for the bean as it is edited (Brew's custom chip). The yield arrow is slightly tilted
-as on the cheat sheet. The note sits in the fix card under a divider; it saves when edited. Tip card: sour at the tongue's tip and sides, gone in 5 s; bitter at the back of the mouth,
+In · Ratio · Out, saved for the bean as it is edited (Brew's custom chip); for filter it brings the recipe's coffee · water (with the link), saved to the bean's Brew draft and the library recipe of that name. The Or chip never ellipsizes. The yield arrow is slightly tilted
+as on the cheat sheet. The note sits in the fix card under a divider, one compact line; it saves when edited. A round "?" button (bitter grey, sour-lime mark) next to the Channeling pill smoothly opens the tip card: sour at the tongue's tip and sides, gone in 5 s; bitter at the back of the mouth,
 lingers.
 
 ## Engineering

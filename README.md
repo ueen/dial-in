@@ -1,6 +1,5 @@
 <p align="center">
-  <!-- Logo placeholder: replace docs/media/logo-placeholder.svg with the final mark. -->
-  <img src="docs/media/logo-placeholder.svg" width="160" alt="Dial In logo">
+  <img src="docs/media/logo.png" width="160" alt="Dial In logo: a coffee cup with a grinder dial in it">
 </p>
 
 <h1 align="center">Dial In</h1>
@@ -8,7 +7,7 @@
 <p align="center"><b>Your playful coffee companion: from a bag of beans to a cup that tastes right.</b></p>
 
 <p align="center">
-  Android · iOS · Web &nbsp;|&nbsp; Free and open source &nbsp;|&nbsp; No account, no ads, no tracking
+  Web app now, Android and iOS soon &nbsp;|&nbsp; Free and open source &nbsp;|&nbsp; No account, no ads, no tracking
 </p>
 
 <p align="center">
@@ -20,7 +19,12 @@
 Dialing in coffee shouldn't feel like homework. Dial In walks you from beans to grind to brew, then asks one
 question: *how did it taste?* Tap sour, bitter or balanced, and it tells you what to change next time.
 
-<!-- Screenshots placeholder: add 3–4 phone screenshots (Home, Grind, Brew, Taste & Fix) here. -->
+<p align="center">
+  <img src="docs/media/screen-home.png" width="200" alt="Home: Beans, Grind, Brew and Taste & Fix tiles">
+  <img src="docs/media/screen-grind.png" width="200" alt="Grind: a grinder dial with a suggested setting">
+  <img src="docs/media/screen-brew.png" width="200" alt="Brew: espresso dose, ratio and yield">
+  <img src="docs/media/screen-taste.png" width="200" alt="Taste & Fix: the fix above the taste grid">
+</p>
 
 ## Features
 
@@ -39,8 +43,9 @@ shot timer.
 Share recipes as a link, QR code or text.
 
 **👅 Taste & Fix**
-Tap what you taste on a 3×3 grid: sour to bitter, light to heavy. Get a clear fix: grind finer or coarser by
-exactly how many clicks, or change the yield. Save it, and your next brew starts there.
+Tap what you taste on a 3×3 grid: sour to bitter, and thick to watery for espresso (strong to weak for
+filter). Get a clear fix: grind finer or coarser by exactly how many clicks, or change the yield. Save it, and
+your next brew starts there.
 
 **📒 History**
 Every brew and every tasting is kept. Good grinds get a star, and any brew can be loaded again in one tap.
@@ -58,7 +63,7 @@ Every brew and every tasting is kept. Good grinds get a star, and any brew can b
 | Android | Coming soon |
 | iOS | Coming soon |
 
-Dial In is in alpha. Feedback and bug reports are welcome in
+Dial In is in beta. Feedback and bug reports are welcome in
 [Issues](https://github.com/ueen/dial-in/issues).
 
 ## Credits
