@@ -5,9 +5,11 @@ import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/espresso_draft.dart';
+import 'package:dial_in/domain/brew/espresso_plan.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
 import 'package:dial_in/domain/brew/shot_timer.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
+import 'package:dial_in/domain/roast_level.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'espresso_controller.g.dart';
@@ -15,8 +17,9 @@ part 'espresso_controller.g.dart';
 /// The espresso being prepared for a bean (`null` = without beans). Kept
 /// alive, so the recipe and a running shot timer survive leaving Brew.
 ///
-/// Starts from the bean's last espresso, or the roast band's defaults
-/// (CLAUDE.md §6.1), until the user edits it.
+/// Starts from the bean's last espresso or its plan (the recipe Taste & Fix
+/// saved), whichever is newer, else the roast band's defaults (CLAUDE.md
+/// §6.1), until the user edits it.
 @Riverpod(keepAlive: true)
 class EspressoController extends _$EspressoController {
   DateTime Function() get _now => ref.read(clockProvider);
@@ -27,17 +30,48 @@ class EspressoController extends _$EspressoController {
       beanId: beanId,
       method: BrewMethod.espresso,
     );
-    ref.listen(latest, (_, next) {
-      final recipe = next.value?.espresso;
+    final plan = espressoPlanProvider(beanId: beanId);
+    EspressoRecipe? remembered() {
+      final last = ref.read(latest).value;
+      final p = ref.read(plan).value;
+      if (p != null && (last == null || p.savedAt.isAfter(last.brewedAt))) {
+        return p.recipe;
+      }
+      return last?.espresso;
+    }
+
+    void follow() {
+      final recipe = remembered();
       if (recipe != null && !state.edited && state.timer.isIdle) {
         state = EspressoDraft(recipe: recipe, link: state.link);
       }
-    });
-    final last = ref.read(latest).value?.espresso;
-    if (last != null) return EspressoDraft(recipe: last);
+    }
+
+    ref
+      ..listen(latest, (_, _) => follow())
+      ..listen(plan, (_, _) => follow());
+    final start = remembered();
+    if (start != null) return EspressoDraft(recipe: start);
+    return EspressoDraft(recipe: RoastDefaults.of(_band).recipe);
+  }
+
+  RoastBand? get _band {
     final beans = ref.read(beansProvider).value ?? const <Bean>[];
-    final roast = beans.where((b) => b.id == beanId).firstOrNull?.roastLevel;
-    return EspressoDraft(recipe: RoastDefaults.of(roast?.band).recipe);
+    return beans.where((b) => b.id == beanId).firstOrNull?.roastLevel.band;
+  }
+
+  /// Taste & Fix's recipe for the next shot: remembered for this bean
+  /// (the custom chip) and, unless a shot is running, put in place.
+  Future<void> plan(EspressoRecipe recipe) async {
+    if (state.timer.isIdle) {
+      state = EspressoDraft(recipe: recipe, link: state.link);
+    }
+    await ref
+        .read(espressoPlanRepositoryProvider)
+        .write(
+          beanId: beanId,
+          plan: EspressoPlan(recipe: recipe, savedAt: _now()),
+        );
   }
 
   /// A recipe from the brew history: it replaces the draft as if typed.
@@ -107,6 +141,15 @@ class EspressoController extends _$EspressoController {
     // The brew stays the current process after Finish too, so Taste & Fix
     // can still look at it; only its clear button or the next brew
     // replaces it.
+    // A custom recipe is remembered for the custom chip.
+    if (EspressoPlan.isCustom(draft.recipe, _band)) {
+      await ref
+          .read(espressoPlanRepositoryProvider)
+          .write(
+            beanId: beanId,
+            plan: EspressoPlan(recipe: draft.recipe, savedAt: now),
+          );
+    }
     ref.read(workContextControllerProvider.notifier).selectBrew(brew.id);
     state = EspressoDraft(recipe: draft.recipe, link: draft.link);
     return brew;

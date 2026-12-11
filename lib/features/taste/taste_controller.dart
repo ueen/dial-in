@@ -3,6 +3,7 @@ import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/espresso_recipe.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/taste/taste.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
@@ -34,6 +35,20 @@ class TasteContext {
 
   /// The grind that was tasted.
   final int? ticks;
+
+  /// The espresso preset the brew was pulled as, if any.
+  EspressoPreset? get preset {
+    final brew = this.brew;
+    final recipe = brew?.espresso;
+    if (brew == null || recipe == null) return null;
+    return EspressoPreset.of(recipe.ratioX10, shotTime: brew.shotTime);
+  }
+
+  /// A turbo shot gets its own fixes (ADR 0015).
+  bool get turbo => preset == EspressoPreset.turbo;
+
+  /// The fix for [taste] on this brew.
+  TasteFix fixFor(Taste taste) => TasteFix.of(method, taste, turbo: turbo);
 
   /// The grind after [fix], in the grinder's step size; `null` when the fix
   /// leaves the grind alone or there is no grinder.
@@ -116,15 +131,18 @@ class TasteController extends _$TasteController {
   ///   bean (§16.4);
   /// * yield, ratio and channeling fixes are advice only (§16.7).
   ///
-  /// The note for the next brew is saved by the screen on its own (§21.6).
+  /// [fix] is the one the card shows: the cell's, or its dose alternative
+  /// (advice only, the grind stays). The note for the next brew is saved by
+  /// the screen on its own (§21.6).
   Future<TasteRound> apply(
     TasteContext c, {
+    TasteFix? fix,
     bool setGrinder = true,
   }) async {
     final taste = state!;
-    final fix = TasteFix.of(c.method, taste);
+    final chosen = fix ?? c.fixFor(taste);
     final grinder = c.grinder;
-    final to = c.grindAfter(fix);
+    final to = c.grindAfter(chosen);
     final round = await ref
         .read(tasteRepositoryProvider)
         .add(
@@ -134,7 +152,7 @@ class TasteController extends _$TasteController {
             grinderId: grinder?.id,
             method: c.method,
             taste: taste,
-            action: fix.action,
+            action: chosen.action,
             fromTicks: c.ticks,
             toTicks: to,
           ),
@@ -152,7 +170,7 @@ class TasteController extends _$TasteController {
         await ref.read(grinderRepositoryProvider).setPosition(grinder.id, to);
       }
     }
-    if (fix.action == FixAction.sweetSpot) {
+    if (chosen.action == FixAction.sweetSpot) {
       final brew = c.brew;
       if (brew != null) {
         await ref

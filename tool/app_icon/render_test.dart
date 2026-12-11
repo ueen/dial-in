@@ -1,12 +1,11 @@
-// Renders the launcher icon sources from the app's own cup symbol (ADR
-// 0014). Run `flutter test tool/app_icon/render_test.dart`, then
+// Renders the launcher icon sources from the dial-cup logo (ADR 0014). Run `flutter test tool/app_icon/render_test.dart`, then
 // `dart run flutter_launcher_icons`.
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
-import 'package:dial_in/core/widgets/comic_icons.dart';
+import 'package:dial_in/core/widgets/dial_cup_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,21 +30,12 @@ Future<void> _render(
             width: _size,
             height: _size,
             color: background ?? Colors.transparent,
-            // A little low, so the stream has room.
-            alignment: const Alignment(0, 0.3),
+            alignment: Alignment.center,
             child: ink == null
-                ? ComicIcon(
-                    ComicIconKind.cup,
-                    size: _size * scale,
-                    pour: _size * (1 - scale) * 0.65 + 8,
-                  )
+                ? DialCupLogo(size: _size * scale, tilted: true)
                 : ColorFiltered(
                     colorFilter: ColorFilter.mode(ink, BlendMode.srcIn),
-                    child: ComicIcon(
-                      ComicIconKind.cup,
-                      size: _size * scale,
-                      pour: _size * (1 - scale) * 0.65 + 8,
-                    ),
+                    child: DialCupLogo(size: _size * scale, tilted: true),
                   ),
           ),
         ),

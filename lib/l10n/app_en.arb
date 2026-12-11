@@ -212,6 +212,35 @@
   "freshnessIdealHint": "Prime time to dial in.",
   "freshnessFading": "Fading",
   "freshnessFadingHint": "Past its best: flatter taste, less crema.",
+  "freshnessTitle": "Freshness",
+  "freshnessDays": "days",
+  "freshnessUntil": "0–{days} days",
+  "@freshnessUntil": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "freshnessSpan": "{from}–{until} days",
+  "@freshnessSpan": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "until": {
+        "type": "int"
+      }
+    }
+  },
+  "freshnessAfter": "{days}+ days",
+  "@freshnessAfter": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "beanDeleteTitle": "Delete {name}?",
   "@beanDeleteTitle": {
     "placeholders": {
@@ -367,7 +396,7 @@
   "tasteFilterSourMedium": "Sharp, tangy",
   "tasteFilterBalancedMedium": "Sweet, clear, balanced",
   "tasteFilterBitterMedium": "Bitter, drying",
-  "tasteFilterSourWeak": "Sour and thin",
+  "tasteFilterSourWeak": "Thin and flat",
   "tasteFilterBalancedWeak": "Nice, but thin",
   "tasteFilterBitterWeak": "Bitter but hollow",
   "tasteChanneling": "Sour and bitter at once?",
@@ -382,7 +411,18 @@
       }
     }
   },
-  "tasteFix": "The fix",
+  "tasteFixFor": "{method} · {recipe}",
+  "@tasteFixFor": {
+    "description": "Above the fix: which table it came from, e.g. Espresso · Turbo, Filter · V60.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "recipe": {
+        "type": "String"
+      }
+    }
+  },
   "tasteActionFiner": "Grind finer",
   "tasteActionCoarser": "Grind coarser",
   "tasteActionLongerYield": "Longer yield",
@@ -402,6 +442,9 @@
   "tasteLegendYieldEspresso": "fine-tunes **body**",
   "tasteLegendRatio": "Water",
   "tasteLegendRatioFilter": "mainly moves **concentration**",
+  "tasteLegendDose": "Dose",
+  "tasteLegendDoseEspresso": "moves the **flow** (puck depth) and with it **body**",
+  "tasteLegendDoseFilter": "moves the **drawdown** (bed depth) and with it **extraction**",
   "tasteLongerYieldBody": "Let a little more run into the cup.",
   "tasteShorterYieldBody": "Stop the shot a little earlier.",
   "tasteMoreWaterBody": "A little more water for the same coffee.",
@@ -422,6 +465,8 @@
   "tasteTipCoolerWater": "Cooler water helps too.",
   "tasteTipAlsoWeaker": "Coarser also makes the cup a little weaker.",
   "tasteTipAlsoStronger": "Finer also makes the cup a little stronger.",
+  "tasteTipTurboLongerFirst": "Turbo: run it longer before you grind finer. Too fine clogs a fast shot.",
+  "tasteTipTurboClogs": "Turbo: one small step. Too fine clogs a fast shot and it turns sour again.",
   "tasteApplyBrew": "Set & brew",
   "tasteBrewAgain": "Brew again",
   "tasteSaveSweetSpot": "Save sweet spot",
@@ -491,17 +536,6 @@
   "filterEnd": "Finish / abort",
   "filterEndSure": "Sure?",
   "filterMoveStep": "Drag to move",
-  "filterNext": "At {time}: {step}",
-  "@filterNext": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "step": {
-        "type": "String"
-      }
-    }
-  },
   "filterReady": "Ready when you are",
   "filterReadyHint": "Start the timer with the first pour.",
   "filterFinished": "Done. Enjoy!",
@@ -634,5 +668,33 @@
   "settingsImportBad": "That's not a Dial In backup.",
   "settingsImportTooNew": "This backup is from a newer Dial In. Update first.",
   "settingsSource": "Source code",
-  "settingsSourceHint": "github.com/ueen/dial-in · GPL-3.0"
+  "settingsSourceHint": "github.com/ueen/dial-in · GPL-3.0",
+  "tasteActionMoreDose": "More dose",
+  "tasteActionLessDose": "Less dose",
+  "tasteMoreDoseBody": "A little more coffee, same ratio.",
+  "tasteLessDoseBody": "A little less coffee, same ratio.",
+  "tasteOr": "Or: {action}",
+  "@tasteOr": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "brewCustomRecipe": "Your recipe",
+  "guideDrained": "Drained",
+  "guideDrainedHint": "Tap when the water is through",
+  "drawdownFast": "Fast",
+  "drawdownOnTime": "On time",
+  "drawdownSlow": "Slow",
+  "drawdownLast": "Your sweet spot drained at {time}",
+  "@drawdownLast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "drawdownNote": "The recipe's time is a guide for its beans; yours may drain faster or slower and still taste right.",
+  "guideDrawdown": "Drawdown"
 }

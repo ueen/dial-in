@@ -5,7 +5,6 @@ import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
-import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:dial_in/core/widgets/round_icon_button.dart';
@@ -16,11 +15,13 @@ import 'package:dial_in/data/repositories/repositories.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/espresso_draft.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/taste/taste.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
 import 'package:dial_in/domain/workflow.dart';
+import 'package:dial_in/features/brew/espresso_controller.dart';
 import 'package:dial_in/features/brew/widgets/brew_history.dart';
 import 'package:dial_in/features/taste/taste_controller.dart';
 import 'package:dial_in/features/taste/widgets/fix_card.dart';
@@ -59,6 +60,14 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
   /// longer be used there.
   late final BrewNoteRepository _notes;
   late TasteContext _work;
+
+  /// The taste and brew the fix card shows; a new one resets it.
+  (Taste?, int?)? _cardKey;
+
+  /// Whether the dose alternative is shown instead of the cell's fix, and
+  /// the next shot as edited.
+  bool _alt = false;
+  EspressoDraft? _shot;
 
   @override
   void initState() {
@@ -134,22 +143,37 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
     final work = _work = ref.watch(tasteContextProvider);
     final taste = ref.watch(tasteControllerProvider);
     final method = work.method;
-    final fix = taste == null ? null : TasteFix.of(method, taste);
+    final fix = taste == null ? null : work.fixFor(taste);
     final bean = work.beanId == null
         ? null
         : (ref.watch(beansProvider).value ?? const <Bean>[])
               .where((b) => b.id == work.beanId)
               .firstOrNull;
-    final guessRecipe = _guessRecipe(work.brew, fix);
-    if (taste != null && fix != null) {
-      _syncNote(taste, _notePrefill(l10n, work, fix));
+    // A new taste or brew starts from the fix itself.
+    final key = (taste, work.brew?.id);
+    if (key != _cardKey) {
+      _cardKey = key;
+      _alt = false;
+      _shot = null;
+    }
+    final alternative = fix?.alternative;
+    // The fix shown: the cell's, or its dose alternative.
+    final shown = _alt && alternative != null ? alternative : fix;
+    final shot = _shot ?? _nextShot(work, shown);
+    if (taste != null && shown != null) {
+      _syncNote(taste, _notePrefill(l10n, work, shown, shot: shot));
     }
 
     return WorkflowScaffold(
       workflow: Workflow.taste,
-      bottom: fix == null
+      bottom: shown == null
           ? const SizedBox.shrink()
-          : _FixActions(work: work, fix: fix, beforeLeave: _flushNote),
+          : _FixActions(
+              work: work,
+              fix: shown,
+              shot: shot?.recipe,
+              beforeLeave: _flushNote,
+            ),
       // Not lazy: the result card must be built for ensureVisible to reach
       // it below the grid.
       body: SingleChildScrollView(
@@ -171,7 +195,12 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
                     .selectMethod,
               ),
             const SizedBox(height: 14),
-            TasteGrid(method: method, selected: taste, onPick: _pick),
+            TasteGrid(
+              method: method,
+              turbo: work.turbo,
+              selected: taste,
+              onPick: _pick,
+            ),
             const SizedBox(height: 16),
             Center(
               child: PillToggle<Taste?>(
@@ -181,25 +210,32 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
                 onChanged: (_) => _pick(const Channeling()),
               ),
             ),
-            if (fix != null) ...[
+            if (fix != null && shown != null) ...[
               const SizedBox(height: 16),
               FixCard(
                 key: _fixKey,
                 work: work,
-                fix: fix,
+                fix: shown,
                 bean: bean,
-                guessRecipe: guessRecipe,
-              ),
-            ],
-            if (fix != null) ...[
-              const SizedBox(height: 12),
-              _NoteField(
-                controller: _note,
-                saved: _savedNote != null && _savedNote == _note.text,
-                onEdited: _onNoteEdited,
-                onSave: _note.text.trim().isEmpty && _savedNote == null
+                other: alternative == null
                     ? null
-                    : () => unawaited(_saveNote()),
+                    : shown == fix
+                    ? alternative
+                    : fix,
+                onOther: () => setState(() {
+                  _alt = !_alt;
+                  _shot = null;
+                }),
+                shot: shot,
+                onShot: (d) => setState(() => _shot = d),
+                note: _NoteField(
+                  controller: _note,
+                  saved: _savedNote != null && _savedNote == _note.text,
+                  onEdited: _onNoteEdited,
+                  onSave: _note.text.trim().isEmpty && _savedNote == null
+                      ? null
+                      : () => unawaited(_saveNote()),
+                ),
               ),
             ],
             const SizedBox(height: 16),
@@ -212,12 +248,22 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
 }
 
 /// The note's first draft: the fix in a line, `2.2 → 2.1` for a grind
-/// fix, `1:2 → 1:2.3` for a yield or ratio fix (no amounts: Brew's
-/// recipe is not changed here). A sweet spot
-/// leaves nothing to change.
-String _notePrefill(AppLocalizations l10n, TasteContext work, TasteFix fix) {
+/// fix, `1:2 → 1:2.3` for a yield or ratio fix, `16 → 15 g` for less dose.
+/// A sweet spot leaves nothing to change.
+String _notePrefill(
+  AppLocalizations l10n,
+  TasteContext work,
+  TasteFix fix, {
+  required EspressoDraft? shot,
+}) {
   final action = fix.action;
   final name = l10n.fixActionName(action);
+  if (action.doseSign != 0) {
+    final from = work.brew?.espresso;
+    final to = shot?.recipe;
+    if (from == null || to == null) return name;
+    return '$name: ${l10n.tenths(from.doseDg)} → ${l10n.tenths(to.doseDg)} g';
+  }
   if (action == FixAction.sweetSpot) return '';
   if (action.changesGrind) {
     final grinder = work.grinder;
@@ -228,12 +274,14 @@ String _notePrefill(AppLocalizations l10n, TasteContext work, TasteFix fix) {
         '${l10n.grind(grinder.scale, to)}';
   }
   final recipe = work.brew?.recipe;
-  final after = recipe == null ? null : fix.recipeAfter(recipe);
+  final after =
+      shot?.recipe.ratioX10 ??
+      (recipe == null ? null : fix.recipeAfter(recipe)?.ratioX10);
   if (recipe != null && after != null) {
     return l10n.tasteNoteRecipe(
       name,
       l10n.tenths(recipe.ratioX10),
-      l10n.tenths(after.ratioX10),
+      l10n.tenths(after),
     );
   }
   // Channeling's advice is a paragraph; its name says enough.
@@ -243,19 +291,17 @@ String _notePrefill(AppLocalizations l10n, TasteContext work, TasteFix fix) {
   return '$name. ${l10n.fixAdvice(action)}';
 }
 
-/// The note for the next brew of these beans (or without beans), shown
-/// on Brew.
-///
-/// The fix is only a draft: nothing is saved until the save button is
-/// tapped or the text is edited, which saves it as it is typed.
-/// The shot the grind guess is for: the tasted espresso, with the yield
-/// or ratio the fix asks for.
-EspressoRecipe? _guessRecipe(Brew? brew, TasteFix? fix) {
-  final shot = brew?.espresso;
-  if (shot == null) return null;
-  final after = fix?.recipeAfter(shot);
-  if (after == null) return shot;
-  return EspressoRecipe(doseDg: shot.doseDg, ratioX10: after.ratioX10);
+/// The next espresso shot [fix] suggests: the tasted one with the yield a
+/// yield fix asks for, or with a dose fix's dose. `null` for filter and
+/// for fixes that keep the recipe.
+EspressoDraft? _nextShot(TasteContext work, TasteFix? fix) {
+  final from = work.brew?.espresso;
+  if (from == null || fix == null) return null;
+  final dosed = fix.doseAfter(from);
+  if (dosed != null) return EspressoDraft(recipe: dosed);
+  final after = fix.recipeAfter(from);
+  if (after == null) return null;
+  return EspressoDraft(recipe: from.withYield(after.yieldDg));
 }
 
 class _NoteField extends StatelessWidget {
@@ -274,37 +320,34 @@ class _NoteField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return ChunkyCard(
-      padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: controller,
-              onChanged: onEdited,
-              onTapOutside: (_) => FocusScope.of(context).unfocus(),
-              minLines: 1,
-              maxLines: 4,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: l10n.brewNoteLabel,
-                hintText: l10n.brewNoteHint,
-                icon: const Icon(Icons.sticky_note_2_outlined),
-                border: InputBorder.none,
-                focusedBorder: InputBorder.none,
-              ),
+    return Row(
+      children: [
+        Expanded(
+          child: TextField(
+            controller: controller,
+            onChanged: onEdited,
+            onTapOutside: (_) => FocusScope.of(context).unfocus(),
+            minLines: 1,
+            maxLines: 4,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: l10n.brewNoteLabel,
+              hintText: l10n.brewNoteHint,
+              icon: const Icon(Icons.sticky_note_2_outlined),
+              border: InputBorder.none,
+              focusedBorder: InputBorder.none,
             ),
           ),
-          const SizedBox(width: 8),
-          RoundIconButton(
-            icon: saved ? Icons.check_rounded : Icons.bookmark_add_outlined,
-            label: saved ? l10n.tasteNoteSaved : l10n.tasteNoteSave,
-            color: saved ? null : DialInColors.yellow,
-            // Saved: the check only says so.
-            onPressed: saved ? () {} : onSave,
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(width: 8),
+        RoundIconButton(
+          icon: saved ? Icons.check_rounded : Icons.bookmark_add_outlined,
+          label: saved ? l10n.tasteNoteSaved : l10n.tasteNoteSave,
+          color: saved ? null : DialInColors.yellow,
+          // Saved: the check only says so.
+          onPressed: saved ? () {} : onSave,
+        ),
+      ],
     );
   }
 }
@@ -316,10 +359,14 @@ class _FixActions extends ConsumerWidget {
     required this.work,
     required this.fix,
     required this.beforeLeave,
+    this.shot,
   });
 
   final TasteContext work;
   final TasteFix fix;
+
+  /// The next espresso shot, kept for the bean when brewing again.
+  final EspressoRecipe? shot;
 
   /// Saves a note edit that is still waiting.
   final Future<void> Function() beforeLeave;
@@ -365,7 +412,13 @@ class _FixActions extends ConsumerWidget {
   Future<void> _brew(BuildContext context, WidgetRef ref) async {
     final router = GoRouter.of(context);
     await beforeLeave();
-    await ref.read(tasteControllerProvider.notifier).apply(work);
+    final shot = this.shot;
+    if (shot != null) {
+      await ref
+          .read(espressoControllerProvider(work.beanId).notifier)
+          .plan(shot);
+    }
+    await ref.read(tasteControllerProvider.notifier).apply(work, fix: fix);
     router.go(Routes.workflow(Workflow.brew));
   }
 
@@ -375,14 +428,14 @@ class _FixActions extends ConsumerWidget {
     await beforeLeave();
     await ref
         .read(tasteControllerProvider.notifier)
-        .apply(work, setGrinder: false);
+        .apply(work, fix: fix, setGrinder: false);
     router.go(Routes.home);
   }
 
   Future<void> _sweetSpot(BuildContext context, WidgetRef ref) async {
     final router = GoRouter.of(context);
     await beforeLeave();
-    await ref.read(tasteControllerProvider.notifier).apply(work);
+    await ref.read(tasteControllerProvider.notifier).apply(work, fix: fix);
     router.go(Routes.home);
   }
 }

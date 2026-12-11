@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dial_in/core/theme/dial_in_colors.dart';
@@ -13,8 +14,11 @@ import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// The big current-step card of the filter guide (CLAUDE.md §6.2): what to
-/// do now, a countdown ring over the step, a preview of the next one and
-/// the full-width start / pause button. It takes the height it is given.
+/// do now, the time left as a big number, a preview of the next step and
+/// the full-width start / pause button. The step's progress is water
+/// filling the card from the top; at the next step it flushes out at the
+/// bottom. After the last step the card stays full until "Drained". It
+/// takes the height it is given.
 class PourStepCard extends StatelessWidget {
   const PourStepCard({
     required this.recipe,
@@ -47,158 +51,202 @@ class PourStepCard extends StatelessWidget {
     final step = switch (guide.phase) {
       GuidePhase.ready => steps.firstOrNull,
       GuidePhase.step => guide.current,
-      GuidePhase.done => null,
+      GuidePhase.draining || GuidePhase.done => null,
     };
     final title = switch (guide.phase) {
       GuidePhase.ready => l10n.filterReady,
       GuidePhase.step => l10n.filterStepOf(guide.index + 1, steps.length),
+      GuidePhase.draining => l10n.guideDrawdown,
       GuidePhase.done => recipe.title,
     };
-    final headline = step == null
-        ? l10n.filterFinished
-        : recipe.fill(step.text);
+    final headline = switch (guide.phase) {
+      GuidePhase.draining => l10n.guideDrainedHint,
+      GuidePhase.done => l10n.filterFinished,
+      _ => step == null ? '' : recipe.fill(step.text),
+    };
     final to = step?.toGrams;
     final showTo = to != null && !FilterRecipe.hasAmount(step!.text);
     final next = guide.phase == GuidePhase.step ? guide.next : null;
-    final ringTime = switch (guide.phase) {
-      GuidePhase.ready => Duration(seconds: step?.seconds ?? 0),
-      GuidePhase.step => guide.stepLeft,
-      GuidePhase.done => Duration.zero,
+    final big = switch (guide.phase) {
+      GuidePhase.ready => countdown(Duration(seconds: step?.seconds ?? 0)),
+      GuidePhase.step => countdown(guide.stepLeft),
+      GuidePhase.draining => '+${clockText(guide.overtime)}',
+      GuidePhase.done => clockText(guide.elapsed),
     };
+    // Water in the card: the step's share, full while draining.
+    final level = switch (guide.phase) {
+      GuidePhase.ready || GuidePhase.done => 0.0,
+      GuidePhase.step => guide.stepProgress,
+      GuidePhase.draining => 1.0,
+    };
+    final controls =
+        guide.phase == GuidePhase.ready || guide.phase == GuidePhase.step;
 
     return ChunkyCard(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+      padding: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(2),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Stack(
             children: [
-              Expanded(child: Text(title, style: text.labelLarge)),
-              Text(
-                '${clockText(guide.elapsed)} / ${clockText(finish)}',
-                style: text.titleMedium?.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              Positioned.fill(
+                // Draining keeps the last step's water; Drained flushes it.
+                child: PourFlush(
+                  level: level,
+                  step: switch (guide.phase) {
+                    GuidePhase.draining => steps.length - 1,
+                    GuidePhase.done => -2,
+                    _ => guide.index,
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: Text(title, style: text.labelLarge)),
+                        Text(
+                          '${clockText(guide.elapsed)} / '
+                          '${clockText(finish)}',
+                          style: text.titleMedium?.copyWith(
+                            fontFeatures: const [
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Flexible(
+                            flex: 2,
+                            child: SingleChildScrollView(
+                              child: Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  headline,
+                                  style: text.headlineSmall,
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (showTo) ...[
+                            const SizedBox(height: 6),
+                            _ToPill(label: l10n.filterToGrams(to)),
+                          ],
+                          if (guide.phase == GuidePhase.ready) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              l10n.filterReadyHint,
+                              style: text.bodyMedium,
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                          const SizedBox(height: 8),
+                          Flexible(
+                            flex: 3,
+                            child: Semantics(
+                              label: guide.phase == GuidePhase.step
+                                  ? l10n.filterStepLeft(big)
+                                  : big,
+                              child: ExcludeSemantics(
+                                child: FittedBox(
+                                  child: Text(
+                                    big,
+                                    style: const TextStyle(
+                                      fontFamily: DialInFonts.display,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 72,
+                                      height: 1,
+                                      color: DialInColors.ink,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (next != null) ...[
+                      const SizedBox(height: 10),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 2),
+                            child: Icon(
+                              Icons.subdirectory_arrow_right_rounded,
+                              size: 22,
+                              color: DialInColors.caramel,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              recipe.fill(next.text),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.titleMedium?.copyWith(
+                                color: DialInColors.caramel,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if (controls) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          if (!timer.isIdle && !timer.isRunning) ...[
+                            StepButton(
+                              icon: Icons.restart_alt_rounded,
+                              label: l10n.brewTimerReset,
+                              onStep: onReset,
+                            ),
+                            const SizedBox(width: 10),
+                          ],
+                          Expanded(
+                            child: ChunkyButton(
+                              label: timer.isRunning
+                                  ? l10n.filterPause
+                                  : timer.isIdle
+                                  ? l10n.filterStart
+                                  : l10n.filterResume,
+                              color: timer.isRunning
+                                  ? DialInColors.orange
+                                  : DialInColors.yellow,
+                              size: ChunkyButtonSize.large,
+                              expand: true,
+                              leading: Icon(
+                                timer.isRunning
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
+                              ),
+                              onPressed: timer.isRunning ? onPause : onStart,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  flex: 2,
-                  child: SingleChildScrollView(
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        headline,
-                        style: text.headlineSmall,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                ),
-                if (showTo) ...[
-                  const SizedBox(height: 6),
-                  _ToPill(label: l10n.filterToGrams(to)),
-                ],
-                if (guide.phase == GuidePhase.ready) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    l10n.filterReadyHint,
-                    style: text.bodyMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-                const SizedBox(height: 12),
-                Flexible(
-                  flex: 3,
-                  child: LayoutBuilder(
-                    builder: (context, box) {
-                      final size = math
-                          .min(box.maxWidth, box.maxHeight)
-                          .clamp(64.0, 200.0);
-                      return Semantics(
-                        label: l10n.filterStepLeft(countdown(ringTime)),
-                        child: CountdownRing(
-                          progress: guide.phase == GuidePhase.step
-                              ? guide.stepProgress
-                              : 0,
-                          label: countdown(ringTime),
-                          done: guide.isDone,
-                          size: size,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (next != null) ...[
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                const Icon(
-                  Icons.subdirectory_arrow_right_rounded,
-                  size: 18,
-                  color: DialInColors.caramel,
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    l10n.filterNext(
-                      clockText(guide.stepEnd),
-                      recipe.fill(next.text),
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodyMedium?.copyWith(
-                      color: DialInColors.caramel,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-          if (!guide.isDone) ...[
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                if (!timer.isIdle && !timer.isRunning) ...[
-                  StepButton(
-                    icon: Icons.restart_alt_rounded,
-                    label: l10n.brewTimerReset,
-                    onStep: onReset,
-                  ),
-                  const SizedBox(width: 10),
-                ],
-                Expanded(
-                  child: ChunkyButton(
-                    label: timer.isRunning
-                        ? l10n.filterPause
-                        : timer.isIdle
-                        ? l10n.filterStart
-                        : l10n.filterResume,
-                    color: timer.isRunning
-                        ? DialInColors.orange
-                        : DialInColors.yellow,
-                    size: ChunkyButtonSize.large,
-                    expand: true,
-                    leading: Icon(
-                      timer.isRunning
-                          ? Icons.pause_rounded
-                          : Icons.play_arrow_rounded,
-                    ),
-                    onPressed: timer.isRunning ? onPause : onStart,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
@@ -224,121 +272,109 @@ class _ToPill extends StatelessWidget {
   }
 }
 
-/// A satin disc with the time left in the step, and a water arc that
-/// shrinks as the step runs out.
-class CountdownRing extends StatelessWidget {
-  const CountdownRing({
-    required this.progress,
-    required this.label,
-    this.done = false,
-    this.size = 84,
-    super.key,
-  });
+/// The step's water: it fills from the top as [level] goes 0 → 1, with a
+/// gentle wave on its front. When [step] changes, the old water flushes
+/// out at the bottom while the new step starts filling.
+class PourFlush extends StatefulWidget {
+  const PourFlush({required this.level, required this.step, super.key});
 
-  /// 0 → 1 over the step.
-  final double progress;
-  final String label;
-  final bool done;
-  final double size;
+  final double level;
+  final int step;
+
+  @override
+  State<PourFlush> createState() => _PourFlushState();
+}
+
+class _PourFlushState extends State<PourFlush>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _flush = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+    value: 1,
+  );
+
+  /// How full the card was when the step changed.
+  double _outLevel = 0;
+  late double _lastLevel = widget.level;
+
+  @override
+  void didUpdateWidget(PourFlush old) {
+    super.didUpdateWidget(old);
+    if (widget.step != old.step && _lastLevel > 0.02) {
+      _outLevel = math.max(_lastLevel, old.level);
+      unawaited(_flush.forward(from: 0));
+    }
+    _lastLevel = widget.level;
+  }
+
+  @override
+  void dispose() {
+    _flush.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: size,
-      child: CustomPaint(
-        painter: _RingPainter(progress: progress, done: done),
-        child: Center(
-          child: ExcludeSemantics(
-            child: done
-                ? Icon(
-                    Icons.check_rounded,
-                    size: size * 0.42,
-                    color: DialInColors.ink,
-                  )
-                : Text(
-                    label,
-                    style: TextStyle(
-                      fontFamily: DialInFonts.display,
-                      fontWeight: FontWeight.w800,
-                      fontSize: math.max(20, size * 0.2),
-                      color: DialInColors.ink,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-          ),
+    return AnimatedBuilder(
+      animation: _flush,
+      builder: (context, _) => CustomPaint(
+        painter: _FlushPainter(
+          level: widget.level.clamp(0.0, 1.0),
+          out: _flush.isAnimating
+              ? Curves.easeIn.transform(_flush.value)
+              : null,
+          outLevel: _outLevel,
         ),
       ),
     );
   }
 }
 
-class _RingPainter extends CustomPainter {
-  _RingPainter({required this.progress, required this.done});
+class _FlushPainter extends CustomPainter {
+  const _FlushPainter({
+    required this.level,
+    required this.out,
+    required this.outLevel,
+  });
 
-  final double progress;
-  final bool done;
+  final double level;
+
+  /// 0 → 1 while the last step's water leaves; `null` when it is gone.
+  final double? out;
+  final double outLevel;
+
+  static const _amp = 4.0;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.shortestSide / 2 - 3;
-    final band = math.max(9, size.shortestSide * 0.09).toDouble();
-    final ink = Paint()
-      ..color = DialInColors.ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-
-    // Hard offset shadow, the satin disc, its outline.
-    canvas
-      ..drawCircle(
-        c + const Offset(2.5, 2.5),
-        r,
-        Paint()..color = DialInColors.ink,
-      )
-      ..drawCircle(
-        c,
-        r,
-        Paint()
-          ..shader = RadialGradient(
-            center: const Alignment(-0.4, -0.5),
-            radius: 1.1,
-            colors: [
-              Colors.white,
-              if (done) DialInColors.lime else DialInColors.cream,
-            ],
-          ).createShader(Rect.fromCircle(center: c, radius: r)),
-      );
-
-    // What is left of the step, counting down clockwise from the top.
-    final left = done ? 0.0 : 1 - progress.clamp(0.0, 1.0);
-    final arcRect = Rect.fromCircle(center: c, radius: r - band / 2 - 1);
-    canvas.drawCircle(
-      c,
-      r - band / 2 - 1,
-      Paint()
-        ..color = DialInColors.water.withValues(alpha: 0.22)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = band,
-    );
-    if (left > 0) {
-      canvas.drawArc(
-        arcRect,
-        -math.pi / 2,
-        2 * math.pi * left,
-        false,
-        Paint()
-          ..color = DialInColors.water
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = band
-          ..strokeCap = StrokeCap.butt,
-      );
+    final water = Paint()..color = DialInColors.water.withValues(alpha: 0.32);
+    final out = this.out;
+    if (out != null) {
+      // The old water slides down and out of the card.
+      final h = outLevel * size.height;
+      final top = out * size.height;
+      canvas.drawPath(_body(size, top, top + h + _amp * 2), water);
     }
-    canvas
-      ..drawCircle(c, r, ink)
-      ..drawCircle(c, r - band - 2, ink..strokeWidth = 1.5);
+    if (level > 0) {
+      canvas.drawPath(_body(size, 0, level * (size.height + _amp * 2)), water);
+    }
+  }
+
+  /// Water from [top] down to a wavy front at [bottom].
+  Path _body(Size size, double top, double bottom) {
+    final path = Path()
+      ..moveTo(0, top)
+      ..lineTo(size.width, top);
+    const waves = 2.5;
+    for (var x = size.width; x >= 0; x -= 4) {
+      final y =
+          bottom - _amp + _amp * math.sin(x / size.width * waves * 2 * math.pi);
+      path.lineTo(x, y);
+    }
+    return path..close();
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.progress != progress || old.done != done;
+  bool shouldRepaint(_FlushPainter old) =>
+      old.level != level || old.out != out || old.outLevel != outLevel;
 }

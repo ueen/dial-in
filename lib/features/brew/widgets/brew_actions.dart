@@ -63,19 +63,7 @@ class BrewActions extends ConsumerWidget {
     BrewOutcome outcome,
   ) async {
     final router = GoRouter.of(context);
-    final bean = this.bean;
-    // A grind belongs to beans: without beans, only the recipe is kept.
-    final grinder = bean == null ? null : ref.read(selectedGrinderProvider);
-    await switch (method) {
-      BrewMethod.espresso =>
-        ref
-            .read(espressoControllerProvider(bean?.id).notifier)
-            .save(outcome, grinder: grinder),
-      BrewMethod.filter =>
-        ref
-            .read(filterControllerProvider(bean?.id).notifier)
-            .save(outcome, grinder: grinder),
-    };
+    await saveBrew(ref, bean: bean, method: method, outcome: outcome);
     switch (outcome) {
       case BrewOutcome.finished:
         router.go(Routes.home);
@@ -83,4 +71,26 @@ class BrewActions extends ConsumerWidget {
         router.go(Routes.workflow(Workflow.taste));
     }
   }
+}
+
+/// Saves the brew being made for [bean] × [method] with the selected
+/// grinder's position. A grind belongs to beans: without beans, only the
+/// recipe is kept.
+Future<void> saveBrew(
+  WidgetRef ref, {
+  required Bean? bean,
+  required BrewMethod method,
+  required BrewOutcome outcome,
+}) async {
+  final grinder = bean == null ? null : ref.read(selectedGrinderProvider);
+  await switch (method) {
+    BrewMethod.espresso =>
+      ref
+          .read(espressoControllerProvider(bean?.id).notifier)
+          .save(outcome, grinder: grinder),
+    BrewMethod.filter =>
+      ref
+          .read(filterControllerProvider(bean?.id).notifier)
+          .save(outcome, grinder: grinder),
+  };
 }

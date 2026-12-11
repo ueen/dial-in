@@ -1,26 +1,39 @@
+import 'dart:async';
+
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/marked_text.dart';
+import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:dial_in/domain/beans/bean.dart';
-import 'package:dial_in/domain/brew/espresso_recipe.dart';
+import 'package:dial_in/domain/brew/espresso_draft.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
+import 'package:dial_in/features/brew/espresso_controller.dart';
 import 'package:dial_in/features/brew/widgets/grind_row.dart';
+import 'package:dial_in/features/brew/widgets/recipe_editor.dart';
 import 'package:dial_in/features/taste/taste_controller.dart';
 import 'package:dial_in/features/taste/widgets/fix_badge.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The one thing to do (CLAUDE.md §7, §16.7). A grind fix shows the new
-/// setting in the grinder's notation; yield and ratio fixes are advice.
-/// Below, the grind bubble and, like on Brew, the setting to try with a
-/// Set button: the fixed grind, or the espresso guess for the new ratio.
-class FixCard extends StatelessWidget {
+/// The one thing to do (CLAUDE.md §7, §16.7), and where it has one, a dose
+/// alternative to swap to. Advice only points the way; a grind fix shows
+/// the new setting in the grinder's notation. For espresso, a yield fix or
+/// the dose alternative brings the shot's In · Ratio · Out, prefilled and
+/// editable (kept for the bean as it is edited), with the grind guess for
+/// it. A grind fix brings the grind bubble and the new setting with a Set
+/// button. The note for the next brew closes the card.
+class FixCard extends ConsumerWidget {
   const FixCard({
     required this.work,
     required this.fix,
     required this.bean,
-    this.guessRecipe,
+    this.other,
+    this.onOther,
+    this.shot,
+    this.onShot,
+    this.note,
     super.key,
   });
 
@@ -28,23 +41,45 @@ class FixCard extends StatelessWidget {
   final TasteFix fix;
   final Bean? bean;
 
-  /// The shot the espresso grind guess is for (with the fixed ratio).
-  final EspressoRecipe? guessRecipe;
+  /// The other way to the cup (the dose alternative, or back to the fix),
+  /// offered as an "Or" chip that swaps to it.
+  final TasteFix? other;
+  final VoidCallback? onOther;
+
+  /// The next shot, for a yield fix or the dose alternative (espresso).
+  final EspressoDraft? shot;
+  final ValueChanged<EspressoDraft>? onShot;
+
+  /// The note for the next brew, under a line at the bottom.
+  final Widget? note;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final tip = fix.tip;
     final sweet = fix.action == FixAction.sweetSpot;
     final grinder = work.grinder;
     final target = work.grindAfter(fix);
+    final shot = this.shot;
+    final other = this.other;
+    final grindChange = fix.action.changesGrind;
+    final orChip = other == null
+        ? null
+        : PillToggle<bool?>(
+            options: [
+              PillOption(true, l10n.tasteOr(l10n.fixActionName(other.action))),
+            ],
+            selected: null,
+            dashed: true,
+            onChanged: (_) => onOther?.call(),
+          );
     return ChunkyCard(
       color: sweet ? DialInColors.yellow : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.tasteFix, style: text.labelMedium),
+          Text(_source(l10n), style: text.labelMedium),
           Row(
             children: [
               Expanded(
@@ -67,7 +102,7 @@ class FixCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          if (fix.action.changesGrind)
+          if (grindChange)
             _GrindChange(work: work, fix: fix)
           else
             Text(l10n.fixAdvice(fix.action), style: text.bodyLarge),
@@ -82,29 +117,90 @@ class FixCard extends StatelessWidget {
               ],
             ),
           ],
-          if (!sweet) ...[
+          if (shot != null) ...[
             const SizedBox(height: 14),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: GrindBubble(bean: bean),
+            _NextShot(work: work, shot: shot, onShot: onShot),
+            GrindGuess(bean: bean, recipe: shot.recipe, grinder: grinder),
+          ],
+          // The dose alternative beside the grind bubble, or under the shot.
+          if (orChip != null || grindChange) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                if (orChip != null) Flexible(child: orChip),
+                const Spacer(),
+                if (grindChange) GrindBubble(bean: bean),
+              ],
             ),
-            if (grinder != null && target != null && fix.action.changesGrind)
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: GrindSetLine(
-                  grinder: grinder,
-                  ticks: target,
-                  title: l10n.grindSuggestion(
-                    l10n.grind(grinder.scale, target),
-                  ),
+          ],
+          if (grindChange && grinder != null && target != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: GrindSetLine(
+                grinder: grinder,
+                ticks: target,
+                title: l10n.grindSuggestion(
+                  l10n.grind(grinder.scale, target),
                 ),
-              )
-            else if (guessRecipe != null)
-              GrindGuess(bean: bean, recipe: guessRecipe!),
+              ),
+            ),
+          if (note != null) ...[
+            Divider(
+              height: 28,
+              thickness: 1.5,
+              color: DialInColors.ink.withValues(alpha: 0.18),
+            ),
+            note!,
           ],
         ],
       ),
     );
+  }
+}
+
+/// The next shot's In · Ratio · Out, editable; an edit is kept for this
+/// bean, so Brew starts there (and its custom chip holds it).
+class _NextShot extends ConsumerWidget {
+  const _NextShot({required this.work, required this.shot, this.onShot});
+
+  final TasteContext work;
+  final EspressoDraft shot;
+  final ValueChanged<EspressoDraft>? onShot;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Every edit is kept for the bean: Brew starts there next time.
+    void edit(EspressoDraft d) {
+      onShot?.call(d);
+      unawaited(
+        ref
+            .read(espressoControllerProvider(work.beanId).notifier)
+            .plan(d.recipe),
+      );
+    }
+
+    return RecipeEditor(
+      draft: shot,
+      onDose: (v) => edit(shot.withDose(v)),
+      onRatio: (v) => edit(shot.withRatio(v)),
+      onYield: (v) => edit(shot.withYield(v)),
+      onLink: (l) => edit(shot.withLink(l)),
+    );
+  }
+}
+
+extension on FixCard {
+  /// Which table the fix came from: `Espresso · Turbo`, `Filter · V60`, or
+  /// just the method without a brew.
+  String _source(AppLocalizations l10n) {
+    final method = l10n.methodName(work.method);
+    final preset = work.preset;
+    final recipe = switch (work.brew) {
+      final b? when b.filter != null => b.filter!.title,
+      _ when preset != null => l10n.presetName(preset),
+      _ => null,
+    };
+    return recipe == null ? method : l10n.tasteFixFor(method, recipe);
   }
 }
 

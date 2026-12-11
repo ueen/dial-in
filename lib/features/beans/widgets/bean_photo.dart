@@ -110,11 +110,7 @@ class FreshnessChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final name = switch (age.freshness) {
-      Freshness.resting => l10n.freshnessResting,
-      Freshness.ideal => l10n.freshnessIdeal,
-      Freshness.fading => l10n.freshnessFading,
-    };
+    final name = l10n.freshnessName(age.freshness);
     final days = short ? l10n.beanAgeShort(age.days) : l10n.beanAge(age.days);
     return Transform.rotate(
       angle: -0.03,

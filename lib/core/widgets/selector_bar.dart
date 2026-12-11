@@ -154,8 +154,6 @@ class PickerRow extends StatelessWidget {
                 ),
               ),
             ),
-            if (selected)
-              const ExcludeSemantics(child: Icon(Icons.check_rounded)),
             ?trailing,
           ],
         ),

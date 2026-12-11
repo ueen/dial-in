@@ -4,6 +4,7 @@ import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/features/brew/brew_screen.dart';
 import 'package:dial_in/features/brew/widgets/grind_row.dart';
+import 'package:dial_in/features/brew/widgets/recipe_editor.dart';
 import 'package:dial_in/features/grind/widgets/grind_panel.dart';
 import 'package:dial_in/features/home/home_screen.dart';
 import 'package:dial_in/features/taste/taste_screen.dart';
@@ -275,6 +276,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(GrindBubble), findsOneWidget);
     expect(find.byType(GrindSetLine), findsOneWidget);
+    // A yield fix keeps the grind: no bubble, the next shot instead, and
+    // the dose as the other way; no keep button, edits save themselves.
+    await tester.ensureVisible(find.text('Nice, but too intense'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nice, but too intense'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GrindBubble), findsNothing);
+    expect(find.byType(RecipeEditor), findsOneWidget);
+    expect(find.textContaining('Or: '), findsOneWidget);
+    expect(find.textContaining('Keep'), findsNothing);
     await tester.disposeDialIn(db);
   });
 

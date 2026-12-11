@@ -132,18 +132,28 @@ class _EmptyWheel extends StatelessWidget {
   );
 }
 
-/// For espresso, a guess for the current dose and ratio from the bean's
-/// good shots (§16.6, docs/adr/0009); nothing without beans or a grinder.
+/// For espresso, a guess for the current dose and ratio from the good shots
+/// of this bean × grinder (§16.6, docs/adr/0009); nothing without beans or
+/// a grinder.
 class GrindGuess extends ConsumerWidget {
-  const GrindGuess({required this.bean, required this.recipe, super.key});
+  const GrindGuess({
+    required this.bean,
+    required this.recipe,
+    this.grinder,
+    super.key,
+  });
 
   final Bean? bean;
   final EspressoRecipe recipe;
 
+  /// The grinder to guess for; the picked one by default (Taste & Fix
+  /// passes the brew's).
+  final Grinder? grinder;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bean = this.bean;
-    final grinder = ref.watch(selectedGrinderProvider);
+    final grinder = this.grinder ?? ref.watch(selectedGrinderProvider);
     if (bean == null || grinder == null) return const _Appear(null);
     return _GuessLine(bean: bean, grinder: grinder, recipe: recipe);
   }

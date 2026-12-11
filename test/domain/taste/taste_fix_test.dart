@@ -19,6 +19,49 @@ void main() {
   TasteFix filter(Extraction e, Strength s) =>
       TasteFix.of(BrewMethod.filter, CupTaste(e, s));
 
+  group('turbo', () {
+    TasteFix turbo(Extraction e, Strength s) =>
+        TasteFix.of(BrewMethod.espresso, CupTaste(e, s), turbo: true);
+
+    test('sour runs longer first', () {
+      expect(
+        turbo(sour, medium),
+        const TasteFix(
+          FixAction.longerYield,
+          tip: FixTip.turboLongerFirst,
+          step: 50,
+        ),
+      );
+    });
+
+    test('sour and watery goes finer, with the clog warning', () {
+      expect(
+        turbo(sour, weak),
+        const TasteFix(
+          FixAction.grindFiner,
+          tip: FixTip.turboClogs,
+          dose: DoseChange.more,
+        ),
+      );
+    });
+
+    test('everything else follows the cheat sheet', () {
+      for (final e in Extraction.values) {
+        for (final s in Strength.values) {
+          if (e == sour && s != strong) continue;
+          expect(turbo(e, s), espresso(e, s), reason: '$e $s');
+        }
+      }
+    });
+
+    test('channeling stays puck prep', () {
+      expect(
+        TasteFix.of(BrewMethod.espresso, const Channeling(), turbo: true),
+        const TasteFix(FixAction.puckPrep),
+      );
+    });
+  });
+
   group('espresso follows the cheat sheet', () {
     test('thick row: longer yield, or coarser when bitter', () {
       expect(
@@ -27,9 +70,16 @@ void main() {
       );
       expect(
         espresso(balanced, strong),
-        const TasteFix(FixAction.longerYield, step: 30),
+        const TasteFix(
+          FixAction.longerYield,
+          step: 30,
+          dose: DoseChange.less,
+        ),
       );
-      expect(espresso(bitter, strong), const TasteFix(FixAction.grindCoarser));
+      expect(
+        espresso(bitter, strong),
+        const TasteFix(FixAction.grindCoarser, dose: DoseChange.less),
+      );
     });
 
     test('silky row: finer · sweet spot · coarser', () {
@@ -39,10 +89,17 @@ void main() {
     });
 
     test('watery row: finer when sour, else shorter yield', () {
-      expect(espresso(sour, weak), const TasteFix(FixAction.grindFiner));
+      expect(
+        espresso(sour, weak),
+        const TasteFix(FixAction.grindFiner, dose: DoseChange.more),
+      );
       expect(
         espresso(balanced, weak),
-        const TasteFix(FixAction.shorterYield, step: -30),
+        const TasteFix(
+          FixAction.shorterYield,
+          step: -30,
+          dose: DoseChange.more,
+        ),
       );
       expect(
         espresso(bitter, weak),
@@ -69,26 +126,42 @@ void main() {
       );
       expect(
         filter(bitter, strong),
-        const TasteFix(FixAction.grindCoarser, tip: FixTip.alsoWeaker),
+        const TasteFix(
+          FixAction.grindCoarser,
+          tip: FixTip.alsoWeaker,
+          dose: DoseChange.less,
+        ),
       );
     });
 
     test('medium row: grind, with the temperature as a tip', () {
       expect(
         filter(sour, medium),
-        const TasteFix(FixAction.grindFiner, tip: FixTip.hotterWater),
+        const TasteFix(
+          FixAction.grindFiner,
+          tip: FixTip.hotterWater,
+          dose: DoseChange.more,
+        ),
       );
       expect(filter(balanced, medium), const TasteFix(FixAction.sweetSpot));
       expect(
         filter(bitter, medium),
-        const TasteFix(FixAction.grindCoarser, tip: FixTip.coolerWater),
+        const TasteFix(
+          FixAction.grindCoarser,
+          tip: FixTip.coolerWater,
+          dose: DoseChange.less,
+        ),
       );
     });
 
     test('weak row: finer when sour, else less water', () {
       expect(
         filter(sour, weak),
-        const TasteFix(FixAction.grindFiner, tip: FixTip.alsoStronger),
+        const TasteFix(
+          FixAction.grindFiner,
+          tip: FixTip.alsoStronger,
+          dose: DoseChange.more,
+        ),
       );
       expect(
         filter(balanced, weak),

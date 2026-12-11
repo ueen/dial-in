@@ -6,8 +6,11 @@ import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/data/services/brew_cues.dart';
+import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/filter_draft.dart';
+import 'package:dial_in/domain/brew/filter_recipe.dart';
+import 'package:dial_in/domain/brew/pour_guide.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/brew/espresso_controller.dart';
 import 'package:dial_in/features/brew/filter_controller.dart';
@@ -89,19 +92,41 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
     final guide = draft.guide(ref.read(clockProvider)());
     if (guide.index != _lastIndex) {
       _lastIndex = guide.index;
-      if (guide.isDone) {
+      if (guide.isDraining) {
+        // The pours are over; the clock runs on until "Drained".
         _cues.done();
-        // Stops the clock at the finish, so the brew records its time.
-        ref.read(_provider.notifier).pause();
-      } else if (guide.index >= 0) {
+      } else if (guide.index >= 0 && !guide.isDone) {
         _cues.step();
       }
+    }
+    // Nobody drains for this long: the tap was forgotten.
+    if (guide.isDraining && guide.overtime > _drainCap) {
+      ref.read(_provider.notifier).end();
     }
     setState(() {});
   }
 
-  void _close() {
+  static const _drainCap = Duration(minutes: 5);
+
+  /// Leaving a brew whose pours are over finishes it (like Finish), so it
+  /// is never lost: while draining, it drained now. A brew still pouring
+  /// stays for later.
+  Future<void> _close() async {
     final router = GoRouter.of(context);
+    final draft = ref.read(_provider);
+    final guide = draft.recipe == null
+        ? null
+        : draft.guide(ref.read(clockProvider)());
+    if (guide != null && (guide.isDone || guide.isDraining)) {
+      if (guide.isDraining) ref.read(_provider.notifier).end();
+      await saveBrew(
+        ref,
+        bean: ref.read(selectedBeanProvider),
+        method: BrewMethod.filter,
+        outcome: BrewOutcome.finished,
+      );
+    }
+    if (!mounted) return;
     if (router.canPop()) {
       router.pop();
     } else {
@@ -120,7 +145,7 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
     final close = IconButton(
       tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
       icon: const Icon(Icons.close_rounded),
-      onPressed: _close,
+      onPressed: () => unawaited(_close()),
     );
     if (recipe == null) {
       // Opened without a recipe (a stale link): nothing to guide.
@@ -130,57 +155,89 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
       );
     }
     final guide = draft.guide(ref.watch(clockProvider)());
+    final finish = Duration(seconds: recipe.totalSeconds);
+    final drawdown = guide.isDone
+        ? Drawdown.of(
+            guide.elapsed,
+            finish: finish,
+            lastStepStart:
+                finish -
+                Duration(seconds: recipe.steps.lastOrNull?.seconds ?? 0),
+          )
+        : null;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: close,
-        title: Text(recipe.title),
-        actions: const [_CueModeButton(), SizedBox(width: 4)],
-      ),
-      body: SafeArea(
-        top: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.filterRecipeSummary(recipe),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 12),
-                  ChunkyCard(
-                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
-                    child: PourStaircase(
-                      recipe: recipe,
-                      height: 170,
-                      elapsed: draft.timer.isIdle ? null : guide.elapsed,
+    return PopScope(
+      canPop: !guide.isDone && !guide.isDraining,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_close());
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: close,
+          title: Text(recipe.title),
+          actions: const [_CueModeButton(), SizedBox(width: 4)],
+        ),
+        body: SafeArea(
+          top: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.filterRecipeSummary(recipe),
+                      style: Theme.of(context).textTheme.bodyMedium,
+                      textAlign: TextAlign.center,
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: PourStepCard(
-                      recipe: recipe,
-                      guide: guide,
-                      timer: draft.timer,
-                      onStart: controller.start,
-                      onPause: controller.pause,
-                      onReset: controller.reset,
+                    const SizedBox(height: 12),
+                    ChunkyCard(
+                      padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
+                      child: PourStaircase(
+                        recipe: recipe,
+                        height: 170,
+                        elapsed: draft.timer.isIdle ? null : guide.elapsed,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (guide.isDone)
-                    BrewActions(bean: bean, method: BrewMethod.filter)
-                  else
-                    _EndButton(
-                      enabled: !draft.timer.isIdle,
-                      onEnd: controller.end,
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: PourStepCard(
+                        recipe: recipe,
+                        guide: guide,
+                        timer: draft.timer,
+                        onStart: controller.start,
+                        onPause: controller.pause,
+                        onReset: controller.reset,
+                      ),
                     ),
-                ],
+                    if (guide.canDrain || drawdown != null)
+                      _DrawdownLine(
+                        beanId: bean?.id,
+                        recipe: recipe,
+                        drawdown: drawdown,
+                        drained: guide.elapsed,
+                      ),
+                    const SizedBox(height: 12),
+                    if (guide.isDone)
+                      BrewActions(bean: bean, method: BrewMethod.filter)
+                    else if (guide.canDrain)
+                      ChunkyButton(
+                        label: l10n.guideDrained,
+                        color: DialInColors.water,
+                        size: ChunkyButtonSize.large,
+                        expand: true,
+                        leading: const Icon(Icons.water_drop_rounded),
+                        onPressed: controller.end,
+                      )
+                    else
+                      _EndButton(
+                        enabled: !draft.timer.isIdle,
+                        onEnd: controller.end,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -188,6 +245,99 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
       ),
     );
   }
+}
+
+/// Under the step card around the end: the bean's sweet-spot drawdown for
+/// this recipe while it drains, then how this one drained (ADR 0015).
+/// Neutral: a recipe's time is a guide for its own beans.
+class _DrawdownLine extends ConsumerWidget {
+  const _DrawdownLine({
+    required this.beanId,
+    required this.recipe,
+    required this.drawdown,
+    required this.drained,
+  });
+
+  final int? beanId;
+  final FilterRecipe recipe;
+  final Drawdown? drawdown;
+  final Duration drained;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final sweet = beanId == null
+        ? null
+        : sweetSpotDrawdown(
+            ref
+                    .watch(
+                      brewHistoryProvider(
+                        beanId: beanId,
+                        method: BrewMethod.filter,
+                      ),
+                    )
+                    .value ??
+                const [],
+            recipe,
+          );
+    final drawdown = this.drawdown;
+    final lines = <Widget>[
+      if (drawdown != null)
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+            decoration: BoxDecoration(
+              color: switch (drawdown) {
+                Drawdown.fast => DialInColors.water,
+                Drawdown.onTime => DialInColors.yellow,
+                Drawdown.slow => DialInColors.latte,
+              },
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(color: DialInColors.ink, width: 2),
+            ),
+            child: Text(
+              '${l10n.drawdownName(drawdown)} · ${clockText(drained)}',
+              style: text.titleMedium,
+            ),
+          ),
+        ),
+      if (sweet != null)
+        Text(
+          l10n.drawdownLast(clockText(sweet)),
+          style: text.bodyMedium,
+          textAlign: TextAlign.center,
+        ),
+      if (drawdown != null && drawdown != Drawdown.onTime)
+        Text(
+          l10n.drawdownNote,
+          style: text.bodySmall,
+          textAlign: TextAlign.center,
+        ),
+    ];
+    if (lines.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
+        children: lines,
+      ),
+    );
+  }
+}
+
+/// When the newest good brew of [recipe] (by title) drained, from a bean's
+/// filter brews (newest first); `null` when there is none.
+Duration? sweetSpotDrawdown(List<Brew> brews, FilterRecipe recipe) {
+  for (final brew in brews) {
+    final r = brew.recipe;
+    if (brew.isGood && r is FilterRecipe && r.title == recipe.title) {
+      final time = brew.shotTime;
+      if (time != null) return time;
+    }
+  }
+  return null;
 }
 
 /// Chimes, vibrate or silent at each step: one button that cycles.

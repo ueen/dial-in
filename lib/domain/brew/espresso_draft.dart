@@ -21,9 +21,7 @@ class EspressoDraft {
   final bool edited;
 
   /// The preset whose ratio this recipe has, if any.
-  EspressoPreset? get preset => EspressoPreset.values
-      .where((p) => p.ratioX10 == recipe.ratioX10)
-      .firstOrNull;
+  EspressoPreset? get preset => EspressoPreset.of(recipe.ratioX10);
 
   EspressoDraft withDose(int doseDg) => _edit(recipe.withDose(doseDg, link));
 

@@ -74,6 +74,17 @@ void main() {
     expect(short.yieldDg, 180);
   });
 
+  test('a preset is read from the ratio; a slow 1:3 is no turbo', () {
+    expect(EspressoPreset.of(30), EspressoPreset.turbo);
+    expect(
+      EspressoPreset.of(30, shotTime: const Duration(seconds: 14)),
+      EspressoPreset.turbo,
+    );
+    expect(EspressoPreset.of(30, shotTime: const Duration(seconds: 28)), null);
+    expect(EspressoPreset.of(EspressoPreset.lungo.ratioX10), isNotNull);
+    expect(EspressoPreset.of(23), null);
+  });
+
   test('presets and roast defaults follow the cheat sheet', () {
     expect(EspressoPreset.normale.ratioX10, 20);
     expect(EspressoPreset.turbo.coarser, isTrue);

@@ -50,10 +50,11 @@ Path inkWobble(Path source, {double amplitude = 0.9, int seed = 0}) {
   return out;
 }
 
-/// The wobble for a shape of [size]: about a pixel on cards, less on small
-/// controls so they don't look broken.
+/// The wobble for a shape of [size]: just over half a pixel on cards, less
+/// on small controls. Calm, like the launcher icon: the line breathes, it
+/// doesn't squiggle.
 double inkAmplitude(Size size) =>
-    (size.shortestSide / 48).clamp(0.35, 1).toDouble() * 0.9;
+    (size.shortestSide / 48).clamp(0.35, 1).toDouble() * 0.55;
 
 /// A stable seed per shape size, so neighbouring cards of different sizes
 /// wobble differently.

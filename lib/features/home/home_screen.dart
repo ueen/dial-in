@@ -148,10 +148,6 @@ class WorkflowTile extends StatelessWidget {
                     child: ComicIcon(
                       workflow.icon,
                       size: size,
-                      // Brew pours from the tile's top edge into the cup.
-                      pour: workflow == Workflow.brew
-                          ? (c.maxHeight - size) / 2
-                          : null,
                     ),
                   );
                 },
@@ -226,11 +222,7 @@ class TileDetail extends ConsumerWidget {
             now: DateTime.now(),
           );
     if (age != null) {
-      final name = switch (age.freshness) {
-        Freshness.resting => l10n.freshnessResting,
-        Freshness.ideal => l10n.freshnessIdeal,
-        Freshness.fading => l10n.freshnessFading,
-      };
+      final name = l10n.freshnessName(age.freshness);
       return '$name · ${l10n.beanAgeShort(age.days)}';
     }
     final count = ref.watch(beansProvider).value?.length ?? 0;

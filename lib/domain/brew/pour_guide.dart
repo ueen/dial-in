@@ -9,8 +9,37 @@ enum GuidePhase {
   /// A step is on: do what it says until its time is up.
   step,
 
-  /// The last step is over.
+  /// The last step's time is up, but the water may still be running
+  /// through: the clock goes on until "Drained".
+  draining,
+
+  /// Drained, or the brew was ended early.
   done,
+}
+
+/// How the bed drained against the recipe's time (ADR 0015). The exact
+/// second matters little; a band of [tolerance] either side is "on time".
+enum Drawdown {
+  fast,
+  onTime,
+  slow
+  ;
+
+  static const tolerance = Duration(seconds: 15);
+
+  /// The band for a brew drained at [drained], [finish] being the
+  /// recipe's total; `null` when it ended before [lastStepStart] (an
+  /// abort, not a drawdown).
+  static Drawdown? of(
+    Duration drained, {
+    required Duration finish,
+    required Duration lastStepStart,
+  }) {
+    if (drained < lastStepStart) return null;
+    if (drained < finish - tolerance) return fast;
+    if (drained > finish + tolerance) return slow;
+    return onTime;
+  }
 }
 
 /// What the brew guide shows at [elapsed]: the current step, the next one
@@ -49,7 +78,14 @@ class GuideState {
       );
     }
     if (elapsed >= finish) {
-      return GuideState.ended(recipe, elapsed, finish: finish);
+      return GuideState._(
+        phase: GuidePhase.draining,
+        index: steps.length,
+        elapsed: elapsed,
+        stepStart: finish,
+        stepEnd: finish,
+        finish: finish,
+      );
     }
     var start = 0;
     var i = 0;
@@ -69,7 +105,7 @@ class GuideState {
     );
   }
 
-  /// Done at [elapsed]: the last step is over, or the brew was ended early.
+  /// Done at [elapsed]: drained, or the brew was ended early.
   factory GuideState.ended(
     FilterRecipe recipe,
     Duration elapsed, {
@@ -85,8 +121,8 @@ class GuideState {
 
   final GuidePhase phase;
 
-  /// The current step's index: −1 before the start, `steps.length` when
-  /// done. A change of index = a new step (chime).
+  /// The current step's index: −1 before the start, `steps.length` while
+  /// draining and when done. A change of index = a new step (chime).
   final int index;
   final Duration elapsed;
 
@@ -102,6 +138,14 @@ class GuideState {
   final RecipeStep? next;
 
   bool get isDone => phase == GuidePhase.done;
+
+  bool get isDraining => phase == GuidePhase.draining;
+
+  /// On the last step or past it, still running: "Drained" can end it.
+  bool get canDrain => isDraining || (phase == GuidePhase.step && next == null);
+
+  /// How long past the recipe's time the water has been running.
+  Duration get overtime => _positive(elapsed - finish);
 
   /// 0 → 1 over the current step.
   double get stepProgress {

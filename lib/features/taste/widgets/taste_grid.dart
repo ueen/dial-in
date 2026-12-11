@@ -29,10 +29,14 @@ class TasteGrid extends StatelessWidget {
     required this.method,
     required this.selected,
     required this.onPick,
+    this.turbo = false,
     super.key,
   });
 
   final BrewMethod method;
+
+  /// A turbo shot: the cells' badges follow its fixes.
+  final bool turbo;
   final Taste? selected;
   final ValueChanged<Taste> onPick;
 
@@ -126,6 +130,7 @@ class TasteGrid extends StatelessWidget {
                           ),
                           child: _Cell(
                             method: method,
+                            turbo: turbo,
                             taste: CupTaste(e, s),
                             selected: selected == CupTaste(e, s),
                             onPick: onPick,
@@ -357,15 +362,25 @@ class _ColumnHeader extends StatelessWidget {
   );
 }
 
+/// How much of a taste colour a cell gets: [strong] in the strong row, then
+/// two thirds and one third of it.
+double _intensity(Strength s, double strong) => switch (s) {
+  Strength.strong => strong,
+  Strength.medium => strong * 0.62,
+  Strength.weak => strong * 0.3,
+};
+
 class _Cell extends StatelessWidget {
   const _Cell({
     required this.method,
     required this.taste,
     required this.selected,
     required this.onPick,
+    this.turbo = false,
   });
 
   final BrewMethod method;
+  final bool turbo;
   final CupTaste taste;
   final bool selected;
   final ValueChanged<Taste> onPick;
@@ -378,14 +393,24 @@ class _Cell extends StatelessWidget {
     final tint = switch (taste.extraction) {
       _ when selected => DialInColors.yellow,
       _ when sweet => DialInColors.roast,
-      Extraction.sour => Color.lerp(surface, DialInColors.lime, 0.28)!,
       Extraction.balanced => Color.lerp(surface, DialInColors.latte, 0.32)!,
-      Extraction.bitter => Color.lerp(surface, DialInColors.bitter, 0.18)!,
+      // The SCA flavour map: sourness and bitterness are loudest in the
+      // strong cup and fade towards the weak one, so the colour does too.
+      Extraction.sour => Color.lerp(
+        surface,
+        DialInColors.lime,
+        _intensity(taste.strength, 0.44),
+      )!,
+      Extraction.bitter => Color.lerp(
+        surface,
+        DialInColors.bitter,
+        _intensity(taste.strength, 0.3),
+      )!,
     };
     final onDark = sweet && !selected;
     final ink = onDark ? DialInColors.cream : DialInColors.ink;
     final feel = l10n.tasteFeel(method, taste);
-    final fix = TasteFix.of(method, taste);
+    final fix = TasteFix.of(method, taste, turbo: turbo);
     final cell = Pressable(
       onPressed: () => onPick(taste),
       selected: selected,
@@ -454,7 +479,7 @@ class _Cell extends StatelessWidget {
 }
 
 /// `(↗) Grind pulls **extraction** and body  💧  (↓) Yield
-/// fine-tunes **body**`.
+/// fine-tunes **body**`, and under them how dose moves the flow.
 class _Legend extends StatelessWidget {
   const _Legend({required this.method});
 
@@ -479,7 +504,12 @@ class _Legend extends StatelessWidget {
     const strong = TextStyle(fontWeight: FontWeight.w800);
     Widget half(IconData icon, Color color, String name, String what) => Row(
       children: [
-        ArrowDisc(icon: icon, color: color, size: 18),
+        ArrowDisc(
+          icon: icon,
+          color: color,
+          size: 18,
+          turn: color == DialInColors.orange ? FixBadge.yieldTilt : 0,
+        ),
         const SizedBox(width: 6),
         Expanded(
           child: Text.rich(
@@ -505,33 +535,49 @@ class _Legend extends StatelessWidget {
           ],
         ),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: half(
-              Icons.north_east_rounded,
-              DialInColors.yellow,
-              l10n.tasteLegendGrind,
-              l10n.tasteLegendGrindText,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: half(
+                  Icons.north_east_rounded,
+                  DialInColors.yellow,
+                  l10n.tasteLegendGrind,
+                  l10n.tasteLegendGrindText,
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6),
+                child: Icon(
+                  Icons.water_drop_outlined,
+                  size: 16,
+                  color: DialInColors.caramel,
+                ),
+              ),
+              Expanded(
+                child: half(
+                  Icons.south_rounded,
+                  DialInColors.orange,
+                  espresso ? l10n.tasteLegendYield : l10n.tasteLegendRatio,
+                  espresso
+                      ? l10n.tasteLegendYieldEspresso
+                      : l10n.tasteLegendRatioFilter,
+                ),
+              ),
+            ],
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 6),
-            child: Icon(
-              Icons.water_drop_outlined,
-              size: 16,
-              color: DialInColors.caramel,
-            ),
-          ),
-          Expanded(
-            child: half(
-              Icons.south_rounded,
-              DialInColors.orange,
-              espresso ? l10n.tasteLegendYield : l10n.tasteLegendRatio,
-              espresso
-                  ? l10n.tasteLegendYieldEspresso
-                  : l10n.tasteLegendRatioFilter,
-            ),
+          const SizedBox(height: 5),
+          // Dose acts through the flow, not the taste table: a lever to
+          // know, never a fix of its own (ADR 0015).
+          half(
+            Icons.speed_rounded,
+            DialInColors.latte,
+            l10n.tasteLegendDose,
+            espresso
+                ? l10n.tasteLegendDoseEspresso
+                : l10n.tasteLegendDoseFilter,
           ),
         ],
       ),

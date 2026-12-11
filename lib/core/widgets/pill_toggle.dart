@@ -7,9 +7,14 @@ import 'package:dial_in/core/widgets/pressable.dart';
 import 'package:flutter/material.dart';
 
 class PillOption<T> {
-  const PillOption(this.value, this.label);
+  const PillOption(this.value, this.label, {this.icon});
   final T value;
+
+  /// Shown, or read out when there is an [icon].
   final String label;
+
+  /// A symbol instead of the label.
+  final IconData? icon;
 }
 
 /// A row of slightly rotated pills, one of which is selected (like the
@@ -62,20 +67,21 @@ class PillToggle<T> extends StatelessWidget {
                       : const Offset(3, 3),
                   pressed: pressed,
                   dashed: dashed,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 9,
-                  ),
+                  padding: o.icon == null
+                      ? const EdgeInsets.symmetric(horizontal: 16, vertical: 9)
+                      : const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
                   child: ExcludeSemantics(
-                    child: Text(
-                      o.label,
-                      style: const TextStyle(
-                        fontFamily: DialInFonts.display,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
-                        color: DialInColors.ink,
-                      ),
-                    ),
+                    child: o.icon != null
+                        ? Icon(o.icon, size: 22, color: DialInColors.ink)
+                        : Text(
+                            o.label,
+                            style: const TextStyle(
+                              fontFamily: DialInFonts.display,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                              color: DialInColors.ink,
+                            ),
+                          ),
                   ),
                 );
               },

@@ -118,7 +118,7 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
             color: switch (m) {
               BrewMethod.espresso =>
                 roastOf[s.beanId]?.color ?? DialInColors.roast,
-              BrewMethod.filter => DialInColors.water,
+              BrewMethod.filter => DialInColors.yellow,
             },
             ring: m.index,
           ),

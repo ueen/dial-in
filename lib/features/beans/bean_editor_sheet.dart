@@ -13,7 +13,9 @@ import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/beans/bean_age.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:dial_in/features/beans/photo/bean_camera_screen.dart';
+import 'package:dial_in/features/beans/widgets/bag_toggle.dart';
 import 'package:dial_in/features/beans/widgets/bean_photo.dart';
+import 'package:dial_in/features/beans/widgets/freshness.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -197,10 +199,9 @@ class _BeanEditorSheetState extends ConsumerState<BeanEditorSheet> {
                     ),
                     if (!_isNew) ...[
                       // Empty (or full again) saves and closes at once.
-                      RoundIconButton(
-                        icon: Icons.local_mall_outlined,
-                        label: _empty ? l10n.beanNotEmpty : l10n.beanEmpty,
-                        color: _empty ? DialInColors.yellow : null,
+                      BagToggle(
+                        empty: _empty,
+                        size: 44,
                         onPressed: _saving
                             ? null
                             : () {
@@ -361,16 +362,15 @@ class _BeanEditorSheetState extends ConsumerState<BeanEditorSheet> {
     if (age == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FreshnessChip(age: age),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(switch (age.freshness) {
-              Freshness.resting => l10n.freshnessRestingHint,
-              Freshness.ideal => l10n.freshnessIdealHint,
-              Freshness.fading => l10n.freshnessFadingHint,
-            }, style: Theme.of(context).textTheme.bodySmall),
+          FreshnessRange(roast: _roast, age: age),
+          const SizedBox(height: 4),
+          Text(
+            '${l10n.freshnessName(age.freshness)}: '
+            '${l10n.freshnessHint(age.freshness)}',
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
       ),

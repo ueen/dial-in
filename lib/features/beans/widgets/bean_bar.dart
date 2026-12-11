@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
+import 'package:dial_in/core/theme/roast_colors.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/selector_bar.dart';
 import 'package:dial_in/data/providers.dart';
@@ -51,8 +52,8 @@ class BeanBar extends ConsumerWidget {
   }
 }
 
-/// A bean's thumbnail: its label photo, or a flat bean in the roast colour
-/// (a faded outline when there is no bean).
+/// A bean's thumbnail: its label photo, or a drawn bean in the roast colour
+/// (faded when there is no bean).
 class BeanSwatch extends StatelessWidget {
   const BeanSwatch({required this.bean, this.size = 32, super.key});
 
@@ -66,6 +67,14 @@ class BeanSwatch extends StatelessWidget {
       return Opacity(
         opacity: 0.35,
         child: ComicIcon(ComicIconKind.bean, size: size),
+      );
+    }
+    // No photo: the bean itself, in its roast colour.
+    if (!b.hasPhoto) {
+      return ComicIcon(
+        ComicIconKind.bean,
+        size: size,
+        color: b.roastLevel.color,
       );
     }
     return SizedBox.square(

@@ -105,10 +105,40 @@ void main() {
     // from the start, not from counting ticks.
     now = now.add(Duration(seconds: recipe.totalSeconds));
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
+    // The pours are over: the done cue, and the clock runs on until the
+    // water is through.
     expect(cues.dones, 1);
+    expect(cues.awake, isTrue);
+    final drained = find.widgetWithText(ChunkyButton, 'Drained');
+    await tester.ensureVisible(drained);
+    await tester.tap(drained);
+    await tester.pumpAndSettle();
     expect(cues.awake, isFalse);
     expect(find.text('Done. Enjoy!'), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('leaving once the pours are over finishes the brew', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 12, 3, 8);
+    final db = await tester.pumpDialIn(
+      withGrinder: true,
+      brewCues: FakeBrewCues(),
+      clock: () => now,
+    );
+    await openGuide(tester);
+    now = now.add(Duration(seconds: seedRecipes().first.totalSeconds + 5));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.widgetWithText(ChunkyButton, 'Drained'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await settleDrift(tester);
+
+    expect(find.byType(FilterGuideScreen), findsNothing);
+    final brews = await tester.runAsync(() => db.select(db.brews).get());
+    expect(brews!.single.method, BrewMethod.filter.name);
+    expect(brews.single.outcome, BrewOutcome.finished);
     await tester.disposeDialIn(db);
   });
 

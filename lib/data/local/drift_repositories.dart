@@ -4,6 +4,7 @@ import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/brew_recipe.dart';
+import 'package:dial_in/domain/brew/espresso_plan.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
 import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/brew/recipe_codec.dart';
@@ -604,6 +605,28 @@ class DriftSettingsRepository implements SettingsRepository {
           AppSettingsCompanion.insert(key: key, value: value),
         );
   }
+}
+
+/// Plans live in the settings table, one row per bean.
+class DriftEspressoPlanRepository implements EspressoPlanRepository {
+  DriftEspressoPlanRepository(this._db);
+
+  final AppDatabase _db;
+
+  static String _key(int? beanId) => 'espressoPlan.${beanId ?? 'none'}';
+
+  @override
+  Stream<EspressoPlan?> watch({required int? beanId}) =>
+      (_db.select(_db.appSettings)..where((t) => t.key.equals(_key(beanId))))
+          .map((r) => EspressoPlan.decode(r.value))
+          .watchSingleOrNull();
+
+  @override
+  Future<void> write({required int? beanId, required EspressoPlan plan}) => _db
+      .into(_db.appSettings)
+      .insertOnConflictUpdate(
+        AppSettingsCompanion.insert(key: _key(beanId), value: plan.code),
+      );
 }
 
 class DriftRecipeRepository implements RecipeRepository {

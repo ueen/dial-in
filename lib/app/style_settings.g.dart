@@ -48,7 +48,7 @@ final class SurfaceDepthSettingProvider
 }
 
 String _$surfaceDepthSettingHash() =>
-    r'21d43f00e4d0d48ad41621098218b98203d312ad';
+    r'c1e9f51648ac8e5445cfd7030e0d93049916c7f2';
 
 /// The amount of skeuomorphic depth, switchable in the style lab so the owner
 /// can compare looks across the whole app. Not persisted yet.

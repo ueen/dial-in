@@ -11,8 +11,9 @@ part of 'espresso_controller.dart';
 /// The espresso being prepared for a bean (`null` = without beans). Kept
 /// alive, so the recipe and a running shot timer survive leaving Brew.
 ///
-/// Starts from the bean's last espresso, or the roast band's defaults
-/// (CLAUDE.md §6.1), until the user edits it.
+/// Starts from the bean's last espresso or its plan (the recipe Taste & Fix
+/// saved), whichever is newer, else the roast band's defaults (CLAUDE.md
+/// §6.1), until the user edits it.
 
 @ProviderFor(EspressoController)
 final espressoControllerProvider = EspressoControllerFamily._();
@@ -20,15 +21,17 @@ final espressoControllerProvider = EspressoControllerFamily._();
 /// The espresso being prepared for a bean (`null` = without beans). Kept
 /// alive, so the recipe and a running shot timer survive leaving Brew.
 ///
-/// Starts from the bean's last espresso, or the roast band's defaults
-/// (CLAUDE.md §6.1), until the user edits it.
+/// Starts from the bean's last espresso or its plan (the recipe Taste & Fix
+/// saved), whichever is newer, else the roast band's defaults (CLAUDE.md
+/// §6.1), until the user edits it.
 final class EspressoControllerProvider
     extends $NotifierProvider<EspressoController, EspressoDraft> {
   /// The espresso being prepared for a bean (`null` = without beans). Kept
   /// alive, so the recipe and a running shot timer survive leaving Brew.
   ///
-  /// Starts from the bean's last espresso, or the roast band's defaults
-  /// (CLAUDE.md §6.1), until the user edits it.
+  /// Starts from the bean's last espresso or its plan (the recipe Taste & Fix
+  /// saved), whichever is newer, else the roast band's defaults (CLAUDE.md
+  /// §6.1), until the user edits it.
   EspressoControllerProvider._({
     required EspressoControllerFamily super.from,
     required int? super.argument,
@@ -74,13 +77,14 @@ final class EspressoControllerProvider
 }
 
 String _$espressoControllerHash() =>
-    r'4b0c65d8df14d2449aa2bae89c3caad7ecf42f77';
+    r'fe6e4bc3a3be9151c7f9949bb163b76f834de2ef';
 
 /// The espresso being prepared for a bean (`null` = without beans). Kept
 /// alive, so the recipe and a running shot timer survive leaving Brew.
 ///
-/// Starts from the bean's last espresso, or the roast band's defaults
-/// (CLAUDE.md §6.1), until the user edits it.
+/// Starts from the bean's last espresso or its plan (the recipe Taste & Fix
+/// saved), whichever is newer, else the roast band's defaults (CLAUDE.md
+/// §6.1), until the user edits it.
 
 final class EspressoControllerFamily extends $Family
     with
@@ -103,8 +107,9 @@ final class EspressoControllerFamily extends $Family
   /// The espresso being prepared for a bean (`null` = without beans). Kept
   /// alive, so the recipe and a running shot timer survive leaving Brew.
   ///
-  /// Starts from the bean's last espresso, or the roast band's defaults
-  /// (CLAUDE.md §6.1), until the user edits it.
+  /// Starts from the bean's last espresso or its plan (the recipe Taste & Fix
+  /// saved), whichever is newer, else the roast band's defaults (CLAUDE.md
+  /// §6.1), until the user edits it.
 
   EspressoControllerProvider call(int? beanId) =>
       EspressoControllerProvider._(argument: beanId, from: this);
@@ -116,8 +121,9 @@ final class EspressoControllerFamily extends $Family
 /// The espresso being prepared for a bean (`null` = without beans). Kept
 /// alive, so the recipe and a running shot timer survive leaving Brew.
 ///
-/// Starts from the bean's last espresso, or the roast band's defaults
-/// (CLAUDE.md §6.1), until the user edits it.
+/// Starts from the bean's last espresso or its plan (the recipe Taste & Fix
+/// saved), whichever is newer, else the roast band's defaults (CLAUDE.md
+/// §6.1), until the user edits it.
 
 abstract class _$EspressoController extends $Notifier<EspressoDraft> {
   late final _$args = ref.$arg as int?;

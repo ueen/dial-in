@@ -42,14 +42,15 @@ void main() {
     expect(g.totalLeft, const Duration(seconds: 75));
   });
 
-  test('done after the last step', () {
+  test('draining after the last step, until it is ended', () {
     final g = at(135);
-    expect(g.isDone, isTrue);
+    expect(g.isDraining, isTrue);
+    expect(g.isDone, isFalse);
     expect(g.index, recipe.steps.length);
     expect(g.current, isNull);
     expect(g.totalLeft, Duration.zero);
     expect(g.stepProgress, 1);
-    expect(at(500).isDone, isTrue);
+    expect(at(500).isDraining, isTrue);
   });
 
   test('ended early is done at that moment', () {
@@ -59,9 +60,33 @@ void main() {
     expect(g.finish, const Duration(seconds: 135));
   });
 
-  test('a recipe without steps is done at once', () {
+  test('a recipe without steps drains at once', () {
     final empty = FilterRecipe(doseDg: 150, waterG: 250, steps: const []);
     expect(GuideState.of(empty, null).phase, GuidePhase.ready);
-    expect(GuideState.of(empty, Duration.zero).isDone, isTrue);
+    expect(GuideState.of(empty, Duration.zero).isDraining, isTrue);
+  });
+  group('drawdown', () {
+    const finish = Duration(seconds: 180);
+    const last = Duration(seconds: 120);
+    Drawdown? of(int s) => Drawdown.of(
+      Duration(seconds: s),
+      finish: finish,
+      lastStepStart: last,
+    );
+
+    test('on time within the tolerance either side', () {
+      expect(of(180), Drawdown.onTime);
+      expect(of(166), Drawdown.onTime);
+      expect(of(195), Drawdown.onTime);
+    });
+
+    test('fast or slow past it', () {
+      expect(of(150), Drawdown.fast);
+      expect(of(200), Drawdown.slow);
+    });
+
+    test('ended before the last step is an abort, not a drawdown', () {
+      expect(of(90), isNull);
+    });
   });
 }

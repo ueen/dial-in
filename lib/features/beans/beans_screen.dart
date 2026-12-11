@@ -13,7 +13,9 @@ import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/beans/bean_age.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/beans/bean_editor_sheet.dart';
+import 'package:dial_in/features/beans/widgets/bag_toggle.dart';
 import 'package:dial_in/features/beans/widgets/bean_photo.dart';
+import 'package:dial_in/features/beans/widgets/freshness.dart';
 import 'package:dial_in/features/workflow/workflow_scaffold.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -90,7 +92,7 @@ class BeansScreen extends ConsumerWidget {
               maxCrossAxisExtent: 200,
               mainAxisSpacing: 14,
               crossAxisSpacing: 14,
-              childAspectRatio: 0.68,
+              childAspectRatio: 0.64,
             ),
             itemCount: beans.length,
             itemBuilder: (context, i) {
@@ -143,12 +145,18 @@ class BeanCard extends StatelessWidget {
   /// Marks the bag empty (or full again).
   final VoidCallback? onEmpty;
 
+  /// The edit and bag buttons, stacked at the card's bottom right.
+  static const buttonSize = 40.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final age = bean.empty ? null : this.age;
-    // An empty bag fades to grey, still there to look up and pick.
+    const pad = 8.0;
+    const buttons = buttonSize * 2 + 6;
+    // The card itself picks the bean; the freshness chip, edit and the bag
+    // sit on top of it, each its own button.
     final card = Stack(
       children: [
         Positioned.fill(
@@ -162,7 +170,7 @@ class BeanCard extends StatelessWidget {
                   : Theme.of(context).colorScheme.surfaceContainerLowest,
               radius: 14,
               pressed: pressed,
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(pad),
               child: ExcludeSemantics(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -175,49 +183,71 @@ class BeanCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      l10n.beanName(bean),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.titleSmall,
+                    Padding(
+                      padding: const EdgeInsets.only(right: buttonSize + 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.beanName(bean),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.titleSmall,
+                          ),
+                          Text(
+                            l10n.roastName(bean.roastLevel),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall,
+                          ),
+                          if (bean.empty)
+                            Text(l10n.beanEmpty, style: text.labelLarge),
+                        ],
+                      ),
                     ),
-                    Text(
-                      l10n.roastName(bean.roastLevel),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall,
-                    ),
-                    const Spacer(),
-                    if (age != null)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: FreshnessChip(age: age),
-                      )
-                    else if (bean.empty)
-                      Text(l10n.beanEmpty, style: text.labelLarge),
                   ],
                 ),
               ),
             ),
           ),
         ),
-        if (onEmpty != null)
+        if (age != null)
           Positioned(
-            top: 14,
-            left: 14,
-            child: _Badge(
-              icon: Icons.local_mall_outlined,
-              label: bean.empty ? l10n.beanNotEmpty : l10n.beanEmpty,
-              onPressed: onEmpty!,
+            left: pad + 2,
+            bottom: pad + 4,
+            child: Pressable(
+              semanticLabel:
+                  '${l10n.freshnessName(age.freshness)}, '
+                  '${l10n.beanAge(age.days)}',
+              onPressed: () => unawaited(
+                showFreshnessSheet(context, roast: bean.roastLevel, age: age),
+              ),
+              builder: (context, _) =>
+                  ExcludeSemantics(child: FreshnessChip(age: age)),
             ),
           ),
         Positioned(
-          top: 14,
-          right: 14,
-          child: _Badge(
-            icon: Icons.edit_rounded,
-            label: l10n.beanEditTitle,
-            onPressed: onEdit,
+          right: pad,
+          bottom: pad,
+          height: buttons,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              RoundIconButton(
+                icon: Icons.edit_rounded,
+                label: l10n.beanEditTitle,
+                size: buttonSize,
+                onPressed: onEdit,
+              ),
+              const SizedBox(height: 6),
+              if (onEmpty != null)
+                BagToggle(
+                  empty: bean.empty,
+                  onPressed: onEmpty,
+                )
+              else
+                const SizedBox.square(dimension: buttonSize),
+            ],
           ),
         ),
       ],
@@ -235,34 +265,4 @@ class BeanCard extends StatelessWidget {
     0.2126, 0.7152, 0.0722, 0, 0, //
     0, 0, 0, 1, 0, //
   ]);
-}
-
-/// A small round button on a bean card's photo (empty, edit).
-class _Badge extends StatelessWidget {
-  const _Badge({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Pressable(
-    semanticLabel: label,
-    onPressed: onPressed,
-    builder: (context, pressed) => Tooltip(
-      message: label,
-      child: ChunkySurface(
-        color: DialInColors.cream,
-        radius: 999,
-        shadowOffset: const Offset(2, 2),
-        pressed: pressed,
-        padding: const EdgeInsets.all(6),
-        child: Icon(icon, size: 18, color: DialInColors.ink),
-      ),
-    ),
-  );
 }

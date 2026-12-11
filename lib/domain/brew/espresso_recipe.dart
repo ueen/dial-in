@@ -161,6 +161,22 @@ enum EspressoPreset {
 
   /// Needs a clearly coarser grind than a normale.
   final bool coarser;
+
+  /// Longest shot still taken as a turbo.
+  static const turboMaxSeconds = 20;
+
+  /// The preset a shot with [ratioX10] was pulled as (presets are not
+  /// stored, Brew lights them up by ratio too). A turbo ratio that ran
+  /// longer than [turboMaxSeconds] was a long normal shot, not a turbo.
+  static EspressoPreset? of(int ratioX10, {Duration? shotTime}) {
+    final p = values.where((p) => p.ratioX10 == ratioX10).firstOrNull;
+    if (p == turbo &&
+        shotTime != null &&
+        shotTime > const Duration(seconds: turboMaxSeconds)) {
+      return null;
+    }
+    return p;
+  }
 }
 
 /// The cheat sheet's defaults per roast band.

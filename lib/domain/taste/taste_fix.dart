@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/brew_recipe.dart';
+import 'package:dial_in/domain/brew/espresso_recipe.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/taste/taste.dart';
 import 'package:meta/meta.dart';
@@ -24,6 +25,12 @@ enum FixAction {
   /// Filter: a lower ratio.
   lessWater,
 
+  /// The dose alternative: a little more coffee at the same ratio.
+  moreDose,
+
+  /// The dose alternative: a little less coffee at the same ratio.
+  lessDose,
+
   /// Keep everything: this is the cup.
   sweetSpot,
 
@@ -43,6 +50,13 @@ enum FixAction {
   };
 
   bool get changesGrind => finerSteps != 0;
+
+  /// More (+1) or less (−1) dose for the dose alternative, else 0.
+  int get doseSign => switch (this) {
+    moreDose => 1,
+    lessDose => -1,
+    _ => 0,
+  };
 }
 
 /// A secondary hint on the result card, never a second change.
@@ -58,20 +72,48 @@ enum FixTip {
 
   /// Filter: a finer grind also makes the cup a little stronger.
   alsoStronger,
+
+  /// Turbo, sour: run it longer before grinding finer.
+  turboLongerFirst,
+
+  /// Turbo: too fine clogs a fast shot (Cameron et al. 2020).
+  turboClogs,
+}
+
+/// The other way to the same cup: the dose at the same ratio (ADR 0015).
+/// Dose works through the flow, so it is offered only where all it moves
+/// points the right way: flow and body for espresso, the drawdown (and so
+/// extraction) for filter.
+enum DoseChange {
+  more,
+  less
+  ;
+
+  int get sign => this == more ? 1 : -1;
+
+  FixAction get action =>
+      this == more ? FixAction.moreDose : FixAction.lessDose;
 }
 
 /// What Taste & Fix suggests for a taste.
 @immutable
 class TasteFix {
-  const TasteFix(this.action, {this.tip, this.step = 0});
+  const TasteFix(this.action, {this.tip, this.step = 0, this.dose});
 
   /// The fix for [taste] with [method] (espresso: the cheat sheet; filter:
-  /// the table approved in §16.7).
-  factory TasteFix.of(BrewMethod method, Taste taste) => switch (taste) {
+  /// the table approved in §16.7). A [turbo] shot runs longer before it
+  /// goes finer: past a point, finer clogs a fast, coarse shot and extracts
+  /// less, not more (Cameron et al. 2020, *Matter*; ADR 0015).
+  factory TasteFix.of(
+    BrewMethod method,
+    Taste taste, {
+    bool turbo = false,
+  }) => switch (taste) {
     Channeling() => TasteFix(
       method == BrewMethod.espresso ? FixAction.puckPrep : FixAction.evenBed,
     ),
     CupTaste(:final extraction, :final strength) => switch (method) {
+      BrewMethod.espresso when turbo => _turboFix(extraction, strength),
       BrewMethod.espresso => _espressoFix(extraction, strength),
       BrewMethod.filter => _filterFix(extraction, strength),
     },
@@ -85,6 +127,26 @@ class TasteFix {
   /// for espresso (the cheat sheet's ±2–4 g / ±4–6 g, taken from the
   /// middle), the ratio × 10 for filter (±0.5 / ±1). 0 for other fixes.
   final int step;
+
+  /// The alternative to [action], if dose can do the same job.
+  final DoseChange? dose;
+
+  /// How far the dose alternative goes for espresso: a gram.
+  static const doseStepDg = 10;
+
+  /// The dose alternative as a fix of its own, to show and log instead.
+  TasteFix? get alternative {
+    final dose = this.dose;
+    return dose == null ? null : TasteFix(dose.action);
+  }
+
+  /// [recipe] after a dose fix ([alternative]): a gram more or less at the
+  /// same ratio; `null` for other fixes.
+  EspressoRecipe? doseAfter(EspressoRecipe recipe) {
+    final sign = action.doseSign;
+    if (sign == 0) return null;
+    return recipe.withDose(recipe.doseDg + sign * doseStepDg);
+  }
 
   /// [recipe]'s yield and ratio after a yield or ratio fix, for the note;
   /// `null` for other fixes. Espresso keeps the dose and moves the yield;
@@ -123,13 +185,15 @@ class TasteFix {
       other is TasteFix &&
       other.action == action &&
       other.tip == tip &&
-      other.step == step;
+      other.step == step &&
+      other.dose == dose;
 
   @override
-  int get hashCode => Object.hash(action, tip, step);
+  int get hashCode => Object.hash(action, tip, step, dose);
 
   @override
-  String toString() => 'TasteFix(${action.name}, ${tip?.name}, $step)';
+  String toString() =>
+      'TasteFix(${action.name}, ${tip?.name}, $step, ${dose?.name})';
 }
 
 /// The espresso cheat sheet (CLAUDE.md §7).
@@ -141,9 +205,11 @@ TasteFix _espressoFix(Extraction e, Strength s) => switch ((e, s)) {
   (Extraction.balanced, Strength.strong) => const TasteFix(
     FixAction.longerYield,
     step: 30,
+    dose: DoseChange.less,
   ),
   (Extraction.bitter, Strength.strong) => const TasteFix(
     FixAction.grindCoarser,
+    dose: DoseChange.less,
   ),
   (Extraction.sour, Strength.medium) => const TasteFix(FixAction.grindFiner),
   (Extraction.balanced, Strength.medium) => const TasteFix(
@@ -152,15 +218,35 @@ TasteFix _espressoFix(Extraction e, Strength s) => switch ((e, s)) {
   (Extraction.bitter, Strength.medium) => const TasteFix(
     FixAction.grindCoarser,
   ),
-  (Extraction.sour, Strength.weak) => const TasteFix(FixAction.grindFiner),
+  (Extraction.sour, Strength.weak) => const TasteFix(
+    FixAction.grindFiner,
+    dose: DoseChange.more,
+  ),
   (Extraction.balanced, Strength.weak) => const TasteFix(
     FixAction.shorterYield,
     step: -30,
+    dose: DoseChange.more,
   ),
   (Extraction.bitter, Strength.weak) => const TasteFix(
     FixAction.shorterYield,
     step: -50,
   ),
+};
+
+/// Turbo shots (about 1:3 in 10–15 s): the cheat sheet, except that sour
+/// goes longer first and a finer grind comes with a warning.
+TasteFix _turboFix(Extraction e, Strength s) => switch ((e, s)) {
+  (Extraction.sour, Strength.medium) => const TasteFix(
+    FixAction.longerYield,
+    tip: FixTip.turboLongerFirst,
+    step: 50,
+  ),
+  (Extraction.sour, Strength.weak) => const TasteFix(
+    FixAction.grindFiner,
+    tip: FixTip.turboClogs,
+    dose: DoseChange.more,
+  ),
+  _ => _espressoFix(e, s),
 };
 
 /// The filter table approved in §16.7.
@@ -176,10 +262,12 @@ TasteFix _filterFix(Extraction e, Strength s) => switch ((e, s)) {
   (Extraction.bitter, Strength.strong) => const TasteFix(
     FixAction.grindCoarser,
     tip: FixTip.alsoWeaker,
+    dose: DoseChange.less,
   ),
   (Extraction.sour, Strength.medium) => const TasteFix(
     FixAction.grindFiner,
     tip: FixTip.hotterWater,
+    dose: DoseChange.more,
   ),
   (Extraction.balanced, Strength.medium) => const TasteFix(
     FixAction.sweetSpot,
@@ -187,10 +275,12 @@ TasteFix _filterFix(Extraction e, Strength s) => switch ((e, s)) {
   (Extraction.bitter, Strength.medium) => const TasteFix(
     FixAction.grindCoarser,
     tip: FixTip.coolerWater,
+    dose: DoseChange.less,
   ),
   (Extraction.sour, Strength.weak) => const TasteFix(
     FixAction.grindFiner,
     tip: FixTip.alsoStronger,
+    dose: DoseChange.more,
   ),
   (Extraction.balanced, Strength.weak) => const TasteFix(
     FixAction.lessWater,

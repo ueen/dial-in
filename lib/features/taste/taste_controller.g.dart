@@ -203,7 +203,7 @@ final class TasteControllerProvider
   }
 }
 
-String _$tasteControllerHash() => r'8fbdfc4191c71d2b04f92782f29cfdd6f3e99779';
+String _$tasteControllerHash() => r'5c5a8b7a80fe6d24639fd39dfe5a07bac25570e5';
 
 /// The taste picked on the grid (or channeling); `null` until one is
 /// tapped. A new brew process starts with nothing picked.

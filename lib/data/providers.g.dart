@@ -503,6 +503,138 @@ final class BrewNoteFamily extends $Family
   String toString() => r'brewNoteProvider';
 }
 
+@ProviderFor(espressoPlanRepository)
+final espressoPlanRepositoryProvider = EspressoPlanRepositoryProvider._();
+
+final class EspressoPlanRepositoryProvider
+    extends
+        $FunctionalProvider<
+          EspressoPlanRepository,
+          EspressoPlanRepository,
+          EspressoPlanRepository
+        >
+    with $Provider<EspressoPlanRepository> {
+  EspressoPlanRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'espressoPlanRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$espressoPlanRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<EspressoPlanRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  EspressoPlanRepository create(Ref ref) {
+    return espressoPlanRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(EspressoPlanRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<EspressoPlanRepository>(value),
+    );
+  }
+}
+
+String _$espressoPlanRepositoryHash() =>
+    r'8b999d0d820ef7ab77a9cdfcb9bf90e09db5ebf1';
+
+/// The espresso recipe remembered for a bean (`null` = without beans).
+
+@ProviderFor(espressoPlan)
+final espressoPlanProvider = EspressoPlanFamily._();
+
+/// The espresso recipe remembered for a bean (`null` = without beans).
+
+final class EspressoPlanProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<EspressoPlan?>,
+          EspressoPlan?,
+          Stream<EspressoPlan?>
+        >
+    with $FutureModifier<EspressoPlan?>, $StreamProvider<EspressoPlan?> {
+  /// The espresso recipe remembered for a bean (`null` = without beans).
+  EspressoPlanProvider._({
+    required EspressoPlanFamily super.from,
+    required int? super.argument,
+  }) : super(
+         retry: null,
+         name: r'espressoPlanProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$espressoPlanHash();
+
+  @override
+  String toString() {
+    return r'espressoPlanProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<EspressoPlan?> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<EspressoPlan?> create(Ref ref) {
+    final argument = this.argument as int?;
+    return espressoPlan(ref, beanId: argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is EspressoPlanProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$espressoPlanHash() => r'a38141295b028a4f015d6a68a36e22a0830cf597';
+
+/// The espresso recipe remembered for a bean (`null` = without beans).
+
+final class EspressoPlanFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<EspressoPlan?>, int?> {
+  EspressoPlanFamily._()
+    : super(
+        retry: null,
+        name: r'espressoPlanProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The espresso recipe remembered for a bean (`null` = without beans).
+
+  EspressoPlanProvider call({required int? beanId}) =>
+      EspressoPlanProvider._(argument: beanId, from: this);
+
+  @override
+  String toString() => r'espressoPlanProvider';
+}
+
 @ProviderFor(settingsRepository)
 final settingsRepositoryProvider = SettingsRepositoryProvider._();
 

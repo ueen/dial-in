@@ -1,8 +1,10 @@
 import 'package:dial_in/domain/beans/bean.dart';
+import 'package:dial_in/domain/beans/bean_age.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/brew_recipe.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
 import 'package:dial_in/domain/brew/filter_recipe.dart';
+import 'package:dial_in/domain/brew/pour_guide.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:dial_in/domain/taste/taste.dart';
@@ -32,6 +34,18 @@ extension WorkflowL10n on AppLocalizations {
     Workflow.grind => workflowGrindHint,
     Workflow.brew => workflowBrewHint,
     Workflow.taste => workflowTasteHint,
+  };
+
+  String freshnessName(Freshness f) => switch (f) {
+    Freshness.resting => freshnessResting,
+    Freshness.ideal => freshnessIdeal,
+    Freshness.fading => freshnessFading,
+  };
+
+  String freshnessHint(Freshness f) => switch (f) {
+    Freshness.resting => freshnessRestingHint,
+    Freshness.ideal => freshnessIdealHint,
+    Freshness.fading => freshnessFadingHint,
   };
 
   String roastName(RoastLevel r) => switch (r) {
@@ -143,6 +157,12 @@ extension WorkflowL10n on AppLocalizations {
     ),
   };
 
+  String drawdownName(Drawdown d) => switch (d) {
+    Drawdown.fast => drawdownFast,
+    Drawdown.onTime => drawdownOnTime,
+    Drawdown.slow => drawdownSlow,
+  };
+
   String fixActionName(FixAction a) => switch (a) {
     FixAction.grindFiner => tasteActionFiner,
     FixAction.grindCoarser => tasteActionCoarser,
@@ -150,6 +170,8 @@ extension WorkflowL10n on AppLocalizations {
     FixAction.shorterYield => tasteActionShorterYield,
     FixAction.moreWater => tasteActionMoreWater,
     FixAction.lessWater => tasteActionLessWater,
+    FixAction.moreDose => tasteActionMoreDose,
+    FixAction.lessDose => tasteActionLessDose,
     FixAction.sweetSpot => tasteActionSweetSpot,
     FixAction.puckPrep => tasteActionPuckPrep,
     FixAction.evenBed => tasteActionEvenBed,
@@ -162,6 +184,8 @@ extension WorkflowL10n on AppLocalizations {
     FixAction.shorterYield => tasteShorterYieldBody,
     FixAction.moreWater => tasteMoreWaterBody,
     FixAction.lessWater => tasteLessWaterBody,
+    FixAction.moreDose => tasteMoreDoseBody,
+    FixAction.lessDose => tasteLessDoseBody,
     FixAction.sweetSpot => tasteSweetSpotBody,
     FixAction.puckPrep => tastePuckPrepBody,
     FixAction.evenBed => tasteEvenBedBody,
@@ -173,6 +197,8 @@ extension WorkflowL10n on AppLocalizations {
     FixTip.coolerWater => tasteTipCoolerWater,
     FixTip.alsoWeaker => tasteTipAlsoWeaker,
     FixTip.alsoStronger => tasteTipAlsoStronger,
+    FixTip.turboLongerFirst => tasteTipTurboLongerFirst,
+    FixTip.turboClogs => tasteTipTurboClogs,
   };
 
   /// `15 g · 250 g water · 95 °C`.

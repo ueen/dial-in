@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/espresso_plan.dart';
 import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/brew/saved_recipe.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
@@ -176,6 +177,14 @@ abstract interface class BrewNoteRepository {
     required BrewMethod method,
     required String? note,
   });
+}
+
+/// The espresso recipe remembered per bean (a `null` bean = brews without
+/// a bean): the last custom one, or one Taste & Fix saved.
+abstract interface class EspressoPlanRepository {
+  Stream<EspressoPlan?> watch({required int? beanId});
+
+  Future<void> write({required int? beanId, required EspressoPlan plan});
 }
 
 /// Small key → value store for app state (current context, preferences).

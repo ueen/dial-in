@@ -5,6 +5,7 @@ import 'package:dial_in/data/local/drift_repositories.dart';
 import 'package:dial_in/data/repositories/repositories.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/brew/espresso_plan.dart';
 import 'package:dial_in/domain/brew/saved_recipe.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -64,6 +65,15 @@ Stream<String?> brewNote(
       .watch(brewNoteRepositoryProvider)
       .watch(beanId: beanId, method: method);
 }
+
+@Riverpod(keepAlive: true)
+EspressoPlanRepository espressoPlanRepository(Ref ref) =>
+    DriftEspressoPlanRepository(ref.watch(appDatabaseProvider));
+
+/// The espresso recipe remembered for a bean (`null` = without beans).
+@riverpod
+Stream<EspressoPlan?> espressoPlan(Ref ref, {required int? beanId}) =>
+    ref.watch(espressoPlanRepositoryProvider).watch(beanId: beanId);
 
 @Riverpod(keepAlive: true)
 SettingsRepository settingsRepository(Ref ref) =>

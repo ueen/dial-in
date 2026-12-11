@@ -2,6 +2,7 @@ import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:dial_in/core/widgets/title_tabs.dart';
+import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
@@ -100,6 +101,9 @@ const List<EspressoPreset> _presets = [
   EspressoPreset.turbo,
 ];
 
+/// The custom chip's value in the preset row.
+const Object _custom = #custom;
+
 class _EspressoBody extends ConsumerWidget {
   const _EspressoBody({required this.bean});
 
@@ -115,6 +119,11 @@ class _EspressoBody extends ConsumerWidget {
     final preset = draft.preset;
     final defaults = RoastDefaults.of(bean?.roastLevel.band);
     final seconds = preset?.seconds ?? RoastDefaults.seconds;
+    // The bean's own recipe; none when it is just the roast's default.
+    final plan = ref.watch(espressoPlanProvider(beanId: bean?.id)).value;
+    final custom = plan == null || plan.recipe == defaults.recipe
+        ? null
+        : plan.recipe;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -130,19 +139,34 @@ class _EspressoBody extends ConsumerWidget {
         GrindGuess(bean: bean, recipe: draft.recipe),
         const SizedBox(height: 14),
         // Normale is the roast's own ratio: tapping the picked preset
-        // again goes back to it.
-        PillToggle<EspressoPreset?>(
+        // again goes back to it. The custom chip holds the bean's own
+        // recipe (the last custom one, or Taste & Fix's); tapping it again
+        // goes back to the roast's default.
+        PillToggle<Object?>(
           options: [
             for (final p in _presets) PillOption(p, l10n.presetName(p)),
+            if (custom != null)
+              PillOption(
+                _custom,
+                l10n.brewCustomRecipe,
+                icon: Icons.tune_rounded,
+              ),
           ],
-          selected: preset,
+          selected: custom != null && draft.recipe == custom ? _custom : preset,
           alignment: WrapAlignment.center,
           onChanged: (p) {
-            if (p == null) return;
-            if (p == preset) {
-              controller.setRatio(defaults.ratioX10);
-            } else {
-              controller.preset(p);
+            if (p == _custom) {
+              if (draft.recipe == custom) {
+                controller.load(defaults.recipe);
+              } else {
+                controller.load(custom!);
+              }
+            } else if (p is EspressoPreset) {
+              if (p == preset && draft.recipe != custom) {
+                controller.setRatio(defaults.ratioX10);
+              } else {
+                controller.preset(p);
+              }
             }
           },
         ),

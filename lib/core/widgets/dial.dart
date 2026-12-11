@@ -973,7 +973,7 @@ class DialPainter extends CustomPainter {
       if (_inkCircles.length > 24) _inkCircles.clear();
       return inkWobble(
         Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: r)),
-        amplitude: 1.1,
+        amplitude: 0.7,
         seed: seed,
       );
     }();
@@ -1073,16 +1073,37 @@ class DialPainter extends CustomPainter {
       // Dots on the same click scatter, whatever their ticks.
       final span = values.last - values.first;
       if (span > 0 && span < clicksPerTurn) {
+        // One colour, or light to dark from the fine end (espresso: the
+        // roasts, as light roasts grind finer).
+        final colors = {for (final m in inRing) m.color}.toList()
+          ..sort(
+            (a, b) => b.computeLuminance().compareTo(a.computeLuminance()),
+          );
+        final start = values.first * step + _zero;
+        final sweep = span * step;
+        final band = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = faceR * 0.085
+          ..strokeCap = StrokeCap.round;
+        if (colors.length == 1) {
+          band.color = colors.single.withValues(alpha: 0.38);
+        } else {
+          // Turned back a little, so the round cap at the start keeps
+          // the first colour.
+          const cap = 0.3;
+          band.shader = SweepGradient(
+            startAngle: cap,
+            endAngle: cap + sweep,
+            colors: [for (final c in colors) c.withValues(alpha: 0.5)],
+            transform: GradientRotation(start - cap),
+          ).createShader(Rect.fromCircle(center: Offset.zero, radius: r));
+        }
         canvas.drawArc(
           Rect.fromCircle(center: Offset.zero, radius: r),
-          values.first * step + _zero,
-          span * step,
+          start,
+          sweep,
           false,
-          Paint()
-            ..color = inRing.first.color.withValues(alpha: 0.38)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = faceR * 0.085
-            ..strokeCap = StrokeCap.round,
+          band,
         );
       }
       final seen = <int, int>{};
