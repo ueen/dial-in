@@ -74,9 +74,9 @@ to pick which brew to fix. 3×3 grid: Sour · Balanced · Bitter
 × Thick/Silky/Watery (espresso, cheat-sheet cells) or Strong/Medium/Weak (filter, approved table); body label in
 the silky band; dashed "Channeling" pill → puck prep / even bed, grind stays. Cheat-sheet wording ("**grind**
 pulls extraction and body", yield fine-tunes body). The only computed value is the new grind (signed like the
-scale, per-grinder step); yield/ratio advice is text plus a ratio note for Brew. The card names its table ("Espresso · Turbo",
+scale, per-grinder step); yield/ratio advice is text plus a ratio note for Brew. The fix card wears its cell's tint and words ("Bitter but hollow") with its table beside them ("Espresso · Turbo",
 "Filter · <recipe>"); turbo (1:3, ≤ 20 s) runs longer before finer (ADR 0015). The legend adds dose as a
-lever (flow/drawdown, body), never the fix; body cells offer it as a dashed "Or: More/Less dose" chip. The grind
+secondary extraction lever (deeper bed, slower flow, like a notch finer), never the fix; body cells offer it as a dashed "Or: More/Less dose" chip. The grind
 bubble (right) shows only for a grind fix, beside the Or chip; a yield or dose fix brings the next shot's
 In · Ratio · Out, saved for the bean as it is edited (Brew's custom chip). The yield arrow is slightly tilted
 as on the cheat sheet. The note sits in the fix card under a divider; it saves when edited. Tip card: sour at the tongue's tip and sides, gone in 5 s; bitter at the back of the mouth,

@@ -443,8 +443,8 @@
   "tasteLegendRatio": "Water",
   "tasteLegendRatioFilter": "mainly moves **concentration**",
   "tasteLegendDose": "Dose",
-  "tasteLegendDoseEspresso": "moves the **flow** (puck depth) and with it **body**",
-  "tasteLegendDoseFilter": "moves the **drawdown** (bed depth) and with it **extraction**",
+  "tasteLegendDoseEspresso": "a deeper puck slows the flow: a little more **extraction** and body",
+  "tasteLegendDoseFilter": "a deeper bed slows the **drawdown**: a little more **extraction**",
   "tasteLongerYieldBody": "Let a little more run into the cup.",
   "tasteShorterYieldBody": "Stop the shot a little earlier.",
   "tasteMoreWaterBody": "A little more water for the same coffee.",
@@ -671,8 +671,8 @@
   "settingsSourceHint": "github.com/ueen/dial-in · GPL-3.0",
   "tasteActionMoreDose": "More dose",
   "tasteActionLessDose": "Less dose",
-  "tasteMoreDoseBody": "A little more coffee, same ratio.",
-  "tasteLessDoseBody": "A little less coffee, same ratio.",
+  "tasteMoreDoseBody": "Deeper bed, slower flow: a touch more extraction, like a notch finer. Same ratio.",
+  "tasteLessDoseBody": "Shallower bed, faster flow: a touch less extraction, like a notch coarser. Same ratio.",
   "tasteOr": "Or: {action}",
   "@tasteOr": {
     "placeholders": {

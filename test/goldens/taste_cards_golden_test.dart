@@ -55,7 +55,14 @@ Widget _fix(BrewMethod method, Taste taste, {Brew? brew}) {
   );
   return ProviderScope(
     overrides: [selectedGrinderProvider.overrideWithValue(_grinder)],
-    child: _frame(FixCard(work: work, fix: work.fixFor(taste), bean: null)),
+    child: _frame(
+      FixCard(
+        work: work,
+        fix: work.fixFor(taste),
+        bean: null,
+        taste: taste,
+      ),
+    ),
   );
 }
 

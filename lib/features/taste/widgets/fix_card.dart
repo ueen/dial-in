@@ -7,12 +7,14 @@ import 'package:dial_in/core/widgets/marked_text.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/espresso_draft.dart';
+import 'package:dial_in/domain/taste/taste.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
 import 'package:dial_in/features/brew/espresso_controller.dart';
 import 'package:dial_in/features/brew/widgets/grind_row.dart';
 import 'package:dial_in/features/brew/widgets/recipe_editor.dart';
 import 'package:dial_in/features/taste/taste_controller.dart';
 import 'package:dial_in/features/taste/widgets/fix_badge.dart';
+import 'package:dial_in/features/taste/widgets/taste_grid.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +31,7 @@ class FixCard extends ConsumerWidget {
     required this.work,
     required this.fix,
     required this.bean,
+    this.taste,
     this.other,
     this.onOther,
     this.shot,
@@ -40,6 +43,10 @@ class FixCard extends ConsumerWidget {
   final TasteContext work;
   final TasteFix fix;
   final Bean? bean;
+
+  /// The cell picked: the card wears its colour and its words ("Bitter but
+  /// hollow"), the table it came from beside them.
+  final Taste? taste;
 
   /// The other way to the cup (the dose alternative, or back to the fix),
   /// offered as an "Or" chip that swaps to it.
@@ -75,11 +82,39 @@ class FixCard extends ConsumerWidget {
             onChanged: (_) => onOther?.call(),
           );
     return ChunkyCard(
-      color: sweet ? DialInColors.yellow : null,
+      color: switch (taste) {
+        _ when sweet => DialInColors.yellow,
+        final CupTaste t => tasteTint(context, t),
+        _ => null,
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(_source(l10n), style: text.labelMedium),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: Text(
+                  switch (taste) {
+                    final CupTaste t => l10n.tasteFeel(work.method, t),
+                    Channeling() => l10n.tasteChanneling,
+                    null => _source(l10n),
+                  },
+                  style: text.titleSmall,
+                ),
+              ),
+              if (taste != null) ...[
+                const SizedBox(width: 8),
+                Text(
+                  _source(l10n),
+                  style: text.labelMedium?.copyWith(
+                    color: DialInColors.ink.withValues(alpha: 0.6),
+                  ),
+                ),
+              ],
+            ],
+          ),
           Row(
             children: [
               Expanded(

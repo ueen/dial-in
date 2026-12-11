@@ -217,6 +217,7 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
                 work: work,
                 fix: shown,
                 bean: bean,
+                taste: taste,
                 other: alternative == null
                     ? null
                     : shown == fix

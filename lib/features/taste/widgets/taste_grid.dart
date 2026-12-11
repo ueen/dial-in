@@ -24,6 +24,27 @@ Color tasteColor(Extraction e) => switch (e) {
 /// with its name (Thick · Silky · Watery) underneath, so the body axis
 /// takes no width. A legend under the grid explains the arrows. Tapping a
 /// cell picks it; the picked cell is yellow.
+/// A cell's own colour (not picked): sour fades from lime, bitter from
+/// grey-green, balanced is a light latte. The SCA flavour map: sourness and
+/// bitterness are loudest in the strong cup and fade towards the weak one,
+/// so the colour does too. The fix card wears it as well.
+Color tasteTint(BuildContext context, CupTaste taste) {
+  final surface = Theme.of(context).colorScheme.surfaceContainerLowest;
+  return switch (taste.extraction) {
+    Extraction.balanced => Color.lerp(surface, DialInColors.latte, 0.32)!,
+    Extraction.sour => Color.lerp(
+      surface,
+      DialInColors.lime,
+      _intensity(taste.strength, 0.44),
+    )!,
+    Extraction.bitter => Color.lerp(
+      surface,
+      DialInColors.bitter,
+      _intensity(taste.strength, 0.3),
+    )!,
+  };
+}
+
 class TasteGrid extends StatelessWidget {
   const TasteGrid({
     required this.method,
@@ -388,25 +409,12 @@ class _Cell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final surface = Theme.of(context).colorScheme.surfaceContainerLowest;
     final sweet = taste.isSweetSpot;
-    final tint = switch (taste.extraction) {
-      _ when selected => DialInColors.yellow,
-      _ when sweet => DialInColors.roast,
-      Extraction.balanced => Color.lerp(surface, DialInColors.latte, 0.32)!,
-      // The SCA flavour map: sourness and bitterness are loudest in the
-      // strong cup and fade towards the weak one, so the colour does too.
-      Extraction.sour => Color.lerp(
-        surface,
-        DialInColors.lime,
-        _intensity(taste.strength, 0.44),
-      )!,
-      Extraction.bitter => Color.lerp(
-        surface,
-        DialInColors.bitter,
-        _intensity(taste.strength, 0.3),
-      )!,
-    };
+    final tint = selected
+        ? DialInColors.yellow
+        : sweet
+        ? DialInColors.roast
+        : tasteTint(context, taste);
     final onDark = sweet && !selected;
     final ink = onDark ? DialInColors.cream : DialInColors.ink;
     final feel = l10n.tasteFeel(method, taste);

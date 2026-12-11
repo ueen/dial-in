@@ -15,12 +15,15 @@ cue. Temperature, preinfusion and water stay out of scope (minor levers, no foll
   *Matter* 2:631). Every other cell follows the cheat sheet.
 - **The fix card names its table:** "Espresso", "Espresso · Turbo/Lungo/Ristretto", or
   "Filter · <recipe title>", instead of "The fix".
-- **Dose is a lever, never the fix.** At a fixed ratio, more dose mostly slows the flow (deeper puck or
-  bed) and adds body; less runs faster and clearer. Its effect on extraction is mixed, so it never replaces
-  the one fix per cup. Where a cell's cup is mostly about body (thick or watery, strong or weak), the card
-  offers it as a dashed "Or: More dose / Less dose" chip that swaps the card to it; for espresso the next
-  shot's In · Ratio · Out comes prefilled and every edit is kept for the bean (`EspressoPlan`, Brew's
-  custom chip), so there is no keep button.
+- **Dose is a secondary extraction lever, never the fix.** At a fixed ratio and grind, more dose makes a
+  deeper puck or bed: more resistance, slower flow, longer contact, so a little more extraction (and, for
+  espresso, body), like a notch finer; less dose runs faster and extracts a little less, like a notch
+  coarser, and a very shallow bed channels more easily. The effect is smaller and less predictable than
+  grind, so it never replaces the one fix per cup. Where a cell's cup is mostly about body (thick or
+  watery, strong or weak), the card offers it as a dashed "Or: More dose / Less dose" chip that swaps the
+  card to it; for espresso the next shot's In · Ratio · Out comes prefilled and every edit is kept for the
+  bean (`EspressoPlan`, Brew's custom chip), so there is no keep button. (Owner round 2026-12-11, after
+  Barista Hustle's piece on bed depth when scaling the dose.)
 - **The grid's tint follows the SCA flavour map:** sour and bitter are loudest in the strong cup and fade
   towards the weak one. The weak, under-extracted filter cell reads "Thin and flat", as on the chart.
 - **Flow is a cue, not a target.** Shot time and drawdown are symptoms of bed resistance; taste decides.
