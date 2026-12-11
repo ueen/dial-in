@@ -118,6 +118,31 @@ void main() {
     );
   });
 
+  test("this bean's setting keeps its sub-click", () {
+    final between = GrindSetting(
+      id: nextId++,
+      beanId: 1,
+      grinderId: 1,
+      method: BrewMethod.espresso,
+      ticks: GrinderScale.ticksOf(10) + 1,
+      savedAt: DateTime(2026, 11, 27),
+      planned: true,
+    );
+    expect(
+      suggestGrind(scale: scale, history: [between], beanId: 1)?.ticks,
+      10 * tpc + 1,
+    );
+    expect(
+      suggestGrind(
+        scale: const GrinderScale(continuous: false),
+        history: [between],
+        beanId: 1,
+      )?.ticks,
+      10 * tpc,
+      reason: 'a stepped grinder snaps to clicks',
+    );
+  });
+
   test('median of an even count is rounded', () {
     final s = suggestGrind(
       scale: scale,

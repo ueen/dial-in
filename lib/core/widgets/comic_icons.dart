@@ -279,13 +279,14 @@ class _CupPainter extends _C4Painter {
     inked(canvas, rim, DialInColors.dialFace, line);
     canvas
       ..drawOval(
-        Rect.fromCenter(center: const Offset(116, 107), width: 112, height: 21),
+        // Coffee to the brim, as on the logo: no front rim showing.
+        Rect.fromCenter(center: const Offset(116, 105), width: 128, height: 30),
         fill(DialInColors.espresso),
       )
       ..drawPath(
         Path()
-          ..moveTo(92, 104)
-          ..cubicTo(100, 100, 112, 99, 124, 100),
+          ..moveTo(84, 100)
+          ..cubicTo(94, 95, 110, 94, 126, 95),
         stroke(line * 0.8, DialInColors.latte),
       )
       ..drawPath(

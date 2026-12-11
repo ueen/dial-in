@@ -25,8 +25,9 @@ whole app. Satin gradients read slightly iOS; the cheat sheet the app grew from 
   (`ChunkySurface.band`) with the title and one live line: freshness and age of the picked bean (else the
   bag count), its newest setting on the picked grinder, the newest brew, the newest fix; the hint until
   there is one. Tile colours: sand (Beans), yellow (Grind), the taste grid's sweet-spot orange (Brew), and
-  for Taste & Fix a left-to-right fade from sour lime to bitter grey-green (the one gradient, an inked fill
-  option `fadeTo`). A pouring stream on the Brew tile was tried and dropped (owner round); later the cup lost its saucer and steam.
+  for Taste & Fix sour lime (a lime → bitter fade was tried and dropped for the plain colour). A pouring
+  stream on the Brew tile was tried and dropped (owner round); later the cup lost its saucer and steam, and its
+  coffee rose to the brim, as on the logo.
 - **Grinder cap:** Grind's yellow for every grinder (it used to vary by grinder id).
 - **App icon:** the canvas's "C4 · Flat, hand-inked" logo as drawn: a tilted cup on its saucer, whose
   coffee fills it almost to the brim and whose crema is the dial (ticks, yellow cap, orange marker), with

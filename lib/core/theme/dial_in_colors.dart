@@ -26,6 +26,11 @@ abstract final class DialInColors {
   /// The cheat sheet's "bitter" green-grey: a taste colour, see [lime].
   static const bitter = Color(0xFF5D6B56);
 
+  /// The cheat sheet's bean-age bands: degassing a pale sour lime, ideal
+  /// roast brown (cream text), fading a pale grey.
+  static const freshResting = Color(0xFFF0F7CF);
+  static const freshFading = Color(0xFFE6E2DB);
+
   static const error = Color(0xFFD64545);
 
   /// C4 symbol tones: china, its shade, and the dial's cream face.

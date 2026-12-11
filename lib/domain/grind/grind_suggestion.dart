@@ -50,8 +50,10 @@ class GrindSuggestion {
 /// 1. This bean: its newest good or planned setting (a taste fix says
 ///    where to go next), else its newest try (you pick up where you left
 ///    off while dialing in).
+///    It is kept as saved, between clicks too on a continuous dial.
 /// 2. Otherwise the newest *good* setting of every other bean, shifted by
-///    the roast difference ([roastOffset]), and the median of those.
+///    the roast difference ([roastOffset]), and the median of those, on a
+///    whole click (a guess, not a reading).
 GrindSuggestion? suggestGrind({
   required GrinderScale scale,
   required List<GrindSetting> history,
@@ -63,10 +65,9 @@ GrindSuggestion? suggestGrind({
   final mine =
       own.where((s) => s.good || s.planned).firstOrNull ?? own.firstOrNull;
   if (mine != null) {
-    return GrindSuggestion(
-      scale.toClick(mine.ticks),
-      SuggestionSource.thisBean,
-    );
+    // Exactly where it was saved, between clicks too (`2.1·`): a pinned
+    // sub-click is the point of a continuous dial.
+    return GrindSuggestion(scale.snap(mine.ticks), SuggestionSource.thisBean);
   }
   final latestPerBean = <int?, GrindSetting>{};
   for (final s in history) {

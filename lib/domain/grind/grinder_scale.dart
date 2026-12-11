@@ -113,9 +113,9 @@ class GrinderScale {
     return t.clamp(minTicks, maxTicks);
   }
 
-  /// The nearest whole click, clamped: suggestions never land between
-  /// clicks, even on a continuous dial. A tie goes [tie]'s way (its sign;
-  /// up when 0).
+  /// The nearest whole click, clamped: guesses (other beans, taste fixes,
+  /// the dose guess) never land between clicks, even on a continuous
+  /// dial. A tie goes [tie]'s way (its sign; up when 0).
   int toClick(int ticks, {int tie = 0}) {
     final rest = restOf(ticks);
     final down = ticks - rest;

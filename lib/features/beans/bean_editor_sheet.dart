@@ -353,7 +353,6 @@ class _BeanEditorSheetState extends ConsumerState<BeanEditorSheet> {
   }
 
   Widget _freshness(BuildContext context) {
-    final l10n = context.l10n;
     final age = BeanAge.of(
       roastDate: _roastDate,
       roast: _roast,
@@ -362,18 +361,7 @@ class _BeanEditorSheetState extends ConsumerState<BeanEditorSheet> {
     if (age == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FreshnessRange(roast: _roast, age: age),
-          const SizedBox(height: 4),
-          Text(
-            '${l10n.freshnessName(age.freshness)}: '
-            '${l10n.freshnessHint(age.freshness)}',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
-      ),
+      child: FreshnessRange(roast: _roast, age: age),
     );
   }
 }

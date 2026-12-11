@@ -129,7 +129,6 @@ class WorkflowTile extends StatelessWidget {
     final title = l10n.workflowTitle(workflow);
     return ChunkyCard(
       color: workflow.color,
-      fadeTo: workflow.fadeTo,
       semanticLabel: title,
       padding: EdgeInsets.zero,
       band: (band, DialInColors.paper),

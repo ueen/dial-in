@@ -87,8 +87,8 @@ class FreshnessRange extends StatelessWidget {
   final RoastLevel roast;
   final BeanAge? age;
 
-  static const _barTop = 26.0;
-  static const _barHeight = 22.0;
+  static const _barTop = 24.0;
+  static const _barHeight = 12.0;
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +100,7 @@ class FreshnessRange extends StatelessWidget {
     const tick = TextStyle(
       fontFamily: DialInFonts.body,
       fontWeight: FontWeight.w600,
-      fontSize: 12,
+      fontSize: 11,
       color: DialInColors.ink,
     );
     return Semantics(
@@ -109,13 +109,13 @@ class FreshnessRange extends StatelessWidget {
           : '${l10n.freshnessName(age.freshness)}, ${l10n.beanAge(age.days)}',
       excludeSemantics: true,
       child: SizedBox(
-        height: _barTop + _barHeight + 22,
+        height: _barTop + _barHeight + 18,
         child: LayoutBuilder(
           builder: (context, box) {
             final width = box.maxWidth;
             double x(int days) => width * (days / end).clamp(0.0, 1.0);
             Widget label(int days, String text) => Positioned(
-              top: _barTop + _barHeight + 4,
+              top: _barTop + _barHeight + 3,
               left: (x(days) - 20).clamp(0.0, width - 40),
               width: 40,
               child: Text(text, style: tick, textAlign: TextAlign.center),
@@ -139,7 +139,7 @@ class FreshnessRange extends StatelessWidget {
                 label(w.idealFrom, '${w.idealFrom}'),
                 label(w.idealUntil, '${w.idealUntil}'),
                 Positioned(
-                  top: _barTop + _barHeight + 4,
+                  top: _barTop + _barHeight + 3,
                   right: 0,
                   child: Text(l10n.freshnessDays, style: tick),
                 ),
@@ -214,7 +214,7 @@ class _BarPainter extends CustomPainter {
         Offset(math.min(a, size.width * 0.3), size.height * 0.32),
         Paint()
           ..color = Colors.white.withValues(alpha: 0.7)
-          ..strokeWidth = 2.5
+          ..strokeWidth = 2
           ..strokeCap = StrokeCap.round,
       )
       ..restore();

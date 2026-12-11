@@ -20,7 +20,7 @@ latte (secondary), orange `#ff7a1a`, browns `#d6a56a #8a5a36 #8c5524 #4a2c20`, f
 Sour lime `#c8e35a` and bitter grey-green `#5d6b56` are **taste colours, only in Taste & Fix**. Bricolage
 Grotesque 800 + Inter. **C4 hand-inked** (ADR 0014): flat fills with one hard shade, 14 px cards, 2.5 px ink
 outlines with a light wobble (as calm as the logo: two long waves, shadow follows the face), wobbly hard 4 px shadows, a white swash top-left instead of gloss; text and numbers stay crisp.
-Symbols: bean, dial, round cup, taste grid. Home tiles: colour top (symbol, no shadow) + cream label band with one live line (bean age, last setting, last brew, last fix); Brew orange (plain cup: no saucer, steam or shadow), Taste & Fix a lime → bitter fade. Grinder caps are yellow. App icon and home mark: the dial-cup logo (the canvas's C4 as drawn, saucer and tilt included, coffee almost to the brim, C2's squiggly heat curl; `DialCupLogo`, `tool/app_icon`), a drawing separate from the Brew cup; home shows the same logo tile.
+Symbols: bean, dial, round cup, taste grid. Home tiles: colour top (symbol, no shadow) + cream label band with one live line (bean age, last setting, last brew, last fix); Brew orange (plain cup filled to the brim: no front rim, saucer, steam or shadow), Taste & Fix plain sour lime. Grinder caps are yellow. App icon and home mark: the dial-cup logo (the canvas's C4 as drawn, saucer and tilt included, coffee almost to the brim, C2's squiggly heat curl; `DialCupLogo`, `tool/app_icon`), a drawing separate from the Brew cup; home shows the same logo tile.
 Pickers mark the picked row by its fill only (no check mark); a bean without a photo shows as a bean in its roast colour. Comic, not photo-real. Round yellow icon buttons for actions like
 Set and history. Less text: controls speak for themselves.
 
@@ -28,9 +28,11 @@ Set and history. Less text: controls speak for themselves.
 Grid of beans plus a "Without beans" tile; tapping one picks it and opens Brew (or returns to Grind). Editor is
 a half-height bottom sheet: optional square-cropped photo ("+" when empty), optional title, 7-stop roast
 spectrum (drives brew defaults: light/medium/dark bands), optional roast date → age bands, shown as the roast's
-freshness range (resting · ideal · fading, orange marker at the age). Card: edit button and bag toggle (full bag
-of oval beans / empty bag with a floor line) stacked right of the title, 40 px; the freshness chip opens the
-same range as a sheet.
+freshness range (resting · ideal · fading, orange marker at the age; slim, no text in the editor). Freshness
+colours from the cheat sheet: degassing pale lime `#f0f7cf` (the one sour tint outside Taste & Fix), ideal roast
+brown `#8c5524` with cream text, fading pale grey `#e6e2db`. Card: one bottom row, the age chip (days only, its
+colour the band; opens the range as a sheet), then edit button and bag toggle side by side, 40 px (full bag of
+oval beans / empty bag with a floor line). An empty bag greys the card out, no "Empty" text.
 
 ## Grind
 - **Grinder sheet:** required name, first/last big number (steppers beside a ruler with sub-step ticks and an
@@ -43,7 +45,7 @@ same range as a sheet.
   the front/bottom, finer arrow on the cap pointing where it goes finer, haptic per click (throttled on fast
   flings). Tap the cap (3D press) → back to the opening setting, else the newest other saved one. One suggestion
   line with a round Set button (tap spins the wheel there, fast ease-out) and a round history button.
-- **Suggestions** are learned: last good setting for bean × grinder × method, else the median of other beans,
+- **Suggestions** are learned: last good setting for bean × grinder × method (sub-clicks kept on continuous dials), else the median of other beans,
   shifted for roast. **Shotgun plot** on the wheel: espresso dots by roast colour (inner band), filter blue
   (outer), only good grinds count. Range arcs: filter yellow, espresso a light → dark roast gradient.
 

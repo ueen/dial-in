@@ -13,12 +13,6 @@ extension WorkflowStyle on Workflow {
     Workflow.taste => DialInColors.lime,
   };
 
-  /// Taste & Fix fades from sour (left) to bitter (right), like its grid.
-  Color? get fadeTo => switch (this) {
-    Workflow.taste => DialInColors.bitter,
-    _ => null,
-  };
-
   ComicIconKind get icon => switch (this) {
     Workflow.beans => ComicIconKind.bean,
     Workflow.grind => ComicIconKind.dial,

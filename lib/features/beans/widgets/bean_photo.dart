@@ -92,46 +92,44 @@ class BeanPhoto extends ConsumerWidget {
   }
 }
 
-/// "Ideal · 12 days": how fresh the beans are, as a small tilted pill.
+/// "12 days": the beans' age as a small tilted pill; its colour tells
+/// the band (resting · ideal · fading).
 class FreshnessChip extends StatelessWidget {
-  const FreshnessChip({required this.age, this.short = true, super.key});
+  const FreshnessChip({required this.age, super.key});
 
   final BeanAge age;
 
-  /// "12 days" instead of "12 days since roast".
-  final bool short;
-
   static Color colorOf(Freshness f) => switch (f) {
-    Freshness.resting => DialInColors.latte,
-    Freshness.ideal => DialInColors.cream,
-    Freshness.fading => DialInColors.metalMid,
+    Freshness.resting => DialInColors.freshResting,
+    Freshness.ideal => DialInColors.roast,
+    Freshness.fading => DialInColors.freshFading,
   };
 
+  /// Text on [colorOf]: cream on the brown, ink on the pale bands.
+  static Color onColorOf(Freshness f) =>
+      f == Freshness.ideal ? DialInColors.cream : DialInColors.ink;
+
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final name = l10n.freshnessName(age.freshness);
-    final days = short ? l10n.beanAgeShort(age.days) : l10n.beanAge(age.days);
-    return Transform.rotate(
-      angle: -0.03,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colorOf(age.freshness),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: DialInColors.ink, width: 2),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          child: Text(
-            '$name · $days',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
+  Widget build(BuildContext context) => Transform.rotate(
+    angle: -0.03,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorOf(age.freshness),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: DialInColors.ink, width: 2),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Text(
+          context.l10n.beanAgeShort(age.days),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: onColorOf(age.freshness),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
