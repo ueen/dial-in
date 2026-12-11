@@ -38,12 +38,13 @@ class BeanBar extends ConsumerWidget {
     final l10n = context.l10n;
     final bean = ref.watch(selectedBeanProvider);
     return SelectorBar(
-      leading: BeanSwatch(bean: bean, size: compact ? 38 : 34),
+      leading: BeanSwatch(bean: bean, size: 42),
       label: l10n.beanBarLabel,
       title: bean == null ? l10n.beanNone : l10n.beanName(bean),
       detail:
           detail ??
           (compact && bean != null ? l10n.roastName(bean.roastLevel) : null),
+      detailDot: bean?.roastLevel.color,
       dense: compact,
       onPressed: () => unawaited(
         showBeanPicker(context, ref, beanRequired: beanRequired),

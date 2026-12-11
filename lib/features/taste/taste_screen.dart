@@ -4,6 +4,7 @@ import 'package:dial_in/app/router.dart';
 import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
+import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
@@ -17,11 +18,14 @@ import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/espresso_draft.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
+import 'package:dial_in/domain/brew/filter_draft.dart';
+import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/taste/taste.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
 import 'package:dial_in/domain/workflow.dart';
 import 'package:dial_in/features/brew/espresso_controller.dart';
+import 'package:dial_in/features/brew/filter_controller.dart';
 import 'package:dial_in/features/brew/widgets/brew_history.dart';
 import 'package:dial_in/features/taste/taste_controller.dart';
 import 'package:dial_in/features/taste/widgets/fix_card.dart';
@@ -68,6 +72,12 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
   /// the next shot as edited.
   bool _alt = false;
   EspressoDraft? _shot;
+
+  /// The next filter cup as edited (a ratio or dose fix).
+  FilterDraft? _cup;
+
+  /// Whether the sour-or-bitter tip is open.
+  bool _help = false;
 
   @override
   void initState() {
@@ -131,7 +141,10 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
           target,
           duration: const Duration(milliseconds: 350),
           curve: Curves.easeOutCubic,
-          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          // On top of the grid its start counts; channeling's sits below.
+          alignmentPolicy: taste is Channeling
+              ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
+              : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
         ),
       );
     });
@@ -155,13 +168,52 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
       _cardKey = key;
       _alt = false;
       _shot = null;
+      _cup = null;
     }
     final alternative = fix?.alternative;
     // The fix shown: the cell's, or its dose alternative.
     final shown = _alt && alternative != null ? alternative : fix;
     final shot = _shot ?? _nextShot(work, shown);
+    final filterLinked = ref.watch(
+      filterControllerProvider(work.beanId).select((d) => d.linked),
+    );
+    final cup = _cup ?? _nextCup(work, shown, linked: filterLinked);
+    final card = fix == null || shown == null
+        ? null
+        : FixCard(
+            key: _fixKey,
+            work: work,
+            fix: shown,
+            bean: bean,
+            taste: taste,
+            other: alternative == null
+                ? null
+                : shown == fix
+                ? alternative
+                : fix,
+            onOther: () => setState(() {
+              _alt = !_alt;
+              _shot = null;
+              _cup = null;
+            }),
+            shot: shot,
+            onShot: (d) => setState(() => _shot = d),
+            cup: cup,
+            onCup: (d) => setState(() => _cup = d),
+            note: _NoteField(
+              controller: _note,
+              saved: _savedNote != null && _savedNote == _note.text,
+              onEdited: _onNoteEdited,
+              onSave: _note.text.trim().isEmpty && _savedNote == null
+                  ? null
+                  : () => unawaited(_saveNote()),
+            ),
+          );
     if (taste != null && shown != null) {
-      _syncNote(taste, _notePrefill(l10n, work, shown, shot: shot));
+      _syncNote(
+        taste,
+        _notePrefill(l10n, work, shown, shot: shot, cup: cup?.recipe),
+      );
     }
 
     return WorkflowScaffold(
@@ -172,6 +224,7 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
               work: work,
               fix: shown,
               shot: shot?.recipe,
+              cup: cup?.recipe,
               beforeLeave: _flushNote,
             ),
       // Not lazy: the result card must be built for ensureVisible to reach
@@ -195,6 +248,18 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
                     .selectMethod,
               ),
             const SizedBox(height: 14),
+            // The fix on top; channeling's stays by its pill.
+            AnimatedSize(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: card != null && taste is! Channeling
+                  ? Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: card,
+                    )
+                  : const SizedBox(width: double.infinity),
+            ),
             TasteGrid(
               method: method,
               turbo: work.turbo,
@@ -202,45 +267,41 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
               onPick: _pick,
             ),
             const SizedBox(height: 16),
-            Center(
-              child: PillToggle<Taste?>(
-                options: [PillOption(const Channeling(), l10n.tasteChanneling)],
-                selected: taste is Channeling ? taste : null,
-                dashed: true,
-                onChanged: (_) => _pick(const Channeling()),
-              ),
-            ),
-            if (fix != null && shown != null) ...[
-              const SizedBox(height: 16),
-              FixCard(
-                key: _fixKey,
-                work: work,
-                fix: shown,
-                bean: bean,
-                taste: taste,
-                other: alternative == null
-                    ? null
-                    : shown == fix
-                    ? alternative
-                    : fix,
-                onOther: () => setState(() {
-                  _alt = !_alt;
-                  _shot = null;
-                }),
-                shot: shot,
-                onShot: (d) => setState(() => _shot = d),
-                note: _NoteField(
-                  controller: _note,
-                  saved: _savedNote != null && _savedNote == _note.text,
-                  onEdited: _onNoteEdited,
-                  onSave: _note.text.trim().isEmpty && _savedNote == null
-                      ? null
-                      : () => unawaited(_saveNote()),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: PillToggle<Taste?>(
+                    options: [
+                      PillOption(const Channeling(), l10n.tasteChanneling),
+                    ],
+                    selected: taste is Channeling ? taste : null,
+                    dashed: true,
+                    onChanged: (_) => _pick(const Channeling()),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 12),
+                _HelpButton(
+                  open: _help,
+                  onPressed: () => setState(() => _help = !_help),
+                ),
+              ],
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: _help
+                  ? const Padding(
+                      padding: EdgeInsets.only(top: 16),
+                      child: TasteHelpCard(),
+                    )
+                  : const SizedBox(width: double.infinity),
+            ),
+            if (card != null && taste is Channeling) ...[
+              const SizedBox(height: 16),
+              card,
             ],
-            const SizedBox(height: 16),
-            const TasteHelpCard(),
           ],
         ),
       ),
@@ -256,12 +317,13 @@ String _notePrefill(
   TasteContext work,
   TasteFix fix, {
   required EspressoDraft? shot,
+  FilterRecipe? cup,
 }) {
   final action = fix.action;
   final name = l10n.fixActionName(action);
   if (action.doseSign != 0) {
-    final from = work.brew?.espresso;
-    final to = shot?.recipe;
+    final from = work.brew?.recipe;
+    final to = shot?.recipe ?? cup;
     if (from == null || to == null) return name;
     return '$name: ${l10n.tenths(from.doseDg)} → ${l10n.tenths(to.doseDg)} g';
   }
@@ -277,6 +339,7 @@ String _notePrefill(
   final recipe = work.brew?.recipe;
   final after =
       shot?.recipe.ratioX10 ??
+      cup?.ratioX10 ??
       (recipe == null ? null : fix.recipeAfter(recipe)?.ratioX10);
   if (recipe != null && after != null) {
     return l10n.tasteNoteRecipe(
@@ -305,6 +368,60 @@ EspressoDraft? _nextShot(TasteContext work, TasteFix? fix) {
   return EspressoDraft(recipe: from.withYield(after.yieldDg));
 }
 
+/// The next filter cup [fix] suggests, as Brew's recipe card holds it: the
+/// tasted recipe with the water a ratio fix asks for, or a gram more or
+/// less coffee at the same ratio. `null` for espresso and other fixes.
+FilterDraft? _nextCup(
+  TasteContext work,
+  TasteFix? fix, {
+  required bool linked,
+}) {
+  final from = work.brew?.filter;
+  if (from == null || fix == null) return null;
+  final sign = fix.action.doseSign;
+  if (sign != 0) {
+    final recipe = from.scaledTo(from.doseDg + sign * TasteFix.doseStepDg);
+    return FilterDraft(recipe: recipe, linked: linked);
+  }
+  final after = fix.recipeAfter(from);
+  if (after == null) return null;
+  return FilterDraft(
+    recipe: from.withWater(after.yieldDg ~/ 10),
+    linked: linked,
+  );
+}
+
+/// The "?" by the Channeling pill: opens how to tell sour from bitter.
+/// Sour lime on the bitter grey.
+class _HelpButton extends StatelessWidget {
+  const _HelpButton({required this.open, required this.onPressed});
+
+  final bool open;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    expanded: open,
+    child: RoundIconButton(
+      icon: Icons.help_outline_rounded,
+      label: context.l10n.tasteHelpTitle,
+      color: DialInColors.bitter,
+      size: 40,
+      onPressed: onPressed,
+      symbol: const Text(
+        '?',
+        style: TextStyle(
+          fontFamily: DialInFonts.display,
+          fontWeight: FontWeight.w800,
+          fontSize: 24,
+          height: 1,
+          color: DialInColors.lime,
+        ),
+      ),
+    ),
+  );
+}
+
 class _NoteField extends StatelessWidget {
   const _NoteField({
     required this.controller,
@@ -331,17 +448,23 @@ class _NoteField extends StatelessWidget {
             minLines: 1,
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
+            style: Theme.of(context).textTheme.bodyMedium,
             decoration: InputDecoration(
-              labelText: l10n.brewNoteLabel,
               hintText: l10n.brewNoteHint,
-              icon: const Icon(Icons.sticky_note_2_outlined),
+              prefixIcon: const Icon(Icons.sticky_note_2_outlined, size: 20),
+              prefixIconConstraints: const BoxConstraints(minWidth: 30),
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(vertical: 6),
               border: InputBorder.none,
+              enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
+              filled: false,
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 6),
         RoundIconButton(
+          size: 36,
           icon: saved ? Icons.check_rounded : Icons.bookmark_add_outlined,
           label: saved ? l10n.tasteNoteSaved : l10n.tasteNoteSave,
           color: saved ? null : DialInColors.yellow,
@@ -361,10 +484,14 @@ class _FixActions extends ConsumerWidget {
     required this.fix,
     required this.beforeLeave,
     this.shot,
+    this.cup,
   });
 
   final TasteContext work;
   final TasteFix fix;
+
+  /// The next filter cup, kept for the bean and recipe when brewing again.
+  final FilterRecipe? cup;
 
   /// The next espresso shot, kept for the bean when brewing again.
   final EspressoRecipe? shot;
@@ -418,6 +545,13 @@ class _FixActions extends ConsumerWidget {
       await ref
           .read(espressoControllerProvider(work.beanId).notifier)
           .plan(shot);
+    }
+    final cup = this.cup;
+    if (cup != null) {
+      final filter = filterControllerProvider(work.beanId);
+      await ref
+          .read(filter.notifier)
+          .plan(cup, linked: ref.read(filter).linked);
     }
     await ref.read(tasteControllerProvider.notifier).apply(work, fix: fix);
     router.go(Routes.workflow(Workflow.brew));

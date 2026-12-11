@@ -696,16 +696,22 @@ class DialPainter extends CustomPainter {
           _crescent(faceR, 0.09),
           Paint()..color = DialInColors.cupShade,
         )
+        // On the metal rim, clear of the range arcs and the numbers;
+        // slightly soft, a glint rather than a stroke.
         ..drawArc(
-          Rect.fromCircle(center: Offset.zero, radius: faceR * 0.5),
-          math.pi * 1.1,
-          math.pi * 0.3,
+          Rect.fromCircle(
+            center: Offset.zero,
+            radius: (rimInner + outer * 0.965) / 2,
+          ),
+          math.pi * 1.12,
+          math.pi * 0.26,
           false,
           Paint()
-            ..color = Colors.white.withValues(alpha: 0.85)
+            ..color = Colors.white.withValues(alpha: 0.8)
             ..style = PaintingStyle.stroke
             ..strokeCap = StrokeCap.round
-            ..strokeWidth = stroke * 2,
+            ..strokeWidth = stroke * 1.6
+            ..maskFilter = MaskFilter.blur(BlurStyle.normal, stroke * 0.5),
         )
         ..restore();
     } else {
@@ -917,15 +923,16 @@ class DialPainter extends CustomPainter {
         Paint()..color = Color.lerp(capColor, DialInColors.orange, 0.3)!,
       )
       ..drawArc(
-        Rect.fromCircle(center: at, radius: r * 0.66),
-        math.pi * 1.08,
-        math.pi * 0.4,
+        Rect.fromCircle(center: at, radius: r * 0.7),
+        math.pi * 1.12,
+        math.pi * 0.26,
         false,
         Paint()
-          ..color = Colors.white.withValues(alpha: 0.9 * (1 - p * 0.6))
+          ..color = Colors.white.withValues(alpha: 0.8 * (1 - p * 0.6))
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round
-          ..strokeWidth = math.max(3, r * 0.1),
+          ..strokeWidth = math.max(2.5, r * 0.07)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.025),
       );
     if (p > 0) {
       canvas.drawCircle(

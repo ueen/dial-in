@@ -79,7 +79,7 @@ final class FilterControllerProvider
   }
 }
 
-String _$filterControllerHash() => r'9b8dbf16d7efe9f3351d331cbe09df38a152a80d';
+String _$filterControllerHash() => r'df9104cdd95db85fdb05d33555dc6112855ef50d';
 
 /// The filter brew being prepared for a bean (`null` = without beans).
 /// Kept alive, so the picked recipe and a running guide survive leaving

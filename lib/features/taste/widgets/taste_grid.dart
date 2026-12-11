@@ -431,6 +431,7 @@ class _Cell extends StatelessWidget {
         child: ChunkySurface(
           color: tint,
           radius: 12,
+          swash: 0.5,
           shadowOffset: selected
               ? const Offset(1, 1)
               : sweet

@@ -42,6 +42,31 @@ class FilterController extends _$FilterController {
 
   void setWater(int waterG) => state = state.withWater(waterG);
 
+  /// The next cup as Taste & Fix suggests it: put in place unless a guide
+  /// is running, and its coffee and water kept in the library recipe of
+  /// the same name, so the recipe starts there next time.
+  Future<void> plan(FilterRecipe recipe, {required bool linked}) async {
+    final recipes = ref.read(recipeRepositoryProvider);
+    final saved = (await recipes.watchAll().first)
+        .where(
+          (s) =>
+              s.recipe.name == recipe.name && s.recipe.method == recipe.method,
+        )
+        .firstOrNull;
+    if (!ref.mounted) return;
+    if (state.timer.isIdle) {
+      state = FilterDraft(
+        recipe: recipe,
+        savedId: saved?.id ?? state.savedId,
+        linked: linked,
+      );
+    }
+    if (saved != null) {
+      final kept = saved.recipe.withWater(recipe.waterG);
+      await recipes.save(kept.withDose(recipe.doseDg), id: saved.id);
+    }
+  }
+
   /// Starts or resumes the guide; the first start counts as a use.
   void start() {
     final draft = state;
@@ -94,7 +119,7 @@ class FilterController extends _$FilterController {
         ticks: g.position,
       );
     }
-    ref.read(workContextControllerProvider.notifier).selectBrew(brew.id);
+    ref.read(workContextControllerProvider.notifier).brewed(brew.id);
     state = draft.withTimer(ShotTimer.idle, ended: false);
     return brew;
   }

@@ -35,3 +35,27 @@ class HapticsOn extends _$HapticsOn {
     state = on;
   }
 }
+
+/// Whether Brew (and a shot in Taste & Fix) guesses the grind for a new
+/// dose or ratio (docs/adr/0009). On by default; remembered across starts.
+@Riverpod(keepAlive: true)
+class GrindGuessOn extends _$GrindGuessOn {
+  static const _key = 'grind_guess_on';
+
+  @override
+  bool build() {
+    unawaited(_load());
+    return true;
+  }
+
+  Future<void> _load() async {
+    final raw = await ref.read(settingsRepositoryProvider).read(_key);
+    if (ref.mounted && raw == 'false') state = false;
+  }
+
+  void set({required bool on}) {
+    if (on == state) return;
+    state = on;
+    unawaited(ref.read(settingsRepositoryProvider).write(_key, '$on'));
+  }
+}

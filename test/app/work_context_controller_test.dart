@@ -83,4 +83,48 @@ void main() {
       expect(await current(), (b.id, 36));
     },
   );
+
+  test('a dial turned by hand stays when espresso / filter switch', () async {
+    final grinders = container.read(grinderRepositoryProvider);
+    final beans = container.read(beanRepositoryProvider);
+    final brews = container.read(brewRepositoryProvider);
+    final a = await grinders.save(
+      const Grinder(id: Grinder.unsaved, name: 'A', scale: GrinderScale()),
+    );
+    final guji = await beans.add(const BeanDraft(roastLevel: RoastLevel.light));
+    for (final (m, ticks) in [
+      (BrewMethod.espresso, 20),
+      (BrewMethod.filter, 60),
+    ]) {
+      await brews.add(
+        BrewDraft(
+          beanId: guji.id,
+          grinderId: a.id,
+          grindTicks: ticks,
+          method: m,
+          recipe: EspressoRecipe.standard,
+          outcome: BrewOutcome.finished,
+        ),
+      );
+    }
+    final work = container.read(workContextControllerProvider.notifier)
+      ..selectBean(guji.id);
+    await _settle();
+    Future<int?> position() async => (await grinders.byId(a.id))?.position;
+
+    // Set by hand in Grind: switching methods leaves it.
+    await grinders.setPosition(a.id, 44);
+    work
+      ..dialed()
+      ..selectMethod(BrewMethod.filter);
+    await _settle();
+    expect(await position(), 44);
+
+    // After a brew the dial is recorded: switching restores again.
+    work
+      ..brewed(1)
+      ..selectMethod(BrewMethod.espresso);
+    await _settle();
+    expect(await position(), 20);
+  });
 }

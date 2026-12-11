@@ -31,7 +31,25 @@ class BrewNoteCard extends ConsumerWidget {
     final note = ref
         .watch(brewNoteProvider(beanId: beanId, method: method))
         .value;
-    if (note == null) return const SizedBox.shrink();
+    // Grows in and out instead of popping in once the note has loaded.
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        child: note == null
+            ? const SizedBox(width: double.infinity)
+            : KeyedSubtree(
+                key: const ValueKey('note'),
+                child: _card(context, ref, note),
+              ),
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, WidgetRef ref, String note) {
+    final beanId = this.beanId;
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final repo = ref.read(brewNoteRepositoryProvider);

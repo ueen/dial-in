@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dial_in/app/state/app_settings.dart';
 import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
@@ -134,7 +135,7 @@ class _EmptyWheel extends StatelessWidget {
 
 /// For espresso, a guess for the current dose and ratio from the good shots
 /// of this bean × grinder (§16.6, docs/adr/0009); nothing without beans or
-/// a grinder.
+/// a grinder, or when it is turned off in the settings.
 class GrindGuess extends ConsumerWidget {
   const GrindGuess({
     required this.bean,
@@ -154,7 +155,8 @@ class GrindGuess extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bean = this.bean;
     final grinder = this.grinder ?? ref.watch(selectedGrinderProvider);
-    if (bean == null || grinder == null) return const _Appear(null);
+    final on = ref.watch(grindGuessOnProvider);
+    if (!on || bean == null || grinder == null) return const _Appear(null);
     return _GuessLine(bean: bean, grinder: grinder, recipe: recipe);
   }
 }

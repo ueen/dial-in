@@ -76,10 +76,11 @@ void main() {
   testWidgets('vibration can be switched off', (tester) async {
     final db = await tester.pumpDialIn();
     await openSettings(tester);
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
-    await tester.tap(find.byType(Switch));
+    final vibration = find.byType(Switch).first;
+    expect(tester.widget<Switch>(vibration).value, isTrue);
+    await tester.tap(vibration);
     await tester.pumpAndSettle();
-    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(tester.widget<Switch>(vibration).value, isFalse);
     await tester.disposeDialIn(db);
   });
 }

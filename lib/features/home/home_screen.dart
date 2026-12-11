@@ -7,7 +7,7 @@ import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/dial_cup_logo.dart';
-import 'package:dial_in/core/widgets/round_icon_button.dart';
+import 'package:dial_in/core/widgets/settings_button.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/beans/bean_age.dart';
@@ -54,8 +54,7 @@ class HomeScreen extends StatelessWidget {
                               '${l10n.appTitle}. ${l10n.homeTagline}',
                         ),
                       ),
-                      RoundIconButton(
-                        icon: Icons.settings_rounded,
+                      SettingsButton(
                         label: l10n.settingsTitle,
                         onPressed: () => unawaited(showSettings(context)),
                       ),
@@ -138,7 +137,10 @@ class WorkflowTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
+              // Clipped above the band's ink line, so neither the ground
+              // nor a shadow paints over it.
               child: ClipRect(
+                clipper: const _AboveBandLine(),
                 child: CustomPaint(
                   painter: _GroundPainter(workflow.ground),
                   child: LayoutBuilder(
@@ -185,8 +187,21 @@ class WorkflowTile extends StatelessWidget {
   }
 }
 
-/// The darker ground under a tile's symbol: a wide ellipse whose upper
-/// half shows above the label band.
+/// The tile's top minus the band line's upper half (the line is centred
+/// on the band's edge).
+class _AboveBandLine extends CustomClipper<Rect> {
+  const _AboveBandLine();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(0, 0, size.width, math.max(0, size.height - 1.5));
+
+  @override
+  bool shouldReclip(_AboveBandLine old) => false;
+}
+
+/// The darker ground under a tile's symbol: a wide, slightly soft ellipse
+/// whose upper half shows above the label band.
 class _GroundPainter extends CustomPainter {
   const _GroundPainter(this.color);
 
@@ -201,7 +216,9 @@ class _GroundPainter extends CustomPainter {
         width: size.width * 0.87,
         height: math.min(40, size.height * 0.3),
       ),
-      Paint()..color = color,
+      Paint()
+        ..color = color
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
     );
   }
 

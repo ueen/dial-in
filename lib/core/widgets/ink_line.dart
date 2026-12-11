@@ -71,15 +71,21 @@ int inkSeed(Size size) => (size.width * 7 + size.height * 13).round();
 /// The white brush stroke in a surface's top-left corner, the C4 stand-in
 /// for gloss: on a home tile a long swoosh down the corner (the design
 /// canvas's `M16,44 C19,26 28,17 48,14`), shorter on smaller shapes.
-/// Skipped on small shapes.
-void paintInkSwash(Canvas canvas, RRect rrect, {double opacity = 0.8}) {
+/// Skipped on small shapes (round buttons, chips), so it stays sparse;
+/// [scale] shrinks it where it would distract (the taste grid).
+void paintInkSwash(
+  Canvas canvas,
+  RRect rrect, {
+  double opacity = 0.8,
+  double scale = 1,
+}) {
   final rect = rrect.outerRect;
-  if (rect.shortestSide < 30 || rect.width < 44) return;
+  if (scale <= 0 || rect.shortestSide < 48 || rect.width < 56) return;
   final r = math.min(rrect.tlRadiusX, rect.shortestSide / 2);
-  final width = (rect.shortestSide * 0.05).clamp(2.5, 5).toDouble();
+  final width = (rect.shortestSide * 0.05).clamp(2.5, 5) * math.sqrt(scale);
   // Inside the outline and clear of a round corner.
   final inset = 6 + width / 2 + math.min(r, 24) * 0.3;
-  final reach = math.min(32, rect.shortestSide * 0.3).toDouble();
+  final reach = math.min(32, rect.shortestSide * 0.3) * scale;
   final o = rect.topLeft + Offset(inset, inset);
   canvas.drawPath(
     Path()

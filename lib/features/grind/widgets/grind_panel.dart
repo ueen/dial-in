@@ -138,6 +138,7 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
     final t = g.scale.snap(ticks);
     if (t == _ticks[g.id]) return;
     setState(() => _ticks[g.id] = t);
+    ref.read(workContextControllerProvider.notifier).dialed();
     _pending = (grinderId: g.id, ticks: t);
     _persist?.cancel();
     _persist = Timer(const Duration(milliseconds: 400), _flush);

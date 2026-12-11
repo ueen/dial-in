@@ -13,10 +13,16 @@ class RoundIconButton extends StatelessWidget {
     required this.onPressed,
     this.size = 44,
     this.color,
+    this.shadowOffset = const Offset(2, 2),
+    this.symbol,
     super.key,
   });
 
   final IconData icon;
+
+  /// A drawn symbol in place of [icon], e.g. Home's settings gear.
+  final Widget? symbol;
+  final Offset shadowOffset;
 
   /// The tooltip and the semantic label.
   final String label;
@@ -38,16 +44,18 @@ class RoundIconButton extends StatelessWidget {
             color:
                 color ?? Theme.of(context).colorScheme.surfaceContainerLowest,
             radius: double.infinity,
-            shadowOffset: const Offset(2, 2),
+            shadowOffset: shadowOffset,
             pressed: pressed,
             child: Center(
-              child: Icon(
-                icon,
-                size: size * 0.5,
-                color: enabled
-                    ? DialInColors.ink
-                    : DialInColors.ink.withValues(alpha: 0.3),
-              ),
+              child:
+                  symbol ??
+                  Icon(
+                    icon,
+                    size: size * 0.5,
+                    color: enabled
+                        ? DialInColors.ink
+                        : DialInColors.ink.withValues(alpha: 0.3),
+                  ),
             ),
           ),
         ),

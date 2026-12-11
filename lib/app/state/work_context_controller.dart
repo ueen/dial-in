@@ -33,21 +33,41 @@ class WorkContextController extends _$WorkContextController {
   @override
   WorkContext build() => ref.watch(initialWorkContextProvider);
 
+  /// Whether the dial was turned by hand since the last bean pick or
+  /// brew: then espresso / filter leave it where the user put it.
+  bool _dialed = false;
+
   /// Picks [beanId]; its last grinder and grind come back with it.
   void selectBean(int? beanId) {
-    if (_set(state.copyWith(beanId: () => beanId))) unawaited(_restoreGrind());
+    if (_set(state.copyWith(beanId: () => beanId))) {
+      _dialed = false;
+      unawaited(_restoreGrind());
+    }
   }
+
+  /// The user turned the dial (Grind): a method switch keeps that grind.
+  void dialed() => _dialed = true;
 
   void selectGrinder(int? grinderId) =>
       _set(state.copyWith(grinderId: () => grinderId));
 
-  /// Picks [method]; its last grinder and grind for the bean come back.
+  /// Picks [method]; its last grinder and grind for the bean come back,
+  /// unless the dial was just set by hand.
   void selectMethod(BrewMethod method) {
-    if (_set(state.copyWith(method: method))) unawaited(_restoreGrind());
+    if (_set(state.copyWith(method: method)) && !_dialed) {
+      unawaited(_restoreGrind());
+    }
   }
 
   /// The brew process Taste & Fix works on; `null` clears it.
   void selectBrew(int? brewId) => _set(state.copyWith(brewId: () => brewId));
+
+  /// A brew was just saved: it is Taste & Fix's now, and it recorded the
+  /// dial, so switching methods restores again.
+  void brewed(int brewId) {
+    _dialed = false;
+    selectBrew(brewId);
+  }
 
   /// Brings back the grinder and grind of the newest brew of the picked
   /// bean × method (CLAUDE.md §21), so switching beans or espresso /

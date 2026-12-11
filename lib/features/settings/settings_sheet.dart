@@ -86,7 +86,8 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
       ref
         ..invalidate(workContextControllerProvider)
         ..invalidate(historyScopeProvider)
-        ..invalidate(hapticsOnProvider);
+        ..invalidate(hapticsOnProvider)
+        ..invalidate(grindGuessOnProvider);
       message = l10n.settingsImportDone;
     } on BackupException catch (e) {
       message = e.problem == BackupProblem.tooNew
@@ -103,6 +104,7 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final haptics = ref.watch(hapticsOnProvider);
+    final guess = ref.watch(grindGuessOnProvider);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       child: Column(
@@ -122,6 +124,21 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
                   ref.read(hapticsOnProvider.notifier).set(on: on),
             ),
             onTap: () => ref.read(hapticsOnProvider.notifier).set(on: !haptics),
+          ),
+          const SizedBox(height: 10),
+          PickerRow(
+            leading: const Icon(Icons.auto_awesome_outlined),
+            title: l10n.settingsGrindGuess,
+            subtitle: l10n.settingsGrindGuessHint,
+            trailing: Switch(
+              value: guess,
+              activeTrackColor: DialInColors.yellow,
+              activeThumbColor: DialInColors.ink,
+              onChanged: (on) =>
+                  ref.read(grindGuessOnProvider.notifier).set(on: on),
+            ),
+            onTap: () =>
+                ref.read(grindGuessOnProvider.notifier).set(on: !guess),
           ),
           const SizedBox(height: 10),
           PickerRow(

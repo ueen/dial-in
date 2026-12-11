@@ -411,18 +411,6 @@
       }
     }
   },
-  "tasteFixFor": "{method} · {recipe}",
-  "@tasteFixFor": {
-    "description": "Above the fix: which table it came from, e.g. Espresso · Turbo, Filter · V60.",
-    "placeholders": {
-      "method": {
-        "type": "String"
-      },
-      "recipe": {
-        "type": "String"
-      }
-    }
-  },
   "tasteActionFiner": "Grind finer",
   "tasteActionCoarser": "Grind coarser",
   "tasteActionLongerYield": "Longer yield",
@@ -627,9 +615,6 @@
   "filterCoffeeGrams": "Coffee (g)",
   "filterWaterGrams": "Water (g)",
   "filterTempC": "Temp (°C)",
-  "filterCoffee": "Coffee",
-  "filterWater": "Water",
-  "filterTemp": "Temp",
   "filterPrep": "Preparation",
   "filterAddRecipe": "Add recipe",
   "filterMethod": "Brewer",
@@ -661,6 +646,8 @@
   "settingsTitle": "Settings",
   "settingsVibration": "Vibration",
   "settingsVibrationHint": "Grinder clicks and brew guide cues",
+  "settingsGrindGuess": "Grind guess",
+  "settingsGrindGuessHint": "Suggest a grind when dose or ratio changes",
   "settingsExport": "Export backup",
   "settingsExportHint": "Beans, grinders, brews and photos in one file",
   "settingsImport": "Import backup",

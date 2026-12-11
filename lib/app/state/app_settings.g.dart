@@ -68,3 +68,64 @@ abstract class _$HapticsOn extends $Notifier<bool> {
     element.handleCreate(ref, build);
   }
 }
+
+/// Whether Brew (and a shot in Taste & Fix) guesses the grind for a new
+/// dose or ratio (docs/adr/0009). On by default; remembered across starts.
+
+@ProviderFor(GrindGuessOn)
+final grindGuessOnProvider = GrindGuessOnProvider._();
+
+/// Whether Brew (and a shot in Taste & Fix) guesses the grind for a new
+/// dose or ratio (docs/adr/0009). On by default; remembered across starts.
+final class GrindGuessOnProvider extends $NotifierProvider<GrindGuessOn, bool> {
+  /// Whether Brew (and a shot in Taste & Fix) guesses the grind for a new
+  /// dose or ratio (docs/adr/0009). On by default; remembered across starts.
+  GrindGuessOnProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'grindGuessOnProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$grindGuessOnHash();
+
+  @$internal
+  @override
+  GrindGuessOn create() => GrindGuessOn();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$grindGuessOnHash() => r'aef12d92193c1697ba97ea830aaa6ef35755ed74';
+
+/// Whether Brew (and a shot in Taste & Fix) guesses the grind for a new
+/// dose or ratio (docs/adr/0009). On by default; remembered across starts.
+
+abstract class _$GrindGuessOn extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+  }
+}

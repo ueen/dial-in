@@ -42,6 +42,10 @@ class BrewScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final method = ref.watch(workContextControllerProvider).method;
     final bean = ref.watch(selectedBeanProvider);
+    // Both notes stay loaded, so switching methods shows the note at once.
+    for (final m in BrewMethod.values) {
+      ref.watch(brewNoteProvider(beanId: bean?.id, method: m));
+    }
     // The method as titles, the grind as a bubble at the end of the line.
     final tabs = Row(
       children: [
@@ -79,12 +83,14 @@ class BrewScreen extends ConsumerWidget {
             FilterBody(bean: bean)
           else
             _EspressoBody(bean: bean),
-          // The note for this brew, below everything else.
-          BrewNoteCard(
-            beanId: bean?.id,
-            method: method,
-            padding: const EdgeInsets.only(top: 14),
-          ),
+          // Espresso shows its note above the timer; filter below the
+          // recipe.
+          if (method == BrewMethod.filter)
+            BrewNoteCard(
+              beanId: bean?.id,
+              method: method,
+              padding: const EdgeInsets.only(top: 14),
+            ),
         ],
       ),
       bottom: method == BrewMethod.filter
@@ -185,6 +191,11 @@ class _EspressoBody extends ConsumerWidget {
               textAlign: TextAlign.center,
             ),
           ),
+        BrewNoteCard(
+          beanId: bean?.id,
+          method: BrewMethod.espresso,
+          padding: const EdgeInsets.only(top: 14),
+        ),
         const SizedBox(height: 14),
         ShotTimerCard(
           timer: draft.timer,

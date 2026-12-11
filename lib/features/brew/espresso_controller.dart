@@ -150,7 +150,7 @@ class EspressoController extends _$EspressoController {
             plan: EspressoPlan(recipe: draft.recipe, savedAt: now),
           );
     }
-    ref.read(workContextControllerProvider.notifier).selectBrew(brew.id);
+    ref.read(workContextControllerProvider.notifier).brewed(brew.id);
     state = EspressoDraft(recipe: draft.recipe, link: draft.link);
     return brew;
   }

@@ -26,7 +26,7 @@ class GrinderBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     return SelectorBar(
-      leading: MiniWheel(grinder: grinder, size: 44),
+      leading: MiniWheel(grinder: grinder, size: 42),
       label: l10n.grinderBarLabel,
       title: grinder.name,
       detail: l10n.grinderSummary(

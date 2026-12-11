@@ -22,6 +22,7 @@ class ChunkySurface extends StatelessWidget {
     this.band,
     this.head,
     this.fadeTo,
+    this.swash = 1,
     super.key,
   });
 
@@ -31,6 +32,9 @@ class ChunkySurface extends StatelessWidget {
   /// When set, the inked fill fades from [color] on the left to this colour
   /// on the right (Taste & Fix's sour → bitter tile).
   final Color? fadeTo;
+
+  /// The C4 swash's size: 1 as drawn, smaller where it distracts, 0 none.
+  final double swash;
 
   /// A strip of another colour along the bottom with an ink line on top,
   /// like the Home tiles' cream label band: (height, colour).
@@ -74,6 +78,7 @@ class ChunkySurface extends StatelessWidget {
         band: band,
         head: head,
         fadeTo: fadeTo,
+        swash: swash,
       ),
       child: Padding(
         padding: EdgeInsets.only(right: offset.dx, bottom: offset.dy),
@@ -99,10 +104,12 @@ class ChunkySurfacePainter extends CustomPainter {
     this.band,
     this.head,
     this.fadeTo,
+    this.swash = 1,
   });
 
   final Color color;
   final Color? fadeTo;
+  final double swash;
   final Color ink;
   final double outlineWidth;
   final double radius;
@@ -158,7 +165,7 @@ class ChunkySurfacePainter extends CustomPainter {
     canvas
       ..save()
       ..clipRRect(rrect);
-    paintInkSwash(canvas, rrect);
+    paintInkSwash(canvas, rrect, scale: swash);
     canvas.restore();
     _paintBand(canvas, shape.shift(face.topLeft), face);
     _stroke(canvas, shape.shift(face.topLeft));
@@ -277,7 +284,8 @@ class ChunkySurfacePainter extends CustomPainter {
       old.dashed != dashed ||
       old.band != band ||
       old.head != head ||
-      old.fadeTo != fadeTo;
+      old.fadeTo != fadeTo ||
+      old.swash != swash;
 }
 
 Color _tint(Color c, double amount) => Color.lerp(c, Colors.white, amount)!;

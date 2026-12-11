@@ -9,11 +9,15 @@ import 'package:dial_in/core/widgets/marked_text.dart';
 import 'package:dial_in/core/widgets/pressable.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/espresso_draft.dart';
+import 'package:dial_in/domain/brew/filter_draft.dart';
+import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/taste/taste.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
 import 'package:dial_in/features/brew/espresso_controller.dart';
+import 'package:dial_in/features/brew/filter_controller.dart';
 import 'package:dial_in/features/brew/widgets/grind_row.dart';
 import 'package:dial_in/features/brew/widgets/recipe_editor.dart';
+import 'package:dial_in/features/brew/widgets/recipe_editor_sheet.dart';
 import 'package:dial_in/features/taste/taste_controller.dart';
 import 'package:dial_in/features/taste/widgets/fix_badge.dart';
 import 'package:dial_in/features/taste/widgets/taste_grid.dart';
@@ -38,6 +42,8 @@ class FixCard extends ConsumerWidget {
     this.onOther,
     this.shot,
     this.onShot,
+    this.cup,
+    this.onCup,
     this.note,
     super.key,
   });
@@ -47,7 +53,7 @@ class FixCard extends ConsumerWidget {
   final Bean? bean;
 
   /// The cell picked: the card wears its colour and its words ("Bitter but
-  /// hollow"), the table it came from beside them.
+  /// hollow"); the tabs and the brew above already say which table.
   final Taste? taste;
 
   /// The other way to the cup (the dose alternative, or back to the fix),
@@ -58,6 +64,10 @@ class FixCard extends ConsumerWidget {
   /// The next shot, for a yield fix or the dose alternative (espresso).
   final EspressoDraft? shot;
   final ValueChanged<EspressoDraft>? onShot;
+
+  /// The next cup's coffee and water, for a ratio or dose fix (filter).
+  final FilterDraft? cup;
+  final ValueChanged<FilterDraft>? onCup;
 
   /// The note for the next brew, under a line at the bottom.
   final Widget? note;
@@ -71,6 +81,7 @@ class FixCard extends ConsumerWidget {
     final grinder = work.grinder;
     final target = work.grindAfter(fix);
     final shot = this.shot;
+    final cup = this.cup;
     final other = this.other;
     final grindChange = fix.action.changesGrind;
     final orChip = other == null
@@ -88,30 +99,13 @@ class FixCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Expanded(
-                child: Text(
-                  switch (taste) {
-                    final CupTaste t => l10n.tasteFeel(work.method, t),
-                    Channeling() => l10n.tasteChanneling,
-                    null => _source(l10n),
-                  },
-                  style: text.titleSmall,
-                ),
-              ),
-              if (taste != null) ...[
-                const SizedBox(width: 8),
-                Text(
-                  _source(l10n),
-                  style: text.labelMedium?.copyWith(
-                    color: DialInColors.ink.withValues(alpha: 0.6),
-                  ),
-                ),
-              ],
-            ],
+          Text(
+            switch (taste) {
+              final CupTaste t => l10n.tasteFeel(work.method, t),
+              Channeling() => l10n.tasteChanneling,
+              null => l10n.methodName(work.method),
+            },
+            style: text.titleSmall,
           ),
           Row(
             children: [
@@ -155,6 +149,10 @@ class FixCard extends ConsumerWidget {
             _NextShot(work: work, shot: shot, onShot: onShot),
             GrindGuess(bean: bean, recipe: shot.recipe, grinder: grinder),
           ],
+          if (cup != null) ...[
+            const SizedBox(height: 14),
+            _NextCup(work: work, cup: cup, onCup: onCup),
+          ],
           // The dose alternative beside the grind bubble, or under the shot.
           if (orChip != null || grindChange) ...[
             const SizedBox(height: 12),
@@ -182,7 +180,7 @@ class FixCard extends ConsumerWidget {
             ),
           if (note != null) ...[
             Divider(
-              height: 28,
+              height: 18,
               thickness: 1.5,
               color: DialInColors.ink.withValues(alpha: 0.18),
             ),
@@ -225,18 +223,63 @@ class _NextShot extends ConsumerWidget {
   }
 }
 
-extension on FixCard {
-  /// Which table the fix came from: `Espresso · Turbo`, `Filter · V60`, or
-  /// just the method without a brew.
-  String _source(AppLocalizations l10n) {
-    final method = l10n.methodName(work.method);
-    final preset = work.preset;
-    final recipe = switch (work.brew) {
-      final b? when b.filter != null => b.filter!.title,
-      _ when preset != null => l10n.presetName(preset),
-      _ => null,
-    };
-    return recipe == null ? method : l10n.tasteFixFor(method, recipe);
+/// The next cup's coffee and water as in Brew's recipe card, optionally
+/// chained; an edit is kept for the bean and the recipe (Brew starts
+/// there next time).
+class _NextCup extends ConsumerWidget {
+  const _NextCup({required this.work, required this.cup, this.onCup});
+
+  final TasteContext work;
+  final FilterDraft cup;
+  final ValueChanged<FilterDraft>? onCup;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final r = cup.recipe!;
+    void edit(FilterDraft d) {
+      onCup?.call(d);
+      unawaited(
+        ref
+            .read(filterControllerProvider(work.beanId).notifier)
+            .plan(d.recipe!, linked: d.linked),
+      );
+    }
+
+    return Row(
+      children: [
+        Expanded(
+          child: RecipeValue(
+            key: const Key('fix-coffee'),
+            label: l10n.filterCoffeeGrams,
+            format: l10n.tenths,
+            value: r.doseDg,
+            step: 10,
+            min: FilterRecipe.minDoseDg,
+            max: FilterRecipe.maxDoseDg,
+            onChanged: (v) => edit(cup.withDose(v)),
+          ),
+        ),
+        ChainLinkButton(
+          active: cup.linked,
+          label: l10n.filterLink,
+          onPressed: () => edit(cup.toggledLink()),
+        ),
+        Expanded(
+          child: RecipeValue(
+            key: const Key('fix-water'),
+            label: l10n.filterWaterGrams,
+            format: (v) => '$v',
+            value: r.waterG,
+            step: 10,
+            min: FilterRecipe.minWaterG,
+            max: FilterRecipe.maxWaterG,
+            parse: wholeFrom,
+            onChanged: (v) => edit(cup.withWater(v)),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -287,8 +330,6 @@ class _OrChip extends StatelessWidget {
             widthFactor: 1,
             child: Text(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontFamily: DialInFonts.display,
                 fontWeight: FontWeight.w800,
