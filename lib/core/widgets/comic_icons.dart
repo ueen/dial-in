@@ -83,7 +83,7 @@ abstract class _C4Painter extends CustomPainter {
 
   /// [shape] with a hand-inked wobble, about a pixel at 56 px.
   Path wobble(Path shape, int seed) =>
-      inkWobble(shape, amplitude: 1, seed: seed);
+      inkWobble(shape, amplitude: 0.6, seed: seed);
 
   Paint fill(Color color) => Paint()..color = color;
 

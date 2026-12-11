@@ -4,9 +4,9 @@ import 'dart:math' as math;
 import 'package:dial_in/app/router.dart';
 import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
-import 'package:dial_in/core/widgets/app_mark.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/comic_icons.dart';
+import 'package:dial_in/core/widgets/dial_cup_logo.dart';
 import 'package:dial_in/core/widgets/round_icon_button.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
@@ -44,7 +44,7 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const AppMark(),
+                      const DialCupLogo(),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(

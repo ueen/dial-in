@@ -7,14 +7,22 @@ import 'dart:ui';
 /// The wobble is a sum of sine waves with a whole number of cycles around
 /// each closed contour, so it has no seam, and it depends only on the path
 /// and [seed], so a surface looks the same on every frame.
-Path inkWobble(Path source, {double amplitude = 0.9, int seed = 0}) {
+///
+/// [grain] scales the wavelengths: below 1 the line breathes faster (the
+/// logo, drawn on a small grid), above 1 slower.
+Path inkWobble(
+  Path source, {
+  double amplitude = 0.9,
+  int seed = 0,
+  double grain = 1,
+}) {
   final out = Path();
   for (final metric in source.computeMetrics()) {
     final length = metric.length;
     if (length < 1) continue;
     final count = math.max((length / _step).ceil(), 8);
     final step = length / count;
-    final waves = _waves(length, seed + metric.contourIndex);
+    final waves = _waves(length, seed + metric.contourIndex, grain);
     final points = <Offset>[];
     for (var i = 0; i < count; i++) {
       final s = i * step;
@@ -50,11 +58,11 @@ Path inkWobble(Path source, {double amplitude = 0.9, int seed = 0}) {
   return out;
 }
 
-/// The wobble for a shape of [size]: just over half a pixel on cards, less
+/// The wobble for a shape of [size]: under half a pixel on cards, less
 /// on small controls. Calm, like the launcher icon: the line breathes, it
 /// doesn't squiggle.
 double inkAmplitude(Size size) =>
-    (size.shortestSide / 48).clamp(0.35, 1).toDouble() * 0.55;
+    (size.shortestSide / 48).clamp(0.35, 1).toDouble() * 0.45;
 
 /// A stable seed per shape size, so neighbouring cards of different sizes
 /// wobble differently.
@@ -88,10 +96,10 @@ const _step = 3.0;
 
 typedef _Wave = ({double k, double amp, double phase});
 
-List<_Wave> _waves(double length, int seed) {
+List<_Wave> _waves(double length, int seed, double grain) {
   final rnd = math.Random(seed);
   _Wave wave(double wavelength, double amp) {
-    final cycles = math.max((length / wavelength).round(), 1);
+    final cycles = math.max((length / (wavelength * grain)).round(), 1);
     return (
       k: 2 * math.pi * cycles / length,
       amp: amp,
@@ -99,5 +107,7 @@ List<_Wave> _waves(double length, int seed) {
     );
   }
 
-  return [wave(90, 0.6), wave(37, 0.3), wave(16, 0.14)];
+  // Two long, slow waves, as calm as the C4 logo: the line breathes, it
+  // never jitters.
+  return [wave(110, 0.7), wave(46, 0.28)];
 }

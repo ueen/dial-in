@@ -136,10 +136,10 @@ class ChunkySurfacePainter extends CustomPainter {
     _stroke(canvas, Path()..addRRect(rrect.deflate(outlineWidth / 2)));
   }
 
-  /// C4: the same shapes, drawn through [inkWobble]. The shadow keeps its
-  /// own wobble while the face (fill, swash, outline) moves onto it.
+  /// C4: the same shapes, drawn through [inkWobble]. The shadow is the
+  /// face's own shape, shifted, as on the logo's tile.
   void _paintInked(Canvas canvas, Rect base, Rect face, double r) {
-    final shadow = _inkedShape(base.size, r, inset: 0, seedShift: 1);
+    final shadow = _inkedShape(base.size, r, inset: 0);
     final shape = _inkedShape(base.size, r, inset: outlineWidth / 2);
     final rrect = RRect.fromRectAndRadius(face, Radius.circular(r));
     canvas
@@ -188,9 +188,8 @@ class ChunkySurfacePainter extends CustomPainter {
     Size size,
     double r, {
     required double inset,
-    int seedShift = 0,
   }) {
-    final key = (size, r, inset, seedShift);
+    final key = (size, r, inset);
     final hit = _cache.remove(key);
     if (hit != null) return _cache[key] = hit;
     final rrect = RRect.fromRectAndRadius(
@@ -200,13 +199,13 @@ class ChunkySurfacePainter extends CustomPainter {
     final path = inkWobble(
       Path()..addRRect(rrect),
       amplitude: inkAmplitude(size),
-      seed: inkSeed(size) + seedShift,
+      seed: inkSeed(size),
     );
     if (_cache.length >= 96) _cache.remove(_cache.keys.first);
     return _cache[key] = path;
   }
 
-  static final _cache = <(Size, double, double, int), Path>{};
+  static final _cache = <(Size, double, double), Path>{};
 
   void _stroke(Canvas canvas, Path path) {
     final outline = Paint()

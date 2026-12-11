@@ -973,7 +973,7 @@ class DialPainter extends CustomPainter {
       if (_inkCircles.length > 24) _inkCircles.clear();
       return inkWobble(
         Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: r)),
-        amplitude: 0.7,
+        amplitude: 0.45,
         seed: seed,
       );
     }();

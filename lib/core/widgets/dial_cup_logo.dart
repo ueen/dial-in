@@ -1,29 +1,40 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/ink_line.dart';
 import 'package:flutter/material.dart';
 
-/// The Dial In logo: a tilted cup whose crema is a grinder dial, with a
-/// yellow cap, the orange marker and one curled heat line (the design
-/// canvas's "C4 · Flat, hand-inked" logo without its saucer, the curl from
-/// C2; docs/adr/0014). Only the app icon and the home mark use it; the Brew
-/// symbol is its own drawing (`ComicIconKind.cup`).
+/// How much of the logo to draw.
+enum DialCupLogoStyle {
+  /// The whole C4 tile: yellow, outlined, with its hard shadow (home).
+  tile,
+
+  /// The tile's face edge to edge, no outline or shadow: the launcher
+  /// cuts its own shape (iOS, web, legacy Android).
+  bleed,
+
+  /// Cup, saucer and heat line on a clear background (Android adaptive
+  /// foreground and themed icon).
+  art,
+}
+
+/// The Dial In logo: the design canvas's "C4 · Flat, hand-inked" drawing,
+/// a cup whose crema is a grinder dial (yellow cap, orange marker) on its
+/// saucer, with C2's squiggly heat line (docs/adr/0014). The app icon and
+/// the home mark use it; the Brew symbol is its own drawing
+/// (`ComicIconKind.cup`).
 class DialCupLogo extends StatelessWidget {
   const DialCupLogo({
     this.size = 56,
+    this.style = DialCupLogoStyle.tile,
     this.semanticLabel,
-    this.tilted = false,
     super.key,
   });
 
   final double size;
+  final DialCupLogoStyle style;
   final String? semanticLabel;
-
-  /// The launcher's cup, leaning back by 6°; in the app it stands straight.
-  final bool tilted;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -32,30 +43,35 @@ class DialCupLogo extends StatelessWidget {
     excludeSemantics: true,
     child: CustomPaint(
       size: Size.square(size),
-      painter: DialCupLogoPainter(tilted: tilted),
+      painter: DialCupLogoPainter(style: style),
     ),
   );
 }
 
-/// Draws the logo on a 240-unit grid, scaled to fit, on a clear background.
+/// Draws the logo on the canvas's 240-unit grid, scaled to fit.
 class DialCupLogoPainter extends CustomPainter {
-  const DialCupLogoPainter({this.tilted = false});
+  const DialCupLogoPainter({this.style = DialCupLogoStyle.tile});
 
-  /// The cup leans back by 6° (the launcher icon).
-  final bool tilted;
+  final DialCupLogoStyle style;
 
   static const _grid = 240.0;
   static const Color _ink = DialInColors.ink;
 
-  // Where the drawing sits. Tilted (the launcher), the cup and the curl
-  // span about x 47–225 and y −20–184 in the canvas's units; straight, the
-  // curl sits lower and the drawing spans x 48–230, y −15–186. Centre that.
-  static const _tiltedFit = 1.02;
-  static const Offset _tiltedCentre = Offset(136, 82);
-  static const _straightFit = 1.13;
-  static const Offset _straightCentre = Offset(139, 85.5);
-  double get _fit => tilted ? _tiltedFit : _straightFit;
-  Offset get _centre => tilted ? _tiltedCentre : _straightCentre;
+  /// The tile's face, a squircle with uneven corners as drawn.
+  static final _tile = Path()
+    ..moveTo(60, 10)
+    ..lineTo(178, 10)
+    ..cubicTo(214, 10, 228, 26, 228, 62)
+    ..lineTo(228, 176)
+    ..cubicTo(228, 212, 212, 228, 176, 228)
+    ..lineTo(58, 228)
+    ..cubicTo(24, 228, 10, 214, 10, 178)
+    ..lineTo(10, 60)
+    ..cubicTo(10, 26, 24, 10, 60, 10)
+    ..close();
+
+  /// The face without outline: x and y 10–228.
+  static const _face = Rect.fromLTRB(10, 10, 228, 228);
 
   static final _body = Path()
     ..moveTo(50, 88)
@@ -84,15 +100,23 @@ class DialCupLogoPainter extends CustomPainter {
     ..lineTo(250, 40)
     ..close();
 
+  /// The coffee fills the cup almost to the brim; the crema is the dial.
+  static const _crema = Offset(120, 92);
+  static const _cremaR = Size(57, 35);
+
+  /// The grinder's yellow cap at the dial's centre.
+  static const _cap = Offset(120, 90);
+  static const _capR = Size(21, 13);
+
   static final _capSide = Path()
-    ..moveTo(101, 92)
-    ..lineTo(101, 97)
+    ..moveTo(_cap.dx - _capR.width, _cap.dy)
+    ..lineTo(_cap.dx - _capR.width, _cap.dy + 5)
     ..arcToPoint(
-      const Offset(139, 97),
-      radius: const Radius.elliptical(19, 12),
+      Offset(_cap.dx + _capR.width, _cap.dy + 5),
+      radius: Radius.elliptical(_capR.width, _capR.height),
       clockwise: false,
     )
-    ..lineTo(139, 92)
+    ..lineTo(_cap.dx + _capR.width, _cap.dy)
     ..close();
 
   static final _marker = Path()
@@ -101,30 +125,23 @@ class DialCupLogoPainter extends CustomPainter {
     ..lineTo(131, 157)
     ..close();
 
-  /// C2's heat line: a wave that rises into a small curl, moved over the
-  /// rim's left half.
+  /// C2's heat line, a wave that rises into a small curl, standing where
+  /// C4 has its short one: foot at (92, 38), over the rim's left half.
   static final _curl = Path()
-    ..moveTo(150, 62)
-    ..cubicTo(140, 48, 160, 42, 150, 28)
-    ..cubicTo(146, 22, 152, 16, 158, 18)
-    ..cubicTo(163, 20, 162, 27, 157, 27);
+    ..moveTo(92, 38)
+    ..cubicTo(85, 28.2, 99, 24, 92, 14.2)
+    ..cubicTo(89.2, 10, 93.4, 5.8, 97.6, 7.2)
+    ..cubicTo(101.1, 8.6, 100.4, 13.5, 96.9, 13.5);
 
-  static Float64List _place(double x, double y, double scale) =>
-      (Matrix4.identity()
-            ..translateByDouble(x, y, 0, 1)
-            ..scaleByDouble(scale, scale, 1, 1)
-            ..translateByDouble(-150, -62, 0, 1))
-          .storage;
-
-  static final Path _tiltedCurl = _curl.transform(_place(106, 38, 1.3));
-  static final Path _straightCurl = _curl.transform(_place(104, 41, 1.15));
-
-  // The launcher's line; a calmer one in the app, as the app's ink.
-  Path _wobble(Path p, int seed) =>
-      inkWobble(p, amplitude: tilted ? 1.6 : 1.1, seed: seed);
+  /// The light hand wobble; fill and line move together.
+  static Path _wobble(Path p, int seed) =>
+      inkWobble(p, amplitude: 0.5, seed: seed);
 
   static Rect _oval(double cx, double cy, double rx, double ry) =>
       Rect.fromCenter(center: Offset(cx, cy), width: rx * 2, height: ry * 2);
+
+  static Path _ovalPath(double cx, double cy, double rx, double ry) =>
+      Path()..addOval(_oval(cx, cy, rx, ry));
 
   static Paint _fill(Color color) => Paint()..color = color;
 
@@ -135,43 +152,117 @@ class DialCupLogoPainter extends CustomPainter {
     ..strokeJoin = StrokeJoin.round
     ..strokeCap = StrokeCap.round;
 
+  static final _tileFill = Paint()
+    ..shader = ui.Gradient.linear(
+      const Offset(0, 10),
+      const Offset(0, 228),
+      const [Color(0xFFFFDC78), Color(0xFFF6C24C)],
+    );
+
   @override
   void paint(Canvas canvas, Size size) {
     final side = size.shortestSide;
     if (side <= 0) return;
-    final k = side / _grid;
-    // The canvas's 4-unit line, never thinner than 2 px on screen.
-    final line = math.max(4, 2 / k / _fit).toDouble();
-    final fine = math.max(3, 1.5 / k / _fit).toDouble();
+    // The tile shows the whole grid; bleed and art show only its face.
+    final view = style == DialCupLogoStyle.tile
+        ? const Rect.fromLTWH(0, 0, _grid, _grid)
+        : _face;
+    final k = side / view.width;
+    // Lines never thinner than 1.6 px on screen (a small home mark).
+    double width(double units) => math.max(units, 1.6 / k);
     canvas
       ..save()
       ..translate((size.width - side) / 2, (size.height - side) / 2)
       ..scale(k)
-      ..translate(120, 120)
-      ..scale(_fit)
-      ..translate(-_centre.dx, -_centre.dy);
-    _cup(canvas, line, fine, k);
+      ..translate(-view.left, -view.top);
+    switch (style) {
+      case DialCupLogoStyle.tile:
+        canvas
+          ..drawPath(_tile.shift(const Offset(7, 7)), _fill(_ink))
+          ..drawPath(_tile, _tileFill)
+          ..save()
+          ..clipPath(_tile);
+      case DialCupLogoStyle.bleed:
+        canvas.drawRect(_face, _tileFill);
+      case DialCupLogoStyle.art:
+        break;
+    }
     canvas
+      ..save()
+      ..translate(120, 122)
+      ..scale(0.9)
+      ..translate(-120, -120);
+    _saucer(canvas, width);
+    _cup(canvas, width);
+    // The heat line, a touch bigger than drawn so it reads small too.
+    canvas
+      ..save()
+      ..translate(92, 38)
+      ..scale(1.1)
+      ..translate(-92, -38)
       ..drawPath(
-        _wobble(tilted ? _tiltedCurl : _straightCurl, 23),
-        _stroke(line * 1.15, _ink.withValues(alpha: 0.85)),
+        _wobble(_curl, 23),
+        _stroke(width(4.4) / 1.1, _ink.withValues(alpha: 0.85)),
+      )
+      ..restore()
+      ..restore();
+    if (style != DialCupLogoStyle.art) {
+      // The white swash, top left, instead of gloss.
+      canvas.drawPath(
+        Path()
+          ..moveTo(34, 58)
+          ..cubicTo(40, 36, 54, 24, 84, 20),
+        _stroke(6, const Color(0xFFFFF6D6).withValues(alpha: 0.9)),
+      );
+    }
+    if (style == DialCupLogoStyle.tile) {
+      canvas
+        ..restore()
+        ..drawPath(_wobble(_tile, 9), _stroke(width(5)));
+    }
+    canvas.restore();
+  }
+
+  void _saucer(Canvas canvas, double Function(double) width) {
+    final foot = _wobble(_ovalPath(120, 183, 100, 42), 1);
+    final plate = _wobble(_ovalPath(120, 176, 100, 42), 2);
+    canvas
+      ..save()
+      ..translate(120, 176)
+      ..rotate(4 * math.pi / 180)
+      ..translate(-120, -176)
+      ..drawPath(foot, _fill(DialInColors.cupShade))
+      ..drawPath(foot, _stroke(width(4)))
+      ..drawPath(plate, _fill(DialInColors.cup))
+      ..drawPath(plate, _stroke(width(4)))
+      ..drawOval(_oval(120, 178, 58, 20), _fill(DialInColors.dialFace))
+      ..drawPath(
+        Path()
+          ..moveTo(34, 170)
+          ..cubicTo(42, 152, 70, 142, 104, 138),
+        _stroke(5, Colors.white),
       )
       ..restore();
   }
 
-  void _cup(Canvas canvas, double line, double fine, double k) {
-    canvas.save();
-    if (tilted) {
-      canvas
-        ..translate(120, 120)
-        ..rotate(-6 * math.pi / 180)
-        ..translate(-120, -120);
-    }
-    final body = _wobble(_body, 4)..fillType = PathFillType.evenOdd;
-    final rim = _wobble(Path()..addOval(_oval(120, 88, 70, 46)), 5);
-    final crema = _wobble(Path()..addOval(_oval(120, 99, 51, 29)), 6);
-    final cap = _oval(120, 92, 19, 12);
+  void _cup(Canvas canvas, double Function(double) width) {
     canvas
+      ..save()
+      ..translate(120, 120)
+      ..rotate(-6 * math.pi / 180)
+      ..translate(-120, -120);
+    final body = _wobble(_body, 4)..fillType = PathFillType.evenOdd;
+    final rim = _wobble(_ovalPath(120, 88, 70, 46), 5);
+    final crema = _wobble(
+      _ovalPath(_crema.dx, _crema.dy, _cremaR.width, _cremaR.height),
+      6,
+    );
+    final cap = _oval(_cap.dx, _cap.dy, _capR.width, _capR.height);
+    canvas
+      ..drawOval(
+        _oval(128, 184, 60, 12),
+        _fill(DialInColors.espresso.withValues(alpha: 0.22)),
+      )
       ..drawPath(body, _fill(DialInColors.cup))
       ..save()
       ..clipPath(body)
@@ -183,57 +274,55 @@ class DialCupLogoPainter extends CustomPainter {
           ..cubicTo(64, 136, 76, 160, 96, 172),
         _stroke(6, Colors.white.withValues(alpha: 0.9)),
       )
-      ..drawPath(body, _stroke(line))
+      ..drawPath(body, _stroke(width(4)))
       ..drawPath(rim, _fill(DialInColors.dialFace))
-      ..drawPath(rim, _stroke(line))
-      ..drawOval(_oval(120, 97, 60, 35), _fill(DialInColors.espresso))
+      ..drawPath(rim, _stroke(width(4)))
+      // Espresso up to the rim's inner edge.
+      ..drawOval(_oval(120, 90, 64, 40), _fill(DialInColors.espresso))
       ..drawPath(
         crema,
         Paint()
           ..shader = ui.Gradient.radial(
-            const Offset(110, 90),
-            64,
+            const Offset(108, 82),
+            72,
             const [Color(0xFFEFC68C), DialInColors.latte, Color(0xFFC58D55)],
             const [0, 0.6, 1],
           ),
       )
-      ..drawPath(crema, _stroke(fine));
+      ..drawPath(crema, _stroke(width(3)));
     // 20 ticks round the crema, long at the cardinal points.
-    final ticks = _stroke(
-      math.max(2.6, 1 / k / _fit),
-      DialInColors.paper,
-    );
+    final ticks = _stroke(width(2.6), DialInColors.cream);
     for (var i = 0; i < 20; i++) {
       final a = 2 * math.pi * i / 20;
       final d = Offset(math.cos(a), math.sin(a));
       final long = i % 5 == 0;
       final from = long ? 0.6 : 0.74;
       canvas.drawLine(
-        Offset(120 + d.dx * 51 * from, 99 + d.dy * 29 * from),
-        Offset(120 + d.dx * 51 * 0.92, 99 + d.dy * 29 * 0.92),
+        _crema + Offset(d.dx * _cremaR.width, d.dy * _cremaR.height) * from,
+        _crema + Offset(d.dx * _cremaR.width, d.dy * _cremaR.height) * 0.92,
         ticks,
       );
     }
     canvas
       ..drawOval(
-        _oval(128, 104, 20, 11),
+        _oval(128, 101, 22, 12),
         _fill(DialInColors.espresso.withValues(alpha: 0.45)),
       )
       ..drawPath(_capSide, _fill(const Color(0xFFDBA23A)))
-      ..drawPath(_capSide, _stroke(fine))
+      ..drawPath(_capSide, _stroke(width(3)))
       ..drawOval(cap, _fill(DialInColors.yellow))
-      ..drawOval(cap, _stroke(fine))
+      ..drawOval(cap, _stroke(width(3)))
       ..drawPath(
         Path()
-          ..moveTo(108, 88)
-          ..cubicTo(112, 84, 120, 83, 126, 84),
-        _stroke(fine, Colors.white),
+          ..moveTo(106, 85)
+          ..cubicTo(110, 81, 119, 80, 126, 81),
+        _stroke(3, Colors.white),
       )
       ..drawPath(_marker, _fill(DialInColors.orange))
-      ..drawPath(_marker, _stroke(fine))
+      ..drawPath(_marker, _stroke(width(3)))
       ..restore();
   }
 
   @override
-  bool shouldRepaint(DialCupLogoPainter old) => old.tilted != tilted;
+  bool shouldRepaint(DialCupLogoPainter old) => old.style != style;
 }

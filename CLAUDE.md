@@ -19,8 +19,8 @@ Cheat-sheet palette: cream `#fff8ec`, ink `#1d1a17`, yellow `#ffd25e` (selected 
 latte (secondary), orange `#ff7a1a`, browns `#d6a56a #8a5a36 #8c5524 #4a2c20`, filter water blue `#7CC6E8`.
 Sour lime `#c8e35a` and bitter grey-green `#5d6b56` are **taste colours, only in Taste & Fix**. Bricolage
 Grotesque 800 + Inter. **C4 hand-inked** (ADR 0014): flat fills with one hard shade, 14 px cards, 2.5 px ink
-outlines with a light wobble (as calm as the launcher icon), wobbly hard 4 px shadows, a white swash top-left instead of gloss; text and numbers stay crisp.
-Symbols: bean, dial, round cup, taste grid. Home tiles: colour top (symbol, no shadow) + cream label band with one live line (bean age, last setting, last brew, last fix); Brew orange (plain cup: no saucer, steam or shadow), Taste & Fix a lime → bitter fade. Grinder caps are yellow. App icon and home mark: the dial-cup logo (C4, no saucer, one C2 heat curl; `DialCupLogo`, `tool/app_icon`), a drawing separate from the Brew cup; tilted on the icon, upright on home.
+outlines with a light wobble (as calm as the logo: two long waves, shadow follows the face), wobbly hard 4 px shadows, a white swash top-left instead of gloss; text and numbers stay crisp.
+Symbols: bean, dial, round cup, taste grid. Home tiles: colour top (symbol, no shadow) + cream label band with one live line (bean age, last setting, last brew, last fix); Brew orange (plain cup: no saucer, steam or shadow), Taste & Fix a lime → bitter fade. Grinder caps are yellow. App icon and home mark: the dial-cup logo (the canvas's C4 as drawn, saucer and tilt included, coffee almost to the brim, C2's squiggly heat curl; `DialCupLogo`, `tool/app_icon`), a drawing separate from the Brew cup; home shows the same logo tile.
 Pickers mark the picked row by its fill only (no check mark); a bean without a photo shows as a bean in its roast colour. Comic, not photo-real. Round yellow icon buttons for actions like
 Set and history. Less text: controls speak for themselves.
 
@@ -75,7 +75,7 @@ to pick which brew to fix. 3×3 grid: Sour · Balanced · Bitter
 the silky band; dashed "Channeling" pill → puck prep / even bed, grind stays. Cheat-sheet wording ("**grind**
 pulls extraction and body", yield fine-tunes body). The only computed value is the new grind (signed like the
 scale, per-grinder step); yield/ratio advice is text plus a ratio note for Brew. The fix card wears its cell's tint and words ("Bitter but hollow") with its table beside them ("Espresso · Turbo",
-"Filter · <recipe>"); turbo (1:3, ≤ 20 s) runs longer before finer (ADR 0015). The legend adds dose as a
+"Filter · <recipe>"); turbo (1:3, ≤ 20 s) runs longer before finer (ADR 0015). The legend adds dose ("also pulls **extraction** and body") as a
 secondary extraction lever (deeper bed, slower flow, like a notch finer), never the fix; body cells offer it as a dashed "Or: More/Less dose" chip. The grind
 bubble (right) shows only for a grind fix, beside the Or chip; a yield or dose fix brings the next shot's
 In · Ratio · Out, saved for the bean as it is edited (Brew's custom chip). The yield arrow is slightly tilted
