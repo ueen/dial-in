@@ -55,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Grind finer'), findsWidgets);
     expect(find.text('2.1'), findsWidgets);
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('Suggestion 2'), findsOneWidget);
 
     // The note for next time starts as the fix and can be edited.
     expect(find.text('Grind finer: 2.1 → 2'), findsOneWidget);

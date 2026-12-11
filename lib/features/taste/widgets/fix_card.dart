@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
+import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/marked_text.dart';
-import 'package:dial_in/core/widgets/pill_toggle.dart';
+import 'package:dial_in/core/widgets/pressable.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/espresso_draft.dart';
 import 'package:dial_in/domain/taste/taste.dart';
@@ -73,13 +75,9 @@ class FixCard extends ConsumerWidget {
     final grindChange = fix.action.changesGrind;
     final orChip = other == null
         ? null
-        : PillToggle<bool?>(
-            options: [
-              PillOption(true, l10n.tasteOr(l10n.fixActionName(other.action))),
-            ],
-            selected: null,
-            dashed: true,
-            onChanged: (_) => onOther?.call(),
+        : _OrChip(
+            label: l10n.tasteOr(l10n.fixActionName(other.action)),
+            onPressed: onOther,
           );
     return ChunkyCard(
       color: switch (taste) {
@@ -138,7 +136,7 @@ class FixCard extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
           if (grindChange)
-            _GrindChange(work: work, fix: fix)
+            _GrindChange(work: work)
           else
             Text(l10n.fixAdvice(fix.action), style: text.bodyLarge),
           if (tip != null) ...[
@@ -160,12 +158,15 @@ class FixCard extends ConsumerWidget {
           // The dose alternative beside the grind bubble, or under the shot.
           if (orChip != null || grindChange) ...[
             const SizedBox(height: 12),
-            Row(
-              children: [
-                if (orChip != null) Flexible(child: orChip),
-                const Spacer(),
-                if (grindChange) GrindBubble(bean: bean),
-              ],
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (orChip != null) Flexible(child: orChip),
+                  const Spacer(),
+                  if (grindChange) GrindBubble(bean: bean),
+                ],
+              ),
             ),
           ],
           if (grindChange && grinder != null && target != null)
@@ -239,56 +240,65 @@ extension on FixCard {
   }
 }
 
+/// What a grind fix means, in words: the number is the guess's alone
+/// (the Set line under it).
 class _GrindChange extends StatelessWidget {
-  const _GrindChange({required this.work, required this.fix});
+  const _GrindChange({required this.work});
 
   final TasteContext work;
-  final TasteFix fix;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final grinder = work.grinder;
-    final from = work.ticks;
-    final to = work.grindAfter(fix);
-    if (grinder == null || from == null || to == null) {
+    if (grinder == null || work.ticks == null) {
       return Text(l10n.tasteNoGrinder, style: text.bodyLarge);
     }
-    const reading = TextStyle(
-      fontFamily: DialInFonts.display,
-      fontWeight: FontWeight.w800,
-      fontSize: 40,
-      height: 1.1,
-      color: DialInColors.ink,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          label:
-              '${l10n.grind(grinder.scale, from)} → '
-              '${l10n.grind(grinder.scale, to)}',
-          excludeSemantics: true,
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            children: [
-              Text(
-                l10n.grind(grinder.scale, from),
-                style: reading.copyWith(color: DialInColors.caramel),
-              ),
-              const Icon(Icons.arrow_forward_rounded, size: 32),
-              Text(l10n.grind(grinder.scale, to), style: reading),
-            ],
-          ),
-        ),
-        const SizedBox(height: 4),
-        MarkedText(
-          l10n.tasteGrindBody(grinder.name),
-          style: text.bodyMedium,
-        ),
-      ],
+    return MarkedText(
+      l10n.tasteGrindBody(grinder.name),
+      style: text.bodyLarge,
     );
   }
+}
+
+/// The dashed "Or" chip, as tall as the grind bubble beside it.
+class _OrChip extends StatelessWidget {
+  const _OrChip({required this.label, this.onPressed});
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+    angle: -2.5 * math.pi / 180,
+    child: Pressable(
+      onPressed: onPressed,
+      semanticLabel: label,
+      builder: (context, pressed) => ChunkySurface(
+        color: Theme.of(context).colorScheme.surfaceContainerLowest,
+        radius: double.infinity,
+        shadowOffset: const Offset(3, 3),
+        pressed: pressed,
+        dashed: true,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        child: ExcludeSemantics(
+          child: Align(
+            widthFactor: 1,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: DialInFonts.display,
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+                color: DialInColors.ink,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
