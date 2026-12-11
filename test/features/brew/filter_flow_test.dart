@@ -5,6 +5,7 @@ import 'package:dial_in/domain/brew/recipe_codec.dart';
 import 'package:dial_in/domain/brew/seed_recipes.dart';
 import 'package:dial_in/features/brew/brew_screen.dart';
 import 'package:dial_in/features/brew/filter_guide_screen.dart';
+import 'package:dial_in/features/brew/widgets/pour_staircase.dart';
 import 'package:dial_in/features/brew/widgets/recipe_import.dart';
 import 'package:dial_in/features/home/home_screen.dart';
 import 'package:flutter/material.dart';
@@ -58,7 +59,7 @@ void main() {
     expect(find.text(hoffmann), findsOneWidget);
     expect(find.byKey(const ValueKey('filter-coffee')), findsOneWidget);
     expect(find.byKey(const ValueKey('filter-water')), findsOneWidget);
-    expect(find.text('Preparation'), findsOneWidget);
+    expect(find.byType(PourStaircase), findsOneWidget);
 
     // The selector goes back to the list.
     await tester.tap(find.text(hoffmann));

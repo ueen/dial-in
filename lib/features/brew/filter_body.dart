@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:dial_in/app/router.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
+import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
+import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/selector_bar.dart';
+import 'package:dial_in/core/widgets/spin_value.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/filter_recipe.dart';
@@ -212,8 +216,11 @@ class _RecipeRow extends ConsumerWidget {
   }
 }
 
-/// The picked recipe: back to the list from the selector, coffee and water
-/// (optionally chained), the preparation and the staircase.
+/// The picked recipe as one card (the design canvas's "Brew filter · new
+/// design"): a blue header with the name and total time (tap it to go back
+/// to the list), coffee and water (optionally chained) and the temperature
+/// in value boxes, the preparation under a dashed line; the staircase
+/// below.
 class _Picked extends ConsumerWidget {
   const _Picked({required this.bean, required this.recipe, super.key});
 
@@ -234,79 +241,115 @@ class _Picked extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SelectorBar(
-          leading: const RecipeBadge(),
-          label: BrewMethods.label(r.method),
-          title: r.title,
-          detail: l10n.filterRecipeSummary(r),
-          color: DialInColors.yellow,
-          onPressed: idle ? controller.clear : null,
-          trailing: Icon(
-            Icons.keyboard_arrow_down_rounded,
-            color: idle ? DialInColors.ink : Colors.transparent,
+        Transform.rotate(
+          angle: -0.6 * math.pi / 180,
+          child: ChunkySurface(
+            color: DialInColors.paper,
+            radius: 16,
+            shadowOffset: const Offset(5, 5),
+            head: (_headHeight, DialInColors.water),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Head(
+                  recipe: r,
+                  onPressed: idle ? controller.clear : null,
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (idle)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(
+                              child: _ValueBox(
+                                key: const Key('filter-coffee'),
+                                label: l10n.filterCoffee,
+                                unit: 'g',
+                                child: SpinValue(
+                                  value: r.doseDg,
+                                  format: l10n.tenths,
+                                  parse: RecipeValue.tenthsFrom,
+                                  label: l10n.filterCoffeeGrams,
+                                  step: 10,
+                                  min: FilterRecipe.minDoseDg,
+                                  max: FilterRecipe.maxDoseDg,
+                                  style: _valueStyle,
+                                  buttons: false,
+                                  onChanged: controller.setDose,
+                                ),
+                              ),
+                            ),
+                            ChainLinkButton(
+                              key: const Key('filter-link'),
+                              active: draft.linked,
+                              label: l10n.filterLink,
+                              onPressed: controller.toggleLink,
+                            ),
+                            Expanded(
+                              child: _ValueBox(
+                                key: const Key('filter-water'),
+                                label: l10n.filterWater,
+                                unit: 'g',
+                                child: SpinValue(
+                                  value: r.waterG,
+                                  format: (v) => '$v',
+                                  parse: wholeFrom,
+                                  label: l10n.filterWaterGrams,
+                                  step: 10,
+                                  min: FilterRecipe.minWaterG,
+                                  max: FilterRecipe.maxWaterG,
+                                  style: _valueStyle,
+                                  buttons: false,
+                                  onChanged: controller.setWater,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            SizedBox(
+                              width: 62,
+                              child: _ValueBox(
+                                label: l10n.filterTemp,
+                                unit: '°',
+                                child: Text(
+                                  '${r.tempC}',
+                                  style: _valueStyle,
+                                  semanticsLabel: '${r.tempC} °C',
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      else
+                        Text(
+                          l10n.filterInProgress,
+                          style: text.titleSmall,
+                          textAlign: TextAlign.center,
+                        ),
+                      if (r.prep.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        const _DashedLine(),
+                        const SizedBox(height: 10),
+                        Text(
+                          r.fill(r.prep),
+                          style: text.bodyMedium?.copyWith(
+                            fontSize: 13,
+                            height: 1.4,
+                            color: DialInColors.espresso,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: 12),
-        if (idle)
-          ChunkyCard(
-            padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: RecipeValue(
-                    key: const Key('filter-coffee'),
-                    label: l10n.filterCoffeeGrams,
-                    format: l10n.tenths,
-                    value: r.doseDg,
-                    step: 10,
-                    min: FilterRecipe.minDoseDg,
-                    max: FilterRecipe.maxDoseDg,
-                    onChanged: controller.setDose,
-                  ),
-                ),
-                ChainLinkButton(
-                  key: const Key('filter-link'),
-                  active: draft.linked,
-                  label: l10n.filterLink,
-                  onPressed: controller.toggleLink,
-                ),
-                Expanded(
-                  child: RecipeValue(
-                    key: const Key('filter-water'),
-                    label: l10n.filterWaterGrams,
-                    format: (v) => '$v',
-                    value: r.waterG,
-                    step: 10,
-                    min: FilterRecipe.minWaterG,
-                    max: FilterRecipe.maxWaterG,
-                    parse: wholeFrom,
-                    onChanged: controller.setWater,
-                  ),
-                ),
-              ],
-            ),
-          )
-        else
-          Text(
-            l10n.filterInProgress,
-            style: text.titleSmall,
-            textAlign: TextAlign.center,
-          ),
-        if (r.prep.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          ChunkyCard(
-            color: DialInColors.cream,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.filterPrep, style: text.titleSmall),
-                const SizedBox(height: 4),
-                Text(r.fill(r.prep), style: text.bodyMedium),
-              ],
-            ),
-          ),
-        ],
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         ChunkyCard(
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
           child: PourStaircase(recipe: r),
@@ -314,6 +357,169 @@ class _Picked extends ConsumerWidget {
       ],
     );
   }
+
+  static const _headHeight = 46.0;
+
+  static const _valueStyle = TextStyle(
+    fontFamily: DialInFonts.display,
+    fontWeight: FontWeight.w800,
+    fontSize: 26,
+    height: 1,
+    color: DialInColors.ink,
+  );
+}
+
+/// The recipe card's header: the name, the total time, and (when the
+/// recipe can be let go) the way back to the list.
+class _Head extends StatelessWidget {
+  const _Head({required this.recipe, this.onPressed});
+
+  final FilterRecipe recipe;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: onPressed != null,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onPressed,
+      child: SizedBox(
+        height: _Picked._headHeight,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 10, 2),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  recipe.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: DialInFonts.display,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 21,
+                    color: DialInColors.ink,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                clockText(Duration(seconds: recipe.totalSeconds)),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: DialInColors.espresso,
+                ),
+              ),
+              if (onPressed != null)
+                const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: DialInColors.ink,
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A labelled value in a sunken box: `COFFEE` over `15 g`.
+class _ValueBox extends StatelessWidget {
+  const _ValueBox({
+    required this.label,
+    required this.unit,
+    required this.child,
+    super.key,
+  });
+
+  final String label;
+  final String unit;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ExcludeSemantics(
+        child: Text(
+          label.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6,
+            color: DialInColors.caramel,
+          ),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Container(
+        height: 42,
+        decoration: BoxDecoration(
+          color: DialInColors.dialFace,
+          border: Border.all(color: DialInColors.ink, width: 2),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(child: child),
+            const SizedBox(width: 3),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: ExcludeSemantics(
+                child: Text(
+                  unit,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: DialInColors.espresso,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+/// The card's dashed rule between the values and the preparation.
+class _DashedLine extends StatelessWidget {
+  const _DashedLine();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(
+    height: 2,
+    width: double.infinity,
+    child: CustomPaint(painter: _DashPainter()),
+  );
+}
+
+class _DashPainter extends CustomPainter {
+  const _DashPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFE1CFAE)
+      ..strokeWidth = size.height;
+    final y = size.height / 2;
+    for (var x = 0.0; x < size.width; x += 10) {
+      canvas.drawLine(
+        Offset(x, y),
+        Offset(math.min(x + 6, size.width), y),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashPainter old) => false;
 }
 
 /// Brew's bottom for filter: starts the guide full screen, or goes back to

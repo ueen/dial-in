@@ -1,13 +1,15 @@
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
+import 'package:dial_in/core/widgets/ink_line.dart';
 import 'package:dial_in/core/widgets/pill_toggle.dart';
 import 'package:flutter/material.dart';
 
 /// Tabs that are titles, with no container: the options side by side in
-/// the display face, the selected one in ink on a slanted yellow marker
-/// underline, the others faded. For choices that switch the whole screen
-/// below (espresso / filter), where a [PillToggle] would read as just
-/// another setting.
+/// the display face, the selected one in ink over a slanted yellow marker
+/// stroke (the design canvas's "Brew filter · new design"), the others
+/// faded. For choices that switch the
+/// whole screen below (espresso / filter), where a [PillToggle] would read
+/// as just another setting.
 class TitleTabs<T> extends StatelessWidget {
   const TitleTabs({
     required this.options,
@@ -71,28 +73,22 @@ class _TitleTab extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onPressed,
       child: Padding(
-        // Room below the text for the marker.
-        padding: const EdgeInsets.fromLTRB(0, 6, 0, 12),
+        // Room around the text for the marker's ends.
+        padding: const EdgeInsets.fromLTRB(4, 6, 8, 8),
         child: CustomPaint(
-          painter: _MarkerPainter(
-            on: selected,
-            color: DialInColors.yellow,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 150),
-              style: TextStyle(
-                fontFamily: DialInFonts.display,
-                fontWeight: FontWeight.w800,
-                fontSize: fontSize,
-                height: 1.15,
-                color: selected
-                    ? DialInColors.ink
-                    : DialInColors.ink.withValues(alpha: 0.35),
-              ),
-              child: Text(label, maxLines: 1),
+          painter: _MarkerPainter(on: selected, color: DialInColors.yellow),
+          child: AnimatedDefaultTextStyle(
+            duration: const Duration(milliseconds: 150),
+            style: TextStyle(
+              fontFamily: DialInFonts.display,
+              fontWeight: FontWeight.w800,
+              fontSize: fontSize,
+              height: 1.15,
+              color: selected
+                  ? DialInColors.ink
+                  : DialInColors.ink.withValues(alpha: 0.35),
             ),
+            child: Text(label, maxLines: 1),
           ),
         ),
       ),
@@ -100,39 +96,38 @@ class _TitleTab extends StatelessWidget {
   );
 }
 
-/// A chunky, slightly slanted yellow bar under the title, with an ink
-/// outline and a hard shadow, like a comic marker.
+/// A slanted yellow marker stroke behind the lower half of the title,
+/// rising to the right, with a light hand wobble and no outline.
 class _MarkerPainter extends CustomPainter {
   const _MarkerPainter({required this.on, required this.color});
 
   final bool on;
   final Color color;
 
+  /// The stroke as drawn on the canvas, 104 × 22 under a 30 px title.
+  static final _stroke = Path()
+    ..moveTo(4, 14)
+    ..cubicTo(30, 6, 70, 4, 100, 6)
+    ..lineTo(98, 18)
+    ..cubicTo(70, 15, 34, 17, 6, 21)
+    ..close();
+
   @override
   void paint(Canvas canvas, Size size) {
-    if (!on) return;
-    final w = size.width;
-    final y = size.height + 1;
-    final bar = Path()
-      ..moveTo(0, y + 1)
-      ..lineTo(w, y - 1)
-      ..lineTo(w + 1, y + 6)
-      ..lineTo(1, y + 8)
-      ..close();
-    canvas
-      ..drawPath(
-        bar.shift(const Offset(2, 2)),
-        Paint()..color = DialInColors.ink,
-      )
-      ..drawPath(bar, Paint()..color = color)
-      ..drawPath(
-        bar,
-        Paint()
-          ..color = DialInColors.ink
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..strokeJoin = StrokeJoin.round,
-      );
+    if (!on || size.isEmpty) return;
+    // From just left of the text to past its end, over its lower half.
+    final sx = (size.width + 22) / 104;
+    final sy = size.height / 34;
+    final marker = _stroke.transform(
+      (Matrix4.identity()
+            ..translateByDouble(-6, size.height * 0.5, 0, 1)
+            ..scaleByDouble(sx, sy, 1, 1))
+          .storage,
+    );
+    canvas.drawPath(
+      inkWobble(marker, amplitude: 0.8, seed: 5),
+      Paint()..color = color,
+    );
   }
 
   @override

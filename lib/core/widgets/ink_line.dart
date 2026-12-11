@@ -68,22 +68,30 @@ double inkAmplitude(Size size) =>
 /// wobble differently.
 int inkSeed(Size size) => (size.width * 7 + size.height * 13).round();
 
-/// The short white brush stroke in a surface's top-left corner, the C4
-/// stand-in for gloss. Skipped on small shapes.
+/// The white brush stroke in a surface's top-left corner, the C4 stand-in
+/// for gloss: on a home tile a long swoosh down the corner (the design
+/// canvas's `M16,44 C19,26 28,17 48,14`), shorter on smaller shapes.
+/// Skipped on small shapes.
 void paintInkSwash(Canvas canvas, RRect rrect, {double opacity = 0.8}) {
   final rect = rrect.outerRect;
   if (rect.shortestSide < 30 || rect.width < 44) return;
-  // Hugs the corner just inside the outline, clear of padded content.
-  final r = math.min(math.max(rrect.tlRadiusX, 8), rect.shortestSide / 2);
-  final width = (rect.shortestSide * 0.05).clamp(2.5, 3.5);
-  final inset = 3.5 + width / 2;
-  final radius = math.max(r - inset, 5).toDouble();
-  final center = rect.topLeft + Offset(inset + radius, inset + radius);
-  canvas.drawArc(
-    Rect.fromCircle(center: center, radius: radius),
-    math.pi * 1.06,
-    math.pi * 0.38,
-    false,
+  final r = math.min(rrect.tlRadiusX, rect.shortestSide / 2);
+  final width = (rect.shortestSide * 0.05).clamp(2.5, 5).toDouble();
+  // Inside the outline and clear of a round corner.
+  final inset = 6 + width / 2 + math.min(r, 24) * 0.3;
+  final reach = math.min(32, rect.shortestSide * 0.3).toDouble();
+  final o = rect.topLeft + Offset(inset, inset);
+  canvas.drawPath(
+    Path()
+      ..moveTo(o.dx, o.dy + reach)
+      ..cubicTo(
+        o.dx + reach * 0.1,
+        o.dy + reach * 0.4,
+        o.dx + reach * 0.38,
+        o.dy + reach * 0.1,
+        o.dx + reach,
+        o.dy,
+      ),
     Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = width

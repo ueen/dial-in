@@ -19,8 +19,8 @@ Cheat-sheet palette: cream `#fff8ec`, ink `#1d1a17`, yellow `#ffd25e` (selected 
 latte (secondary), orange `#ff7a1a`, browns `#d6a56a #8a5a36 #8c5524 #4a2c20`, filter water blue `#7CC6E8`.
 Sour lime `#c8e35a` and bitter grey-green `#5d6b56` are **taste colours, only in Taste & Fix**. Bricolage
 Grotesque 800 + Inter. **C4 hand-inked** (ADR 0014): flat fills with one hard shade, 14 px cards, 2.5 px ink
-outlines with a light wobble (as calm as the logo: two long waves, shadow follows the face), wobbly hard 4 px shadows, a white swash top-left instead of gloss; text and numbers stay crisp.
-Symbols: bean, dial, round cup, taste grid. Home tiles: colour top (symbol, no shadow) + cream label band with one live line (bean age, last setting, last brew, last fix); Brew orange (plain cup filled to the brim: no front rim, saucer, steam or shadow), Taste & Fix plain sour lime. Grinder caps are yellow. App icon and home mark: the dial-cup logo (the canvas's C4 as drawn, saucer and tilt included, coffee almost to the brim, C2's squiggly heat curl; `DialCupLogo`, `tool/app_icon`), a drawing separate from the Brew cup; home shows the same logo tile.
+outlines with a light wobble (as calm as the logo: two long waves, shadow follows the face), wobbly hard 4 px shadows, a long white swash down the top-left corner instead of gloss; text and numbers stay crisp.
+Symbols: bean, dial, round cup, taste grid. Home tiles: colour top (symbol with a hard drop shadow on a darker ground ellipse) + cream label band with one live line (bean age, last setting, last brew, last fix); Brew orange (plain cup filled to the brim: no front rim, saucer, steam or shadow), Taste & Fix plain sour lime. Grinder caps are yellow. App icon and home mark: the dial-cup logo (the canvas's C4 as drawn, saucer and tilt included, coffee almost to the brim, C2's squiggly heat curl; `DialCupLogo`, `tool/app_icon`), a drawing separate from the Brew cup; home shows the same logo tile.
 Pickers mark the picked row by its fill only (no check mark); a bean without a photo shows as a bean in its roast colour. Comic, not photo-real. Round yellow icon buttons for actions like
 Set and history. Less text: controls speak for themselves.
 
@@ -50,7 +50,7 @@ oval beans / empty bag with a floor line). An empty bag greys the card out, no "
   (outer), only good grinds count. Range arcs: filter yellow, espresso a light → dark roast gradient.
 
 ## Brew
-Header: bean selector, then Espresso / Filter as title tabs (ink + slanted yellow marker) with a grind bubble
+Header: bean selector, then Espresso / Filter as title tabs (ink; the picked one has a wobbly yellow marker stroke behind its lower half) with a grind bubble
 (mini wheel + reading) that opens Grind as a sheet. Brew remembers grinder + setting per bean × method. Brew
 saves the grind: **Finish** marks it good, **Fix taste** logs a try. Yellow history button → sheet of last brews
 (good ones starred, taste rounds under their brew, one card each; rows reload recipe + grind into the current bean; bean and method
@@ -63,8 +63,10 @@ chips can each be let go (remembered, list changes in place); no bean → all).
   (ADR 0009). Optional shot timer, editable time. Notes at the bottom.
 - **Filter:** recipe list directly under the tab (5 most used first, the rest grouped per brew method). A recipe
   is name, brew method (or custom), coffee & water, temperature, preparation, steps (description + duration).
-  Picking one shows coffee (1 g) / water (10 g, optional link) and the preparation; Brew starts the full-screen
-  guide: coffee-coloured wavy staircase + big step card, chime/vibrate/silent cue toggle, wakelock, time from the
+  Picking one shows the recipe card (slightly tilted, water-blue head with name + total time, tap → back to the list;
+  COFFEE (1 g) / WATER (10 g, optional link) / TEMP boxes, dashed line, preparation) and the staircase under it
+  (hand-drawn, only slightly wavy; while brewing it ripples only at the pour); Brew starts the full-screen
+  guide: coffee-coloured staircase + big step card, chime/vibrate/silent cue toggle, wakelock, time from the
   start timestamp, Finish/abort → "Sure?". Step card: a coffee flush fills it from the top and drains out at the
   bottom; the next step in larger type, no time. After the last step the clock runs on until **Drained** (fast /
   on time / slow, ±15 s, your sweet spot per recipe; ADR 0015); leaving then finishes the brew. Library = Timer.Coffee's Hoffmann recipes for now (GPL-3.0, `tool/seed_recipes.py`);

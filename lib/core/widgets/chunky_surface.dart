@@ -20,6 +20,7 @@ class ChunkySurface extends StatelessWidget {
     this.depth,
     this.dashed = false,
     this.band,
+    this.head,
     this.fadeTo,
     super.key,
   });
@@ -34,6 +35,10 @@ class ChunkySurface extends StatelessWidget {
   /// A strip of another colour along the bottom with an ink line on top,
   /// like the Home tiles' cream label band: (height, colour).
   final (double, Color)? band;
+
+  /// A strip of another colour along the top with an ink line under it,
+  /// like the picked filter recipe's blue header: (height, colour).
+  final (double, Color)? head;
 
   /// A dashed outline, like the cheat sheet's "sour and bitter" sticker.
   final bool dashed;
@@ -67,6 +72,7 @@ class ChunkySurface extends StatelessWidget {
         depth: depth ?? tokens.depth,
         dashed: dashed,
         band: band,
+        head: head,
         fadeTo: fadeTo,
       ),
       child: Padding(
@@ -91,6 +97,7 @@ class ChunkySurfacePainter extends CustomPainter {
     required this.depth,
     this.dashed = false,
     this.band,
+    this.head,
     this.fadeTo,
   });
 
@@ -104,6 +111,7 @@ class ChunkySurfacePainter extends CustomPainter {
   final SurfaceDepth depth;
   final bool dashed;
   final (double, Color)? band;
+  final (double, Color)? head;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -132,6 +140,7 @@ class ChunkySurfacePainter extends CustomPainter {
     final rrect = RRect.fromRectAndRadius(face, Radius.circular(r));
     paintSkeuoFill(canvas, rrect, color, depth);
     _paintBand(canvas, Path()..addRRect(rrect), face);
+    _paintHead(canvas, Path()..addRRect(rrect), face);
 
     _stroke(canvas, Path()..addRRect(rrect.deflate(outlineWidth / 2)));
   }
@@ -144,7 +153,9 @@ class ChunkySurfacePainter extends CustomPainter {
     final rrect = RRect.fromRectAndRadius(face, Radius.circular(r));
     canvas
       ..drawPath(shadow.shift(shadowOffset), Paint()..color = ink)
-      ..drawPath(shape.shift(face.topLeft), _fill(face))
+      ..drawPath(shape.shift(face.topLeft), _fill(face));
+    _paintHead(canvas, shape.shift(face.topLeft), face);
+    canvas
       ..save()
       ..clipRRect(rrect);
     paintInkSwash(canvas, rrect);
@@ -159,6 +170,27 @@ class ChunkySurfacePainter extends CustomPainter {
     if (to == null) return paint;
     return paint
       ..shader = LinearGradient(colors: [color, to]).createShader(face);
+  }
+
+  void _paintHead(Canvas canvas, Path clip, Rect face) {
+    final (height, fill) = head ?? (0.0, color);
+    if (height <= 0) return;
+    final bottom = face.top + height;
+    canvas
+      ..save()
+      ..clipPath(clip)
+      ..drawRect(
+        Rect.fromLTRB(face.left, face.top, face.right, bottom),
+        Paint()..color = fill,
+      )
+      ..drawLine(
+        Offset(face.left, bottom),
+        Offset(face.right, bottom),
+        Paint()
+          ..color = ink
+          ..strokeWidth = outlineWidth * 0.8,
+      )
+      ..restore();
   }
 
   void _paintBand(Canvas canvas, Path clip, Rect face) {
@@ -244,6 +276,7 @@ class ChunkySurfacePainter extends CustomPainter {
       old.depth != depth ||
       old.dashed != dashed ||
       old.band != band ||
+      old.head != head ||
       old.fadeTo != fadeTo;
 }
 

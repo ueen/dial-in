@@ -2,14 +2,16 @@ import 'dart:math' as math;
 
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
+import 'package:dial_in/core/widgets/ink_line.dart';
 import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// The filter recipe as one staircase (CLAUDE.md §6.2): the water in the
 /// brewer over time, rising over each step that pours. While brewing, a
-/// playhead moves along it, the coffee behind it fills in and its top
-/// ripples.
+/// playhead moves along it, the coffee behind it fills in and ripples
+/// where it is being poured. The line is hand-drawn, calm enough to read
+/// every pour.
 class PourStaircase extends StatelessWidget {
   const PourStaircase({
     required this.recipe,
@@ -66,9 +68,11 @@ class PourStaircasePainter extends CustomPainter {
   final Duration? elapsed;
   final TextStyle textStyle;
 
-  /// The ripple on the coffee's top: height in px and length in px.
-  static const _amplitude = 1.8;
-  static const _wavelength = 22.0;
+  /// The fresh pour's ripple, only just behind the playhead: height and
+  /// length in px, and how far back it fades out.
+  static const _amplitude = 1.4;
+  static const _wavelength = 36.0;
+  static const _rippleReach = 44.0;
 
   /// The water level over time: (seconds, grams) corners. Each pouring
   /// step rises from the level before it to its own over its duration.
@@ -137,27 +141,25 @@ class PourStaircasePainter extends CustomPainter {
         ? null
         : math.min(elapsed.inMilliseconds / 1000, finish);
     // The ripple drifts while the clock runs and stands still otherwise.
-    final phase = (elapsed?.inMilliseconds ?? 0) / 1000 * 2.4;
+    final phase = (elapsed?.inMilliseconds ?? 0) / 1000 * 1.6;
+    final nowX = now == null ? null : plot.left + now / finish * plot.width;
 
-    // The top of the coffee, sampled every few px: the level plus a small
-    // ripple that fades out towards the bottom.
-    final line = Path();
+    // The top of the coffee: the level, hand-drawn (a calm wobble that
+    // never hides a rise), with a small ripple only where it is being
+    // poured right now.
+    final steps = Path();
     for (var x = plot.left; ; x = math.min(x + 3, plot.right)) {
-      final level = _levelAt(levels, tOf(x));
-      final y = yOf(level);
-      final damp = math.min(1, (plot.bottom - y) / 6);
-      final wave =
-          math.sin((x - plot.left) / _wavelength * 2 * math.pi - phase) *
-          _amplitude *
-          damp;
+      final y = yOf(_levelAt(levels, tOf(x)));
       if (x == plot.left) {
-        line.moveTo(x, y + wave);
+        steps.moveTo(x, y);
       } else {
-        line.lineTo(x, y + wave);
+        steps.lineTo(x, y);
       }
       if (x >= plot.right) break;
     }
-    final area = Path.from(line)
+    final line = inkWobble(steps, amplitude: 0.7, seed: 11, grain: 3);
+    final surface = nowX == null ? line : _ripple(line, nowX, phase, plot);
+    final area = Path.from(surface)
       ..lineTo(plot.right, plot.bottom)
       ..lineTo(plot.left, plot.bottom)
       ..close();
@@ -178,14 +180,14 @@ class PourStaircasePainter extends CustomPainter {
         Paint()..color = DialInColors.roast.withValues(alpha: 0.22),
       );
     if (now != null) {
-      final x = plot.left + now / finish * plot.width;
+      final x = nowX!;
       canvas
         ..save()
         ..clipRect(Rect.fromLTRB(plot.left, 0, x, size.height))
         ..drawPath(area, Paint()..color = DialInColors.roast)
         // A glossy band at the top of the poured coffee.
         ..drawPath(
-          line,
+          surface,
           Paint()
             ..color = DialInColors.caramel.withValues(alpha: 0.8)
             ..style = PaintingStyle.stroke
@@ -196,7 +198,7 @@ class PourStaircasePainter extends CustomPainter {
     }
     canvas
       ..drawPath(
-        line,
+        surface,
         Paint()
           ..color = DialInColors.ink
           ..style = PaintingStyle.stroke
@@ -271,6 +273,33 @@ class PourStaircasePainter extends CustomPainter {
             ..strokeWidth = 2,
         );
     }
+  }
+
+  /// [line] with a ripple that is strongest at the playhead [x] and gone
+  /// [_rippleReach] behind it; ahead of the playhead the line stays still.
+  static Path _ripple(Path line, double x, double phase, Rect plot) {
+    final out = Path();
+    for (final metric in line.computeMetrics()) {
+      var first = true;
+      for (var s = 0.0; s <= metric.length; s += 2) {
+        final p = metric.getTangentForOffset(s)!.position;
+        final behind = x - p.dx;
+        final fade = behind < 0 ? 0.0 : math.max(0, 1 - behind / _rippleReach);
+        final damp = math.min(1, (plot.bottom - p.dy) / 6);
+        final dy =
+            math.sin((p.dx - plot.left) / _wavelength * 2 * math.pi - phase) *
+            _amplitude *
+            fade *
+            damp;
+        if (first) {
+          out.moveTo(p.dx, p.dy + dy);
+          first = false;
+        } else {
+          out.lineTo(p.dx, p.dy + dy);
+        }
+      }
+    }
+    return out;
   }
 
   @override

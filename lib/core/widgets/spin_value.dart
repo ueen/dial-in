@@ -27,6 +27,7 @@ class SpinValue extends StatefulWidget {
     this.style,
     this.color,
     this.spinner,
+    this.buttons = true,
     super.key,
   });
 
@@ -56,6 +57,10 @@ class SpinValue extends StatefulWidget {
   /// Arrows and swipes instead of buttons; defaults to every platform but
   /// the web.
   final bool? spinner;
+
+  /// Without them only the number shows: tap to type, swipe to step (a
+  /// value box, as on the picked filter recipe).
+  final bool buttons;
 
   /// Pixels of swipe per step.
   static const swipeStep = 18.0;
@@ -97,6 +102,9 @@ class _SpinValueState extends State<SpinValue> {
   }
 
   bool get _spinner => widget.spinner ?? !kIsWeb;
+
+  /// Swipes step the value with the arrows and when there are no buttons.
+  bool get _swipe => _spinner || !widget.buttons;
 
   void _by(int steps) {
     final step = widget.step;
@@ -158,8 +166,8 @@ class _SpinValueState extends State<SpinValue> {
         : GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _edit,
-            onVerticalDragStart: _spinner ? (_) => _drag = 0 : null,
-            onVerticalDragUpdate: _spinner ? _onDrag : null,
+            onVerticalDragStart: _swipe ? (_) => _drag = 0 : null,
+            onVerticalDragUpdate: _swipe ? _onDrag : null,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: ClipRect(
@@ -206,16 +214,18 @@ class _SpinValueState extends State<SpinValue> {
       ),
       onIncrease: () => _by(1),
       onDecrease: () => _by(-1),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          up,
-          SizedBox(height: _spinner ? 0 : 6),
-          number,
-          SizedBox(height: _spinner ? 0 : 6),
-          down,
-        ],
-      ),
+      child: !widget.buttons
+          ? number
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                up,
+                SizedBox(height: _spinner ? 0 : 6),
+                number,
+                SizedBox(height: _spinner ? 0 : 6),
+                down,
+              ],
+            ),
     );
   }
 

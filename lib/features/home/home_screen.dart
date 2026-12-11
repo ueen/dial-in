@@ -138,18 +138,24 @@ class WorkflowTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: LayoutBuilder(
-                builder: (context, c) {
-                  final size = math
-                      .min(c.maxWidth - 20, c.maxHeight - 14)
-                      .clamp(32.0, 160.0);
-                  return Center(
-                    child: ComicIcon(
-                      workflow.icon,
-                      size: size,
-                    ),
-                  );
-                },
+              child: ClipRect(
+                child: CustomPaint(
+                  painter: _GroundPainter(workflow.ground),
+                  child: LayoutBuilder(
+                    builder: (context, c) {
+                      final size = math
+                          .min(c.maxWidth - 20, c.maxHeight - 14)
+                          .clamp(32.0, 160.0);
+                      return Center(
+                        child: ComicIcon(
+                          workflow.icon,
+                          size: size,
+                          shadow: true,
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
             SizedBox(
@@ -177,6 +183,30 @@ class WorkflowTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The darker ground under a tile's symbol: a wide ellipse whose upper
+/// half shows above the label band.
+class _GroundPainter extends CustomPainter {
+  const _GroundPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(size.width / 2, size.height - 12),
+        width: size.width * 0.87,
+        height: math.min(40, size.height * 0.3),
+      ),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GroundPainter old) => old.color != color;
 }
 
 /// The tile's one live line: where the picked bean stands in this

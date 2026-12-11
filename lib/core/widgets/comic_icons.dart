@@ -7,7 +7,8 @@ import 'package:dial_in/core/widgets/ink_line.dart';
 import 'package:flutter/material.dart';
 
 /// The four symbols of the C4 hand-inked style (docs/adr/0014): flat fills
-/// with one hard shade, a wobbly ink outline and a white swash, no
+/// with one hard shade, a wobbly ink outline and a white swash; with
+/// [ComicIcon.shadow] (the home tiles) each part also casts a hard ink
 /// shadow. Each is drawn on a 240 × 240 grid (the design canvas's units) and
 /// scaled to fit.
 enum ComicIconKind { bean, dial, cup, tasteGrid }
@@ -17,12 +18,16 @@ class ComicIcon extends StatelessWidget {
     this.kind, {
     this.size = 56,
     this.color,
+    this.shadow = false,
     this.semanticLabel,
     super.key,
   });
 
   final ComicIconKind kind;
   final double size;
+
+  /// Hard ink drop shadows under the parts, as on the home tiles.
+  final bool shadow;
 
   /// Main fill colour; each icon has a sensible default.
   final Color? color;
@@ -35,16 +40,19 @@ class ComicIcon extends StatelessWidget {
       ComicIconKind.bean => BeanPainter(
         color: color ?? DialInColors.roast,
         ink: ink,
+        shadow: shadow,
       ),
       ComicIconKind.dial => _DialIconPainter(
         color: color ?? DialInColors.yellow,
         ink: ink,
+        shadow: shadow,
       ),
       ComicIconKind.cup => _CupPainter(
         color: color ?? DialInColors.cup,
         ink: ink,
+        shadow: shadow,
       ),
-      ComicIconKind.tasteGrid => _TasteGridPainter(ink: ink),
+      ComicIconKind.tasteGrid => _TasteGridPainter(ink: ink, shadow: shadow),
     };
     return Semantics(
       label: semanticLabel,
@@ -57,11 +65,17 @@ class ComicIcon extends StatelessWidget {
 
 /// Shared drawing for the symbols, in 240-unit space.
 abstract class _C4Painter extends CustomPainter {
-  const _C4Painter({required this.ink});
+  const _C4Painter({required this.ink, this.shadow = false});
 
   final Color ink;
 
+  /// Hard ink shadows under the parts (home tiles).
+  final bool shadow;
+
   static const _grid = 240.0;
+
+  /// How far a part's shadow falls, in grid units.
+  static const drop = Offset(7, 7);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -75,11 +89,15 @@ abstract class _C4Painter extends CustomPainter {
       ..save()
       ..translate((size.width - side) / 2, (size.height - side) / 2)
       ..scale(k);
+    if (shadow) drawShadow(canvas, line);
     draw(canvas, line);
     canvas.restore();
   }
 
   void draw(Canvas canvas, double line);
+
+  /// The parts' silhouettes in ink, shifted by [drop]; under everything.
+  void drawShadow(Canvas canvas, double line) {}
 
   /// [shape] with a hand-inked wobble, about a pixel at 56 px.
   Path wobble(Path shape, int seed) =>
@@ -103,13 +121,18 @@ abstract class _C4Painter extends CustomPainter {
       stroke(width, Colors.white.withValues(alpha: opacity));
 
   @override
-  bool shouldRepaint(covariant _C4Painter old) => old.ink != ink;
+  bool shouldRepaint(covariant _C4Painter old) =>
+      old.ink != ink || old.shadow != shadow;
 }
 
 /// A coffee bean with its crease and one hard shade. Also used on the roast
 /// spectrum and for photo-less beans, so [color] is the roast colour.
 class BeanPainter extends _C4Painter {
-  const BeanPainter({required this.color, required super.ink});
+  const BeanPainter({
+    required this.color,
+    required super.ink,
+    super.shadow,
+  });
 
   final Color color;
 
@@ -146,6 +169,12 @@ class BeanPainter extends _C4Painter {
           .storage;
 
   @override
+  void drawShadow(Canvas canvas, double line) => canvas.drawPath(
+    wobble(_bean.transform(_place), 3).shift(_C4Painter.drop),
+    fill(ink),
+  );
+
+  @override
   void draw(Canvas canvas, double line) {
     final body = wobble(_bean.transform(_place), 3);
     canvas
@@ -163,19 +192,33 @@ class BeanPainter extends _C4Painter {
   }
 
   @override
-  bool shouldRepaint(BeanPainter old) => old.color != color || old.ink != ink;
+  bool shouldRepaint(BeanPainter old) =>
+      old.color != color || old.ink != ink || old.shadow != shadow;
 }
 
 /// The grinder dial from above: cream face with ticks, a [color] cap and the
 /// orange marker at the front.
 class _DialIconPainter extends _C4Painter {
-  const _DialIconPainter({required this.color, required super.ink});
+  const _DialIconPainter({
+    required this.color,
+    required super.ink,
+    super.shadow,
+  });
 
   final Color color;
 
   static const _c = Offset(120, 104);
   static const _r = 86.0;
   static const _capR = 36.0;
+
+  @override
+  void drawShadow(Canvas canvas, double line) => canvas.drawPath(
+    wobble(
+      Path()..addOval(Rect.fromCircle(center: _c, radius: _r)),
+      5,
+    ).shift(_C4Painter.drop),
+    fill(ink),
+  );
 
   @override
   void draw(Canvas canvas, double line) {
@@ -202,6 +245,8 @@ class _DialIconPainter extends _C4Painter {
       Path()..addOval(Rect.fromCircle(center: _c, radius: _capR)),
       7,
     );
+    // The cap stands on the face: its own, shorter shadow.
+    if (shadow) canvas.drawPath(cap.shift(const Offset(5, 5)), fill(ink));
     inked(canvas, cap, color, line);
     canvas.drawArc(
       Rect.fromCircle(center: _c, radius: _capR - 12),
@@ -222,39 +267,60 @@ class _DialIconPainter extends _C4Painter {
 
   @override
   bool shouldRepaint(_DialIconPainter old) =>
-      old.color != color || old.ink != ink;
+      old.color != color || old.ink != ink || old.shadow != shadow;
 }
 
-/// A round cup of coffee: no saucer, no steam, no shadow (the Brew symbol;
-/// the app logo is its own drawing, `DialCupLogo`).
+/// A round cup of coffee: no saucer, no steam (the Brew symbol; the app
+/// logo is its own drawing, `DialCupLogo`).
 class _CupPainter extends _C4Painter {
-  const _CupPainter({required this.color, required super.ink});
+  const _CupPainter({
+    required this.color,
+    required super.ink,
+    super.shadow,
+  });
 
   final Color color;
 
+  static final _handle = Path()
+    ..moveTo(180, 124)
+    ..cubicTo(214, 116, 222, 160, 176, 166);
+
+  static final _body = Path()
+    ..moveTo(46, 104)
+    ..cubicTo(46, 170, 78, 198, 116, 198)
+    ..cubicTo(154, 198, 186, 170, 186, 104)
+    ..close();
+
+  static const _rim = Rect.fromLTWH(46, 86, 140, 36);
+
+  /// The cup spans about x 46–214, y 86–198: centre it and let it grow
+  /// into the room the saucer and steam left.
+  void _place(Canvas canvas) => canvas
+    ..translate(120, 122)
+    ..scale(1.18)
+    ..translate(-130, -142);
+
+  @override
+  void drawShadow(Canvas canvas, double line) {
+    canvas.save();
+    _place(canvas);
+    // The drop, in the cup's own (scaled) units.
+    const d = Offset(6, 6);
+    canvas
+      ..drawPath(_handle.shift(d), stroke(line + 17))
+      ..drawPath(wobble(_body, 13).shift(d), fill(ink))
+      ..drawOval(_rim.shift(d), fill(ink))
+      ..restore();
+  }
+
   @override
   void draw(Canvas canvas, double line) {
-    // The cup spans about x 46–214, y 86–198: centre it and let it grow
-    // into the room the saucer and steam left.
+    canvas.save();
+    _place(canvas);
     canvas
-      ..save()
-      ..translate(120, 122)
-      ..scale(1.18)
-      ..translate(-130, -142);
-    final handle = Path()
-      ..moveTo(180, 124)
-      ..cubicTo(214, 116, 222, 160, 176, 166);
-    canvas
-      ..drawPath(handle, stroke(line + 17))
-      ..drawPath(handle, stroke(17, color));
-    final body = wobble(
-      Path()
-        ..moveTo(46, 104)
-        ..cubicTo(46, 170, 78, 198, 116, 198)
-        ..cubicTo(154, 198, 186, 170, 186, 104)
-        ..close(),
-      13,
-    );
+      ..drawPath(_handle, stroke(line + 17))
+      ..drawPath(_handle, stroke(17, color));
+    final body = wobble(_body, 13);
     canvas
       ..drawPath(body, fill(color))
       ..save()
@@ -270,12 +336,7 @@ class _CupPainter extends _C4Painter {
       )
       ..restore()
       ..drawPath(body, stroke(line));
-    final rim = wobble(
-      Path()..addOval(
-        Rect.fromCenter(center: const Offset(116, 104), width: 140, height: 36),
-      ),
-      17,
-    );
+    final rim = wobble(Path()..addOval(_rim), 17);
     inked(canvas, rim, DialInColors.dialFace, line);
     canvas
       ..drawOval(
@@ -299,13 +360,14 @@ class _CupPainter extends _C4Painter {
   }
 
   @override
-  bool shouldRepaint(_CupPainter old) => old.color != color || old.ink != ink;
+  bool shouldRepaint(_CupPainter old) =>
+      old.color != color || old.ink != ink || old.shadow != shadow;
 }
 
 /// Taste & Fix's 3 × 3 grid: sour, balanced and bitter columns, the sweet
 /// spot ticked.
 class _TasteGridPainter extends _C4Painter {
-  const _TasteGridPainter({required super.ink});
+  const _TasteGridPainter({required super.ink, super.shadow});
 
   static const List<Color> _cells = [
     DialInColors.yellow, DialInColors.latte, DialInColors.bitter, //
@@ -333,6 +395,7 @@ class _TasteGridPainter extends _C4Painter {
         ),
         19 + i,
       );
+      if (shadow) canvas.drawPath(cell.shift(const Offset(5, 5)), fill(ink));
       inked(canvas, cell, _cells[i], line * 0.85);
       canvas.drawPath(
         Path()
