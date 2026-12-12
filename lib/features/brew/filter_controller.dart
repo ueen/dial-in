@@ -27,7 +27,9 @@ class FilterController extends _$FilterController {
   @override
   FilterDraft build(int? beanId) {
     // Kept loaded, so picking a recipe finds the bean's amounts at once.
-    ref.listen(filterPlansProvider(beanId: beanId), (_, _) {});
+    ref
+      ..listen(filterPlansProvider(beanId: beanId), (_, _) {})
+      ..listen(savedRecipesProvider, (_, _) {});
     return const FilterDraft();
   }
 
@@ -52,11 +54,59 @@ class FilterController extends _$FilterController {
   /// Back to the list.
   void clear() => state = state.cleared();
 
-  void toggleLink() => state = state.toggledLink();
+  /// Coffee, water and the link are remembered for this bean and recipe
+  /// as they are edited.
+  void toggleLink() => _edit(state.toggledLink());
 
-  void setDose(int doseDg) => state = state.withDose(doseDg);
+  void setDose(int doseDg) => _edit(state.withDose(doseDg));
 
-  void setWater(int waterG) => state = state.withWater(waterG);
+  void setWater(int waterG) => _edit(state.withWater(waterG));
+
+  /// Back to the library recipe's own coffee and water; the bean's are
+  /// forgotten.
+  void resetAmounts(SavedRecipe saved) {
+    state = state.picked(saved.recipe, savedId: saved.id);
+    ref
+        .read(filterPlanRepositoryProvider)
+        .clear(beanId: beanId, recipeId: saved.id)
+        .ignore();
+  }
+
+  void _edit(FilterDraft draft) {
+    state = draft;
+    final id = draft.savedId;
+    final original = ref
+        .read(savedRecipesProvider)
+        .value
+        ?.where((s) => s.id == id)
+        .firstOrNull
+        ?.recipe;
+    if (id == null || original == null) return;
+    _remember(draft, recipeId: id, original: original).ignore();
+  }
+
+  /// Keeps [draft]'s amounts for this bean × library recipe, or forgets
+  /// them when they are the recipe's own again.
+  Future<void> _remember(
+    FilterDraft draft, {
+    required int recipeId,
+    required FilterRecipe original,
+  }) {
+    final r = draft.recipe!;
+    final plans = ref.read(filterPlanRepositoryProvider);
+    if (r.doseDg == original.doseDg && r.waterG == original.waterG) {
+      return plans.clear(beanId: beanId, recipeId: recipeId);
+    }
+    return plans.write(
+      beanId: beanId,
+      recipeId: recipeId,
+      plan: FilterPlan(
+        doseDg: r.doseDg,
+        waterG: r.waterG,
+        linked: draft.linked,
+      ),
+    );
+  }
 
   /// The next cup as Taste & Fix suggests it: put in place unless a guide
   /// is running, and its coffee and water remembered for this bean and the
@@ -70,25 +120,14 @@ class FilterController extends _$FilterController {
         )
         .firstOrNull;
     if (!ref.mounted) return;
-    if (state.timer.isIdle) {
-      state = FilterDraft(
-        recipe: recipe,
-        savedId: saved?.id ?? state.savedId,
-        linked: linked,
-      );
-    }
+    final draft = FilterDraft(
+      recipe: recipe,
+      savedId: saved?.id ?? state.savedId,
+      linked: linked,
+    );
+    if (state.timer.isIdle) state = draft;
     if (saved != null) {
-      await ref
-          .read(filterPlanRepositoryProvider)
-          .write(
-            beanId: beanId,
-            recipeId: saved.id,
-            plan: FilterPlan(
-              doseDg: recipe.doseDg,
-              waterG: recipe.waterG,
-              linked: linked,
-            ),
-          );
+      await _remember(draft, recipeId: saved.id, original: saved.recipe);
     }
   }
 

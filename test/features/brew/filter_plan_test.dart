@@ -80,4 +80,43 @@ void main() {
       expect((fresh.doseDg, fresh.waterG), (150, 250));
     },
   );
+
+  test('edits in Brew stay with the bean until reset', () async {
+    final recipes = container.read(recipeRepositoryProvider);
+    final saved = await recipes.save(
+      FilterRecipe(name: 'Test V60', doseDg: 150, waterG: 250, steps: const []),
+    );
+    const bean = 1;
+    final filter = filterControllerProvider(bean);
+    container.listen(filter, (_, _) {});
+    await _settle();
+    Future<Map<int, FilterPlan>> plans() =>
+        container.read(filterPlanRepositoryProvider).watch(beanId: bean).first;
+
+    container.read(filter.notifier)
+      ..select(saved)
+      ..setWater(300);
+    await _settle();
+    expect((await plans())[saved.id]?.waterG, 300);
+
+    // Picked again later: the bean's water is back.
+    container.read(filter.notifier)
+      ..clear()
+      ..select(saved);
+    expect(container.read(filter).recipe!.waterG, 300);
+
+    // Reset: the recipe's own amounts, nothing remembered.
+    container.read(filter.notifier).resetAmounts(saved);
+    await _settle();
+    expect(container.read(filter).recipe!.waterG, 250);
+    expect(await plans(), isEmpty);
+
+    // Edited back to the recipe's amounts by hand: forgotten too.
+    container.read(filter.notifier).setWater(260);
+    await _settle();
+    expect(await plans(), isNotEmpty);
+    container.read(filter.notifier).setWater(250);
+    await _settle();
+    expect(await plans(), isEmpty);
+  });
 }

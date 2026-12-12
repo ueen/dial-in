@@ -304,6 +304,8 @@
   "filterStepToGrams": "Wasser danach (g)",
   "filterStepToHint": "falls gegossen wird",
   "filterMostUsed": "Meistgenutzt",
+  "filterCustom": "Eigene",
+  "filterResetAmounts": "Eigene Mengen. Zurück zu {coffee} g Kaffee und {water} g Wasser aus dem Rezept",
   "filterLink": "Kaffee und Wasser verknüpfen",
   "tasteNoteSave": "Notiz speichern",
   "tasteNoteSaved": "Notiz gespeichert",

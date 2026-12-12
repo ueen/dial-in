@@ -198,6 +198,9 @@ abstract interface class FilterPlanRepository {
     required int recipeId,
     required FilterPlan plan,
   });
+
+  /// Back to the recipe's own amounts for this bean.
+  Future<void> clear({required int? beanId, required int recipeId});
 }
 
 /// Small key → value store for app state (current context, preferences).

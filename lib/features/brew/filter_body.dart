@@ -7,6 +7,7 @@ import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
+import 'package:dial_in/core/widgets/pressable.dart';
 import 'package:dial_in/core/widgets/selector_bar.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
@@ -236,6 +237,17 @@ class _Picked extends ConsumerWidget {
     final r = recipe;
     // A brew in progress keeps its recipe until it is reset or saved.
     final idle = draft.timer.isIdle;
+    // The library recipe it came from, when the bean has its own amounts.
+    final original = ref
+        .watch(savedRecipesProvider)
+        .value
+        ?.where((s) => s.id == draft.savedId)
+        .firstOrNull;
+    final custom =
+        idle &&
+        original != null &&
+        (original.recipe.doseDg != r.doseDg ||
+            original.recipe.waterG != r.waterG);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -303,6 +315,23 @@ class _Picked extends ConsumerWidget {
                             style: text.titleSmall,
                             textAlign: TextAlign.center,
                           ),
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          alignment: Alignment.topCenter,
+                          child: custom
+                              ? Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: Center(
+                                    child: _CustomChip(
+                                      original: original.recipe,
+                                      onPressed: () =>
+                                          controller.resetAmounts(original),
+                                    ),
+                                  ),
+                                )
+                              : const SizedBox(width: double.infinity),
+                        ),
                         if (r.prep.isNotEmpty) ...[
                           const SizedBox(height: 14),
                           const Padding(
@@ -594,4 +623,61 @@ class _BadgePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BadgePainter old) => old.color != color;
+}
+
+/// Shows that coffee and water are the bean's own, not the recipe's: a
+/// dashed pill with the recipe's amounts; tapping it goes back to them.
+class _CustomChip extends StatelessWidget {
+  const _CustomChip({required this.original, required this.onPressed});
+
+  final FilterRecipe original;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final coffee = l10n.tenths(original.doseDg);
+    return Transform.rotate(
+      angle: -2 * math.pi / 180,
+      child: Pressable(
+        key: const Key('filter-reset-amounts'),
+        onPressed: onPressed,
+        semanticLabel: l10n.filterResetAmounts(coffee, original.waterG),
+        builder: (context, pressed) => ChunkySurface(
+          color: DialInColors.cream,
+          radius: double.infinity,
+          shadowOffset: const Offset(3, 3),
+          pressed: pressed,
+          dashed: true,
+          padding: const EdgeInsets.fromLTRB(12, 7, 16, 7),
+          child: ExcludeSemantics(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.undo_rounded, size: 18),
+                const SizedBox(width: 6),
+                Text(
+                  l10n.filterCustom,
+                  style: const TextStyle(
+                    fontFamily: DialInFonts.display,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                    color: DialInColors.ink,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '$coffee g · ${original.waterG} g',
+                  style: text.labelMedium?.copyWith(
+                    color: DialInColors.espresso,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

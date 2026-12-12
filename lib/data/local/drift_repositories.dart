@@ -666,6 +666,12 @@ class DriftFilterPlanRepository implements FilterPlanRepository {
           value: plan.code,
         ),
       );
+
+  @override
+  Future<void> clear({required int? beanId, required int recipeId}) =>
+      (_db.delete(
+        _db.appSettings,
+      )..where((t) => t.key.equals('${_prefix(beanId)}$recipeId'))).go();
 }
 
 class DriftRecipeRepository implements RecipeRepository {

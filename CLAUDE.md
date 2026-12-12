@@ -65,7 +65,7 @@ chips can each be let go (remembered, list changes in place); no bean → all).
 - **Filter:** recipe list directly under the tab (5 most used first, the rest grouped per brew method). A recipe
   is name, brew method (or custom), coffee & water, temperature, preparation, steps (description + duration).
   Picking one shows the recipe card (tilted no more than the list's cards, name on up to two lines, water-blue head with name + total time, tap → back to the list;
-  COFFEE (1 g) / WATER (10 g, optional link) / TEMP boxes, dashed line, preparation) and the staircase under it
+  COFFEE (1 g) / WATER (10 g, optional link) / TEMP boxes, dashed line, preparation; coffee · water edits stay per bean × recipe, and a dashed "↶ Custom 15 g · 250 g" pill under them goes back to the recipe's amounts) and the staircase under it
   (hand-drawn, only slightly wavy; while brewing it ripples only at the pour); Brew starts the full-screen
   guide: coffee-coloured staircase + big step card, chime/vibrate/silent cue toggle, wakelock, time from the
   start timestamp, Finish/abort → "Sure?". Step card: a coffee flush fills it from the top and drains out at the
@@ -82,7 +82,7 @@ pulls extraction and body", yield fine-tunes body). The only computed value is t
 scale, per-grinder step); yield/ratio advice is text plus a ratio note for Brew. The fix card sits above the extraction legend (below the grid only for Channeling) and wears its cell's tint and words ("Bitter but hollow") alone, for both methods; turbo (1:3, ≤ 20 s) runs longer before finer (ADR 0015). The legend adds dose ("also pulls **extraction** and body") as a
 secondary extraction lever (deeper bed, slower flow, like a notch finer), never the fix; body cells offer it as a dashed "Or: More/Less dose" chip. The grind
 bubble (right) shows only for a grind fix, beside the Or chip; a yield or dose fix brings the next shot's
-In · Ratio · Out, saved for the bean as it is edited (Brew's custom chip); for filter it brings the recipe's coffee · water (with the link), remembered for the bean × that library recipe (Brew starts there for that bean; the library recipe stays the template). The Or chip never ellipsizes. The yield arrow is slightly tilted
+In · Ratio · Out, saved for the bean as it is edited (Brew's custom chip); for filter it brings the recipe's coffee · water (with the link), remembered for the bean × that library recipe (the library recipe stays the template). The Or chip never ellipsizes. The yield arrow is slightly tilted
 as on the cheat sheet. The note sits in the fix card under a divider, one compact line; it saves when edited. A round "?" button (bitter grey, sour-lime mark) next to the Channeling pill smoothly opens the tip card: sour at the tongue's tip and sides, gone in 5 s; bitter at the back of the mouth,
 lingers.
 

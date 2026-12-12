@@ -1,14 +1,17 @@
+import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/recipe_codec.dart';
 import 'package:dial_in/domain/brew/seed_recipes.dart';
 import 'package:dial_in/features/brew/brew_screen.dart';
+import 'package:dial_in/features/brew/filter_controller.dart';
 import 'package:dial_in/features/brew/filter_guide_screen.dart';
 import 'package:dial_in/features/brew/widgets/pour_staircase.dart';
 import 'package:dial_in/features/brew/widgets/recipe_import.dart';
 import 'package:dial_in/features/home/home_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -65,6 +68,34 @@ void main() {
     await tester.tap(find.text(hoffmann));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(ChunkyButton, 'Add recipe'), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('changed amounts show as custom; the chip resets them', (
+    tester,
+  ) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    await openFilter(tester);
+    await pickHoffmann(tester);
+    final chip = find.byKey(const ValueKey('filter-reset-amounts'));
+    expect(chip, findsNothing);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(BrewScreen)),
+    );
+    final provider = filterControllerProvider(
+      container.read(workContextControllerProvider).beanId,
+    );
+    final water = container.read(provider).recipe!.waterG;
+    container.read(provider.notifier).setWater(water + 50);
+    await tester.pumpAndSettle();
+    expect(chip, findsOneWidget);
+    expect(find.textContaining('$water g'), findsOneWidget);
+
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(chip, findsNothing);
+    expect(container.read(provider).recipe!.waterG, water);
     await tester.disposeDialIn(db);
   });
 
