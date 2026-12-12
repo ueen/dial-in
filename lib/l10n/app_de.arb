@@ -261,6 +261,7 @@
   "filterPaste": "Link oder Text einfügen",
   "filterPasteHint": "Ein Dial-In-Link oder der geteilte Text",
   "filterScanHint": "Halte die Kamera auf den QR-Code eines Rezepts",
+  "filterScanNoCode": "Kein Rezept-Code auf dem Foto.",
   "filterEdit": "Bearbeiten",
   "filterShare": "Teilen",
   "filterEditRecipe": "Rezept bearbeiten",

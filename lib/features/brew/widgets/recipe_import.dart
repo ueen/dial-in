@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:dial_in/app/router.dart';
 import 'package:dial_in/app/state/selection.dart';
@@ -6,7 +7,9 @@ import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
+import 'package:dial_in/core/widgets/round_icon_button.dart';
 import 'package:dial_in/data/providers.dart';
+import 'package:dial_in/data/services/photo_picker.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/brew/recipe_codec.dart';
@@ -96,14 +99,14 @@ Future<FilterRecipe?> scanRecipe(BuildContext context) =>
       ),
     );
 
-class _ScanPage extends StatefulWidget {
+class _ScanPage extends ConsumerStatefulWidget {
   const _ScanPage();
 
   @override
-  State<_ScanPage> createState() => _ScanPageState();
+  ConsumerState<_ScanPage> createState() => _ScanPageState();
 }
 
-class _ScanPageState extends State<_ScanPage> {
+class _ScanPageState extends ConsumerState<_ScanPage> {
   // zxing-cpp, bundled: no ML Kit or Play services, and the web build reads
   // codes offline too.
   final _scanner = ScannerController(
@@ -112,6 +115,9 @@ class _ScanPageState extends State<_ScanPage> {
   );
   bool _found = false;
   bool _invalid = false;
+
+  /// A photo was picked that holds no QR code.
+  bool _noCode = false;
 
   @override
   void dispose() {
@@ -128,8 +134,37 @@ class _ScanPageState extends State<_ScanPage> {
         Navigator.of(context).pop(recipe);
         return;
       }
-      if (!_invalid) setState(() => _invalid = true);
+      if (!_invalid || _noCode) {
+        setState(() {
+          _invalid = true;
+          _noCode = false;
+        });
+      }
     }
+  }
+
+  /// A photo of a code (a screenshot, say) instead of the camera: its code
+  /// goes through [_onDetect] like a camera frame.
+  Future<void> _photo() async {
+    final Uint8List? bytes;
+    try {
+      bytes = await ref.read(photoPickerProvider).pickFromGallery();
+    } on PhotoUnavailable {
+      return;
+    }
+    if (bytes == null || !mounted || _found) return;
+    BarcodeCapture? capture;
+    try {
+      capture = await _scanner.readImage(bytes);
+    } on ZxingException {
+      capture = null;
+    }
+    if (!mounted || _found) return;
+    if (capture == null) {
+      setState(() => _noCode = true);
+      return;
+    }
+    _onDetect(capture);
   }
 
   /// Pasted text instead of a code: closes the scanner with its recipe.
@@ -176,18 +211,35 @@ class _ScanPageState extends State<_ScanPage> {
               children: [
                 ChunkyCard(
                   child: Text(
-                    _invalid ? l10n.filterImportInvalid : l10n.filterScanHint,
+                    _noCode
+                        ? l10n.filterScanNoCode
+                        : _invalid
+                        ? l10n.filterImportInvalid
+                        : l10n.filterScanHint,
                     textAlign: TextAlign.center,
                     style: text.titleMedium,
                   ),
                 ),
                 const SizedBox(height: 12),
-                ChunkyButton(
-                  label: l10n.filterPaste,
-                  color: DialInColors.latte,
-                  expand: true,
-                  leading: const Icon(Icons.content_paste_rounded),
-                  onPressed: () => unawaited(_paste()),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ChunkyButton(
+                        label: l10n.filterPaste,
+                        color: DialInColors.latte,
+                        expand: true,
+                        leading: const Icon(Icons.content_paste_rounded),
+                        onPressed: () => unawaited(_paste()),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    RoundIconButton(
+                      icon: Icons.photo_library_rounded,
+                      label: l10n.beanPhotoGallery,
+                      size: 52,
+                      onPressed: () => unawaited(_photo()),
+                    ),
+                  ],
                 ),
               ],
             ),

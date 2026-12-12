@@ -544,6 +544,7 @@
   "filterPaste": "Paste a link or text",
   "filterPasteHint": "A Dial In link or the shared text",
   "filterScanHint": "Point the camera at a recipe's QR code",
+  "filterScanNoCode": "No recipe code in that photo.",
   "filterEdit": "Edit",
   "filterShare": "Share",
   "filterEditRecipe": "Edit recipe",
