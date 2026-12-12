@@ -71,7 +71,7 @@ void main() {
     await tester.disposeDialIn(db);
   });
 
-  testWidgets('changed amounts show as custom; the chip resets them', (
+  testWidgets('changed amounts show an undo under the link; it resets them', (
     tester,
   ) async {
     final db = await tester.pumpDialIn(withGrinder: true);
@@ -90,7 +90,6 @@ void main() {
     container.read(provider.notifier).setWater(water + 50);
     await tester.pumpAndSettle();
     expect(chip, findsOneWidget);
-    expect(find.textContaining('$water g'), findsOneWidget);
 
     await tester.tap(chip);
     await tester.pumpAndSettle();

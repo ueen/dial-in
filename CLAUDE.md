@@ -65,7 +65,7 @@ chips can each be let go (remembered, list changes in place); no bean → all).
 - **Filter:** recipe list directly under the tab (5 most used first, the rest grouped per brew method). A recipe
   is name, brew method (or custom), coffee & water, temperature, preparation, steps (description + duration).
   Picking one shows the recipe card (tilted no more than the list's cards, name on up to two lines, water-blue head with name + total time, tap → back to the list;
-  COFFEE (1 g) / WATER (10 g, optional link) / TEMP boxes, dashed line, preparation; coffee · water edits stay per bean × recipe, and a dashed "↶ Custom 15 g · 250 g" pill under them goes back to the recipe's amounts) and the staircase under it
+  COFFEE (1 g) / WATER (10 g, optional link) / TEMP boxes, dashed line, preparation; coffee · water edits stay per bean × recipe, and while they differ a small round undo symbol under the chain link goes back to the recipe's amounts) and the staircase under it
   (hand-drawn, only slightly wavy; while brewing it ripples only at the pour); Brew starts the full-screen
   guide: coffee-coloured staircase + big step card, chime/vibrate/silent cue toggle, wakelock, time from the
   start timestamp, Finish/abort → "Sure?". Step card: a coffee flush fills it from the top and drains out at the

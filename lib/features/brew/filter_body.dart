@@ -7,7 +7,7 @@ import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
-import 'package:dial_in/core/widgets/pressable.dart';
+import 'package:dial_in/core/widgets/round_icon_button.dart';
 import 'package:dial_in/core/widgets/selector_bar.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
@@ -288,11 +288,24 @@ class _Picked extends ConsumerWidget {
                                   onChanged: controller.setDose,
                                 ),
                               ),
-                              ChainLinkButton(
-                                key: const Key('filter-link'),
-                                active: draft.linked,
-                                label: l10n.filterLink,
-                                onPressed: controller.toggleLink,
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  // Balances the slot below, so the link
+                                  // stays level with the numbers.
+                                  const SizedBox(height: _resetSlot),
+                                  ChainLinkButton(
+                                    key: const Key('filter-link'),
+                                    active: draft.linked,
+                                    label: l10n.filterLink,
+                                    onPressed: controller.toggleLink,
+                                  ),
+                                  _ResetAmounts(
+                                    original: custom ? original.recipe : null,
+                                    onPressed: () =>
+                                        controller.resetAmounts(original!),
+                                  ),
+                                ],
                               ),
                               Expanded(
                                 child: RecipeValue(
@@ -315,23 +328,6 @@ class _Picked extends ConsumerWidget {
                             style: text.titleSmall,
                             textAlign: TextAlign.center,
                           ),
-                        AnimatedSize(
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOutCubic,
-                          alignment: Alignment.topCenter,
-                          child: custom
-                              ? Padding(
-                                  padding: const EdgeInsets.only(top: 12),
-                                  child: Center(
-                                    child: _CustomChip(
-                                      original: original.recipe,
-                                      onPressed: () =>
-                                          controller.resetAmounts(original),
-                                    ),
-                                  ),
-                                )
-                              : const SizedBox(width: double.infinity),
-                        ),
                         if (r.prep.isNotEmpty) ...[
                           const SizedBox(height: 14),
                           const Padding(
@@ -625,58 +621,45 @@ class _BadgePainter extends CustomPainter {
   bool shouldRepaint(_BadgePainter old) => old.color != color;
 }
 
-/// Shows that coffee and water are the bean's own, not the recipe's: a
-/// dashed pill with the recipe's amounts; tapping it goes back to them.
-class _CustomChip extends StatelessWidget {
-  const _CustomChip({required this.original, required this.onPressed});
+const double _resetSlot = 36;
 
-  final FilterRecipe original;
+/// Under the chain link while coffee and water are the bean's own: a
+/// round undo symbol back to the recipe's amounts. It pops in and out.
+class _ResetAmounts extends StatelessWidget {
+  const _ResetAmounts({required this.original, required this.onPressed});
+
+  /// The library recipe; `null` = the amounts are its own.
+  final FilterRecipe? original;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final coffee = l10n.tenths(original.doseDg);
-    return Transform.rotate(
-      angle: -2 * math.pi / 180,
-      child: Pressable(
-        key: const Key('filter-reset-amounts'),
-        onPressed: onPressed,
-        semanticLabel: l10n.filterResetAmounts(coffee, original.waterG),
-        builder: (context, pressed) => ChunkySurface(
-          color: DialInColors.cream,
-          radius: double.infinity,
-          shadowOffset: const Offset(3, 3),
-          pressed: pressed,
-          dashed: true,
-          padding: const EdgeInsets.fromLTRB(12, 7, 16, 7),
-          child: ExcludeSemantics(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.undo_rounded, size: 18),
-                const SizedBox(width: 6),
-                Text(
-                  l10n.filterCustom,
-                  style: const TextStyle(
-                    fontFamily: DialInFonts.display,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                    color: DialInColors.ink,
+    final original = this.original;
+    return SizedBox.square(
+      dimension: _resetSlot,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        switchInCurve: Curves.easeOutBack,
+        switchOutCurve: Curves.easeIn,
+        transitionBuilder: (child, animation) =>
+            ScaleTransition(scale: animation, child: child),
+        child: original == null
+            ? const SizedBox.shrink()
+            : Align(
+                alignment: Alignment.bottomCenter,
+                child: RoundIconButton(
+                  key: const Key('filter-reset-amounts'),
+                  icon: Icons.undo_rounded,
+                  label: l10n.filterResetAmounts(
+                    l10n.tenths(original.doseDg),
+                    original.waterG,
                   ),
+                  size: 30,
+                  color: DialInColors.yellow,
+                  onPressed: onPressed,
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  '$coffee g · ${original.waterG} g',
-                  style: text.labelMedium?.copyWith(
-                    color: DialInColors.espresso,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+              ),
       ),
     );
   }
