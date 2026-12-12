@@ -33,7 +33,7 @@ jobs:
           flutter build web --release
           --base-href /dial-in/
           --dart-define-from-file=config/prod.json
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: build/web
 
