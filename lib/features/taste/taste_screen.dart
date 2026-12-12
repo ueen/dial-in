@@ -78,6 +78,28 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
 
   /// Whether the sour-or-bitter tip is open.
   bool _help = false;
+  final GlobalKey _helpKey = GlobalKey();
+
+  /// Opens or closes the tip on its own (nothing to do with Channeling).
+  void _toggleHelp() => setState(() => _help = !_help);
+
+  /// Once the tip has grown it is scrolled fully into view: it opens near
+  /// the bottom of the screen.
+  void _showHelp() {
+    // onEnd comes on the last tick, before that frame's layout.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _helpKey.currentContext;
+      if (!mounted || !_help || context == null) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          context,
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ),
+      );
+    });
+  }
 
   @override
   void initState() {
@@ -267,34 +289,37 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
               onPick: _pick,
             ),
             const SizedBox(height: 16),
+            // The pill centred, the "?" apart at the edge: two controls.
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Flexible(
-                  child: PillToggle<Taste?>(
-                    options: [
-                      PillOption(const Channeling(), l10n.tasteChanneling),
-                    ],
-                    selected: taste is Channeling ? taste : null,
-                    dashed: true,
-                    onChanged: (_) => _pick(const Channeling()),
+                const SizedBox(width: 40),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Center(
+                    child: PillToggle<Taste?>(
+                      options: [
+                        PillOption(const Channeling(), l10n.tasteChanneling),
+                      ],
+                      selected: taste is Channeling ? taste : null,
+                      dashed: true,
+                      onChanged: (_) => _pick(const Channeling()),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
-                _HelpButton(
-                  open: _help,
-                  onPressed: () => setState(() => _help = !_help),
-                ),
+                _HelpButton(open: _help, onPressed: _toggleHelp),
               ],
             ),
             AnimatedSize(
               duration: const Duration(milliseconds: 280),
               curve: Curves.easeOutCubic,
               alignment: Alignment.topCenter,
+              onEnd: _showHelp,
               child: _help
-                  ? const Padding(
-                      padding: EdgeInsets.only(top: 16),
-                      child: TasteHelpCard(),
+                  ? Padding(
+                      key: _helpKey,
+                      padding: const EdgeInsets.only(top: 16),
+                      child: const TasteHelpCard(),
                     )
                   : const SizedBox(width: double.infinity),
             ),

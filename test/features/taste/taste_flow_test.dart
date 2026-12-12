@@ -5,6 +5,8 @@ import 'package:dial_in/domain/taste/taste_fix.dart';
 import 'package:dial_in/features/brew/brew_screen.dart';
 import 'package:dial_in/features/home/home_screen.dart';
 import 'package:dial_in/features/taste/taste_screen.dart';
+import 'package:dial_in/features/taste/widgets/taste_cards.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_dial_in.dart';
@@ -197,6 +199,31 @@ void main() {
     expect(find.byType(BrewScreen), findsOneWidget);
     expect(find.text('Note for next time'), findsOneWidget);
     expect(find.textContaining('Longer yield: '), findsOneWidget);
+    await tester.disposeDialIn(db);
+  });
+
+  testWidgets('the ? opens the sour-or-bitter tip on its own', (tester) async {
+    final db = await tester.pumpDialIn(withGrinder: true);
+    tester.view
+      ..physicalSize = const Size(780, 1688)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await openTaste(tester);
+    expect(find.byType(TasteHelpCard), findsNothing);
+    final help = find.byTooltip('Sour or bitter?');
+    await tester.ensureVisible(help);
+    await tester.pumpAndSettle();
+    await tester.tap(help);
+    await tester.pumpAndSettle();
+    expect(find.byType(TasteHelpCard), findsOneWidget);
+    // Not opened below the fold: the whole card is in the scroll view,
+    // which ends above the bottom bar.
+    final card = tester.getRect(find.byType(TasteHelpCard));
+    expect(
+      card.bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(Scrollable).first).bottom),
+    );
+    expect(card.top, greaterThanOrEqualTo(0));
     await tester.disposeDialIn(db);
   });
 }

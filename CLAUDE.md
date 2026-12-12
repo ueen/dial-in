@@ -83,7 +83,7 @@ scale, per-grinder step); yield/ratio advice is text plus a ratio note for Brew.
 secondary extraction lever (deeper bed, slower flow, like a notch finer), never the fix; body cells offer it as a dashed "Or: More/Less dose" chip. The grind
 bubble (right) shows only for a grind fix, beside the Or chip; a yield or dose fix brings the next shot's
 In · Ratio · Out, saved for the bean as it is edited (Brew's custom chip); for filter it brings the recipe's coffee · water (with the link), remembered for the bean × that library recipe (the library recipe stays the template). The Or chip never ellipsizes. The yield arrow is slightly tilted
-as on the cheat sheet. The note sits in the fix card under a divider, one compact line; it saves when edited. A round "?" button (bitter grey, sour-lime mark) next to the Channeling pill smoothly opens the tip card: sour at the tongue's tip and sides, gone in 5 s; bitter at the back of the mouth,
+as on the cheat sheet. The note sits in the fix card under a divider, one compact line; it saves when edited. A round "?" button (bitter grey, sour-lime mark) at the right of the Channeling row, its own control, smoothly opens the tip card and scrolls it into view: sour at the tongue's tip and sides, gone in 5 s; bitter at the back of the mouth,
 lingers.
 
 ## Engineering
