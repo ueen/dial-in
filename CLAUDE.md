@@ -31,7 +31,7 @@ spectrum (drives brew defaults: light/medium/dark bands), optional roast date �
 freshness range (resting · ideal · fading, orange marker at the age; slim, no text in the editor). Freshness
 colours from the cheat sheet: degassing pale lime `#f0f7cf` (the one sour tint outside Taste & Fix), ideal roast
 brown `#8c5524` with cream text, fading pale grey `#e6e2db`. Card: one bottom row, the age chip (days only, its
-colour the band; opens the range as a sheet), then edit button and bag toggle side by side, 40 px (full bag of
+colour the band; opens the range as a sheet), then bag toggle and edit button (pen on the right) side by side, 40 px (full bag of
 oval beans / empty bag with a floor line). An empty bag greys the card out, no "Empty" text.
 
 ## Grind

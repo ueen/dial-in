@@ -145,7 +145,7 @@ class BeanCard extends StatelessWidget {
   /// Marks the bag empty (or full again).
   final VoidCallback? onEmpty;
 
-  /// The edit and bag buttons, side by side at the card's bottom right.
+  /// The bag and edit buttons, side by side at the card's bottom right.
   static const buttonSize = 40.0;
 
   @override
@@ -237,16 +237,16 @@ class BeanCard extends StatelessWidget {
                         ),
                 ),
               ),
+              if (onEmpty != null) ...[
+                BagToggle(empty: bean.empty, onPressed: onEmpty),
+                const SizedBox(width: 6),
+              ],
               RoundIconButton(
                 icon: Icons.edit_rounded,
                 label: l10n.beanEditTitle,
                 size: buttonSize,
                 onPressed: onEdit,
               ),
-              if (onEmpty != null) ...[
-                const SizedBox(width: 6),
-                BagToggle(empty: bean.empty, onPressed: onEmpty),
-              ],
             ],
           ),
         ),
