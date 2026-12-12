@@ -28,7 +28,7 @@ The ratio is not stored: it is computed when needed (grind guess, brew log). Edi
 
 **Sharing.** `RecipeCodec` serialises a recipe to compact JSON with short keys and a version field `v`, then encodes it as base64url without padding. The same payload travels three ways:
 - **Link:** `dialin://r/<payload>` in the apps, `<web app>/#/r/<payload>` on the web, or `SHARE_BASE` from the dart-defines when a hosted address exists.
-- **QR code:** the link, rendered with `qr_flutter` and scanned with `mobile_scanner`.
+- **QR code:** the link, rendered with `qr_flutter` and scanned with `flutter_zxing` (zxing-cpp, bundled; it replaced `mobile_scanner`'s ML Kit in 0.8.2: the arm64 APK went from 15.7 to 12.7 MB, and the web scans offline).
 - **Plain text:** the readable steps, with the link at the end.
 
 `RecipeCodec.parse` finds a payload in any pasted text. go_router shows `/r/:payload` as `SharedRecipeScreen`. A redirect maps the `/<payload>` that `dialin://r/<payload>` becomes on Android and iOS. Android declares the scheme in an intent-filter, and iOS in `CFBundleURLTypes`.

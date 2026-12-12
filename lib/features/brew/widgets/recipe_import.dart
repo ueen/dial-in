@@ -17,8 +17,8 @@ import 'package:dial_in/features/brew/widgets/recipe_share_sheet.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_zxing/scanner.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// Asks for a pasted link or message and reads the recipe in it; `null`
 /// when cancelled. The recipe is read while typing, so a wrong paste says
@@ -104,15 +104,25 @@ class _ScanPage extends StatefulWidget {
 }
 
 class _ScanPageState extends State<_ScanPage> {
+  // zxing-cpp, bundled: no ML Kit or Play services, and the web build reads
+  // codes offline too.
+  final _scanner = ScannerController(
+    formats: {BarcodeFormat.qrCode},
+    scanWindow: const ScanWindow.full(),
+  );
   bool _found = false;
   bool _invalid = false;
+
+  @override
+  void dispose() {
+    _scanner.dispose();
+    super.dispose();
+  }
 
   void _onDetect(BarcodeCapture capture) {
     if (_found) return;
     for (final code in capture.barcodes) {
-      final raw = code.rawValue;
-      if (raw == null) continue;
-      final recipe = RecipeCodec.parse(raw);
+      final recipe = RecipeCodec.parse(code.text);
       if (recipe != null) {
         _found = true;
         Navigator.of(context).pop(recipe);
@@ -140,13 +150,16 @@ class _ScanPageState extends State<_ScanPage> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          MobileScanner(
+          BarcodeScanner(
+            controller: _scanner,
             onDetect: _onDetect,
+            // Our own hint card and Paste button below are the overlay.
+            overlayBuilder: (context, layout) => const SizedBox.shrink(),
             errorBuilder: (context, error) => Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  error.errorDetails?.message ?? error.errorCode.message,
+                  error.message,
                   textAlign: TextAlign.center,
                   style: text.bodyLarge?.copyWith(color: DialInColors.cream),
                 ),
