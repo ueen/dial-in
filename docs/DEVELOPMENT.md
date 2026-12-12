@@ -15,7 +15,14 @@ flutter run --dart-define-from-file=config/dev.json
 flutter run -d web-server --dart-define-from-file=config/dev.json
 # Release
 flutter build web --dart-define-from-file=config/prod.json
+# Android: arm64 only, native libs compressed (~16 MB), Dart symbols kept apart
+flutter build apk --release --obfuscate --split-debug-info=build/symbols \
+  --dart-define-from-file=config/prod.json
 ```
+
+Release builds are signed with the ueen upload key when a git-ignored
+`android/key.properties` (`storeFile`, `storePassword`, `keyAlias`,
+`keyPassword`) is present, otherwise with the debug key.
 
 ## Checks
 
