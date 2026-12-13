@@ -1,6 +1,6 @@
 {
-    "name": "Dial In",
-    "short_name": "Dial In",
+    "name": "Dialyn Brew",
+    "short_name": "Dialyn",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#fff8ec",

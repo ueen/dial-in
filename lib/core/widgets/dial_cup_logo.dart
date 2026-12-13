@@ -19,7 +19,7 @@ enum DialCupLogoStyle {
   art,
 }
 
-/// The Dial In logo: the design canvas's "C4 · Flat, hand-inked" drawing,
+/// The Dialyn Brew logo: the design canvas's "C4 · Flat, hand-inked" drawing,
 /// a cup whose crema is a grinder dial (yellow cap, orange marker) on its
 /// saucer, with C2's squiggly heat line (docs/adr/0014). The app icon and
 /// the home mark use it; the Brew symbol is its own drawing

@@ -1,8 +1,10 @@
-<p align="center">
-  <img src="docs/media/logo.png" width="160" alt="Dial In logo: a coffee cup with a grinder dial in it">
-</p>
-
-<h1 align="center">Dial In</h1>
+<h1 align="center">
+  <img src="docs/media/logo.png" height="150" alt="Logo: a coffee cup with a grinder dial in it">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/wordmark-dark.png">
+    <img src="docs/media/wordmark.png" height="150" alt="Dialyn Brew">
+  </picture>
+</h1>
 
 <p align="center"><b>Your playful coffee companion: from a bag of beans to a cup that tastes right.</b></p>
 
@@ -16,7 +18,7 @@
 
 ---
 
-Dialing in coffee shouldn't feel like homework. Dial In walks you from beans to grind to brew, then asks one
+Dialing in coffee shouldn't feel like homework. Dialyn Brew walks you from beans to grind to brew, then asks one
 question: *how did it taste?* Tap sour, bitter or balanced, and it tells you what to change next time.
 
 <p align="center">
@@ -31,7 +33,7 @@ question: *how did it taste?* Tap sour, bitter or balanced, and it tells you wha
 **Beans → Grind → Brew → Taste & Fix.** Four tiles on the home screen, one step each. Use them in order or
 jump straight to the one you need.
 
-- **☕ Beans:** snap the bag, slide to its roast, and Dial In knows how fresh it is.
+- **☕ Beans:** snap the bag, slide to its roast, and Dialyn Brew knows how fresh it is.
 - **⚙️ Grind:** your grinder as a dial you can spin. It remembers what worked and suggests where to start.
 - **⏱️ Brew:** espresso by dose, ratio and yield; filter by recipe, with a step-by-step pour guide.
 - **👅 Taste & Fix:** tap what you taste and get one fix for next time, down to the click.
@@ -48,15 +50,15 @@ Every brew and tasting is kept, so a good cup is always one tap away.
 | Platform | Status |
 |---|---|
 | Web (installable) | [ueen.github.io/dial-in](https://ueen.github.io/dial-in/) |
-| Android | Coming soon |
+| Android | Beta APK (arm64) in [Releases](https://github.com/ueen/dial-in/releases/latest) |
 | iOS | Coming soon |
 
-Dial In is in beta. Feedback and bug reports are welcome in
+Dialyn Brew is in beta. Feedback and bug reports are welcome in
 [Issues](https://github.com/ueen/dial-in/issues).
 
 ## How it was made
 
-Dial In was built with heavy AI assistance: most of the code was written by Anthropic's Claude, using Claude Code.
+Dialyn Brew was built with heavy AI assistance: most of the code was written by Anthropic's Claude, using Claude Code.
 It was made under close human supervision. The maintainer set the direction and made every product and design
 decision. They reviewed each change and tried it in the app before it went in.
 
@@ -78,7 +80,7 @@ decision. They reviewed each change and tried it in the app before it went in.
 
 ## License
 
-Dial In is free software under the [GNU General Public License v3.0](LICENSE): you can use, study, share and
+Dialyn Brew is free software under the [GNU General Public License v3.0](LICENSE): you can use, study, share and
 change it.
 
 Want to build it yourself? See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).

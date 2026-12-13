@@ -1,4 +1,4 @@
-# Developing Dial In
+# Developing Dialyn Brew
 
 Flutter 3.41 / Dart 3.11, Riverpod 3 (codegen), go_router, Drift. The brief and the owner's decisions are in
 [CLAUDE.md](../CLAUDE.md), the design decisions in [adr/](adr/), the structure in [ARCHITECTURE.md](ARCHITECTURE.md).

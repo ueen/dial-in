@@ -1,4 +1,4 @@
-# Dial In — current brief
+# Dialyn Brew — current brief
 
 Claude Code is the lead engineer; the user is the product owner. Use your own judgment on details, ask
 (AskUserQuestion, recommended option first) only on real product choices. Phases 1–6 are done; Phase 7
@@ -7,7 +7,7 @@ only when you need the history behind a rule); design decisions are in `docs/adr
 
 ## Product
 A playful coffee companion: beans → grind → brew → taste & fix. Flutter: Android, iOS and a full PWA
-(Drift WASM, images in IndexedDB, haptics no-op). App ID `de.ueen.dialin`, name "Dial In". **English only
+(Drift WASM, images in IndexedDB, haptics no-op). App ID `de.ueen.dialin` (kept), name "Dialyn Brew" (reads as dial-in and daily brew; README wordmark from `tool/wordmark`: the y holds the orange marker wedge, the i's dot is a coffee splash). **English only
 for now** (German strings stay in `app_de.arb`). Offline-first, no account, no backend.
 
 **Home:** 2×2 tiles (Beans · Grind · Brew · Taste & Fix) under a fixed-height bean selector (bean + roast

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Dial In",
+  "appTitle": "Dialyn Brew",
   "homeTagline": "From a bag of beans to a dialed-in cup.",
   "workflowBeans": "Beans",
   "workflowGrind": "Grind",
@@ -266,7 +266,7 @@
       }
     }
   },
-  "grindLearnLine": "No suggestion yet: finish a good brew and Dial In learns from it.",
+  "grindLearnLine": "No suggestion yet: finish a good brew and Dialyn Brew learns from it.",
   "grindGood": "Good grind",
   "grinderFlipFiner": "Flip",
   "grinderFlipFinerSemantics": "Flip: finer towards {numbers}",
@@ -546,7 +546,7 @@
   "filterImport": "Import",
   "filterScan": "Scan a QR code",
   "filterPaste": "Paste a link or text",
-  "filterPasteHint": "A Dial In link or the shared text",
+  "filterPasteHint": "A Dialyn Brew link or the shared text",
   "filterScanHint": "Point the camera at a recipe's QR code",
   "filterScanNoCode": "No recipe code in that photo.",
   "filterEdit": "Edit",
@@ -558,7 +558,7 @@
   "filterShareTitle": "Share recipe",
   "filterCopyLink": "Copy link",
   "filterShareText": "Share as text",
-  "filterShareOpen": "Open in Dial In: {link}",
+  "filterShareOpen": "Open in Dialyn Brew: {link}",
   "@filterShareOpen": {
     "placeholders": {
       "link": {
@@ -581,7 +581,7 @@
     }
   },
   "filterImportTitle": "Shared recipe",
-  "filterImportInvalid": "That is not a Dial In recipe.",
+  "filterImportInvalid": "That is not a Dialyn Brew recipe.",
   "filterBrew": "Brew",
   "filterBackToBrew": "Back to the brew",
   "filterInProgress": "A brew is running. Reset it there to change the recipe.",
@@ -674,8 +674,8 @@
   "settingsImportSure": "Everything here is replaced by the backup.",
   "settingsImportAction": "Import",
   "settingsImportDone": "Backup imported",
-  "settingsImportBad": "That's not a Dial In backup.",
-  "settingsImportTooNew": "This backup is from a newer Dial In. Update first.",
+  "settingsImportBad": "That's not a Dialyn Brew backup.",
+  "settingsImportTooNew": "This backup is from a newer Dialyn Brew. Update first.",
   "settingsSource": "Source code",
   "settingsSourceHint": "github.com/ueen/dial-in (GPL-3.0)",
   "tasteActionMoreDose": "More dose",

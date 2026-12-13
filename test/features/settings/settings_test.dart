@@ -65,7 +65,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pumpAndSettle();
-    expect(find.text("That's not a Dial In backup."), findsOneWidget);
+    expect(find.text("That's not a Dialyn Brew backup."), findsOneWidget);
     final beans = await tester.runAsync(
       () => DriftBeanRepository(db).watchAll().first,
     );
