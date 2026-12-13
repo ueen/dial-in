@@ -77,11 +77,30 @@ abstract interface class GrindSettingRepository {
     required int ticks,
     bool good = false,
     bool planned = false,
+    bool confirmed = false,
   });
 
   /// Marks [ticks] as good for this bean × grinder × method: the newest
   /// saved setting if it is at [ticks], else a new good one.
   Future<GrindSetting> markGood({
+    required int? beanId,
+    required int grinderId,
+    required BrewMethod method,
+    required int ticks,
+  });
+
+  /// Marks [ticks] as good and confirmed (a sweet spot in Taste & Fix),
+  /// like [markGood].
+  Future<GrindSetting> confirm({
+    required int? beanId,
+    required int grinderId,
+    required BrewMethod method,
+    required int ticks,
+  });
+
+  /// Takes back an unconfirmed good mark at [ticks] (the newest saved
+  /// setting there): a Finish that Taste & Fix later fixed the grind of.
+  Future<void> doubt({
     required int? beanId,
     required int grinderId,
     required BrewMethod method,

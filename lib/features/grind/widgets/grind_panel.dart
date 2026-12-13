@@ -13,6 +13,7 @@ import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/data/repositories/repositories.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
+import 'package:dial_in/domain/grind/grind_range.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
 import 'package:dial_in/domain/grind/grind_suggestion.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
@@ -109,10 +110,18 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
       return cached;
     }
     final roastOf = {for (final b in beans) b.id: b.roastLevel};
-    // Only good grinds count (§16.4); tries stay in the history.
-    final marks = [
-      for (final m in BrewMethod.values)
-        for (final s in saved[m]!.where((s) => s.good).take(_maxMarks))
+    // Only good grinds count (§16.4); tries stay in the history. Strays
+    // fade and stay out of the range arc.
+    final marks = <DialMark>[];
+    for (final m in BrewMethod.values) {
+      final good = saved[m]!.where((s) => s.good).take(_maxMarks).toList();
+      final strays = grindOutliers(
+        scale: scale,
+        settings: good,
+        roastOf: (id) => roastOf[id],
+      );
+      for (final s in good) {
+        marks.add(
           DialMark(
             s.ticks,
             color: switch (m) {
@@ -121,8 +130,11 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
               BrewMethod.filter => DialInColors.filter,
             },
             ring: m.index,
+            faded: strays.contains(s.id),
           ),
-    ];
+        );
+      }
+    }
     final suggestion = suggestGrind(
       scale: scale,
       history: saved[method]!,

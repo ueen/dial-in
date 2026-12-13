@@ -217,6 +217,7 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
     savedAt: r.savedAt,
     good: r.good,
     planned: r.planned,
+    confirmed: r.confirmed,
   );
 
   @override
@@ -271,6 +272,7 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
     required int ticks,
     bool good = false,
     bool planned = false,
+    bool confirmed = false,
   }) async {
     final row = await _db
         .into(_db.grindSettings)
@@ -282,6 +284,7 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
             ticks: ticks,
             good: Value(good),
             planned: Value(planned),
+            confirmed: Value(confirmed),
             savedAt: DateTime.now(),
           ),
         );
@@ -301,6 +304,50 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
     ticks: ticks,
     good: true,
   );
+
+  @override
+  Future<GrindSetting> confirm({
+    required int? beanId,
+    required int grinderId,
+    required BrewMethod method,
+    required int ticks,
+  }) => _record(
+    beanId: beanId,
+    grinderId: grinderId,
+    method: method,
+    ticks: ticks,
+    good: true,
+    confirmed: true,
+  );
+
+  @override
+  Future<void> doubt({
+    required int? beanId,
+    required int grinderId,
+    required BrewMethod method,
+    required int ticks,
+  }) => _db.transaction(() async {
+    final row =
+        await (_db.select(_db.grindSettings)
+              ..where(
+                (t) =>
+                    (beanId == null
+                        ? t.beanId.isNull()
+                        : t.beanId.equals(beanId)) &
+                    t.grinderId.equals(grinderId) &
+                    t.method.equals(method.name) &
+                    t.ticks.equals(ticks),
+              )
+              ..orderBy([
+                (t) => OrderingTerm.desc(t.savedAt),
+                (t) => OrderingTerm.desc(t.id),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
+    if (row == null || !row.good || row.confirmed) return;
+    await (_db.update(_db.grindSettings)..where((t) => t.id.equals(row.id)))
+        .write(const GrindSettingsCompanion(good: Value(false)));
+  });
 
   @override
   Future<GrindSetting> plan({
@@ -338,6 +385,7 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
     required int ticks,
     bool good = false,
     bool planned = false,
+    bool confirmed = false,
   }) => _db.transaction(() async {
     final newest = await watchHistory(
       beanId: beanId,
@@ -350,6 +398,7 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
       final next = last.copyWith(
         good: last.good || good,
         planned: last.planned || planned,
+        confirmed: last.confirmed || confirmed,
       );
       if (next == last) return last;
       await (_db.update(
@@ -358,6 +407,7 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
         GrindSettingsCompanion(
           good: Value(next.good),
           planned: Value(next.planned),
+          confirmed: Value(next.confirmed),
         ),
       );
       return next;
@@ -369,6 +419,7 @@ class DriftGrindSettingRepository implements GrindSettingRepository {
       ticks: ticks,
       good: good,
       planned: planned,
+      confirmed: confirmed,
     );
   });
 }

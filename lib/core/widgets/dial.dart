@@ -16,7 +16,12 @@ import 'package:flutter/physics.dart';
 /// shotgun pattern that shows where a method usually sits.
 @immutable
 class DialMark {
-  const DialMark(this.value, {required this.color, this.ring = 0});
+  const DialMark(
+    this.value, {
+    required this.color,
+    this.ring = 0,
+    this.faded = false,
+  });
 
   final int value;
   final Color color;
@@ -24,15 +29,19 @@ class DialMark {
   /// 0 = inner band, 1 = outer band.
   final int ring;
 
+  /// A stray far off the rest: drawn pale, left out of the range arc.
+  final bool faded;
+
   @override
   bool operator ==(Object other) =>
       other is DialMark &&
       other.value == value &&
       other.color == color &&
-      other.ring == ring;
+      other.ring == ring &&
+      other.faded == faded;
 
   @override
-  int get hashCode => Object.hash(value, color, ring);
+  int get hashCode => Object.hash(value, color, ring, faded);
 }
 
 /// Which way the wheel turns, seen from the front.
@@ -445,7 +454,12 @@ class _DialState extends State<Dial> with TickerProviderStateMixin {
                       : _clicksOf(widget.ghostValue!),
                   marks: [
                     for (final m in widget.marks)
-                      (value: _clicksOf(m.value), color: m.color, ring: m.ring),
+                      (
+                        value: _clicksOf(m.value),
+                        color: m.color,
+                        ring: m.ring,
+                        faded: m.faded,
+                      ),
                   ],
                   capColor: widget.capColor,
                   finerTurn: widget.finerTurn,
@@ -500,7 +514,7 @@ int labelStride(int labelsPerTurn) {
 }
 
 /// A [DialMark] in clicks, as the painter draws it.
-typedef PaintedMark = ({double value, Color color, int ring});
+typedef PaintedMark = ({double value, Color color, int ring, bool faded});
 
 class DialPainter extends CustomPainter {
   DialPainter({
@@ -1076,16 +1090,22 @@ class DialPainter extends CustomPainter {
       ];
       if (inRing.isEmpty) continue;
       final r = faceR * _bands[ring];
-      final values = inRing.map((m) => m.value).toList()..sort();
+      final values = [
+        for (final m in inRing)
+          if (!m.faded) m.value,
+      ]..sort();
       // Dots on the same click scatter, whatever their ticks.
-      final span = values.last - values.first;
+      final span = values.isEmpty ? 0 : values.last - values.first;
       if (span > 0 && span < clicksPerTurn) {
         // One colour, or light to dark from the fine end (espresso: the
         // roasts, as light roasts grind finer).
-        final colors = {for (final m in inRing) m.color}.toList()
-          ..sort(
-            (a, b) => b.computeLuminance().compareTo(a.computeLuminance()),
-          );
+        final colors =
+            {
+              for (final m in inRing)
+                if (!m.faded) m.color,
+            }.toList()..sort(
+              (a, b) => b.computeLuminance().compareTo(a.computeLuminance()),
+            );
         final start = values.first * step + _zero;
         final sweep = span * step;
         final band = Paint()
@@ -1121,13 +1141,18 @@ class DialPainter extends CustomPainter {
         final p =
             Offset(math.cos(a), math.sin(a)) * (r + _scatter(nth) * faceR);
         final dot = faceR * 0.036;
+        final alpha = m.faded ? 0.35 : 1.0;
         canvas
-          ..drawCircle(p, dot, Paint()..color = m.color)
+          ..drawCircle(
+            p,
+            dot,
+            Paint()..color = m.color.withValues(alpha: alpha),
+          )
           ..drawCircle(
             p,
             dot,
             Paint()
-              ..color = ink
+              ..color = ink.withValues(alpha: alpha)
               ..style = PaintingStyle.stroke
               ..strokeWidth = stroke * 0.55,
           );

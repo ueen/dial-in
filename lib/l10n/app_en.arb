@@ -646,6 +646,7 @@
   "filterStepSeconds": "Seconds",
   "filterStepToGrams": "Water after (g)",
   "filterStepToHint": "if it pours",
+  "filterListTitle": "Recipe",
   "filterMostUsed": "Most used",
   "filterResetAmounts": "Custom amounts. Back to the recipe's {coffee} g coffee and {water} g water",
   "@filterResetAmounts": {

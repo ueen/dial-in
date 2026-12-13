@@ -53,7 +53,9 @@ class GrindSuggestion {
 ///    It is kept as saved, between clicks too on a continuous dial.
 /// 2. Otherwise the newest *good* setting of every other bean, shifted by
 ///    the roast difference ([roastOffset]), and the median of those, on a
-///    whole click (a guess, not a reading).
+///    whole click (a guess, not a reading). A confirmed one (a tasted sweet
+///    spot) counts twice; a plain Finish may not have been tasty. The
+///    median shrugs off a stray setting saved by accident.
 GrindSuggestion? suggestGrind({
   required GrinderScale scale,
   required List<GrindSetting> history,
@@ -76,8 +78,11 @@ GrindSuggestion? suggestGrind({
   if (latestPerBean.isEmpty) return null;
   final adjusted = [
     for (final s in latestPerBean.values)
-      s.ticks +
-          GrinderScale.ticksOf(_shift(scale, roastOf?.call(s.beanId), roast)),
+      for (var i = 0; i < (s.confirmed ? 2 : 1); i++)
+        s.ticks +
+            GrinderScale.ticksOf(
+              _shift(scale, roastOf?.call(s.beanId), roast),
+            ),
   ]..sort();
   final mid = adjusted.length ~/ 2;
   final median = adjusted.length.isOdd
@@ -86,7 +91,7 @@ GrindSuggestion? suggestGrind({
   return GrindSuggestion(
     scale.toClick(median),
     SuggestionSource.otherBeans,
-    basedOn: adjusted.length,
+    basedOn: latestPerBean.length,
   );
 }
 

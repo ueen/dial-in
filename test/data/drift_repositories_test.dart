@@ -257,6 +257,54 @@ void main() {
     expect(history.map((s) => (s.ticks, s.good)), [(60, true), (50, true)]);
   });
 
+  test('grind settings: a sweet spot confirms, a grind fix doubts', () async {
+    final bean = await DriftBeanRepository(
+      db,
+    ).add(const BeanDraft(roastLevel: RoastLevel.medium));
+    final g = await DriftGrinderRepository(db).save(
+      const Grinder(id: Grinder.unsaved, name: 'G', scale: GrinderScale()),
+    );
+    final repo = DriftGrindSettingRepository(db);
+    Future<void> doubt(int ticks) => repo.doubt(
+      beanId: bean.id,
+      grinderId: g.id,
+      method: BrewMethod.espresso,
+      ticks: ticks,
+    );
+    Future<List<GrindSetting>> history() => repo
+        .watchHistory(
+          beanId: bean.id,
+          grinderId: g.id,
+          method: BrewMethod.espresso,
+        )
+        .first;
+
+    final finished = await repo.markGood(
+      beanId: bean.id,
+      grinderId: g.id,
+      method: BrewMethod.espresso,
+      ticks: 50,
+    );
+    expect(finished.confirmed, isFalse, reason: 'Finish alone is a hope');
+    await doubt(50);
+    expect((await history()).single.good, isFalse);
+
+    final tasted = await repo.confirm(
+      beanId: bean.id,
+      grinderId: g.id,
+      method: BrewMethod.espresso,
+      ticks: 50,
+    );
+    expect(tasted.id, finished.id);
+    expect((tasted.good, tasted.confirmed), (true, true));
+    await doubt(50);
+    expect(
+      (await history()).single.good,
+      isTrue,
+      reason: 'a confirmed sweet spot stays',
+    );
+  });
+
   test('brews: latest, good ones and the outcome', () async {
     final bean = await DriftBeanRepository(
       db,

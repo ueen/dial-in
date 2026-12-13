@@ -16,6 +16,7 @@ void main() {
     int daysAgo = 0,
     bool good = true,
     bool planned = false,
+    bool confirmed = false,
   }) => GrindSetting(
     id: nextId++,
     beanId: beanId,
@@ -25,6 +26,7 @@ void main() {
     savedAt: DateTime(2026, 11, 27).subtract(Duration(days: daysAgo)),
     good: good,
     planned: planned,
+    confirmed: confirmed,
   );
 
   final roasts = {
@@ -192,5 +194,26 @@ void main() {
     const flipped = GrinderScale(higherIsFiner: true);
     expect(roastOffset(flipped, RoastLevel.medium, RoastLevel.light), 2);
     expect(roastOffset(flipped, RoastLevel.medium, RoastLevel.dark), -2);
+  });
+
+  test('a tasted sweet spot counts twice in the median', () {
+    // Three medium beans: a plain Finish at 10 and 20, a sweet spot at 12.
+    final history = [
+      saved(1, 10),
+      saved(4, 20, daysAgo: 1),
+      saved(5, 12, daysAgo: 2, confirmed: true),
+    ];
+    final s = suggestGrind(
+      scale: scale,
+      history: history,
+      beanId: 9,
+      roast: RoastLevel.medium,
+      roastOf: (id) => RoastLevel.medium,
+    );
+    // 10, 12, 12, 20 → between the two 12s.
+    expect(
+      s,
+      const GrindSuggestion(12 * tpc, SuggestionSource.otherBeans, basedOn: 3),
+    );
   });
 }

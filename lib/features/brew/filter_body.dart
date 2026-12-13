@@ -36,12 +36,23 @@ class FilterBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final recipe = ref.watch(filterControllerProvider(bean?.id)).recipe;
-    // Picking a recipe slides it up under the selector; the list just
-    // fades back in. Only the new child is shown, nothing crosses over.
+    // Picking a recipe slides it up under the selector; closing it slides
+    // it back down and away, then the list is there again. One child at a
+    // time, nothing crosses over.
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 280),
       switchInCurve: Curves.easeOutCubic,
-      layoutBuilder: (current, _) => current ?? const SizedBox.shrink(),
+      switchOutCurve: Curves.easeOutCubic,
+      layoutBuilder: (current, previous) =>
+          recipe == null && previous.isNotEmpty
+          // Closing: the card leaves while the list waits, built offstage.
+          ? Stack(
+              children: [
+                if (current != null) Offstage(child: current),
+                ...previous,
+              ],
+            )
+          : current ?? const SizedBox.shrink(),
       transitionBuilder: (child, animation) {
         final fade = FadeTransition(opacity: animation, child: child);
         if (child.key != _pickedKey) return fade;
@@ -95,6 +106,8 @@ class _RecipeList extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(l10n.filterListTitle, style: text.titleLarge),
+        const SizedBox(height: 8),
         if (top.isNotEmpty) ...[
           Text(l10n.filterMostUsed, style: text.titleMedium),
           for (final s in top) ...[
@@ -172,6 +185,11 @@ class _RecipeList extends ConsumerWidget {
   }
 }
 
+/// Whether [r]'s name already says its brew method ("Hoffmann V60").
+bool _methodNamed(FilterRecipe r) => r.title.toLowerCase().contains(
+  BrewMethods.label(r.method).toLowerCase(),
+);
+
 /// One recipe in the list: tap to brew it; edit, share or delete it from
 /// its menu.
 class _RecipeRow extends ConsumerWidget {
@@ -192,9 +210,11 @@ class _RecipeRow extends ConsumerWidget {
     return PickerRow(
       leading: RecipeBadge(size: dense ? 30 : 34),
       title: r.title,
-      // The method is in the name or the group; the temperature waits on
-      // the card. The time tells recipes apart.
-      subtitle: l10n.filterRecipeSummary(r),
+      // The method unless the name already says it; the temperature waits
+      // on the card. The time tells recipes apart.
+      subtitle: _methodNamed(r)
+          ? l10n.filterRecipeSummary(r)
+          : '${BrewMethods.label(r.method)}, ${l10n.filterRecipeSummary(r)}',
       onTap: () =>
           ref.read(filterControllerProvider(bean?.id).notifier).select(saved),
       trailing: _SavedMenu(
@@ -292,20 +312,20 @@ class _Picked extends ConsumerWidget {
                               Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  // Balances the slot below, so the link
-                                  // stays level with the numbers.
-                                  const SizedBox(height: _resetSlot),
+                                  _ResetAmounts(
+                                    original: custom ? original.recipe : null,
+                                    onPressed: () =>
+                                        controller.resetAmounts(original!),
+                                  ),
                                   ChainLinkButton(
                                     key: const Key('filter-link'),
                                     active: draft.linked,
                                     label: l10n.filterLink,
                                     onPressed: controller.toggleLink,
                                   ),
-                                  _ResetAmounts(
-                                    original: custom ? original.recipe : null,
-                                    onPressed: () =>
-                                        controller.resetAmounts(original!),
-                                  ),
+                                  // Balances the slot above, so the link
+                                  // stays level with the numbers.
+                                  const SizedBox(height: _resetSlot),
                                 ],
                               ),
                               Expanded(
@@ -391,7 +411,6 @@ class _Head extends StatelessWidget {
 
   static const _tempStyle = TextStyle(
     fontSize: 15,
-    fontWeight: FontWeight.w700,
     height: 1.2,
     color: DialInColors.ink,
   );
@@ -571,7 +590,7 @@ class RecipeBadge extends StatelessWidget {
 
 const double _resetSlot = 36;
 
-/// Under the chain link while coffee and water are the bean's own: a
+/// Above the chain link while coffee and water are the bean's own: a
 /// round undo symbol back to the recipe's amounts. It pops in and out.
 class _ResetAmounts extends StatelessWidget {
   const _ResetAmounts({required this.original, required this.onPressed});

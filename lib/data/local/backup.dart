@@ -89,6 +89,8 @@ abstract final class Backup {
         await db.customStatement(sql, args);
       }
     });
+    // Before v13 a sweet spot only marked its grind good.
+    if (schema < 13) await db.confirmSweetSpots();
     db.markTablesUpdated(db.allTables);
   }
 

@@ -1363,6 +1363,21 @@ class $GrindSettingsTable extends GrindSettings
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _confirmedMeta = const VerificationMeta(
+    'confirmed',
+  );
+  @override
+  late final GeneratedColumn<bool> confirmed = GeneratedColumn<bool>(
+    'confirmed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("confirmed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _savedAtMeta = const VerificationMeta(
     'savedAt',
   );
@@ -1383,6 +1398,7 @@ class $GrindSettingsTable extends GrindSettings
     ticks,
     good,
     planned,
+    confirmed,
     savedAt,
   ];
   @override
@@ -1442,6 +1458,12 @@ class $GrindSettingsTable extends GrindSettings
         planned.isAcceptableOrUnknown(data['planned']!, _plannedMeta),
       );
     }
+    if (data.containsKey('confirmed')) {
+      context.handle(
+        _confirmedMeta,
+        confirmed.isAcceptableOrUnknown(data['confirmed']!, _confirmedMeta),
+      );
+    }
     if (data.containsKey('saved_at')) {
       context.handle(
         _savedAtMeta,
@@ -1487,6 +1509,10 @@ class $GrindSettingsTable extends GrindSettings
         DriftSqlType.bool,
         data['${effectivePrefix}planned'],
       )!,
+      confirmed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}confirmed'],
+      )!,
       savedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}saved_at'],
@@ -1512,6 +1538,9 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
 
   /// Where Taste & Fix says to go next time; wins over older good ones.
   final bool planned;
+
+  /// Good and tasted: a sweet spot in Taste & Fix, not just Finish.
+  final bool confirmed;
   final DateTime savedAt;
   const GrindSettingRow({
     required this.id,
@@ -1521,6 +1550,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
     required this.ticks,
     required this.good,
     required this.planned,
+    required this.confirmed,
     required this.savedAt,
   });
   @override
@@ -1535,6 +1565,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
     map['ticks'] = Variable<int>(ticks);
     map['good'] = Variable<bool>(good);
     map['planned'] = Variable<bool>(planned);
+    map['confirmed'] = Variable<bool>(confirmed);
     map['saved_at'] = Variable<DateTime>(savedAt);
     return map;
   }
@@ -1550,6 +1581,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
       ticks: Value(ticks),
       good: Value(good),
       planned: Value(planned),
+      confirmed: Value(confirmed),
       savedAt: Value(savedAt),
     );
   }
@@ -1567,6 +1599,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
       ticks: serializer.fromJson<int>(json['ticks']),
       good: serializer.fromJson<bool>(json['good']),
       planned: serializer.fromJson<bool>(json['planned']),
+      confirmed: serializer.fromJson<bool>(json['confirmed']),
       savedAt: serializer.fromJson<DateTime>(json['savedAt']),
     );
   }
@@ -1581,6 +1614,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
       'ticks': serializer.toJson<int>(ticks),
       'good': serializer.toJson<bool>(good),
       'planned': serializer.toJson<bool>(planned),
+      'confirmed': serializer.toJson<bool>(confirmed),
       'savedAt': serializer.toJson<DateTime>(savedAt),
     };
   }
@@ -1593,6 +1627,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
     int? ticks,
     bool? good,
     bool? planned,
+    bool? confirmed,
     DateTime? savedAt,
   }) => GrindSettingRow(
     id: id ?? this.id,
@@ -1602,6 +1637,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
     ticks: ticks ?? this.ticks,
     good: good ?? this.good,
     planned: planned ?? this.planned,
+    confirmed: confirmed ?? this.confirmed,
     savedAt: savedAt ?? this.savedAt,
   );
   GrindSettingRow copyWithCompanion(GrindSettingsCompanion data) {
@@ -1613,6 +1649,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
       ticks: data.ticks.present ? data.ticks.value : this.ticks,
       good: data.good.present ? data.good.value : this.good,
       planned: data.planned.present ? data.planned.value : this.planned,
+      confirmed: data.confirmed.present ? data.confirmed.value : this.confirmed,
       savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
     );
   }
@@ -1627,14 +1664,24 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
           ..write('ticks: $ticks, ')
           ..write('good: $good, ')
           ..write('planned: $planned, ')
+          ..write('confirmed: $confirmed, ')
           ..write('savedAt: $savedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, beanId, grinderId, method, ticks, good, planned, savedAt);
+  int get hashCode => Object.hash(
+    id,
+    beanId,
+    grinderId,
+    method,
+    ticks,
+    good,
+    planned,
+    confirmed,
+    savedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1646,6 +1693,7 @@ class GrindSettingRow extends DataClass implements Insertable<GrindSettingRow> {
           other.ticks == this.ticks &&
           other.good == this.good &&
           other.planned == this.planned &&
+          other.confirmed == this.confirmed &&
           other.savedAt == this.savedAt);
 }
 
@@ -1657,6 +1705,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
   final Value<int> ticks;
   final Value<bool> good;
   final Value<bool> planned;
+  final Value<bool> confirmed;
   final Value<DateTime> savedAt;
   const GrindSettingsCompanion({
     this.id = const Value.absent(),
@@ -1666,6 +1715,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
     this.ticks = const Value.absent(),
     this.good = const Value.absent(),
     this.planned = const Value.absent(),
+    this.confirmed = const Value.absent(),
     this.savedAt = const Value.absent(),
   });
   GrindSettingsCompanion.insert({
@@ -1676,6 +1726,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
     required int ticks,
     this.good = const Value.absent(),
     this.planned = const Value.absent(),
+    this.confirmed = const Value.absent(),
     required DateTime savedAt,
   }) : grinderId = Value(grinderId),
        method = Value(method),
@@ -1689,6 +1740,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
     Expression<int>? ticks,
     Expression<bool>? good,
     Expression<bool>? planned,
+    Expression<bool>? confirmed,
     Expression<DateTime>? savedAt,
   }) {
     return RawValuesInsertable({
@@ -1699,6 +1751,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
       if (ticks != null) 'ticks': ticks,
       if (good != null) 'good': good,
       if (planned != null) 'planned': planned,
+      if (confirmed != null) 'confirmed': confirmed,
       if (savedAt != null) 'saved_at': savedAt,
     });
   }
@@ -1711,6 +1764,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
     Value<int>? ticks,
     Value<bool>? good,
     Value<bool>? planned,
+    Value<bool>? confirmed,
     Value<DateTime>? savedAt,
   }) {
     return GrindSettingsCompanion(
@@ -1721,6 +1775,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
       ticks: ticks ?? this.ticks,
       good: good ?? this.good,
       planned: planned ?? this.planned,
+      confirmed: confirmed ?? this.confirmed,
       savedAt: savedAt ?? this.savedAt,
     );
   }
@@ -1749,6 +1804,9 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
     if (planned.present) {
       map['planned'] = Variable<bool>(planned.value);
     }
+    if (confirmed.present) {
+      map['confirmed'] = Variable<bool>(confirmed.value);
+    }
     if (savedAt.present) {
       map['saved_at'] = Variable<DateTime>(savedAt.value);
     }
@@ -1765,6 +1823,7 @@ class GrindSettingsCompanion extends UpdateCompanion<GrindSettingRow> {
           ..write('ticks: $ticks, ')
           ..write('good: $good, ')
           ..write('planned: $planned, ')
+          ..write('confirmed: $confirmed, ')
           ..write('savedAt: $savedAt')
           ..write(')'))
         .toString();
@@ -5617,6 +5676,7 @@ typedef $$GrindSettingsTableCreateCompanionBuilder =
       required int ticks,
       Value<bool> good,
       Value<bool> planned,
+      Value<bool> confirmed,
       required DateTime savedAt,
     });
 typedef $$GrindSettingsTableUpdateCompanionBuilder =
@@ -5628,6 +5688,7 @@ typedef $$GrindSettingsTableUpdateCompanionBuilder =
       Value<int> ticks,
       Value<bool> good,
       Value<bool> planned,
+      Value<bool> confirmed,
       Value<DateTime> savedAt,
     });
 
@@ -5709,6 +5770,11 @@ class $$GrindSettingsTableFilterComposer
 
   ColumnFilters<bool> get planned => $composableBuilder(
     column: $table.planned,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get confirmed => $composableBuilder(
+    column: $table.confirmed,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5798,6 +5864,11 @@ class $$GrindSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get confirmed => $composableBuilder(
+    column: $table.confirmed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get savedAt => $composableBuilder(
     column: $table.savedAt,
     builder: (column) => ColumnOrderings(column),
@@ -5873,6 +5944,9 @@ class $$GrindSettingsTableAnnotationComposer
 
   GeneratedColumn<bool> get planned =>
       $composableBuilder(column: $table.planned, builder: (column) => column);
+
+  GeneratedColumn<bool> get confirmed =>
+      $composableBuilder(column: $table.confirmed, builder: (column) => column);
 
   GeneratedColumn<DateTime> get savedAt =>
       $composableBuilder(column: $table.savedAt, builder: (column) => column);
@@ -5959,6 +6033,7 @@ class $$GrindSettingsTableTableManager
                 Value<int> ticks = const Value.absent(),
                 Value<bool> good = const Value.absent(),
                 Value<bool> planned = const Value.absent(),
+                Value<bool> confirmed = const Value.absent(),
                 Value<DateTime> savedAt = const Value.absent(),
               }) => GrindSettingsCompanion(
                 id: id,
@@ -5968,6 +6043,7 @@ class $$GrindSettingsTableTableManager
                 ticks: ticks,
                 good: good,
                 planned: planned,
+                confirmed: confirmed,
                 savedAt: savedAt,
               ),
           createCompanionCallback:
@@ -5979,6 +6055,7 @@ class $$GrindSettingsTableTableManager
                 required int ticks,
                 Value<bool> good = const Value.absent(),
                 Value<bool> planned = const Value.absent(),
+                Value<bool> confirmed = const Value.absent(),
                 required DateTime savedAt,
               }) => GrindSettingsCompanion.insert(
                 id: id,
@@ -5988,6 +6065,7 @@ class $$GrindSettingsTableTableManager
                 ticks: ticks,
                 good: good,
                 planned: planned,
+                confirmed: confirmed,
                 savedAt: savedAt,
               ),
           withReferenceMapper: (p0) => p0

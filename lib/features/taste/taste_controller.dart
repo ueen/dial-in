@@ -127,9 +127,10 @@ class TasteController extends _$TasteController {
   ///
   /// * a grind fix plans the new setting for this bean, so Grind suggests
   ///   it, and turns the grinder there with [setGrinder] ("Set & brew";
-  ///   "Save" leaves the grinder alone);
-  /// * the sweet spot finishes the brew and marks its grind good for the
-  ///   bean (§16.4);
+  ///   "Save" leaves the grinder alone). The tasted grind stops counting
+  ///   as good unless a sweet spot confirmed it: Finish was too hopeful;
+  /// * the sweet spot finishes the brew and confirms its grind for the
+  ///   bean (§16.4), which then counts double;
   /// * yield, ratio and channeling fixes are advice only (§16.7).
   ///
   /// [fix] is the one the card shows: the cell's, or its dose alternative
@@ -164,6 +165,17 @@ class TasteController extends _$TasteController {
                 ),
               );
     if (grinder != null && to != null) {
+      final from = c.ticks;
+      if (from != null && from != to) {
+        await ref
+            .read(grindSettingRepositoryProvider)
+            .doubt(
+              beanId: c.beanId,
+              grinderId: grinder.id,
+              method: c.method,
+              ticks: from,
+            );
+      }
       await ref
           .read(grindSettingRepositoryProvider)
           .plan(
@@ -188,7 +200,7 @@ class TasteController extends _$TasteController {
       if (c.beanId != null && grinder != null && ticks != null) {
         await ref
             .read(grindSettingRepositoryProvider)
-            .markGood(
+            .confirm(
               beanId: c.beanId,
               grinderId: grinder.id,
               method: c.method,

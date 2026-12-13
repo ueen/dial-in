@@ -6,6 +6,7 @@ import 'package:dial_in/domain/brew/recipe_codec.dart';
 import 'package:dial_in/domain/brew/seed_recipes.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -271,5 +272,61 @@ void main() {
         RecipeCodec.decode(r.code)?.name,
     ];
     expect(names, ['My V60']);
+  });
+
+  test('v12 → v13 confirms the grinds a sweet spot was tasted at', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw
+            ..execute('''
+              CREATE TABLE grind_settings (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                bean_id INTEGER NULL,
+                grinder_id INTEGER NOT NULL,
+                method TEXT NOT NULL,
+                ticks INTEGER NOT NULL,
+                good INTEGER NOT NULL DEFAULT 0,
+                planned INTEGER NOT NULL DEFAULT 0,
+                saved_at INTEGER NOT NULL
+              )''')
+            ..execute('''
+              CREATE TABLE taste_notes (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                brew_id INTEGER NULL,
+                bean_id INTEGER NULL,
+                grinder_id INTEGER NULL,
+                method TEXT NOT NULL,
+                taste TEXT NOT NULL,
+                action TEXT NOT NULL,
+                from_ticks INTEGER NULL,
+                to_ticks INTEGER NULL,
+                tasted_at INTEGER NOT NULL
+              )''')
+            ..execute(
+              'INSERT INTO grind_settings '
+              '(bean_id, grinder_id, method, ticks, good, saved_at) VALUES '
+              "(1, 1, 'espresso', 40, 1, 1795000000), "
+              "(1, 1, 'espresso', 44, 1, 1795000100)",
+            )
+            ..execute(
+              'INSERT INTO taste_notes (bean_id, grinder_id, method, taste, '
+              'action, from_ticks, tasted_at) VALUES '
+              "(1, 1, 'espresso', 'balancedSilky', 'sweetSpot', 40, "
+              '1795000050)',
+            )
+            ..userVersion = 12;
+        },
+      ),
+    );
+    addTearDown(db.close);
+
+    final settings = await (db.select(
+      db.grindSettings,
+    )..orderBy([(t) => OrderingTerm.asc(t.ticks)])).get();
+    expect(settings.map((s) => (s.ticks, s.confirmed)), [
+      (40, true),
+      (44, false),
+    ]);
   });
 }

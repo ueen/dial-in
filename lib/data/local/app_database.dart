@@ -68,6 +68,9 @@ class GrindSettings extends Table {
 
   /// Where Taste & Fix says to go next time; wins over older good ones.
   BoolColumn get planned => boolean().withDefault(const Constant(false))();
+
+  /// Good and tasted: a sweet spot in Taste & Fix, not just Finish.
+  BoolColumn get confirmed => boolean().withDefault(const Constant(false))();
   DateTimeColumn get savedAt => dateTime()();
 }
 
@@ -194,7 +197,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -283,11 +286,37 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(grindSettings, grindSettings.planned);
         if (from >= 10) await _retireSeeds();
       }
+      if (from < 13) {
+        // v13 (round 19): a sweet spot confirms a grind; Finish alone
+        // stays good but counts less.
+        await m.addColumn(grindSettings, grindSettings.confirmed);
+        await confirmSweetSpots();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  /// Confirms every good grind a sweet spot was tasted at, for data from
+  /// before v13 (migrations and older backups).
+  Future<void> confirmSweetSpots() async {
+    final tasted = await customSelect(
+      "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+      "AND name = 'taste_notes'",
+    ).get();
+    if (tasted.isEmpty) return;
+    await customStatement('''
+    UPDATE grind_settings SET confirmed = 1
+    WHERE good = 1 AND EXISTS (
+      SELECT 1 FROM taste_notes t
+      WHERE t.action = 'sweetSpot'
+        AND t.bean_id IS grind_settings.bean_id
+        AND t.grinder_id = grind_settings.grinder_id
+        AND t.method = grind_settings.method
+        AND t.from_ticks = grind_settings.ticks
+    )''');
+  }
 
   Future<void> _retireSeeds() async {
     final rows = await select(filterRecipes).get();

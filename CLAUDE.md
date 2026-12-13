@@ -49,8 +49,8 @@ empty bag with a floor line); under the photo the name and the roast behind its 
   flings). Tap the cap (3D press) → back to the opening setting, else the newest other saved one. One suggestion
   line with a round Set button (tap spins the wheel there, fast ease-out) and a round history button.
 - **Suggestions** are learned: last good setting for bean × grinder × method (sub-clicks kept on continuous dials), else the median of other beans,
-  shifted for roast. **Shotgun plot** on the wheel: espresso dots by roast colour (inner band), filter amber
-  (outer), only good grinds count. Range arcs: filter amber, espresso a light → dark roast gradient.
+  shifted for roast. A Taste & Fix sweet spot **confirms** a grind (counts twice); Finish alone is good but unconfirmed, and a later grind fix of that brew takes it back (ADR 0016). **Shotgun plot** on the wheel: espresso dots by roast colour (inner band), filter amber
+  (outer), only good grinds count. Range arcs: filter amber, espresso a light → dark roast gradient; from 5 good grinds, strays (roast-adjusted, beyond 3 robust SDs and at least a number off) fade and stay out of the arc.
 
 ## Brew
 Header (scrolls with the page, as in Taste & Fix): bean selector, then Espresso / Filter as title tabs (ink; the picked one has a wobbly yellow marker stroke behind its lower half) with a grind bubble
@@ -65,10 +65,10 @@ chips start on each time and can each be let go (list changes in place); no bean
   Taste & Fix's next shot). Grind guess for a new dose/ratio below the recipe, animated
   (ADR 0009; off in settings hides it). The bean's note above the optional shot timer (editable time), preloaded and animated in, never
   popping; for filter the note sits at the bottom.
-- **Filter:** recipe list directly under the tab (5 most used first, the rest grouped per brew method). A recipe
+- **Filter:** recipe list under a "Recipe" title, directly under the tab (5 most used first, the rest grouped per brew method). A recipe
   is name, brew method (or custom), coffee & water, temperature, preparation, steps (description + duration).
-  Picking one shows the recipe card (tilted no more than the list's cards, name on up to two lines, amber head with the name and a labelled temperature (the total time sits under the staircase and on the list rows, whose line is just coffee → water in time), tap → back to the list;
-  COFFEE (1 g) / WATER (10 g, optional link) boxes, dashed line, preparation; coffee · water edits stay per bean × recipe, and while they differ a small round undo symbol under the chain link goes back to the recipe's amounts) and the staircase under it
+  Picking one shows the recipe card (tilted no more than the list's cards, name on up to two lines, amber head with the name and a labelled temperature (the total time sits under the staircase and on the list rows, whose line is coffee → water in time, led by the brew method unless the name says it; the temperature is not bold), tap → back to the list, the card sliding away as it came;
+  COFFEE (1 g) / WATER (10 g, optional link) boxes, dashed line, preparation; coffee · water edits stay per bean × recipe, and while they differ a small round undo symbol above the chain link goes back to the recipe's amounts) and the staircase under it
   (hand-drawn, only slightly wavy; while brewing it ripples only at the pour); Brew starts the full-screen
   guide: coffee-coloured staircase + big step card, chime/vibrate/silent cue toggle, wakelock, time from the
   start timestamp, Finish/abort → "Sure?". Step card: a coffee flush fills it from the top and drains out at the
@@ -90,7 +90,7 @@ as on the cheat sheet. The note sits in the fix card under a divider, one compac
 lingers.
 
 ## Engineering
-- Flutter 3.41 / Dart 3.11, Riverpod 3 codegen, go_router, Drift (schema 12), freezed-free plain domain models
+- Flutter 3.41 / Dart 3.11, Riverpod 3 codegen, go_router, Drift (schema 13), freezed-free plain domain models
   in pure Dart (`lib/domain`), feature-first `lib/{app,core,features,domain,data}`, repositories behind
   interfaces, very_good_analysis, alchemist goldens. Don't reinvent wheels; custom code only for what is unique.
 - Commands (always `export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`): `flutter gen-l10n` · `dart run build_runner

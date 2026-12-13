@@ -128,7 +128,7 @@ void main() {
     await tester.disposeDialIn(db);
   });
 
-  testWidgets('sweet spot marks the grind good and goes home', (
+  testWidgets('sweet spot confirms the grind and goes home', (
     tester,
   ) async {
     final db = await tester.pumpDialIn(withGrinder: true);
@@ -146,6 +146,7 @@ void main() {
       () => db.select(db.grindSettings).get(),
     );
     expect(settings!.single.good, isTrue);
+    expect(settings.single.confirmed, isTrue, reason: 'tasted, not just done');
     expect(settings.single.ticks, 28);
     await tester.disposeDialIn(db);
   });
