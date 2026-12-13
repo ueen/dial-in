@@ -7,6 +7,7 @@ import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/selector_bar.dart';
 import 'package:dial_in/data/local/backup.dart';
+import 'package:dial_in/data/local/data_reset.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/data/services/backup_files.dart';
 import 'package:dial_in/l10n/l10n.dart';
@@ -97,6 +98,26 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _reset() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final parts = await showDialog<Set<ResetPart>>(
+      context: context,
+      builder: (context) => const ResetDialog(),
+    );
+    if (parts == null || !mounted) return;
+    setState(() => _busy = true);
+    await DataReset.clear(ref.read(appDatabaseProvider), parts);
+    // Whatever was picked and is gone is let go.
+    final work = ref.read(workContextControllerProvider.notifier);
+    if (parts.contains(ResetPart.beans)) work.selectBean(null);
+    if (parts.contains(ResetPart.grind)) work.selectGrinder(null);
+    if (parts.contains(ResetPart.brew)) work.selectBrew(null);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    messenger.showSnackBar(SnackBar(content: Text(l10n.settingsResetDone)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -154,6 +175,13 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
           ),
           const SizedBox(height: 10),
           PickerRow(
+            leading: const Icon(Icons.restart_alt_rounded),
+            title: l10n.settingsReset,
+            subtitle: l10n.settingsResetHint,
+            onTap: _busy ? () {} : () => unawaited(_reset()),
+          ),
+          const SizedBox(height: 10),
+          PickerRow(
             leading: const Icon(Icons.code_rounded),
             title: l10n.settingsSource,
             subtitle: l10n.settingsSourceHint,
@@ -167,6 +195,81 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Picks what to reset (one home screen, or everything), says what goes,
+/// and asks before it does. Pops the parts, or nothing.
+class ResetDialog extends StatefulWidget {
+  const ResetDialog({super.key});
+
+  @override
+  State<ResetDialog> createState() => _ResetDialogState();
+}
+
+class _ResetDialogState extends State<ResetDialog> {
+  /// `null` is everything.
+  ResetPart? _part;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    String label(ResetPart? p) => switch (p) {
+      ResetPart.beans => l10n.workflowBeans,
+      ResetPart.grind => l10n.workflowGrind,
+      ResetPart.brew => l10n.workflowBrew,
+      ResetPart.taste => l10n.workflowTaste,
+      null => l10n.settingsResetAll,
+    };
+    final what = switch (_part) {
+      ResetPart.beans => l10n.settingsResetBeansWhat,
+      ResetPart.grind => l10n.settingsResetGrindWhat,
+      ResetPart.brew => l10n.settingsResetBrewWhat,
+      ResetPart.taste => l10n.settingsResetTasteWhat,
+      null => l10n.settingsResetAllWhat,
+    };
+    return AlertDialog(
+      title: Text(l10n.settingsReset),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final p in [...ResetPart.values, null])
+                ChoiceChip(
+                  label: Text(label(p)),
+                  selected: _part == p,
+                  showCheckmark: false,
+                  selectedColor: DialInColors.yellow,
+                  onSelected: (_) => setState(() => _part = p),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            alignment: Alignment.topLeft,
+            child: Text(what, key: ValueKey(_part)),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.actionCancel),
+        ),
+        ChunkyButton(
+          label: l10n.settingsResetAction,
+          color: DialInColors.orange,
+          onPressed: () => Navigator.of(context).pop(
+            _part == null ? ResetPart.values.toSet() : {_part!},
+          ),
+        ),
+      ],
     );
   }
 }

@@ -327,6 +327,12 @@ class AppDatabase extends _$AppDatabase {
     await (delete(filterRecipes)..where((t) => t.id.isIn(retired))).go();
   }
 
+  /// Puts the recipe library back as it came: own recipes and uses go.
+  Future<void> resetRecipes() async {
+    await delete(filterRecipes).go();
+    await _seedRecipes();
+  }
+
   /// Timer.Coffee's recipes, in the order they are listed before anything
   /// was brewed.
   Future<void> _seedRecipes() async {

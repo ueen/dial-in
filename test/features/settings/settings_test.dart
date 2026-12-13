@@ -55,6 +55,28 @@ void main() {
     await tester.disposeDialIn(db);
   });
 
+  testWidgets('reset data clears just the picked screen', (tester) async {
+    final db = await tester.pumpDialIn();
+    await openSettings(tester);
+    await tester.tap(find.text('Reset data'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('the switches above stay'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Beans'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Brews stay, without a bean'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.widgetWithText(ChunkyButton, 'Reset'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Data reset'), findsOneWidget);
+    final beans = await tester.runAsync(
+      () => DriftBeanRepository(db).watchAll().first,
+    );
+    expect(beans, isEmpty);
+    await tester.disposeDialIn(db);
+  });
+
   testWidgets('a file that is no backup changes nothing', (tester) async {
     final files = FakeBackupFiles()..next = utf8.encode('{"hello": 1}');
     final db = await tester.pumpDialIn(backupFiles: files);
