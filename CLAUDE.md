@@ -7,7 +7,7 @@ only when you need the history behind a rule); design decisions are in `docs/adr
 
 ## Product
 A playful coffee companion: beans → grind → brew → taste & fix. Flutter: Android, iOS and a full PWA
-(Drift WASM, images in IndexedDB, haptics no-op). App ID `de.ueen.dialin` (kept), name "Dialyn Brew" (reads as dial-in and daily brew; README wordmark from `tool/wordmark`: hopping, leaning letters; the first i is dotted with the grinder dial, the y is an ink dotless j with a coffee-splash dot and a coffee drop for its left arm, so the ink reads "Dialin" and the whole "Dialyn"; "Brew" right-aligned on a yellow marker stroke). **English only
+(Drift WASM, images in IndexedDB, haptics no-op). App ID `de.ueen.dialin` (kept), name "Dialyn Brew" (reads as dial-in and daily brew; README wordmark from `tool/wordmark`: hopping, leaning letters; the first i is dotted with the grinder dial, the y is an ink dotless j with a coffee-drop dot over a yellow u, so the ink reads "Dialin" and the whole "Dialyn"; "Brew" right-aligned on a yellow marker stroke; the dark variant sits on a cream card). **English only
 for now** (German strings stay in `app_de.arb`). Offline-first, no account, no backend.
 
 **Home:** 2×2 tiles (Beans · Grind · Brew · Taste & Fix) under a fixed-height bean selector (bean + roast

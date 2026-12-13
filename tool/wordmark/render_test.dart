@@ -1,6 +1,6 @@
 // Renders the "Dialyn Brew" wordmark for the README. Run
 // `flutter test tool/wordmark/render_test.dart`; it writes
-// docs/media/wordmark.png (ink letters) and wordmark-dark.png (cream).
+// docs/media/wordmark.png (clear) and wordmark-dark.png (on a cream card).
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 import 'dart:io';
 import 'dart:math' as math;
@@ -17,11 +17,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _size = Size(640, 380);
+
+/// Room between the wordmark and its card's edge (dark variant).
+const _cardPad = 28.0;
 const _scale = 2.0;
 const Color _ink = DialInColors.ink;
 
 /// Dotless i and dotless j: the i takes the grinder dial for a dot, the j
-/// a coffee splash, and a coffee drop for an arm turns it into a y.
+/// a coffee drop, and a yellow u behind the j turns it into a y.
 const _word = 'Dıalȷn';
 const _origin = Offset(14, 62);
 const _fontSize = 200.0;
@@ -30,7 +33,7 @@ const _fontSize = 200.0;
 const _tilt = [-5.0, 4.0, -3.0, 5.0, -4.0, 3.0];
 const _hop = [0.0, -8.0, 3.0, -7.0, 4.0, -3.0];
 
-/// Extra room before the j, for its coffee arm.
+/// Extra room before the j, for the u behind it.
 const _shift = [0.0, 0.0, 0.0, 0.0, 70.0, 80.0];
 
 /// The grinder dial that dots the first i.
@@ -38,6 +41,9 @@ const _dialSize = 84.0;
 
 /// How far the j's stem middle sits in from its box's right edge.
 const _stemInset = 21.0;
+
+/// How far the u's right stem middle sits in from its right edge.
+const _uStemInset = 19.0;
 
 TextPainter _text(String s, double size, Color color) => TextPainter(
   text: TextSpan(
@@ -101,13 +107,11 @@ Offset _dialCenter() {
 
 /// "Dialyn" over "Brew", the letters hopping a little. The first i is
 /// dotted with the grinder dial (drawn on top as a widget); the y is an
-/// ink j dotted with a coffee splash, its left arm a drop of coffee, so it
-/// reads as an i and a y at once. "Brew" leans on the yellow marker stroke
+/// ink j dotted with a coffee drop over a yellow u, so the ink reads as an
+/// i and the whole as a y. "Brew" leans on the yellow marker stroke
 /// of Brew's method tabs.
 class WordmarkPainter extends CustomPainter {
-  const WordmarkPainter({required this.letters});
-
-  final Color letters;
+  const WordmarkPainter();
 
   Paint _stroke(double w) => Paint()
     ..color = _ink
@@ -139,12 +143,13 @@ class WordmarkPainter extends CustomPainter {
           _fontSize,
           DialInColors.latte,
         ).paint(canvas, box.topLeft + const Offset(7, 7));
+        if (i == 4) _u(canvas, box, DialInColors.latte, const Offset(7, 7));
       });
     }
     for (final (i, box) in boxes.indexed) {
       _inLetter(canvas, i, box, () {
-        if (i == 4) _arm(canvas, box);
-        _text(_word[i], _fontSize, letters).paint(canvas, box.topLeft);
+        if (i == 4) _u(canvas, box, DialInColors.yellow, Offset.zero);
+        _text(_word[i], _fontSize, _ink).paint(canvas, box.topLeft);
         if (i == 4) _dot(canvas, box, xHeight);
       });
     }
@@ -154,31 +159,31 @@ class WordmarkPainter extends CustomPainter {
   /// The j's stem, where its dot sits and its coffee arm runs in.
   double _stemX(Rect j) => j.right - _stemInset;
 
-  /// A coffee splash for the j's dot, so "jn" reads as "in".
-  void _dot(Canvas canvas, Rect j, double xHeight) =>
-      _splash(canvas, Offset(_stemX(j) + 4, xHeight - 50), 21);
+  /// A yellow u behind the j, its right stem under the j's: with the j's
+  /// tail it makes the y.
+  void _u(Canvas canvas, Rect j, Color color, Offset shift) {
+    final u = _text('u', _fontSize, color);
+    u.paint(
+      canvas,
+      Offset(_stemX(j) - u.width + _uStemInset, j.top) + shift,
+    );
+  }
 
-  /// The y's left arm as a drop of coffee sliding into the j's stem, so the
-  /// coffee-coloured word reads "Dialyn" and the ink alone "Dialin".
-  void _arm(Canvas canvas, Rect j) {
-    final stem = _stemX(j);
-    // _xHeight and _baseline sit a little low on the glyphs; these hit the
-    // drawn x-height and baseline.
-    final tip = Offset(stem - 92, _xHeight() - 42);
-    final bulb = Offset(stem - 22, _baseline() - 60);
-    final drop = inkWobble(_teardrop(tip, bulb, 21), amplitude: 0.7, seed: 5);
+  /// A drop of coffee for the j's dot, so "jn" reads as "in".
+  void _dot(Canvas canvas, Rect j, double xHeight) {
+    final c = Offset(_stemX(j), xHeight - 44);
+    final drop = inkWobble(
+      _teardrop(c + const Offset(6, -50), c, 21),
+      amplitude: 0.5,
+      seed: 5,
+    );
     canvas
       ..drawPath(drop.shift(const Offset(4, 4)), Paint()..color = _ink)
       ..drawPath(drop, Paint()..color = DialInColors.roast)
       ..drawPath(drop, _stroke(4.5));
     final swash = Path()
-      ..moveTo(bulb.dx - 12, bulb.dy + 3)
-      ..quadraticBezierTo(
-        bulb.dx - 13,
-        bulb.dy - 10,
-        bulb.dx - 5,
-        bulb.dy - 14,
-      );
+      ..moveTo(c.dx - 12, c.dy + 3)
+      ..quadraticBezierTo(c.dx - 13, c.dy - 10, c.dx - 5, c.dy - 15);
     canvas.drawPath(
       swash,
       Paint()
@@ -236,84 +241,47 @@ class WordmarkPainter extends CustomPainter {
     canvas.restore();
   }
 
-  /// A splat: a soft, lumpy blob, a few droplets flung off it, one white
-  /// swash.
-  void _splash(Canvas canvas, Offset c, double r) {
-    const radii = [
-      1.3,
-      0.78,
-      1.08,
-      0.74,
-      1.22,
-      0.8,
-      1.38,
-      0.76,
-      1.02,
-      0.72,
-      1.16,
-      0.8,
-    ];
-    final pts = [
-      for (final (k, f) in radii.indexed)
-        c +
-            Offset(
-                  math.cos(k / radii.length * math.pi * 2 - 0.4),
-                  math.sin(k / radii.length * math.pi * 2 - 0.4),
-                ) *
-                r *
-                f,
-    ];
-    // Smooth through the midpoints, so the lumps stay round.
-    Offset mid(int k) => (pts[k % pts.length] + pts[(k + 1) % pts.length]) / 2;
-    final blob = Path()..moveTo(mid(0).dx, mid(0).dy);
-    for (var k = 1; k <= pts.length; k++) {
-      final p = pts[k % pts.length];
-      blob.quadraticBezierTo(p.dx, p.dy, mid(k).dx, mid(k).dy);
-    }
-    blob.close();
-    final drops = [
-      for (final (a, d, s) in [
-        (-0.75, 1.62, 0.24),
-        (-2.45, 1.55, 0.17),
-        (0.5, 1.6, 0.13),
-      ])
-        Path()..addOval(
-          Rect.fromCircle(
-            center: c + Offset(math.cos(a), math.sin(a)) * r * d,
-            radius: r * s,
-          ),
+  @override
+  bool shouldRepaint(WordmarkPainter old) => false;
+}
+
+/// A cream card, so the wordmark reads on a dark page.
+class _CardPainter extends CustomPainter {
+  const _CardPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final card = inkWobble(
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          (Offset.zero & size).deflate(8).translate(-2, -2),
+          const Radius.circular(40),
         ),
-    ];
-    for (final p in [blob, ...drops]) {
-      final w = inkWobble(p, amplitude: 0.5, seed: 11);
-      canvas
-        ..drawPath(w.shift(const Offset(4, 4)), Paint()..color = _ink)
-        ..drawPath(w, Paint()..color = DialInColors.roast)
-        ..drawPath(w, _stroke(4.5));
-    }
-    final swash = Path()
-      ..moveTo(c.dx - r * 0.55, c.dy + r * 0.05)
-      ..quadraticBezierTo(
-        c.dx - r * 0.5,
-        c.dy - r * 0.5,
-        c.dx - r * 0.05,
-        c.dy - r * 0.58,
-      );
-    canvas.drawPath(
-      swash,
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.85)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4.5
-        ..strokeCap = StrokeCap.round,
+      ),
+      amplitude: 0.6,
+      seed: 2,
     );
+    canvas
+      ..drawPath(card.shift(const Offset(6, 6)), Paint()..color = _ink)
+      ..drawPath(card, Paint()..color = DialInColors.cream)
+      ..drawPath(
+        card,
+        Paint()
+          ..color = _ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4,
+      );
   }
 
   @override
-  bool shouldRepaint(WordmarkPainter old) => old.letters != letters;
+  bool shouldRepaint(_CardPainter old) => false;
 }
 
-Future<void> _render(WidgetTester tester, String file, Color letters) async {
+Future<void> _render(
+  WidgetTester tester,
+  String file, {
+  required bool card,
+}) async {
   final key = GlobalKey();
   await tester.pumpWidget(
     MaterialApp(
@@ -321,27 +289,33 @@ Future<void> _render(WidgetTester tester, String file, Color letters) async {
       home: Center(
         child: RepaintBoundary(
           key: key,
-          child: SizedBox.fromSize(
-            size: _size,
-            child: Stack(
-              children: [
-                CustomPaint(
-                  size: _size,
-                  painter: WordmarkPainter(letters: letters),
-                ),
-                Positioned(
-                  left: _dialCenter().dx - _dialSize / 2,
-                  top: _dialCenter().dy - _dialSize / 2,
-                  child: Transform.rotate(
-                    angle: _rad(-12),
-                    child: const ComicIcon(
-                      ComicIconKind.dial,
-                      size: _dialSize,
-                      shadow: true,
+          child: CustomPaint(
+            painter: card ? const _CardPainter() : null,
+            child: Padding(
+              padding: EdgeInsets.all(card ? _cardPad : 0),
+              child: SizedBox.fromSize(
+                size: _size,
+                child: Stack(
+                  children: [
+                    const CustomPaint(
+                      size: _size,
+                      painter: WordmarkPainter(),
                     ),
-                  ),
+                    Positioned(
+                      left: _dialCenter().dx - _dialSize / 2,
+                      top: _dialCenter().dy - _dialSize / 2,
+                      child: Transform.rotate(
+                        angle: _rad(-12),
+                        child: const ComicIcon(
+                          ComicIconKind.dial,
+                          size: _dialSize,
+                          shadow: true,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -361,10 +335,10 @@ void main() {
   testWidgets('wordmark', (tester) async {
     await loadFonts();
     tester.view
-      ..physicalSize = _size * _scale
+      ..physicalSize = (_size + const Offset(_cardPad, _cardPad) * 2) * _scale
       ..devicePixelRatio = _scale;
     addTearDown(tester.view.reset);
-    await _render(tester, 'wordmark.png', DialInColors.ink);
-    await _render(tester, 'wordmark-dark.png', DialInColors.cream);
+    await _render(tester, 'wordmark.png', card: false);
+    await _render(tester, 'wordmark-dark.png', card: true);
   });
 }
