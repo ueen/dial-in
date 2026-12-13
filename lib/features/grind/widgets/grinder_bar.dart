@@ -6,14 +6,28 @@ import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/selector_bar.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/grind/grinder.dart';
+import 'package:dial_in/domain/grind/grinder_use.dart';
 import 'package:dial_in/features/grind/widgets/grinder_sheet.dart';
 import 'package:dial_in/features/grind/widgets/mini_wheel.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The grinder selector, styled like the bean selector. Tapping it opens
-/// the picker, where each grinder has its own settings button.
+/// What [grinder] is mostly used for (espresso, filter or both), or `null`
+/// before it has saved settings.
+String? _useLine(BuildContext context, WidgetRef ref, Grinder grinder) {
+  final settings =
+      ref.watch(grinderHistoryProvider(grinderId: grinder.id)).value ??
+      const [];
+  return switch (grinderUse(settings)) {
+    null => null,
+    final use => context.l10n.grinderUse(use.name),
+  };
+}
+
+/// The grinder selector, styled like the bean selector: the name and what
+/// the grinder is mostly used for. Tapping it opens the picker, where each
+/// grinder has its own settings button.
 class GrinderBar extends ConsumerWidget {
   const GrinderBar({required this.grinder, this.onBeforeEdit, super.key});
 
@@ -29,11 +43,7 @@ class GrinderBar extends ConsumerWidget {
       leading: MiniWheel(grinder: grinder, size: 42),
       label: l10n.grinderBarLabel,
       title: grinder.name,
-      detail: l10n.grinderSummary(
-        grinder.scale.firstNumber,
-        grinder.scale.lastNumber,
-        grinder.scale.stepsPerNumber,
-      ),
+      detail: _useLine(context, ref, grinder),
       // Highlighted like the brew in Taste & Fix: the grinder is what the
       // wheel below belongs to.
       color: DialInColors.yellow,
@@ -95,11 +105,7 @@ class _GrinderPickerSheet extends ConsumerWidget {
             PickerRow(
               leading: MiniWheel(grinder: g),
               title: g.name,
-              subtitle: l10n.grinderSummary(
-                g.scale.firstNumber,
-                g.scale.lastNumber,
-                g.scale.stepsPerNumber,
-              ),
+              subtitle: _useLine(context, ref, g),
               selected: g.id == selectedId,
               onTap: () {
                 ref

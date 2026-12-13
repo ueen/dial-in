@@ -251,21 +251,16 @@
   },
   "beanDeleteBody": "Its photo and saved grind settings are deleted too.",
   "grinderBarLabel": "Grinder",
-  "grinderPickerTitle": "Pick a grinder",
-  "grinderSummary": "{first} to {last}, {steps, plural, =1{1 click} other{{steps} clicks}} per number",
-  "@grinderSummary": {
+  "grinderUse": "{use, select, espresso{Mostly espresso} filter{Mostly filter} other{Espresso and filter}}",
+  "@grinderUse": {
+    "description": "What a grinder is mostly used for, under its name.",
     "placeholders": {
-      "first": {
-        "type": "int"
-      },
-      "last": {
-        "type": "int"
-      },
-      "steps": {
-        "type": "int"
+      "use": {
+        "type": "String"
       }
     }
   },
+  "grinderPickerTitle": "Pick a grinder",
   "grindLearnLine": "No suggestion yet: finish a good brew and Dialyn Brew learns from it.",
   "grindGood": "Good grind",
   "grinderFlipFiner": "Flip",
