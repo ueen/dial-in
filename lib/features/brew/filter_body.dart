@@ -7,6 +7,7 @@ import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
+import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/round_icon_button.dart';
 import 'package:dial_in/core/widgets/selector_bar.dart';
 import 'package:dial_in/data/providers.dart';
@@ -259,7 +260,7 @@ class _Picked extends ConsumerWidget {
               color: DialInColors.paper,
               radius: 16,
               shadowOffset: const Offset(5, 5),
-              head: (headHeight, DialInColors.water),
+              head: (headHeight, DialInColors.filter),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -562,63 +563,15 @@ class _SavedMenu extends StatelessWidget {
   }
 }
 
-/// A little water staircase in a disc: the filter recipe's icon.
+/// The filter recipe's symbol: the dripper.
 class RecipeBadge extends StatelessWidget {
-  const RecipeBadge({
-    this.size = 40,
-    this.color = DialInColors.water,
-    super.key,
-  });
+  const RecipeBadge({this.size = 40, super.key});
 
   final double size;
-  final Color color;
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: size,
-    child: CustomPaint(painter: _BadgePainter(color)),
-  );
-}
-
-class _BadgePainter extends CustomPainter {
-  _BadgePainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.shortestSide;
-    final c = size.center(Offset.zero);
-    final r = s / 2 - 1.5;
-    final ink = Paint()
-      ..color = DialInColors.ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawCircle(c, r, Paint()..color = DialInColors.cream);
-    final u = s / 10;
-    final stairs = Path()
-      ..moveTo(2 * u, 7.5 * u)
-      ..lineTo(3.5 * u, 7.5 * u)
-      ..lineTo(4 * u, 5.5 * u)
-      ..lineTo(5.5 * u, 5.5 * u)
-      ..lineTo(6 * u, 3.2 * u)
-      ..lineTo(8 * u, 3.2 * u);
-    final water = Path.from(stairs)
-      ..lineTo(8 * u, 7.5 * u)
-      ..close();
-    canvas
-      ..save()
-      ..clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: r)))
-      ..drawPath(water, Paint()..color = color)
-      ..restore()
-      ..drawPath(stairs, ink)
-      ..drawLine(Offset(2 * u, 7.5 * u), Offset(8 * u, 7.5 * u), ink)
-      ..drawCircle(c, r, ink);
-  }
-
-  @override
-  bool shouldRepaint(_BadgePainter old) => old.color != color;
+  Widget build(BuildContext context) =>
+      ComicIcon(ComicIconKind.dripper, size: size);
 }
 
 const double _resetSlot = 36;

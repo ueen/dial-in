@@ -19,8 +19,12 @@ abstract final class DialInColors {
   static const roast = Color(0xFF8C5524);
   static const espresso = Color(0xFF4A2C20);
 
-  /// Filter coffee: clear, water-like. Not in the cheat sheet, which is
-  /// espresso only.
+  /// Filter coffee: amber, between the grinder's yellow and the marker's
+  /// orange, clear of the espresso roast browns on the grind wheel. Not in
+  /// the cheat sheet, which is espresso only.
+  static const filter = Color(0xFFF5A623);
+
+  /// Water itself: the pour in the filter guide, Drained, a fast drawdown.
   static const water = Color(0xFF7CC6E8);
 
   /// The cheat sheet's "bitter" green-grey: a taste colour, see [lime].

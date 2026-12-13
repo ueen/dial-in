@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 /// [ComicIcon.shadow] (the home tiles) each part also casts a slightly
 /// soft ink shadow. Each is drawn on a 240 × 240 grid (the design canvas's
 /// units) and scaled to fit.
-enum ComicIconKind { bean, dial, cup, tasteGrid }
+enum ComicIconKind { bean, dial, cup, dripper, tasteGrid }
 
 class ComicIcon extends StatelessWidget {
   const ComicIcon(
@@ -49,6 +49,11 @@ class ComicIcon extends StatelessWidget {
       ),
       ComicIconKind.cup => _CupPainter(
         color: color ?? DialInColors.cup,
+        ink: ink,
+        shadow: shadow,
+      ),
+      ComicIconKind.dripper => _DripperPainter(
+        color: color ?? DialInColors.filter,
         ink: ink,
         shadow: shadow,
       ),
@@ -368,6 +373,81 @@ class _CupPainter extends _C4Painter {
 
   @override
   bool shouldRepaint(_CupPainter old) =>
+      old.color != color || old.ink != ink || old.shadow != shadow;
+}
+
+/// Filter's symbol: a pour-over cone in the filter colour, the coffee bed
+/// in its opening and a drop of coffee underneath.
+class _DripperPainter extends _C4Painter {
+  const _DripperPainter({
+    required this.color,
+    required super.ink,
+    super.shadow,
+  });
+
+  final Color color;
+
+  static final _cone = Path()
+    ..moveTo(34, 70)
+    ..lineTo(92, 166)
+    ..quadraticBezierTo(120, 176, 148, 166)
+    ..lineTo(206, 70)
+    ..close();
+
+  static final _foot = Path()
+    ..addRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(80, 160, 80, 22),
+        const Radius.circular(8),
+      ),
+    );
+
+  static const _rim = Rect.fromLTWH(30, 50, 180, 40);
+
+  static final _drop = Path()
+    ..moveTo(120, 194)
+    ..cubicTo(106, 214, 110, 228, 120, 228)
+    ..cubicTo(130, 228, 134, 214, 120, 194)
+    ..close();
+
+  @override
+  void drawShadow(Canvas canvas, double line) => canvas
+    ..drawPath(wobble(_cone, 23).shift(_C4Painter.drop), shade)
+    ..drawPath(_foot.shift(_C4Painter.drop), shade)
+    ..drawOval(_rim.shift(_C4Painter.drop), shade);
+
+  @override
+  void draw(Canvas canvas, double line) {
+    final dark = Color.lerp(color, ink, 0.22)!;
+    inked(canvas, wobble(_foot, 29), dark, line);
+    final cone = wobble(_cone, 23);
+    canvas
+      ..drawPath(cone, fill(color))
+      ..save()
+      ..clipPath(cone)
+      // The one hard shade, down the cone's right side.
+      ..drawPath(
+        Path()
+          ..moveTo(168, 70)
+          ..cubicTo(160, 110, 150, 145, 136, 180)
+          ..lineTo(214, 180)
+          ..lineTo(214, 70)
+          ..close(),
+        fill(dark),
+      )
+      ..restore()
+      ..drawPath(cone, stroke(line));
+    inked(canvas, wobble(Path()..addOval(_rim), 31), color, line);
+    canvas.drawOval(
+      // The coffee bed inside the rim.
+      Rect.fromCenter(center: const Offset(120, 71), width: 140, height: 22),
+      fill(DialInColors.roast),
+    );
+    inked(canvas, wobble(_drop, 37), DialInColors.espresso, line * 0.8);
+  }
+
+  @override
+  bool shouldRepaint(_DripperPainter old) =>
       old.color != color || old.ink != ink || old.shadow != shadow;
 }
 

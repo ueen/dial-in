@@ -16,11 +16,13 @@ Beans).
 
 ## Style
 Cheat-sheet palette: cream `#fff8ec`, ink `#1d1a17`, yellow `#ffd25e` (selected states, primary buttons),
-latte (secondary), orange `#ff7a1a`, browns `#d6a56a #8a5a36 #8c5524 #4a2c20`, filter water blue `#7CC6E8`.
+latte (secondary), orange `#ff7a1a`, browns `#d6a56a #8a5a36 #8c5524 #4a2c20`, filter amber `#F5A623`
+(recipe card head, grind arc and dots, dripper; between the grinder yellow and the marker orange), water blue `#7CC6E8` only for
+water itself (the guide's pour, Drained, a fast drawdown).
 Sour lime `#c8e35a` and bitter grey-green `#5d6b56` are **taste colours, only in Taste & Fix**. Bricolage
 Grotesque 800 + Inter. **C4 hand-inked** (ADR 0014): flat fills with one hard shade, 14 px cards, 2.5 px ink
 outlines with a light wobble (as calm as the logo: two long waves, shadow follows the face), wobbly 4 px shadows, slightly soft, that never cover the card's line; a white swash down the top-left corner instead of gloss, sparse and small (none under 48 px, smaller on selectors and taste cells, blurred on the dial's rim, clear of the range arcs); text and numbers stay crisp.
-Symbols: bean, dial, round cup, taste grid. Home tiles: colour top (symbol with a hard drop shadow on a darker ground ellipse) + cream label band with one live line (bean age, last setting, last brew, last fix); Brew orange (plain cup filled to the brim: no front rim, saucer, steam or shadow), Taste & Fix plain sour lime. Grinder caps are yellow. App icon and home mark: the dial-cup logo (the canvas's C4 as drawn, saucer and tilt included, coffee almost to the brim, C2's squiggly heat curl; `DialCupLogo`, `tool/app_icon`), a drawing separate from the Brew cup; home shows the same logo tile.
+Symbols: bean, dial, round cup, dripper (filter: amber cone, coffee bed, a drop; recipe rows and the history chip), taste grid. Home tiles: colour top (symbol with a hard drop shadow on a darker ground ellipse) + cream label band with one live line (bean age, last setting, last brew, last fix); Brew orange (plain cup filled to the brim: no front rim, saucer, steam or shadow), Taste & Fix plain sour lime. Grinder caps are yellow. App icon and home mark: the dial-cup logo (the canvas's C4 as drawn, saucer and tilt included, coffee almost to the brim, C2's squiggly heat curl; `DialCupLogo`, `tool/app_icon`), a drawing separate from the Brew cup; home shows the same logo tile.
 Selectors carry no title ("Beans", "Grinder"): the symbol says it. Settings: Home's gear symbol on a yellow disc; vibration and grind guess (on by default) switches. Pickers mark the picked row by its fill only (no check mark); a bean without a photo shows as a bean in its roast colour. Comic, not photo-real. Round yellow icon buttons for actions like
 Set and history. Less text: controls speak for themselves.
 
@@ -47,8 +49,8 @@ empty bag with a floor line); under the photo the name and the roast behind its 
   flings). Tap the cap (3D press) → back to the opening setting, else the newest other saved one. One suggestion
   line with a round Set button (tap spins the wheel there, fast ease-out) and a round history button.
 - **Suggestions** are learned: last good setting for bean × grinder × method (sub-clicks kept on continuous dials), else the median of other beans,
-  shifted for roast. **Shotgun plot** on the wheel: espresso dots by roast colour (inner band), filter blue
-  (outer), only good grinds count. Range arcs: filter yellow, espresso a light → dark roast gradient.
+  shifted for roast. **Shotgun plot** on the wheel: espresso dots by roast colour (inner band), filter amber
+  (outer), only good grinds count. Range arcs: filter amber, espresso a light → dark roast gradient.
 
 ## Brew
 Header (scrolls with the page, as in Taste & Fix): bean selector, then Espresso / Filter as title tabs (ink; the picked one has a wobbly yellow marker stroke behind its lower half) with a grind bubble
@@ -65,7 +67,7 @@ chips start on each time and can each be let go (list changes in place); no bean
   popping; for filter the note sits at the bottom.
 - **Filter:** recipe list directly under the tab (5 most used first, the rest grouped per brew method). A recipe
   is name, brew method (or custom), coffee & water, temperature, preparation, steps (description + duration).
-  Picking one shows the recipe card (tilted no more than the list's cards, name on up to two lines, water-blue head with name + total time, tap → back to the list;
+  Picking one shows the recipe card (tilted no more than the list's cards, name on up to two lines, amber head with name + total time, tap → back to the list;
   COFFEE (1 g) / WATER (10 g, optional link) / TEMP boxes, dashed line, preparation; coffee · water edits stay per bean × recipe, and while they differ a small round undo symbol under the chain link goes back to the recipe's amounts) and the staircase under it
   (hand-drawn, only slightly wavy; while brewing it ripples only at the pour); Brew starts the full-screen
   guide: coffee-coloured staircase + big step card, chime/vibrate/silent cue toggle, wakelock, time from the

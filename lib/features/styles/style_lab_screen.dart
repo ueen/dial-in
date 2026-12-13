@@ -198,6 +198,7 @@ class _StyleLabBodyState extends State<StyleLabBody> {
             _Swatch(DialInColors.ink, 'ink'),
             _Swatch(DialInColors.yellow, 'yellow'),
             _Swatch(DialInColors.lime, 'lime'),
+            _Swatch(DialInColors.filter, 'filter'),
             _Swatch(DialInColors.water, 'water'),
             _Swatch(DialInColors.orange, 'orange'),
             _Swatch(DialInColors.latte, 'latte'),

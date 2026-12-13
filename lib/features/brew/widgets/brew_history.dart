@@ -218,11 +218,10 @@ class BrewHistorySheet extends ConsumerWidget {
                 key: const ValueKey('history-method'),
                 label: l10n.methodName(method),
                 symbol: ComicIcon(
-                  ComicIconKind.cup,
+                  method == BrewMethod.filter
+                      ? ComicIconKind.dripper
+                      : ComicIconKind.cup,
                   size: 28,
-                  color: method == BrewMethod.filter
-                      ? DialInColors.water
-                      : null,
                 ),
                 selected: filter.method,
                 onSelected: (on) => ref.read(historyScopeProvider.notifier).set(
