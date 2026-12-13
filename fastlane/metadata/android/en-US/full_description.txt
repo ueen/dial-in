@@ -1,0 +1,20 @@
+Dialing in coffee shouldn't feel like homework. Dialyn Brew walks you from beans to grind to brew, then asks one question: how did it taste? Tap sour, bitter or balanced, and it tells you what to change next time.
+
+<b>Beans → Grind → Brew → Taste & Fix.</b> Four tiles on the home screen, one step each. Use them in order or jump straight to the one you need.
+
+<ul>
+<li><b>Beans:</b> snap the bag, slide to its roast, and Dialyn Brew knows how fresh it is: resting, ideal or fading.</li>
+<li><b>Grind:</b> your grinder as a dial you can spin, with its real numbers and clicks. It remembers what worked and suggests where to start with a new bag.</li>
+<li><b>Brew:</b> espresso by dose, ratio and yield, with an optional shot timer; filter by recipe, with a step-by-step pour guide.</li>
+<li><b>Taste & Fix:</b> tap what you taste on a 3×3 grid and get one fix for next time, down to the click.</li>
+</ul>
+
+Every brew and tasting is kept, so a good cup is always one tap away.
+
+<b>Your data stays yours</b>
+<ul>
+<li>Works fully offline. There is no account, no server and no analytics.</li>
+<li>Everything is stored on your device. Export a backup file whenever you like and import it on another one.</li>
+</ul>
+
+Filter recipes by James Hoffmann, from the library of Timer.Coffee by Anton Karliner (GPL-3.0). Recipes can be shared as a link, QR code or text in Timer.Coffee's format.

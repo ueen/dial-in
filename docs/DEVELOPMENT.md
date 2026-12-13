@@ -15,8 +15,9 @@ flutter run --dart-define-from-file=config/dev.json
 flutter run -d web-server --dart-define-from-file=config/dev.json
 # Release
 flutter build web --dart-define-from-file=config/prod.json
-# Android: arm64 only, native libs compressed (~16 MB), Dart symbols kept apart
-flutter build apk --release --obfuscate --split-debug-info=build/symbols \
+# Android: arm64 only, native libs compressed; the same command as the Release
+# workflow and F-Droid's build, so F-Droid can reproduce it
+flutter build apk --release --target-platform=android-arm64 \
   --dart-define-from-file=config/prod.json
 ```
 
@@ -54,6 +55,17 @@ lib/
 
 A branch and PR per phase off `dev`, [Conventional Commits](https://www.conventionalcommits.org/),
 releases tagged `vX.Y.Z`. `main` is protected.
+
+## Releasing
+
+1. Bump `version` in `pubspec.yaml` (the build number is F-Droid's version code) and add
+   `fastlane/metadata/android/en-US/changelogs/<build number>.txt`.
+2. Tag `vX.Y.Z` (no suffix: F-Droid reads the tag) and push it. The
+   [Release workflow](../.github/workflows/release.yml) builds the unsigned arm64 APK.
+3. Strip its debug signature, align it (`zipalign.py --page-size 16 --pad-like-apksigner`) and sign it
+   with the ueen key (v2 only, `--alignment-preserved`), then attach it to the published GitHub release as
+   `dialyn-brew-X.Y.Z-arm64.apk`. F-Droid rebuilds the tag, checks that its APK matches this one and
+   ships it with our signature. The store text and screenshots live in `fastlane/`.
 
 ## Web
 

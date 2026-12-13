@@ -1,0 +1,3 @@
+First F-Droid release.
+• A new wordmark: the dripper drips the dot on the j.
+• Grind suggestions trust a Taste & Fix sweet spot most, and a stray setting no longer stretches the range.
