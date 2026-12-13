@@ -27,12 +27,17 @@ class PourStepCard extends StatelessWidget {
     required this.onPause,
     required this.onReset,
     this.gettingReady = false,
+    this.readyFading = false,
     super.key,
   });
 
-  /// The short lead-in after Brew: "Get ready" and the first step, then a
-  /// crossfade to the running step.
+  /// The short lead-in after Brew: "Get ready" and the first step, no
+  /// clock yet. It fades out ([readyFading]); once it is gone the running
+  /// step and the clock fade in, so the start is plain to see.
   final bool gettingReady;
+
+  /// The lead-in's last moment: "Get ready" fading out.
+  final bool readyFading;
 
   final FilterRecipe recipe;
   final GuideState guide;
@@ -110,19 +115,27 @@ class PourStepCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(child: Text(title, style: text.labelLarge)),
-                        Text(
-                          '${clockText(guide.elapsed)} / '
-                          '${clockText(finish)}',
-                          style: text.titleMedium?.copyWith(
-                            fontFeatures: const [
-                              FontFeature.tabularFigures(),
-                            ],
+                    // The step and the clock appear when the brew starts.
+                    AnimatedOpacity(
+                      opacity: gettingReady ? 0 : 1,
+                      duration: gettingReady
+                          ? Duration.zero
+                          : const Duration(milliseconds: 450),
+                      curve: Curves.easeOut,
+                      child: Row(
+                        children: [
+                          Expanded(child: Text(title, style: text.labelLarge)),
+                          Text(
+                            '${clockText(guide.elapsed)} / '
+                            '${clockText(finish)}',
+                            style: text.titleMedium?.copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Expanded(
@@ -137,6 +150,7 @@ class PourStepCard extends StatelessWidget {
                         child: gettingReady
                             ? _GetReady(
                                 key: const ValueKey('ready'),
+                                fading: readyFading,
                                 first: step == null
                                     ? ''
                                     : recipe.fill(step.text),
@@ -269,40 +283,48 @@ class PourStepCard extends StatelessWidget {
 
 /// The lead-in after Brew: "Get ready" big, the first step under it.
 class _GetReady extends StatelessWidget {
-  const _GetReady({required this.first, super.key});
+  const _GetReady({required this.first, this.fading = false, super.key});
 
   final String first;
+
+  /// Fading out: the brew starts once it is gone.
+  final bool fading;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            l10n.guideGetReady,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: DialInFonts.display,
-              fontWeight: FontWeight.w800,
-              fontSize: 44,
-              height: 1.05,
-              color: DialInColors.ink,
+    return AnimatedOpacity(
+      opacity: fading ? 0 : 1,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeIn,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.guideGetReady,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: DialInFonts.display,
+                fontWeight: FontWeight.w800,
+                fontSize: 44,
+                height: 1.05,
+                color: DialInColors.ink,
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 14),
-        Text(
-          first,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: text.titleMedium?.copyWith(color: DialInColors.caramel),
-        ),
-      ],
+          const SizedBox(height: 14),
+          Text(
+            first,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: text.titleMedium?.copyWith(color: DialInColors.caramel),
+          ),
+        ],
+      ),
     );
   }
 }

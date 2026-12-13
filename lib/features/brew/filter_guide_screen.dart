@@ -41,6 +41,10 @@ class FilterGuideScreen extends ConsumerStatefulWidget {
   /// How long the lead-in lasts.
   static const leadIn = Duration(milliseconds: 2500);
 
+  /// The end of the lead-in, when "Get ready" fades out: the brew starts
+  /// (the step and the clock appear) once it is gone.
+  static const leadOut = Duration(milliseconds: 500);
+
   @override
   ConsumerState<FilterGuideScreen> createState() => _FilterGuideScreenState();
 }
@@ -50,6 +54,8 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
   late final FilterControllerProvider _provider;
   Timer? _ticker;
   Timer? _lead;
+  Timer? _fade;
+  bool _fading = false;
   bool _awake = false;
 
   /// The step the guide was on at the last tick (−1: not started).
@@ -73,6 +79,10 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
       _cues.keepAwake(on: true);
       _awake = true;
       _lead = Timer(FilterGuideScreen.leadIn, _go);
+      _fade = Timer(
+        FilterGuideScreen.leadIn - FilterGuideScreen.leadOut,
+        () => setState(() => _fading = true),
+      );
     }
   }
 
@@ -81,6 +91,7 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
   /// Ends the lead-in: the clock starts with the first step.
   void _go() {
     _lead?.cancel();
+    _fade?.cancel();
     if (!mounted) return;
     final controller = ref.read(_provider.notifier);
     if (ref.read(_provider).timer.isIdle) controller.start();
@@ -90,6 +101,7 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
   @override
   void dispose() {
     _lead?.cancel();
+    _fade?.cancel();
     _ticker?.cancel();
     if (_awake) _cues.keepAwake(on: false);
     super.dispose();
@@ -233,6 +245,7 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
                         guide: guide,
                         timer: draft.timer,
                         gettingReady: _gettingReady,
+                        readyFading: _fading,
                         onStart: _gettingReady ? _go : controller.start,
                         onPause: controller.pause,
                         onReset: controller.reset,
