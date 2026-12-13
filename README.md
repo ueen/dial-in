@@ -66,6 +66,12 @@ Every brew and every tasting is kept. Good grinds get a star, and any brew can b
 Dial In is in beta. Feedback and bug reports are welcome in
 [Issues](https://github.com/ueen/dial-in/issues).
 
+## How it was made
+
+Dial In was built with heavy AI assistance: most of the code was written by Claude (Anthropic) in Claude Code.
+It was made under close human supervision. The maintainer set the direction and made every product and design
+decision. They reviewed each change and tried it in the app before it went in.
+
 ## Credits
 
 - Filter recipes by James Hoffmann, from the library of [Timer.Coffee](https://www.timer.coffee) by Anton
