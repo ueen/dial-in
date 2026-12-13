@@ -8,6 +8,7 @@ import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/beans/bean_age.dart';
 import 'package:dial_in/domain/roast_level.dart';
 import 'package:dial_in/features/beans/beans_screen.dart';
+import 'package:dial_in/features/beans/widgets/freshness.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,6 +89,33 @@ void main() {
               createdAt: _created,
             ),
             ageDays: 60,
+          ),
+        ),
+        GoldenTestScenario(
+          name: 'freshness range',
+          child: Localizations(
+            locale: const Locale('en'),
+            delegates: AppLocalizations.localizationsDelegates,
+            child: Theme(
+              data: DialInTheme.light(),
+              child: ColoredBox(
+                color: DialInColors.cream,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: SizedBox(
+                    width: 300,
+                    child: FreshnessRange(
+                      roast: RoastLevel.mediumLight,
+                      age: BeanAge.of(
+                        roastDate: DateTime(2026, 11, 16),
+                        roast: RoastLevel.mediumLight,
+                        now: DateTime(2026, 11, 28),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ],

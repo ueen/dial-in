@@ -87,7 +87,8 @@ class FreshnessRange extends StatelessWidget {
   final RoastLevel roast;
   final BeanAge? age;
 
-  static const _barTop = 24.0;
+  // Room for the age above the marker, clear of its tip.
+  static const _barTop = 32.0;
   static const _barHeight = 12.0;
 
   @override
@@ -101,6 +102,7 @@ class FreshnessRange extends StatelessWidget {
       fontFamily: DialInFonts.body,
       fontWeight: FontWeight.w600,
       fontSize: 11,
+      height: 1.25,
       color: DialInColors.ink,
     );
     return Semantics(
@@ -109,13 +111,13 @@ class FreshnessRange extends StatelessWidget {
           : '${l10n.freshnessName(age.freshness)}, ${l10n.beanAge(age.days)}',
       excludeSemantics: true,
       child: SizedBox(
-        height: _barTop + _barHeight + 18,
+        height: _barTop + _barHeight + 21,
         child: LayoutBuilder(
           builder: (context, box) {
             final width = box.maxWidth;
             double x(int days) => width * (days / end).clamp(0.0, 1.0);
             Widget label(int days, String text) => Positioned(
-              top: _barTop + _barHeight + 3,
+              top: _barTop + _barHeight + 4,
               left: (x(days) - 20).clamp(0.0, width - 40),
               width: 40,
               child: Text(text, style: tick, textAlign: TextAlign.center),
@@ -139,7 +141,7 @@ class FreshnessRange extends StatelessWidget {
                 label(w.idealFrom, '${w.idealFrom}'),
                 label(w.idealUntil, '${w.idealUntil}'),
                 Positioned(
-                  top: _barTop + _barHeight + 3,
+                  top: _barTop + _barHeight + 4,
                   right: 0,
                   child: Text(l10n.freshnessDays, style: tick),
                 ),
@@ -157,6 +159,7 @@ class FreshnessRange extends StatelessWidget {
                         fontFamily: DialInFonts.display,
                         fontWeight: FontWeight.w800,
                         fontSize: 14,
+                        height: 1.3,
                       ),
                     ),
                   ),
