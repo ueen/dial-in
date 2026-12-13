@@ -16,7 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _size = Size(640, 380);
+const _size = Size(640, 450);
 
 /// Room between the wordmark and its card's edge (dark variant).
 const _cardPad = 28.0;
@@ -26,7 +26,7 @@ const Color _ink = DialInColors.ink;
 /// Dotless i and dotless j: the i takes the grinder dial for a dot, the j
 /// a coffee drop, and a yellow u behind the j turns it into a y.
 const _word = 'Dıalȷn';
-const _origin = Offset(14, 62);
+const _origin = Offset(14, 132);
 const _fontSize = 200.0;
 
 /// Each letter hops and leans a little, like hand-set type.
@@ -38,6 +38,13 @@ const _shift = [0.0, 0.0, 0.0, 0.0, 70.0, 80.0];
 
 /// The grinder dial that dots the first i.
 const _dialSize = 84.0;
+
+/// The filter dripper over the j, dripping its dot.
+const _dripperSize = 100.0;
+
+/// The part of the dripper icon down to its foot (its own small drop is
+/// cut off: the j's coffee drop takes its place).
+const _dripperCut = 0.79;
 
 /// How far the j's stem middle sits in from its box's right edge.
 const _stemInset = 21.0;
@@ -105,11 +112,31 @@ Offset _dialCenter() {
   );
 }
 
+/// The j's stem, where its dot sits.
+double _stemX(Rect j) => j.right - _stemInset;
+
+/// The coffee drop's round radius and its point's height over the middle.
+const _dropR = 17.0;
+const _dropH = 31.0;
+
+/// The middle of the j's coffee drop, in the j's frame.
+Offset _dropCenter(Rect j) => Offset(_stemX(j), _xHeight() - 53);
+
+/// Where the dripper's foot sits: just over the drop, in the j's lean.
+Offset _dripperFoot() {
+  final j = _boxes()[4];
+  return _turn(
+    _dropCenter(j) + Offset(0, -_dropH - 5 + _hop[4]),
+    j.center + Offset(0, _hop[4]),
+    _tilt[4],
+  );
+}
+
 /// "Dialyn" over "Brew", the letters hopping a little. The first i is
 /// dotted with the grinder dial (drawn on top as a widget); the y is an
-/// ink j dotted with a coffee drop over a yellow u, so the ink reads as an
-/// i and the whole as a y. "Brew" leans on the yellow marker stroke
-/// of Brew's method tabs.
+/// ink j, dotted with a coffee drop from a filter dripper, over a yellow
+/// u, so the ink reads as an i and the whole as a y. "Brew" leans on the
+/// yellow marker stroke of Brew's method tabs.
 class WordmarkPainter extends CustomPainter {
   const WordmarkPainter();
 
@@ -134,7 +161,6 @@ class WordmarkPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final boxes = _boxes();
-    final xHeight = _xHeight();
     // Shades first, so none falls over a neighbour.
     for (final (i, box) in boxes.indexed) {
       _inLetter(canvas, i, box, () {
@@ -150,14 +176,11 @@ class WordmarkPainter extends CustomPainter {
       _inLetter(canvas, i, box, () {
         if (i == 4) _u(canvas, box, DialInColors.yellow, Offset.zero);
         _text(_word[i], _fontSize, _ink).paint(canvas, box.topLeft);
-        if (i == 4) _dot(canvas, box, xHeight);
+        if (i == 4) _dot(canvas, box);
       });
     }
     _brew(canvas, boxes.last.right, _baseline());
   }
-
-  /// The j's stem, where its dot sits and its coffee arm runs in.
-  double _stemX(Rect j) => j.right - _stemInset;
 
   /// A yellow u behind the j, its right stem under the j's: with the j's
   /// tail it makes the y.
@@ -170,10 +193,10 @@ class WordmarkPainter extends CustomPainter {
   }
 
   /// A drop of coffee for the j's dot, so "jn" reads as "in".
-  void _dot(Canvas canvas, Rect j, double xHeight) {
-    final c = Offset(_stemX(j), xHeight - 57);
+  void _dot(Canvas canvas, Rect j) {
+    final c = _dropCenter(j);
     final drop = inkWobble(
-      _drop(c, 21, 38),
+      _drop(c, _dropR, _dropH),
       amplitude: 0.5,
       seed: 5,
     );
@@ -182,8 +205,8 @@ class WordmarkPainter extends CustomPainter {
       ..drawPath(drop, Paint()..color = DialInColors.roast)
       ..drawPath(drop, _stroke(4.5));
     final swash = Path()
-      ..moveTo(c.dx - 11, c.dy + 4)
-      ..quadraticBezierTo(c.dx - 12, c.dy - 8, c.dx - 5, c.dy - 14);
+      ..moveTo(c.dx - 9, c.dy + 3)
+      ..quadraticBezierTo(c.dx - 10, c.dy - 6, c.dx - 4, c.dy - 11);
     canvas.drawPath(
       swash,
       Paint()
@@ -310,6 +333,25 @@ Future<void> _render(
                     const CustomPaint(
                       size: _size,
                       painter: WordmarkPainter(),
+                    ),
+                    Positioned(
+                      left: _dripperFoot().dx - _dripperSize / 2,
+                      top: _dripperFoot().dy - _dripperSize * _dripperCut,
+                      child: Transform.rotate(
+                        angle: _rad(_tilt[4]),
+                        alignment: Alignment.bottomCenter,
+                        child: const ClipRect(
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            heightFactor: _dripperCut,
+                            child: ComicIcon(
+                              ComicIconKind.dripper,
+                              size: _dripperSize,
+                              shadow: true,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                     Positioned(
                       left: _dialCenter().dx - _dialSize / 2,

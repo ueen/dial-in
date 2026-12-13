@@ -2,7 +2,7 @@
   <img src="docs/media/logo.png" height="150" alt="Logo: a coffee cup with a grinder dial in it">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/wordmark-dark.png">
-    <img src="docs/media/wordmark.png" height="150" alt="Dialyn Brew">
+    <img src="docs/media/wordmark.png" height="180" alt="Dialyn Brew">
   </picture>
 </h1>
 
