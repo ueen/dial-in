@@ -171,9 +171,9 @@ class WordmarkPainter extends CustomPainter {
 
   /// A drop of coffee for the j's dot, so "jn" reads as "in".
   void _dot(Canvas canvas, Rect j, double xHeight) {
-    final c = Offset(_stemX(j), xHeight - 44);
+    final c = Offset(_stemX(j), xHeight - 57);
     final drop = inkWobble(
-      _teardrop(c + const Offset(6, -50), c, 21),
+      _drop(c, 21, 38),
       amplitude: 0.5,
       seed: 5,
     );
@@ -182,8 +182,8 @@ class WordmarkPainter extends CustomPainter {
       ..drawPath(drop, Paint()..color = DialInColors.roast)
       ..drawPath(drop, _stroke(4.5));
     final swash = Path()
-      ..moveTo(c.dx - 12, c.dy + 3)
-      ..quadraticBezierTo(c.dx - 13, c.dy - 10, c.dx - 5, c.dy - 15);
+      ..moveTo(c.dx - 11, c.dy + 4)
+      ..quadraticBezierTo(c.dx - 12, c.dy - 8, c.dx - 5, c.dy - 14);
     canvas.drawPath(
       swash,
       Paint()
@@ -194,18 +194,28 @@ class WordmarkPainter extends CustomPainter {
     );
   }
 
-  /// A drop pointing at [tip], its round end around [c] with radius [r].
-  Path _teardrop(Offset tip, Offset c, double r) {
-    final toTip = tip - c;
-    final phi = math.atan2(toTip.dy, toTip.dx);
-    final theta = math.acos(r / toTip.distance);
+  /// A drop of coffee: round below [c] with radius [r], its shoulders
+  /// curving up into a soft point [h] above [c].
+  Path _drop(Offset c, double r, double h) {
+    final tip = c - Offset(0, h);
     return Path()
       ..moveTo(tip.dx, tip.dy)
-      ..arcTo(
-        Rect.fromCircle(center: c, radius: r),
-        phi + theta,
-        2 * math.pi - 2 * theta,
-        false,
+      ..cubicTo(
+        tip.dx + r * 0.55,
+        tip.dy + h * 0.25,
+        c.dx + r,
+        c.dy - r * 0.55,
+        c.dx + r,
+        c.dy,
+      )
+      ..arcToPoint(Offset(c.dx - r, c.dy), radius: Radius.circular(r))
+      ..cubicTo(
+        c.dx - r,
+        c.dy - r * 0.55,
+        tip.dx - r * 0.55,
+        tip.dy + h * 0.25,
+        tip.dx,
+        tip.dy,
       )
       ..close();
   }
