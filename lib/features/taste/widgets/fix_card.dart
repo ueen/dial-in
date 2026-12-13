@@ -75,9 +75,24 @@ class FixCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final tip = fix.tip;
     final sweet = fix.action == FixAction.sweetSpot;
+    // The sweet spot wears its grid cell's roast brown with cream text.
+    final base = Theme.of(context);
+    final theme = !sweet
+        ? base
+        : base.copyWith(
+            textTheme: base.textTheme.apply(
+              bodyColor: DialInColors.cream,
+              displayColor: DialInColors.cream,
+            ),
+            iconTheme: base.iconTheme.copyWith(color: DialInColors.cream),
+            colorScheme: base.colorScheme.copyWith(
+              onSurface: DialInColors.cream,
+              onSurfaceVariant: DialInColors.cream.withValues(alpha: 0.75),
+            ),
+          );
+    final text = theme.textTheme;
+    final tip = fix.tip;
     final grinder = work.grinder;
     final target = work.grindAfter(fix);
     final shot = this.shot;
@@ -90,9 +105,12 @@ class FixCard extends ConsumerWidget {
             label: l10n.tasteOr(l10n.fixActionName(other.action)),
             onPressed: onOther,
           );
-    return ChunkyCard(
+    final card = ChunkyCard(
+      // On brown the white swash would fight the title: blurred, as on
+      // the grid's cell.
+      swashBlur: sweet ? 2.5 : 0,
       color: switch (taste) {
-        _ when sweet => DialInColors.yellow,
+        _ when sweet => DialInColors.roast,
         final CupTaste t => tasteTint(context, t),
         _ => null,
       },
@@ -119,7 +137,7 @@ class FixCard extends ConsumerWidget {
                 const Icon(
                   Icons.check_circle_rounded,
                   size: 32,
-                  color: DialInColors.ink,
+                  color: DialInColors.cream,
                 )
               else if (FixBadge.hasBadge(fix))
                 Padding(
@@ -182,12 +200,19 @@ class FixCard extends ConsumerWidget {
             Divider(
               height: 18,
               thickness: 1.5,
-              color: DialInColors.ink.withValues(alpha: 0.18),
+              color: (sweet ? DialInColors.cream : DialInColors.ink).withValues(
+                alpha: sweet ? 0.35 : 0.18,
+              ),
             ),
             note!,
           ],
         ],
       ),
+    );
+    if (!sweet) return card;
+    return Theme(
+      data: theme,
+      child: card,
     );
   }
 }

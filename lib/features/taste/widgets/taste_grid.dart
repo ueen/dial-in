@@ -410,12 +410,9 @@ class _Cell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final sweet = taste.isSweetSpot;
-    final tint = selected
-        ? DialInColors.yellow
-        : sweet
-        ? DialInColors.roast
-        : tasteTint(context, taste);
-    final onDark = sweet && !selected;
+    // The picked cell keeps its colour and gets a yellow border.
+    final tint = sweet ? DialInColors.roast : tasteTint(context, taste);
+    final onDark = sweet;
     final ink = onDark ? DialInColors.cream : DialInColors.ink;
     final feel = l10n.tasteFeel(method, taste);
     final fix = TasteFix.of(method, taste, turbo: turbo);
@@ -434,6 +431,7 @@ class _Cell extends StatelessWidget {
           swash: 0.5,
           // White on the dark sweet spot fights its cream text: softened.
           swashBlur: onDark ? 2.5 : 0,
+          ring: selected ? DialInColors.yellow : null,
           shadowOffset: selected
               ? const Offset(1, 1)
               : sweet
@@ -571,10 +569,8 @@ class _Legend extends StatelessWidget {
                 child: half(
                   Icons.south_rounded,
                   DialInColors.orange,
-                  espresso ? l10n.tasteLegendYield : l10n.tasteLegendRatio,
-                  espresso
-                      ? l10n.tasteLegendYieldEspresso
-                      : l10n.tasteLegendRatioFilter,
+                  l10n.tasteLegendYield,
+                  l10n.tasteLegendYieldText,
                 ),
               ),
             ],

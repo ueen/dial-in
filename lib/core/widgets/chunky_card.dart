@@ -13,6 +13,7 @@ class ChunkyCard extends StatelessWidget {
     this.semanticLabel,
     this.band,
     this.fadeTo,
+    this.swashBlur = 0,
     super.key,
   });
 
@@ -30,6 +31,9 @@ class ChunkyCard extends StatelessWidget {
   /// See [ChunkySurface.fadeTo].
   final Color? fadeTo;
 
+  /// See [ChunkySurface.swashBlur].
+  final double swashBlur;
+
   @override
   Widget build(BuildContext context) {
     final fill = color ?? Theme.of(context).colorScheme.surfaceContainerLowest;
@@ -39,6 +43,7 @@ class ChunkyCard extends StatelessWidget {
         padding: padding,
         band: band,
         fadeTo: fadeTo,
+        swashBlur: swashBlur,
         child: child,
       );
     }
@@ -51,6 +56,7 @@ class ChunkyCard extends StatelessWidget {
         padding: padding,
         band: band,
         fadeTo: fadeTo,
+        swashBlur: swashBlur,
         child: child,
       ),
     );

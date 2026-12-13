@@ -251,7 +251,7 @@
   },
   "beanDeleteBody": "Its photo and saved grind settings are deleted too.",
   "grinderBarLabel": "Grinder",
-  "grinderUse": "{use, select, espresso{Mostly espresso} filter{Mostly filter} other{Espresso and filter}}",
+  "grinderUse": "{use, select, espresso{Mostly Espresso} filter{Mostly Filter} other{Espresso and Filter}}",
   "@grinderUse": {
     "description": "What a grinder is mostly used for, under its name.",
     "placeholders": {
@@ -426,9 +426,7 @@
   "tasteLegendGrind": "Grind",
   "tasteLegendGrindText": "pulls **extraction** and body",
   "tasteLegendYield": "Yield",
-  "tasteLegendYieldEspresso": "fine-tunes **body**",
-  "tasteLegendRatio": "Water",
-  "tasteLegendRatioFilter": "mainly moves **concentration**",
+  "tasteLegendYieldText": "fine-tunes **body**",
   "tasteLegendDose": "Dose",
   "tasteLegendDoseEspresso": "also pulls **extraction** and body",
   "tasteLegendDoseFilter": "also pulls **extraction** and body",
@@ -697,6 +695,10 @@
   },
   "brewCustomRecipe": "Your recipe",
   "guideDrained": "Drained",
+  "guideGetReady": "Get ready",
+  "@guideGetReady": {
+    "description": "The guide's lead-in after Brew, before the first step starts."
+  },
   "guideDrainedHint": "Tap when the water is through",
   "drawdownFast": "Fast",
   "drawdownOnTime": "On time",

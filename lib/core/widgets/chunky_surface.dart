@@ -24,6 +24,7 @@ class ChunkySurface extends StatelessWidget {
     this.fadeTo,
     this.swash = 1,
     this.swashBlur = 0,
+    this.ring,
     super.key,
   });
 
@@ -39,6 +40,10 @@ class ChunkySurface extends StatelessWidget {
 
   /// Blurs the swash (a sigma in pixels) where it would fight the text.
   final double swashBlur;
+
+  /// A coloured border just inside the ink outline (a picked cell), with a
+  /// hairline of ink on its inner edge so it reads on any fill.
+  final Color? ring;
 
   /// A strip of another colour along the bottom with an ink line on top,
   /// like the Home tiles' cream label band: (height, colour).
@@ -84,6 +89,7 @@ class ChunkySurface extends StatelessWidget {
         fadeTo: fadeTo,
         swash: swash,
         swashBlur: swashBlur,
+        ring: ring,
       ),
       child: Padding(
         padding: EdgeInsets.only(right: offset.dx, bottom: offset.dy),
@@ -111,12 +117,17 @@ class ChunkySurfacePainter extends CustomPainter {
     this.fadeTo,
     this.swash = 1,
     this.swashBlur = 0,
+    this.ring,
   });
 
   final Color color;
   final Color? fadeTo;
   final double swash;
   final double swashBlur;
+
+  /// A coloured border just inside the ink outline (a picked cell), with a
+  /// hairline of ink on its inner edge so it reads on any fill.
+  final Color? ring;
   final Color ink;
   final double outlineWidth;
   final double radius;
@@ -175,7 +186,35 @@ class ChunkySurfacePainter extends CustomPainter {
     paintInkSwash(canvas, rrect, scale: swash, blur: swashBlur);
     canvas.restore();
     _paintBand(canvas, shape.shift(face.topLeft), face);
+    _paintRing(canvas, base.size, face, r);
     _stroke(canvas, shape.shift(face.topLeft));
+  }
+
+  static const _ringWidth = 4.0;
+
+  void _paintRing(Canvas canvas, Size size, Rect face, double r) {
+    final ring = this.ring;
+    if (ring == null) return;
+    const w = _ringWidth;
+    canvas
+      ..drawPath(
+        _inkedShape(size, r, inset: outlineWidth + w / 2).shift(face.topLeft),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = w + outlineWidth / 2
+          ..color = ring,
+      )
+      ..drawPath(
+        _inkedShape(
+          size,
+          r,
+          inset: outlineWidth * 1.25 + w,
+        ).shift(face.topLeft),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = ink.withValues(alpha: 0.55),
+      );
   }
 
   Paint _fill(Rect face) {
@@ -293,7 +332,8 @@ class ChunkySurfacePainter extends CustomPainter {
       old.head != head ||
       old.fadeTo != fadeTo ||
       old.swash != swash ||
-      old.swashBlur != swashBlur;
+      old.swashBlur != swashBlur ||
+      old.ring != ring;
 }
 
 Color _tint(Color c, double amount) => Color.lerp(c, Colors.white, amount)!;
