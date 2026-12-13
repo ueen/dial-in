@@ -68,7 +68,7 @@ Dial In is in beta. Feedback and bug reports are welcome in
 
 ## How it was made
 
-Dial In was built with heavy AI assistance: most of the code was written by Claude (Anthropic) in Claude Code.
+Dial In was built with heavy AI assistance: most of the code was written by Anthropic's Claude, using Claude Code.
 It was made under close human supervision. The maintainer set the direction and made every product and design
 decision. They reviewed each change and tried it in the app before it went in.
 
