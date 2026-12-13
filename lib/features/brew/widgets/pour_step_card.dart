@@ -9,7 +9,6 @@ import 'package:dial_in/core/widgets/number_stepper.dart';
 import 'package:dial_in/domain/brew/filter_recipe.dart';
 import 'package:dial_in/domain/brew/pour_guide.dart';
 import 'package:dial_in/domain/brew/shot_timer.dart';
-import 'package:dial_in/features/brew/widgets/pour_staircase.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 

@@ -511,7 +511,7 @@
       }
     }
   },
-  "filterRecipeDetail": "{dose} g → {water} g at {temp} °C",
+  "filterRecipeDetail": "{dose} g → {water} g in {time}",
   "@filterRecipeDetail": {
     "placeholders": {
       "dose": {
@@ -520,8 +520,8 @@
       "water": {
         "type": "int"
       },
-      "temp": {
-        "type": "int"
+      "time": {
+        "type": "String"
       }
     }
   },
@@ -620,6 +620,8 @@
   "filterCoffeeGrams": "Coffee (g)",
   "filterWaterGrams": "Water (g)",
   "filterTempC": "Temp (°C)",
+  "filterTemperature": "Temperature {temp} °C",
+  "@filterTemperature": {"placeholders": {"temp": {}}},
   "filterPrep": "Preparation",
   "filterAddRecipe": "Add recipe",
   "filterMethod": "Brewer",

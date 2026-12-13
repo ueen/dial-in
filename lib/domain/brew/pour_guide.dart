@@ -190,3 +190,9 @@ class GuideState {
   @override
   String toString() => 'GuideState(${phase.name}, step $index, $elapsed)';
 }
+
+/// `3:05`: minutes and seconds.
+String clockText(Duration d) {
+  final s = d.inSeconds;
+  return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+}

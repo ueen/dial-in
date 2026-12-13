@@ -4,8 +4,11 @@ import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
 import 'package:dial_in/core/widgets/ink_line.dart';
 import 'package:dial_in/domain/brew/filter_recipe.dart';
+import 'package:dial_in/domain/brew/pour_guide.dart';
 import 'package:dial_in/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+
+export 'package:dial_in/domain/brew/pour_guide.dart' show clockText;
 
 /// The filter recipe as one staircase (CLAUDE.md §6.2): the water in the
 /// brewer over time, rising over each step that pours. While brewing, a
@@ -48,12 +51,6 @@ class PourStaircase extends StatelessWidget {
       ),
     );
   }
-}
-
-/// `3:05`: minutes and seconds.
-String clockText(Duration d) {
-  final s = d.inSeconds;
-  return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 }
 
 /// Paints [PourStaircase]. Public for golden tests.
@@ -106,11 +103,16 @@ class PourStaircasePainter extends CustomPainter {
     return levels.last.dy;
   }
 
-  TextPainter _text(String s, {Color color = DialInColors.ink}) => TextPainter(
+  TextPainter _text(
+    String s, {
+    Color color = DialInColors.ink,
+    double scale = 1,
+  }) => TextPainter(
     text: TextSpan(
       text: s,
       style: textStyle.copyWith(
         color: color,
+        fontSize: (textStyle.fontSize ?? 11) * scale,
         fontFamily: DialInFonts.display,
         fontWeight: FontWeight.w800,
         fontFeatures: const [FontFeature.tabularFigures()],
@@ -122,8 +124,15 @@ class PourStaircasePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const top = 18.0;
-    const bottomPad = 18.0;
     const side = 6.0;
+    // The start and the total time under the staircase, larger than the
+    // gram labels: the card head leaves the time to them.
+    final start = _text('0:00', scale: 1.3);
+    final end = _text(
+      clockText(Duration(seconds: recipe.totalSeconds)),
+      scale: 1.3,
+    );
+    final bottomPad = end.height + 5;
     final plot = Rect.fromLTRB(
       side,
       top,
@@ -241,8 +250,6 @@ class PourStaircasePainter extends CustomPainter {
       lastLabelRight = x + label.width;
     }
 
-    final start = _text('0:00');
-    final end = _text(clockText(Duration(seconds: recipe.totalSeconds)));
     start.paint(canvas, Offset(plot.left, plot.bottom + 4));
     end.paint(canvas, Offset(plot.right - end.width, plot.bottom + 4));
 

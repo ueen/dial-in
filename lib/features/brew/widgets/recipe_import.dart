@@ -333,7 +333,8 @@ class RecipePreview extends StatelessWidget {
           Text(recipe.title, style: text.headlineSmall),
           Text(
             '${BrewMethods.label(recipe.method)}, '
-            '${l10n.filterRecipeSummary(recipe)}',
+            '${l10n.filterRecipeSummary(recipe)}, '
+            '${recipe.tempC} °C',
             style: text.bodyMedium,
           ),
           const SizedBox(height: 8),

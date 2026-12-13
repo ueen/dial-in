@@ -201,7 +201,10 @@ extension WorkflowL10n on AppLocalizations {
     FixTip.turboClogs => tasteTipTurboClogs,
   };
 
-  /// `15 g · 250 g water · 95 °C`.
-  String filterRecipeSummary(FilterRecipe r) =>
-      filterRecipeDetail(tenths(r.doseDg), r.waterG, r.tempC);
+  /// `15 g → 250 g in 3:30`.
+  String filterRecipeSummary(FilterRecipe r) => filterRecipeDetail(
+    tenths(r.doseDg),
+    r.waterG,
+    clockText(Duration(seconds: r.totalSeconds)),
+  );
 }

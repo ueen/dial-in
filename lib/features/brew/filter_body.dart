@@ -192,9 +192,9 @@ class _RecipeRow extends ConsumerWidget {
     return PickerRow(
       leading: RecipeBadge(size: dense ? 30 : 34),
       title: r.title,
-      subtitle: dense
-          ? l10n.filterRecipeSummary(r)
-          : '${BrewMethods.label(r.method)}, ${l10n.filterRecipeSummary(r)}',
+      // The method is in the name or the group; the temperature waits on
+      // the card. The time tells recipes apart.
+      subtitle: l10n.filterRecipeSummary(r),
       onTap: () =>
           ref.read(filterControllerProvider(bean?.id).notifier).select(saved),
       trailing: _SavedMenu(
@@ -367,8 +367,8 @@ class _Picked extends ConsumerWidget {
 }
 
 /// The recipe card's header: the name (up to two lines) with the
-/// temperature under it, the total time, and (when the recipe can be let
-/// go) the way back to the list.
+/// temperature under it, and (when the recipe can be let go) the way back
+/// to the list. The total time is on the staircase below.
 class _Head extends StatelessWidget {
   const _Head({required this.recipe, required this.height, this.onPressed});
 
@@ -386,8 +386,15 @@ class _Head extends StatelessWidget {
 
   static const _pad = EdgeInsets.fromLTRB(16, 10, 10, 10);
 
-  /// Room for the time and the chevron beside the name.
-  static const _side = 78.0;
+  /// Room for the chevron beside the name.
+  static const _side = 36.0;
+
+  static const _tempStyle = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+    height: 1.2,
+    color: DialInColors.ink,
+  );
 
   /// The header's height for a card [width] wide: one or two lines of
   /// name plus the detail line.
@@ -398,13 +405,12 @@ class _Head extends StatelessWidget {
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     )..layout(maxWidth: math.max(40, width - _pad.horizontal - _side));
-    final detail = MediaQuery.textScalerOf(context).scale(16);
+    final detail = MediaQuery.textScalerOf(context).scale(15 * 1.2);
     return _pad.vertical + name.height + 2 + detail;
   }
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return Semantics(
       button: onPressed != null,
       child: GestureDetector(
@@ -429,25 +435,14 @@ class _Head extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${recipe.tempC} °C',
+                        context.l10n.filterTemperature(recipe.tempC),
                         maxLines: 1,
-                        style: text.bodySmall?.copyWith(
-                          height: 1.2,
-                          color: DialInColors.ink,
-                        ),
+                        style: _tempStyle,
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  clockText(Duration(seconds: recipe.totalSeconds)),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: DialInColors.espresso,
-                  ),
-                ),
                 Icon(
                   Icons.keyboard_arrow_down_rounded,
                   color: onPressed != null
