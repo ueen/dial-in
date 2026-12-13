@@ -432,6 +432,8 @@ class _Cell extends StatelessWidget {
           color: tint,
           radius: 12,
           swash: 0.5,
+          // White on the dark sweet spot fights its cream text: softened.
+          swashBlur: onDark ? 2.5 : 0,
           shadowOffset: selected
               ? const Offset(1, 1)
               : sweet

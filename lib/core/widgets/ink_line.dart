@@ -72,12 +72,14 @@ int inkSeed(Size size) => (size.width * 7 + size.height * 13).round();
 /// for gloss: on a home tile a long swoosh down the corner (the design
 /// canvas's `M16,44 C19,26 28,17 48,14`), shorter on smaller shapes.
 /// Skipped on small shapes (round buttons, chips), so it stays sparse;
-/// [scale] shrinks it where it would distract (the taste grid).
+/// [scale] shrinks it where it would distract (the taste grid), and [blur]
+/// softens it where it would fight crisp text (a dark cell).
 void paintInkSwash(
   Canvas canvas,
   RRect rrect, {
   double opacity = 0.8,
   double scale = 1,
+  double blur = 0,
 }) {
   final rect = rrect.outerRect;
   if (scale <= 0 || rect.shortestSide < 48 || rect.width < 56) return;
@@ -102,7 +104,8 @@ void paintInkSwash(
       ..style = PaintingStyle.stroke
       ..strokeWidth = width
       ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFFFFFFF).withValues(alpha: opacity),
+      ..color = const Color(0xFFFFFFFF).withValues(alpha: opacity)
+      ..maskFilter = blur > 0 ? MaskFilter.blur(BlurStyle.normal, blur) : null,
   );
 }
 

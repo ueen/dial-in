@@ -23,6 +23,7 @@ class ChunkySurface extends StatelessWidget {
     this.head,
     this.fadeTo,
     this.swash = 1,
+    this.swashBlur = 0,
     super.key,
   });
 
@@ -35,6 +36,9 @@ class ChunkySurface extends StatelessWidget {
 
   /// The C4 swash's size: 1 as drawn, smaller where it distracts, 0 none.
   final double swash;
+
+  /// Blurs the swash (a sigma in pixels) where it would fight the text.
+  final double swashBlur;
 
   /// A strip of another colour along the bottom with an ink line on top,
   /// like the Home tiles' cream label band: (height, colour).
@@ -79,6 +83,7 @@ class ChunkySurface extends StatelessWidget {
         head: head,
         fadeTo: fadeTo,
         swash: swash,
+        swashBlur: swashBlur,
       ),
       child: Padding(
         padding: EdgeInsets.only(right: offset.dx, bottom: offset.dy),
@@ -105,11 +110,13 @@ class ChunkySurfacePainter extends CustomPainter {
     this.head,
     this.fadeTo,
     this.swash = 1,
+    this.swashBlur = 0,
   });
 
   final Color color;
   final Color? fadeTo;
   final double swash;
+  final double swashBlur;
   final Color ink;
   final double outlineWidth;
   final double radius;
@@ -165,7 +172,7 @@ class ChunkySurfacePainter extends CustomPainter {
     canvas
       ..save()
       ..clipRRect(rrect);
-    paintInkSwash(canvas, rrect, scale: swash);
+    paintInkSwash(canvas, rrect, scale: swash, blur: swashBlur);
     canvas.restore();
     _paintBand(canvas, shape.shift(face.topLeft), face);
     _stroke(canvas, shape.shift(face.topLeft));
@@ -285,7 +292,8 @@ class ChunkySurfacePainter extends CustomPainter {
       old.band != band ||
       old.head != head ||
       old.fadeTo != fadeTo ||
-      old.swash != swash;
+      old.swash != swash ||
+      old.swashBlur != swashBlur;
 }
 
 Color _tint(Color c, double amount) => Color.lerp(c, Colors.white, amount)!;
