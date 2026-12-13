@@ -4,10 +4,12 @@ import 'package:dial_in/app/router.dart';
 import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
+import 'package:dial_in/core/theme/roast_colors.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
 import 'package:dial_in/core/widgets/chunky_surface.dart';
 import 'package:dial_in/core/widgets/pressable.dart';
 import 'package:dial_in/core/widgets/round_icon_button.dart';
+import 'package:dial_in/core/widgets/selector_bar.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/beans/bean_age.dart';
@@ -87,31 +89,44 @@ class BeansScreen extends ConsumerWidget {
               const SizedBox(height: 12),
             ],
           ),
-          SliverGrid.builder(
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 200,
-              mainAxisSpacing: 14,
-              crossAxisSpacing: 14,
-              childAspectRatio: 0.62,
-            ),
-            itemCount: beans.length,
-            itemBuilder: (context, i) {
-              final b = beans[i];
-              return BeanCard(
-                bean: b,
-                selected: b.id == selected?.id,
-                age: BeanAge.of(
-                  roastDate: b.roastDate,
-                  roast: b.roastLevel,
-                  now: now,
+          // Each card is as tall as its square photo plus two lines.
+          SliverLayoutBuilder(
+            builder: (context, constraints) {
+              const spacing = 14.0;
+              final width = constraints.crossAxisExtent;
+              final columns = (width / (_maxCardWidth + spacing)).ceil();
+              final tile = (width - (columns - 1) * spacing) / columns;
+              return SliverGrid.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisSpacing: spacing,
+                  crossAxisSpacing: spacing,
+                  mainAxisExtent: BeanCard.heightFor(
+                    tile,
+                    MediaQuery.textScalerOf(context),
+                  ),
                 ),
-                onTap: () => _pick(context, ref, b),
-                onEdit: () => unawaited(showBeanEditor(context, beanId: b.id)),
-                onEmpty: () => unawaited(
-                  ref
-                      .read(beanRepositoryProvider)
-                      .update(b.id, b.draft.withEmpty(empty: !b.empty)),
-                ),
+                itemCount: beans.length,
+                itemBuilder: (context, i) {
+                  final b = beans[i];
+                  return BeanCard(
+                    bean: b,
+                    selected: b.id == selected?.id,
+                    age: BeanAge.of(
+                      roastDate: b.roastDate,
+                      roast: b.roastLevel,
+                      now: now,
+                    ),
+                    onTap: () => _pick(context, ref, b),
+                    onEdit: () =>
+                        unawaited(showBeanEditor(context, beanId: b.id)),
+                    onEmpty: () => unawaited(
+                      ref
+                          .read(beanRepositoryProvider)
+                          .update(b.id, b.draft.withEmpty(empty: !b.empty)),
+                    ),
+                  );
+                },
               );
             },
           ),
@@ -122,6 +137,9 @@ class BeansScreen extends ConsumerWidget {
     );
   }
 }
+
+/// The widest a bean card grows before the grid adds a column.
+const _maxCardWidth = 200.0;
 
 /// One bag: square photo (or flat bean), title, roast and freshness.
 /// Yellow when it is the selected bean.
@@ -145,17 +163,27 @@ class BeanCard extends StatelessWidget {
   /// Marks the bag empty (or full again).
   final VoidCallback? onEmpty;
 
-  /// The bag and edit buttons, side by side at the card's bottom right.
-  static const buttonSize = 40.0;
+  /// The bag and edit buttons, side by side on the photo's bottom right.
+  static const buttonSize = 34.0;
+
+  static const _pad = 8.0;
+
+  /// The title and roast lines under the photo, unscaled.
+  static const double _lines = 6 + 18 * 1.15 + 4 + 17;
+
+  /// The card's height at [width]: the square photo in its padding, and
+  /// the two lines as the selector has them.
+  static double heightFor(double width, TextScaler scaler) =>
+      width + scaler.scale(_lines) + 2;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final age = bean.empty ? null : this.age;
-    const pad = 8.0;
-    // The card itself picks the bean; the freshness chip, edit and the bag
-    // sit on top of it, each its own button.
+    const pad = _pad;
+    // The card itself picks the bean; the freshness chip, the bag and edit
+    // sit on the photo's bottom edge, each its own button.
     final card = Stack(
       children: [
         Positioned.fill(
@@ -182,17 +210,34 @@ class BeanCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
+                    // As in the bean selector: the name, then the roast
+                    // behind its colour dot.
                     Text(
                       l10n.beanName(bean),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: text.titleSmall,
+                      style: text.titleLarge?.copyWith(
+                        fontSize: 18,
+                        height: 1.15,
+                      ),
                     ),
-                    Text(
-                      l10n.roastName(bean.roastLevel),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall,
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        InkDot(color: bean.roastLevel.color),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            l10n.roastName(bean.roastLevel),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: DialInColors.caramel,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -200,54 +245,66 @@ class BeanCard extends StatelessWidget {
             ),
           ),
         ),
-        // The bottom row: the bean's age left (its colour tells the
-        // band), edit and the bag right.
+        // On the photo's bottom edge: the bean's age left (its colour
+        // tells the band), the bag and edit right.
         Positioned(
           left: pad,
           right: pad,
-          bottom: pad,
-          height: buttonSize,
-          child: Row(
-            children: [
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: age == null
-                      ? null
-                      : Padding(
-                          padding: const EdgeInsets.only(left: 2),
-                          child: Pressable(
-                            semanticLabel:
-                                '${l10n.freshnessName(age.freshness)}, '
-                                '${l10n.beanAge(age.days)}',
-                            onPressed: () => unawaited(
-                              showFreshnessSheet(
-                                context,
-                                roast: bean.roastLevel,
-                                age: age,
-                              ),
-                            ),
-                            builder: (context, _) => ExcludeSemantics(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: FreshnessChip(age: age),
-                              ),
-                            ),
-                          ),
+          top: pad,
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: SizedBox(
+                  height: buttonSize,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: age == null
+                              ? null
+                              : Pressable(
+                                  semanticLabel:
+                                      '${l10n.freshnessName(age.freshness)}, '
+                                      '${l10n.beanAge(age.days)}',
+                                  onPressed: () => unawaited(
+                                    showFreshnessSheet(
+                                      context,
+                                      roast: bean.roastLevel,
+                                      age: age,
+                                    ),
+                                  ),
+                                  builder: (context, _) => ExcludeSemantics(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: FreshnessChip(age: age),
+                                    ),
+                                  ),
+                                ),
                         ),
+                      ),
+                      if (onEmpty != null) ...[
+                        BagToggle(
+                          empty: bean.empty,
+                          size: buttonSize,
+                          onPressed: onEmpty,
+                        ),
+                        const SizedBox(width: 5),
+                      ],
+                      RoundIconButton(
+                        icon: Icons.edit_rounded,
+                        label: l10n.beanEditTitle,
+                        size: buttonSize,
+                        onPressed: onEdit,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              if (onEmpty != null) ...[
-                BagToggle(empty: bean.empty, onPressed: onEmpty),
-                const SizedBox(width: 6),
-              ],
-              RoundIconButton(
-                icon: Icons.edit_rounded,
-                label: l10n.beanEditTitle,
-                size: buttonSize,
-                onPressed: onEdit,
-              ),
-            ],
+            ),
           ),
         ),
       ],

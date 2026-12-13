@@ -3,7 +3,11 @@ import 'dart:async';
 import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
+import 'package:dial_in/core/theme/dial_in_tokens.dart';
 import 'package:dial_in/core/widgets/chunky_card.dart';
+import 'package:dial_in/core/widgets/chunky_surface.dart';
+import 'package:dial_in/core/widgets/comic_icons.dart';
+import 'package:dial_in/core/widgets/pressable.dart';
 import 'package:dial_in/core/widgets/round_icon_button.dart';
 import 'package:dial_in/data/providers.dart';
 import 'package:dial_in/domain/beans/bean.dart';
@@ -192,35 +196,39 @@ class BrewHistorySheet extends ConsumerWidget {
         Text(l10n.brewHistory, style: text.headlineSmall),
         const SizedBox(height: 8),
         // The filter, shown so a short list never hides other brews.
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
+        // Two selector-like toggles, side by side: on (yellow) by default.
+        Row(
           children: [
-            if (bean != null)
-              _ScopeChip(
-                key: const ValueKey('history-bean'),
-                label: l10n.beanName(bean),
-                avatar: BeanSwatch(bean: bean, size: 22),
-                selected: filter.bean,
-                onSelected: (on) => ref.read(historyScopeProvider.notifier).set(
-                  (bean: on, method: filter.method),
+            if (bean != null) ...[
+              Expanded(
+                child: _ScopeChip(
+                  key: const ValueKey('history-bean'),
+                  label: l10n.beanName(bean),
+                  symbol: BeanSwatch(bean: bean, size: 30),
+                  selected: filter.bean,
+                  onSelected: (on) => ref
+                      .read(historyScopeProvider.notifier)
+                      .set((bean: on, method: filter.method)),
                 ),
               ),
-            _ScopeChip(
-              key: const ValueKey('history-method'),
-              label: l10n.methodName(method),
-              avatar: Icon(
-                method == BrewMethod.espresso
-                    ? Icons.coffee_rounded
-                    : Icons.water_drop_rounded,
-                size: 18,
-                color: DialInColors.ink,
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: _ScopeChip(
+                key: const ValueKey('history-method'),
+                label: l10n.methodName(method),
+                symbol: ComicIcon(
+                  ComicIconKind.cup,
+                  size: 28,
+                  color: method == BrewMethod.filter
+                      ? DialInColors.water
+                      : null,
+                ),
+                selected: filter.method,
+                onSelected: (on) => ref.read(historyScopeProvider.notifier).set(
+                  (bean: filter.bean, method: on),
+                ),
               ),
-              selected: filter.method,
-              onSelected: (on) => ref.read(historyScopeProvider.notifier).set((
-                bean: filter.bean,
-                method: on,
-              )),
             ),
           ],
         ),
@@ -284,27 +292,70 @@ class BrewHistorySheet extends ConsumerWidget {
 class _ScopeChip extends StatelessWidget {
   const _ScopeChip({
     required this.label,
-    required this.avatar,
+    required this.symbol,
     required this.selected,
     required this.onSelected,
     super.key,
   });
 
   final String label;
-  final Widget avatar;
+  final Widget symbol;
   final bool selected;
   final ValueChanged<bool> onSelected;
 
+  static const _well = 38.0;
+
   @override
-  Widget build(BuildContext context) => FilterChip(
-    label: Text(label),
-    avatar: avatar,
-    selected: selected,
-    showCheckmark: false,
-    selectedColor: DialInColors.yellow,
-    side: const BorderSide(color: DialInColors.ink, width: 2),
-    onSelected: onSelected,
-  );
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Pressable(
+      semanticLabel: label,
+      selected: selected,
+      onPressed: () => onSelected(!selected),
+      builder: (context, pressed) => ChunkySurface(
+        color: selected ? DialInColors.yellow : DialInColors.paper,
+        radius: 14,
+        shadowOffset: const Offset(3, 3),
+        pressed: pressed,
+        swash: 0,
+        padding: const EdgeInsets.fromLTRB(6, 6, 10, 6),
+        child: ExcludeSemantics(
+          child: Row(
+            children: [
+              SizedBox.square(
+                dimension: _well,
+                child: ChunkySurface(
+                  color: DialInColors.sand,
+                  radius: 10,
+                  shadowOffset: Offset.zero,
+                  depth: SurfaceDepth.flat,
+                  swash: 0,
+                  child: Center(
+                    // Let go: the symbol fades with the card.
+                    child: Opacity(opacity: selected ? 1 : 0.45, child: symbol),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleMedium?.copyWith(
+                    height: 1.1,
+                    color: selected
+                        ? null
+                        : DialInColors.ink.withValues(alpha: 0.5),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Shows or hides a card of the list: it fades, then the gap closes (and

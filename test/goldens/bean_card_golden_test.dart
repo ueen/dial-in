@@ -26,7 +26,7 @@ Widget _card(Bean bean, {bool selected = false, int? ageDays}) => ProviderScope(
           padding: const EdgeInsets.all(12),
           child: SizedBox(
             width: 170,
-            height: 250,
+            height: 220,
             child: BeanCard(
               bean: bean,
               selected: selected,

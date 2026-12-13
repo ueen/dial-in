@@ -30,9 +30,10 @@ a half-height bottom sheet: optional square-cropped photo ("+" when empty), opti
 spectrum (drives brew defaults: light/medium/dark bands), optional roast date → age bands, shown as the roast's
 freshness range (resting · ideal · fading, orange marker at the age; slim, no text in the editor). Freshness
 colours from the cheat sheet: degassing pale lime `#f0f7cf` (the one sour tint outside Taste & Fix), ideal roast
-brown `#8c5524` with cream text, fading pale grey `#e6e2db`. Card: one bottom row, the age chip (days only, its
-colour the band; opens the range as a sheet), then bag toggle and edit button (pen on the right) side by side, 40 px (full bag of
-oval beans / empty bag with a floor line). An empty bag greys the card out, no "Empty" text.
+brown `#8c5524` with cream text, fading pale grey `#e6e2db`. Card (compact, like the selector; ≤ 200 px
+wide, more columns on wide screens): square photo with one row on its bottom edge, the age chip (days only, its colour the
+band; opens the range as a sheet), then bag toggle and edit button (pen on the right), 34 px (full bag of oval beans /
+empty bag with a floor line); under the photo the name and the roast behind its ink-ringed colour dot. An empty bag greys the card out, no "Empty" text.
 
 ## Grind
 - **Grinder sheet:** required name, first/last big number (steppers beside a ruler with sub-step ticks and an
@@ -54,7 +55,7 @@ Header (scrolls with the page, as in Taste & Fix): bean selector, then Espresso 
 (mini wheel + reading) that opens Grind as a sheet. Brew remembers grinder + setting per bean × method, except a dial turned by hand stays through Espresso / Filter switches until the next brew is saved or the bean changes. Brew
 saves the grind: **Finish** marks it good, **Fix taste** logs a try. Yellow history button → sheet of last brews
 (good ones starred, taste rounds under their brew, one card each; rows reload recipe + grind into the current bean; bean and method
-chips can each be let go (remembered, list changes in place); no bean → all).
+chips start on each time and can each be let go (list changes in place); no bean → all).
 - **Espresso:** In (g) · Ratio · Out (g) as big spinners (tap to type), 0.5 g steps. Chain link: the value
   outside the link is free; editing it moves the ratio, editing a linked value recalculates it; past limits
   the edited value wins. Defaults: medium/no bean 1:2.0, light 1:2.5, dark 1:1.8, 16 g. Presets ristretto ·

@@ -238,6 +238,16 @@ void main() {
     await settleDrift(tester);
     expect(find.text('16 g → 40 g · 1:2.5'), findsNothing);
     expect(find.text('No brews yet.'), findsOneWidget);
+
+    // Let go and closed: the next opening starts with both on again.
+    await tester.tap(find.byKey(const ValueKey('history-method')));
+    await settleDrift(tester);
+    expect(find.text('No brews yet.'), findsNothing);
+    Navigator.of(tester.element(find.byType(BrewHistorySheet))).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Last brews'));
+    await settleDrift(tester);
+    expect(find.text('No brews yet.'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 

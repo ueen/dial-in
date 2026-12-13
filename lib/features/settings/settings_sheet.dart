@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dial_in/app/state/app_settings.dart';
-import 'package:dial_in/app/state/selection.dart';
 import 'package:dial_in/app/state/work_context_controller.dart';
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/widgets/chunky_button.dart';
@@ -85,7 +84,6 @@ class _SettingsSheetState extends ConsumerState<SettingsSheet> {
       // Selections and toggles come from the restored settings.
       ref
         ..invalidate(workContextControllerProvider)
-        ..invalidate(historyScopeProvider)
         ..invalidate(hapticsOnProvider)
         ..invalidate(grindGuessOnProvider);
       message = l10n.settingsImportDone;

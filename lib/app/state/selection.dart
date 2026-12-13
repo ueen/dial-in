@@ -98,41 +98,16 @@ Stream<List<Brew>> goodBrews(
     .watchGood(beanId: beanId, grinderId: grinderId, method: method);
 
 /// Which brews the history lists (CLAUDE.md §21): only the picked bean's
-/// (`bean`) and only the brew's method's (`method`). Both chips can be let
-/// go; remembered across starts.
+/// (`bean`) and only the brew's method's (`method`). Both chips start on
+/// each time the history opens and can be let go while it is open.
 typedef HistoryFilter = ({bool bean, bool method});
 
-@Riverpod(keepAlive: true)
+@riverpod
 class HistoryScope extends _$HistoryScope {
-  static const _key = 'history_filter';
-
-  /// Before v0.7: only the bean, as an "All beans" toggle.
-  static const _oldKey = 'history_all_beans';
-
   @override
-  HistoryFilter build() {
-    unawaited(_load());
-    return (bean: true, method: true);
-  }
+  HistoryFilter build() => (bean: true, method: true);
 
-  Future<void> _load() async {
-    final settings = ref.read(settingsRepositoryProvider);
-    final raw = await settings.read(_key);
-    final old = raw == null ? await settings.read(_oldKey) : null;
-    if (!ref.mounted) return;
-    if (raw != null) {
-      final off = raw.split(',');
-      state = (bean: !off.contains('bean'), method: !off.contains('method'));
-    } else if (old == 'true') {
-      state = (bean: false, method: true);
-    }
-  }
-
-  void set(HistoryFilter filter) {
-    if (filter == state) return;
-    state = filter;
-    // Stored as the chips that are off.
-    final off = [if (!filter.bean) 'bean', if (!filter.method) 'method'];
-    unawaited(ref.read(settingsRepositoryProvider).write(_key, off.join(',')));
-  }
+  // A setter would read as state; the chips call it like an action.
+  // ignore: use_setters_to_change_properties
+  void set(HistoryFilter filter) => state = filter;
 }

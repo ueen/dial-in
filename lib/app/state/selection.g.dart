@@ -644,7 +644,7 @@ final class HistoryScopeProvider
         argument: null,
         retry: null,
         name: r'historyScopeProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -665,7 +665,7 @@ final class HistoryScopeProvider
   }
 }
 
-String _$historyScopeHash() => r'3c61fecd55e33010b69d95a553c3cf140839d251';
+String _$historyScopeHash() => r'e8c5ac89b3e9ec2c8e033e0f3693067b53237a13';
 
 abstract class _$HistoryScope extends $Notifier<HistoryFilter> {
   HistoryFilter build();

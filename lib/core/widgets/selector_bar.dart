@@ -111,18 +111,7 @@ class SelectorBar extends StatelessWidget {
                       Row(
                         children: [
                           if (dot != null) ...[
-                            Container(
-                              width: 12,
-                              height: 12,
-                              decoration: BoxDecoration(
-                                color: dot,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: DialInColors.ink,
-                                  width: 2,
-                                ),
-                              ),
-                            ),
+                            InkDot(color: dot),
                             const SizedBox(width: 7),
                           ],
                           Expanded(
@@ -149,6 +138,25 @@ class SelectorBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A small inked dot, e.g. a bean's roast colour before its name.
+class InkDot extends StatelessWidget {
+  const InkDot({required this.color, this.size = 12, super.key});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: color,
+      shape: BoxShape.circle,
+      border: Border.all(color: DialInColors.ink, width: 2),
+    ),
+  );
 }
 
 /// One choice in a picker sheet. Selected rows are yellow with a check;
