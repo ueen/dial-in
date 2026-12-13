@@ -42,7 +42,9 @@ class FilterBody extends ConsumerWidget {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 280),
       switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeOutCubic,
+      // The out curve runs backwards: ease-in played in reverse leaves
+      // quickly and slows down, like the way in.
+      switchOutCurve: Curves.easeInCubic,
       layoutBuilder: (current, previous) =>
           recipe == null && previous.isNotEmpty
           // Closing: the card leaves while the list waits, built offstage.
