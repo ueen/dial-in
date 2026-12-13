@@ -10,23 +10,95 @@ import 'package:alchemist/alchemist.dart' show loadFonts;
 
 import 'package:dial_in/core/theme/dial_in_colors.dart';
 import 'package:dial_in/core/theme/dial_in_theme.dart';
+import 'package:dial_in/core/widgets/comic_icons.dart';
 import 'package:dial_in/core/widgets/ink_line.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _size = Size(640, 360);
+const _size = Size(620, 320);
 const _scale = 2.0;
+const Color _ink = DialInColors.ink;
+const _word = 'Dıalyn';
+const _origin = Offset(14, 62);
+const _fontSize = 200.0;
 
-/// "Dialyn" over "Brew": the y's crook holds the grinder's orange marker as
-/// a wedge, the i's dot is a coffee splash, and "Brew" sits on the yellow
-/// marker stroke of Brew's method tabs.
+/// Each letter hops and leans a little, like hand-set type.
+const _tilt = [-5.0, 4.0, -3.0, 5.0, -4.0, 3.0];
+const _hop = [0.0, -8.0, 3.0, -7.0, 4.0, -3.0];
+
+/// The grinder dial that dots the first i.
+const _dialSize = 84.0;
+
+TextPainter _text(String s, double size, Color color) => TextPainter(
+  text: TextSpan(
+    text: s,
+    style: TextStyle(
+      fontFamily: 'BricolageGrotesque',
+      fontWeight: FontWeight.w800,
+      fontSize: size,
+      height: 1,
+      letterSpacing: -size * 0.035,
+      color: color,
+    ),
+  ),
+  textDirection: TextDirection.ltr,
+)..layout();
+
+/// Where each letter of [_word] sits, before its hop and lean.
+List<Rect> _boxes() {
+  final word = _text(_word, _fontSize, _ink);
+  return [
+    for (var i = 0; i < _word.length; i++)
+      word
+          .getBoxesForSelection(
+            TextSelection(baseOffset: i, extentOffset: i + 1),
+          )
+          .first
+          .toRect()
+          .shift(_origin),
+  ];
+}
+
+double _baseline() =>
+    _origin.dy +
+    _text(_word, _fontSize, _ink).computeLineMetrics().first.ascent;
+
+double _xHeight() => _baseline() - _fontSize * 0.525;
+
+double _rad(double deg) => deg * math.pi / 180;
+
+/// [p] turned by [deg] around [c].
+Offset _turn(Offset p, Offset c, double deg) {
+  final a = _rad(deg);
+  final d = p - c;
+  return c +
+      Offset(
+        d.dx * math.cos(a) - d.dy * math.sin(a),
+        d.dx * math.sin(a) + d.dy * math.cos(a),
+      );
+}
+
+/// The middle of the first i's dot, which the grinder dial takes.
+Offset _dialCenter() {
+  final b = _boxes()[1];
+  final c = b.center + Offset(0, _hop[1]);
+  return _turn(
+    Offset(b.center.dx, _xHeight() - 40) + Offset(0, _hop[1]),
+    c,
+    _tilt[1],
+  );
+}
+
+/// "Dialyn" over "Brew", the letters hopping a little. The first i is
+/// dotted with the grinder dial (drawn on top as a widget); the y wears a
+/// coffee splash for a dot, so "yn" reads as "in", and its bowl holds the
+/// dial's orange marker as a wedge. "Brew" leans on the yellow marker
+/// stroke of Brew's method tabs.
 class WordmarkPainter extends CustomPainter {
   const WordmarkPainter({required this.letters});
 
   final Color letters;
-
-  static const Color _ink = DialInColors.ink;
 
   Paint _stroke(double w) => Paint()
     ..color = _ink
@@ -34,51 +106,49 @@ class WordmarkPainter extends CustomPainter {
     ..strokeWidth = w
     ..strokeJoin = StrokeJoin.round;
 
-  TextPainter _text(String s, double size, Color color) => TextPainter(
-    text: TextSpan(
-      text: s,
-      style: TextStyle(
-        fontFamily: 'BricolageGrotesque',
-        fontWeight: FontWeight.w800,
-        fontSize: size,
-        height: 1,
-        letterSpacing: -size * 0.035,
-        color: color,
-      ),
-    ),
-    textDirection: TextDirection.ltr,
-  )..layout();
-
-  Rect _box(TextPainter p, int i) => p
-      .getBoxesForSelection(TextSelection(baseOffset: i, extentOffset: i + 1))
-      .first
-      .toRect();
+  /// Runs [draw] in letter [i]'s frame: hopped and leaned about its middle.
+  void _inLetter(Canvas canvas, int i, Rect box, void Function() draw) {
+    final c = box.center + Offset(0, _hop[i]);
+    canvas
+      ..save()
+      ..translate(c.dx, c.dy)
+      ..rotate(_rad(_tilt[i]))
+      ..translate(-box.center.dx, -box.center.dy);
+    draw();
+    canvas.restore();
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    const origin = Offset(14, 44);
-    // A hard drop shade, like the cards' shadow, then the letters.
-    _text(
-      'Dıalyn',
-      200,
-      DialInColors.latte,
-    ).paint(canvas, origin + const Offset(7, 7));
-    final word = _text('Dıalyn', 200, letters)..paint(canvas, origin);
+    final boxes = _boxes();
+    final xHeight = _xHeight();
+    // Shades first, so none falls over a neighbour.
+    for (final (i, box) in boxes.indexed) {
+      _inLetter(canvas, i, box, () {
+        _text(
+          _word[i],
+          _fontSize,
+          DialInColors.latte,
+        ).paint(canvas, box.topLeft + const Offset(7, 7));
+      });
+    }
+    for (final (i, box) in boxes.indexed) {
+      _inLetter(canvas, i, box, () {
+        _text(_word[i], _fontSize, letters).paint(canvas, box.topLeft);
+        if (_word[i] == 'y') _dressY(canvas, box, xHeight);
+      });
+    }
+    _brew(canvas, boxes.first.left, _baseline());
+  }
 
-    final metrics = word.computeLineMetrics().first;
-    final baseline = origin.dy + metrics.ascent;
-    final xHeight = baseline - 200 * 0.525;
-
-    // The y: an orange wedge fills the crook between its arms.
-    final y = _box(word, 4).shift(origin);
-    // Bricolage's y is a u with a tail: the wedge sits in its bowl, poking
-    // above the x-height like the marker under the dial.
-    final cx = y.left + y.width * 0.5 + 2;
+  /// The y: a wedge in its bowl, a coffee splash for a dot.
+  void _dressY(Canvas canvas, Rect y, double xHeight) {
+    final cx = y.center.dx + 2;
     final wedge = inkWobble(
       Path()
-        ..moveTo(cx - 24, xHeight - 16)
-        ..lineTo(cx + 24, xHeight - 16)
-        ..lineTo(cx, xHeight + 44)
+        ..moveTo(cx - 22, xHeight - 14)
+        ..lineTo(cx + 22, xHeight - 14)
+        ..lineTo(cx, xHeight + 40)
         ..close(),
       amplitude: 0.6,
       seed: 3,
@@ -86,25 +156,28 @@ class WordmarkPainter extends CustomPainter {
     canvas
       ..drawPath(wedge, Paint()..color = DialInColors.orange)
       ..drawPath(wedge, _stroke(5));
+    _splash(canvas, Offset(cx + 4, xHeight - 52), 21);
+  }
 
-    // The i: a coffee splash for its dot.
-    final i = _box(word, 1).shift(origin);
-    _splash(canvas, Offset(i.center.dx + 3, xHeight - 34), 21);
-
-    // "Brew" on a yellow marker stroke, under "lyn".
+  /// "Brew", leaning back, on a yellow marker stroke tucked under "Dia"
+  /// (left of the y's tail).
+  void _brew(Canvas canvas, double left, double baseline) {
     // Ink on the yellow, in both themes.
-    final brew = _text('Brew', 104, _ink);
-    final at = Offset(
-      origin.dx + word.width - brew.width - 6,
-      baseline + 30,
-    );
+    final brew = _text('Brew', 96, _ink);
+    final at = Offset(left + 44, baseline + 6);
+    final c = at + Offset(brew.width / 2, brew.height / 2);
+    canvas
+      ..save()
+      ..translate(c.dx, c.dy)
+      ..rotate(_rad(-4))
+      ..translate(-c.dx, -c.dy);
     final mark = inkWobble(
       Path()..addRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(
-            at.dx - 14,
+            at.dx - 16,
             at.dy + brew.height * 0.5,
-            brew.width + 24,
+            brew.width + 28,
             brew.height * 0.42,
           ),
           const Radius.circular(18),
@@ -115,6 +188,7 @@ class WordmarkPainter extends CustomPainter {
     );
     canvas.drawPath(mark, Paint()..color = DialInColors.yellow);
     brew.paint(canvas, at);
+    canvas.restore();
   }
 
   /// A splat: a soft, lumpy blob, a few droplets flung off it, one white
@@ -202,9 +276,28 @@ Future<void> _render(WidgetTester tester, String file, Color letters) async {
       home: Center(
         child: RepaintBoundary(
           key: key,
-          child: CustomPaint(
+          child: SizedBox.fromSize(
             size: _size,
-            painter: WordmarkPainter(letters: letters),
+            child: Stack(
+              children: [
+                CustomPaint(
+                  size: _size,
+                  painter: WordmarkPainter(letters: letters),
+                ),
+                Positioned(
+                  left: _dialCenter().dx - _dialSize / 2,
+                  top: _dialCenter().dy - _dialSize / 2,
+                  child: Transform.rotate(
+                    angle: _rad(-12),
+                    child: const ComicIcon(
+                      ComicIconKind.dial,
+                      size: _dialSize,
+                      shadow: true,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
