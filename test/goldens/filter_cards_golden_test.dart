@@ -33,7 +33,12 @@ Widget _frame(Widget child) => Localizations(
 
 /// The step card at [elapsed] into the brew (`null`: not started), with
 /// the timer running.
-Widget _card(Duration? elapsed) {
+Widget _card(
+  Duration? elapsed, {
+  FilterRecipe? recipe,
+  bool gettingReady = false,
+}) {
+  final r = recipe ?? _recipe;
   final timer = elapsed == null
       ? ShotTimer.idle
       : ShotTimer.idle.start(_t0.subtract(elapsed));
@@ -42,9 +47,10 @@ Widget _card(Duration? elapsed) {
     SizedBox(
       height: 460,
       child: PourStepCard(
-        recipe: _recipe,
-        guide: GuideState.of(_recipe, elapsed),
+        recipe: r,
+        guide: GuideState.of(r, elapsed),
         timer: timer,
+        gettingReady: gettingReady,
         onStart: () {},
         onPause: () {},
         onReset: () {},
@@ -81,6 +87,28 @@ void main() {
         GoldenTestScenario(
           name: 'step done',
           child: _card(Duration(seconds: _recipe.totalSeconds + 5)),
+        ),
+        GoldenTestScenario(
+          name: 'getting ready',
+          child: _card(null, gettingReady: true),
+        ),
+        GoldenTestScenario(
+          name: 'long step',
+          child: _card(
+            const Duration(seconds: 2),
+            recipe: _recipe.copyWith(
+              steps: [
+                const RecipeStep(
+                  'Pour 50 g of water in slow spirals from the centre out, '
+                  'then swirl the brewer gently so every bit of the bed is '
+                  'wet, and let it bloom without touching it again.',
+                  45,
+                  toGrams: 50,
+                ),
+                ..._recipe.steps.skip(1),
+              ],
+            ),
+          ),
         ),
       ],
     ),

@@ -65,9 +65,9 @@ GoRouter router(Ref ref) => GoRouter(
           routes: [
             GoRoute(
               path: 'guide',
-              pageBuilder: (context, state) => const MaterialPage(
+              pageBuilder: (context, state) => MaterialPage(
                 fullscreenDialog: true,
-                child: FilterGuideScreen(),
+                child: FilterGuideScreen(getReady: state.extra == true),
               ),
             ),
           ],

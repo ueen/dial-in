@@ -36,31 +36,25 @@ class FilterBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final recipe = ref.watch(filterControllerProvider(bean?.id)).recipe;
-    // Picking a recipe slides it up under the selector; closing it slides
-    // it back down and away, then the list is there again. One child at a
-    // time, nothing crosses over.
+    // The list and the picked recipe crossfade, both ways; the card rises
+    // a little as it comes and sinks the same way as it goes.
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 280),
-      switchInCurve: Curves.easeOutCubic,
-      // The out curve runs backwards: ease-in played in reverse leaves
-      // quickly and slows down, like the way in.
-      switchOutCurve: Curves.easeInCubic,
-      layoutBuilder: (current, previous) =>
-          recipe == null && previous.isNotEmpty
-          // Closing: the card leaves while the list waits, built offstage.
-          ? Stack(
-              children: [
-                if (current != null) Offstage(child: current),
-                ...previous,
-              ],
-            )
-          : current ?? const SizedBox.shrink(),
+      duration: const Duration(milliseconds: 320),
+      switchInCurve: Curves.easeInOutCubic,
+      switchOutCurve: Curves.easeInOutCubic,
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          ...previous,
+          ?current,
+        ],
+      ),
       transitionBuilder: (child, animation) {
         final fade = FadeTransition(opacity: animation, child: child);
         if (child.key != _pickedKey) return fade;
         return SlideTransition(
           position: Tween(
-            begin: const Offset(0, 0.12),
+            begin: const Offset(0, 0.04),
             end: Offset.zero,
           ).animate(animation),
           child: fade,
@@ -533,8 +527,8 @@ class FilterBrewButton extends ConsumerWidget {
       expand: true,
       leading: const Icon(Icons.play_arrow_rounded),
       onPressed: () {
-        if (idle) ref.read(provider.notifier).start();
-        unawaited(context.push(Routes.filterGuide));
+        // An idle brew starts in the guide, after a short "Get ready".
+        unawaited(context.push(Routes.filterGuide, extra: idle));
       },
     );
   }

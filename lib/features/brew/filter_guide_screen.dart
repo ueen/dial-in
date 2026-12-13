@@ -32,7 +32,14 @@ import 'package:go_router/go_router.dart';
 /// from the start timestamp, so a late tick never puts the guide behind.
 /// Closing keeps the brew (the draft lives on), so it can be resumed.
 class FilterGuideScreen extends ConsumerStatefulWidget {
-  const FilterGuideScreen({super.key});
+  const FilterGuideScreen({this.getReady = false, super.key});
+
+  /// Opened by Brew on an idle brew: a short "Get ready" first, then the
+  /// clock starts with the first step (Start skips the wait).
+  final bool getReady;
+
+  /// How long the lead-in lasts.
+  static const leadIn = Duration(milliseconds: 2500);
 
   @override
   ConsumerState<FilterGuideScreen> createState() => _FilterGuideScreenState();
@@ -42,6 +49,7 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
   late final BrewCues _cues;
   late final FilterControllerProvider _provider;
   Timer? _ticker;
+  Timer? _lead;
   bool _awake = false;
 
   /// The step the guide was on at the last tick (−1: not started).
@@ -61,10 +69,27 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
         ? -1
         : draft.guide(ref.read(clockProvider)()).index;
     _sync(draft);
+    if (widget.getReady && draft.timer.isIdle && draft.recipe != null) {
+      _cues.keepAwake(on: true);
+      _awake = true;
+      _lead = Timer(FilterGuideScreen.leadIn, _go);
+    }
+  }
+
+  bool get _gettingReady => _lead?.isActive ?? false;
+
+  /// Ends the lead-in: the clock starts with the first step.
+  void _go() {
+    _lead?.cancel();
+    if (!mounted) return;
+    final controller = ref.read(_provider.notifier);
+    if (ref.read(_provider).timer.isIdle) controller.start();
+    setState(() {});
   }
 
   @override
   void dispose() {
+    _lead?.cancel();
     _ticker?.cancel();
     if (_awake) _cues.keepAwake(on: false);
     super.dispose();
@@ -79,7 +104,7 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
       _ticker?.cancel();
       _ticker = null;
     }
-    if (running != _awake) {
+    if (running != _awake && !_gettingReady) {
       _awake = running;
       _cues.keepAwake(on: running);
     }
@@ -207,7 +232,8 @@ class _FilterGuideScreenState extends ConsumerState<FilterGuideScreen> {
                         recipe: recipe,
                         guide: guide,
                         timer: draft.timer,
-                        onStart: controller.start,
+                        gettingReady: _gettingReady,
+                        onStart: _gettingReady ? _go : controller.start,
                         onPause: controller.pause,
                         onReset: controller.reset,
                       ),

@@ -48,6 +48,9 @@ Future<void> openGuide(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
   expect(find.byType(FilterGuideScreen), findsOneWidget);
+  expect(find.text('Get ready'), findsOneWidget);
+  await tester.pump(FilterGuideScreen.leadIn);
+  await tester.pump(const Duration(milliseconds: 500));
 }
 
 void main() {

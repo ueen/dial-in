@@ -26,8 +26,13 @@ class PourStepCard extends StatelessWidget {
     required this.onStart,
     required this.onPause,
     required this.onReset,
+    this.gettingReady = false,
     super.key,
   });
+
+  /// The short lead-in after Brew: "Get ready" and the first step, then a
+  /// crossfade to the running step.
+  final bool gettingReady;
 
   final FilterRecipe recipe;
   final GuideState guide;
@@ -121,61 +126,72 @@ class PourStepCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Flexible(
-                            flex: 2,
-                            child: SingleChildScrollView(
-                              child: Semantics(
-                                liveRegion: true,
-                                child: Text(
-                                  headline,
-                                  style: text.headlineSmall,
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                            ),
-                          ),
-                          if (showTo) ...[
-                            const SizedBox(height: 6),
-                            _ToPill(label: l10n.filterToGrams(to)),
-                          ],
-                          if (guide.phase == GuidePhase.ready) ...[
-                            const SizedBox(height: 6),
-                            Text(
-                              l10n.filterReadyHint,
-                              style: text.bodyMedium,
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                          const SizedBox(height: 8),
-                          Flexible(
-                            flex: 3,
-                            child: Semantics(
-                              label: guide.phase == GuidePhase.step
-                                  ? l10n.filterStepLeft(big)
-                                  : big,
-                              child: ExcludeSemantics(
-                                child: FittedBox(
-                                  child: Text(
-                                    big,
-                                    style: const TextStyle(
-                                      fontFamily: DialInFonts.display,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 72,
-                                      height: 1,
-                                      color: DialInColors.ink,
-                                      fontFeatures: [
-                                        FontFeature.tabularFigures(),
-                                      ],
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 450),
+                        switchInCurve: Curves.easeOut,
+                        switchOutCurve: Curves.easeIn,
+                        layoutBuilder: (current, previous) => Stack(
+                          fit: StackFit.expand,
+                          children: [...previous, ?current],
+                        ),
+                        child: gettingReady
+                            ? _GetReady(
+                                key: const ValueKey('ready'),
+                                first: step == null
+                                    ? ''
+                                    : recipe.fill(step.text),
+                              )
+                            : LayoutBuilder(
+                                key: const ValueKey('steps'),
+                                builder: (context, box) => Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    _StepText(
+                                      headline,
+                                      style: text.headlineSmall!,
+                                      room: box.maxHeight * 0.55,
                                     ),
-                                  ),
+                                    if (showTo) ...[
+                                      const SizedBox(height: 6),
+                                      _ToPill(label: l10n.filterToGrams(to)),
+                                    ],
+                                    if (guide.phase == GuidePhase.ready) ...[
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        l10n.filterReadyHint,
+                                        style: text.bodyMedium,
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ],
+                                    const SizedBox(height: 8),
+                                    Flexible(
+                                      flex: 3,
+                                      child: Semantics(
+                                        label: guide.phase == GuidePhase.step
+                                            ? l10n.filterStepLeft(big)
+                                            : big,
+                                        child: ExcludeSemantics(
+                                          child: FittedBox(
+                                            child: Text(
+                                              big,
+                                              style: const TextStyle(
+                                                fontFamily: DialInFonts.display,
+                                                fontWeight: FontWeight.w800,
+                                                fontSize: 72,
+                                                height: 1,
+                                                color: DialInColors.ink,
+                                                fontFeatures: [
+                                                  FontFeature.tabularFigures(),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ),
-                          ),
-                        ],
                       ),
                     ),
                     if (next != null) ...[
@@ -247,6 +263,104 @@ class PourStepCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The lead-in after Brew: "Get ready" big, the first step under it.
+class _GetReady extends StatelessWidget {
+  const _GetReady({required this.first, super.key});
+
+  final String first;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            l10n.guideGetReady,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: DialInFonts.display,
+              fontWeight: FontWeight.w800,
+              fontSize: 44,
+              height: 1.05,
+              color: DialInColors.ink,
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          first,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: text.titleMedium?.copyWith(color: DialInColors.caramel),
+        ),
+      ],
+    );
+  }
+}
+
+/// The step's instruction at full size for up to four lines; a longer one
+/// gets smaller until it fits that room, so it can always be read whole.
+class _StepText extends StatelessWidget {
+  const _StepText(this.text, {required this.style, required this.room});
+
+  final String text;
+  final TextStyle style;
+
+  /// The most height the card can spare for it.
+  final double room;
+
+  static const _lines = 4;
+  static const _minSize = 13.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scaler = MediaQuery.textScalerOf(context);
+        final base = style.fontSize ?? 24;
+        TextPainter paint(String t, double size) => TextPainter(
+          text: TextSpan(
+            text: t,
+            style: style.copyWith(fontSize: size),
+          ),
+          textDirection: Directionality.of(context),
+          textAlign: TextAlign.center,
+          textScaler: scaler,
+        )..layout(maxWidth: box.maxWidth);
+        final four = paint(List.filled(_lines, 'Ag').join('\n'), base);
+        final fits = math.min(four.height, room);
+        four.dispose();
+        var size = base;
+        while (size > _minSize) {
+          final p = paint(text, size);
+          final h = p.height;
+          p.dispose();
+          if (h <= fits) break;
+          size -= 1;
+        }
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: math.max(fits, 0)),
+          child: SingleChildScrollView(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                text,
+                style: style.copyWith(fontSize: size),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
