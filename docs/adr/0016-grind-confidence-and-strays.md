@@ -18,10 +18,14 @@ accident. One wild setting should not stretch the range arc or move the guess.
   planned setting: recency beats certainty while dialing in one bag.
 - **Strays fade.** From 5 good grinds per grinder × method, each grind is moved to a medium roast
   (`roastOffset`, so a light and a dark bean are not strays for their roast), and a grind more than
-  3 × 1.4826 × MAD from the median, and at least one number (two clicks or more) away, is a stray
-  (`grindOutliers`). Its dot is drawn pale and the range arc skips it. The median and MAD are robust to a
+  3 × 1.4826 × MAD from the recent median, and at least one number (two clicks or more) away, is a stray
+  (`grindSpread`). Its dot is drawn pale and the range arc skips it. The median and MAD are robust to a
   skewed mix of roasts; no normal distribution is assumed. The median suggestion needs no outlier rule.
+- **Recent grinds make the range.** Recent are the newest 10 good grinds, however old, plus all from the
+  last 60 days. The count keeps a once-a-week brewer's range intact; the days let a daily brewer's range
+  follow a drift (new burrs, a new bag). Older grinds fade and leave the arc; an old stray is hidden.
 
 ## Consequences
 - Taste & Fix gains weight without becoming mandatory; Finish-only users still get suggestions and arcs.
-- Strays stay in the history and on the dial, just quieter, so nothing a user saved disappears.
+- Strays and old grinds stay in the history. On the dial a recent stray stays, just quieter; only an old
+  one goes, so a slip doesn't clutter the wheel forever.

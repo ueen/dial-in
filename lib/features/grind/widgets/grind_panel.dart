@@ -110,17 +110,20 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
       return cached;
     }
     final roastOf = {for (final b in beans) b.id: b.roastLevel};
-    // Only good grinds count (§16.4); tries stay in the history. Strays
-    // fade and stay out of the range arc.
+    // Only good grinds count (§16.4); tries stay in the history. Recent
+    // ones make the range; old ones and strays fade, old strays go.
     final marks = <DialMark>[];
+    final now = DateTime.now();
     for (final m in BrewMethod.values) {
       final good = saved[m]!.where((s) => s.good).take(_maxMarks).toList();
-      final strays = grindOutliers(
+      final spread = grindSpread(
         scale: scale,
         settings: good,
+        now: now,
         roastOf: (id) => roastOf[id],
       );
       for (final s in good) {
+        if (spread.hidden.contains(s.id)) continue;
         marks.add(
           DialMark(
             s.ticks,
@@ -130,7 +133,7 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
               BrewMethod.filter => DialInColors.filter,
             },
             ring: m.index,
-            faded: strays.contains(s.id),
+            faded: spread.faded.contains(s.id),
           ),
         );
       }

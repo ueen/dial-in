@@ -50,7 +50,7 @@ empty bag with a floor line); under the photo the name and the roast behind its 
   line with a round Set button (tap spins the wheel there, fast ease-out) and a round history button.
 - **Suggestions** are learned: last good setting for bean × grinder × method (sub-clicks kept on continuous dials), else the median of other beans,
   shifted for roast. A Taste & Fix sweet spot **confirms** a grind (counts twice); Finish alone is good but unconfirmed, and a later grind fix of that brew takes it back (ADR 0016). **Shotgun plot** on the wheel: espresso dots by roast colour (inner band), filter amber
-  (outer), only good grinds count. Range arcs: filter amber, espresso a light → dark roast gradient; from 5 good grinds, strays (roast-adjusted, beyond 3 robust SDs and at least a number off) fade and stay out of the arc.
+  (outer), only good grinds count. Range arcs: filter amber, espresso a light → dark roast gradient; only recent grinds make them (newest 10, however old, plus the last 60 days), older ones fade; from 5 good grinds, strays (roast-adjusted, beyond 3 robust SDs of the recent ones and at least a number off) fade and stay out of the arc, old strays go.
 
 ## Brew
 Header (scrolls with the page, as in Taste & Fix): bean selector, then Espresso / Filter as title tabs (ink; the picked one has a wobbly yellow marker stroke behind its lower half) with a grind bubble
