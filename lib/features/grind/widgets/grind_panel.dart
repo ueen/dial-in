@@ -47,6 +47,11 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
   /// Where each grinder's dial is, in ticks by grinder id. The database
   /// copy is written a moment after the dial stops moving.
   final _ticks = <int, int>{};
+
+  /// The number shown above each dial: the click the wheel is on. A jump
+  /// (cap, suggestion, history) moves [_ticks] at once, but the number
+  /// waits for the wheel to spin there, click by click.
+  final _shown = <int, int>{};
   Timer? _persist;
   ({int grinderId, int ticks})? _pending;
 
@@ -150,9 +155,21 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
     return _derived = (marks: marks, suggestion: suggestion);
   }
 
+  /// The wheel moved (a finger, or a spin passing a click).
   void _turn(Grinder g, int ticks) {
     final t = g.scale.snap(ticks);
-    if (t == _ticks[g.id]) return;
+    _shown[g.id] = t;
+    _set(g, t);
+  }
+
+  /// Sends the wheel to [ticks]: it spins there, and the number follows it.
+  void _jump(Grinder g, int ticks) => _set(g, g.scale.snap(ticks));
+
+  void _set(Grinder g, int t) {
+    if (t == _ticks[g.id]) {
+      setState(() {});
+      return;
+    }
     setState(() => _ticks[g.id] = t);
     ref.read(workContextControllerProvider.notifier).dialed();
     _pending = (grinderId: g.id, ticks: t);
@@ -191,11 +208,13 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
     final scale = grinder.scale;
     if (_scales[grinder.id] != scale) {
       _ticks.remove(grinder.id);
+      _shown.remove(grinder.id);
       _openedAt.remove(grinder.id);
       _scales[grinder.id] = scale;
     }
     final ticks = scale.snap(_ticks[grinder.id] ?? grinder.position);
     _openedAt[grinder.id] ??= ticks;
+    final shown = _shown[grinder.id] ?? ticks;
 
     final history =
         ref
@@ -246,7 +265,7 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
         FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            l10n.grind(scale, ticks),
+            l10n.grind(scale, shown),
             style: Theme.of(context).textTheme.displayMedium,
             maxLines: 1,
           ),
@@ -260,10 +279,10 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
               ghost: suggestion?.ticks,
               marks: marks,
               onChanged: (v) => _turn(grinder, v),
-              onCapTap: resetTo == null ? null : () => _turn(grinder, resetTo),
+              onCapTap: resetTo == null ? null : () => _jump(grinder, resetTo),
               onGhostTap: suggestion == null
                   ? null
-                  : () => _turn(grinder, suggestion.ticks),
+                  : () => _jump(grinder, suggestion.ticks),
             ),
           ),
         ),
@@ -274,10 +293,10 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
               child: _SuggestionLine(
                 scale: scale,
                 suggestion: suggestion,
-                onSuggestion: suggestion?.ticks == ticks,
+                onSuggestion: suggestion?.ticks == shown,
                 onApply: suggestion == null
                     ? null
-                    : () => _turn(grinder, suggestion.ticks),
+                    : () => _jump(grinder, suggestion.ticks),
                 onPin: () => unawaited(_pin(grinder, method, ticks)),
               ),
             ),
@@ -291,7 +310,7 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
                   context,
                   scale: scale,
                   history: history,
-                  onPick: (t) => _turn(grinder, t),
+                  onPick: (t) => _jump(grinder, t),
                 ),
               ),
             ),
