@@ -26,29 +26,17 @@ question: *how did it taste?* Tap sour, bitter or balanced, and it tells you wha
   <img src="docs/media/screen-taste.png" width="200" alt="Taste & Fix: the fix above the taste grid">
 </p>
 
-## Features
+## How it works
 
-**☕ Beans**
-Snap the label, pick the roast on a colour spectrum, add the roast date. Dial In knows how old your beans are
-and starts every brew with sensible defaults for that roast.
+**Beans → Grind → Brew → Taste & Fix.** Four tiles on the home screen, one step each. Use them in order or
+jump straight to the one you need.
 
-**⚙️ Grind**
-Set up your grinder once: its numbers, its clicks, which way is finer. Then turn a real-feeling dial with a
-click you can feel. Dial In remembers what worked for each bean and suggests where to start.
+- **☕ Beans:** snap the bag, slide to its roast, and Dial In knows how fresh it is.
+- **⚙️ Grind:** your grinder as a dial you can spin. It remembers what worked and suggests where to start.
+- **⏱️ Brew:** espresso by dose, ratio and yield; filter by recipe, with a step-by-step pour guide.
+- **👅 Taste & Fix:** tap what you taste and get one fix for next time, down to the click.
 
-**⏱️ Brew**
-*Espresso:* dose, ratio and yield as big linked spinners, presets for ristretto, lungo and turbo, and a
-shot timer.
-*Filter:* pick a recipe and follow a full-screen, step-by-step pour guide with a chime and the screen kept on.
-Share recipes as a link, QR code or text.
-
-**👅 Taste & Fix**
-Tap what you taste on a 3×3 grid: sour to bitter, and thick to watery for espresso (strong to weak for
-filter). Get a clear fix: grind finer or coarser by exactly how many clicks, or change the yield. Save it, and
-your next brew starts there.
-
-**📒 History**
-Every brew and every tasting is kept. Good grinds get a star, and any brew can be loaded again in one tap.
+Every brew and tasting is kept, so a good cup is always one tap away.
 
 ## Your data stays yours
 
