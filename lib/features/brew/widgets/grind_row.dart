@@ -273,7 +273,7 @@ class GrindSetLine extends ConsumerWidget {
               children: [
                 TextSpan(text: title, style: text.titleSmall),
                 if (source != null)
-                  TextSpan(text: ' · $source', style: text.bodySmall),
+                  TextSpan(text: '\n$source', style: text.bodySmall),
               ],
             ),
             maxLines: 2,

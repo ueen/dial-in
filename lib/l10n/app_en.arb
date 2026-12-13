@@ -252,7 +252,7 @@
   "beanDeleteBody": "Its photo and saved grind settings are deleted too.",
   "grinderBarLabel": "Grinder",
   "grinderPickerTitle": "Pick a grinder",
-  "grinderSummary": "{first}–{last} · {steps, plural, =1{1 click} other{{steps} clicks}} per number",
+  "grinderSummary": "{first} to {last}, {steps, plural, =1{1 click} other{{steps} clicks}} per number",
   "@grinderSummary": {
     "placeholders": {
       "first": {
@@ -302,7 +302,7 @@
   "brewPresetNormale": "Normale",
   "brewPresetLungo": "Lungo",
   "brewPresetTurbo": "Turbo",
-  "brewGuide": "{temp} °C · {time} s · taste decides",
+  "brewGuide": "{temp} °C, {time} s, taste decides",
   "@brewGuide": {
     "placeholders": {
       "temp": {
@@ -340,6 +340,10 @@
   "brewTimerReset": "Reset timer",
   "brewShotTime": "shot time",
   "brewSeconds": "{value} s",
+  "grindOn": "{setting} on {grinder}",
+  "@grindOn": {"placeholders": {"setting": {}, "grinder": {}}},
+  "drainedAt": "{drawdown} at {time}",
+  "@drainedAt": {"placeholders": {"drawdown": {}, "time": {}}},
   "@brewSeconds": {
     "placeholders": {
       "value": {
@@ -357,7 +361,7 @@
       }
     }
   },
-  "brewSummary": "{dose} g → {out} g · 1:{ratio}",
+  "brewSummary": "{dose} g → {out} g (1:{ratio})",
   "@brewSummary": {
     "placeholders": {
       "dose": {
@@ -482,7 +486,7 @@
   "tasteHelpSour": "Comes first, on the tip and sides of the tongue. Sharp. Gone within 5 s.",
   "tasteHelpBitter": "Builds late, at the back of the mouth. Dry, ashy. Still there after 5 s.",
   "tasteHistory": "Last rounds",
-  "tasteRoundTaste": "{extraction} · {strength}",
+  "tasteRoundTaste": "{extraction}, {strength}",
   "@tasteRoundTaste": {
     "placeholders": {
       "extraction": {
@@ -507,7 +511,7 @@
       }
     }
   },
-  "filterRecipeDetail": "{dose} g · {water} g water · {temp} °C",
+  "filterRecipeDetail": "{dose} g → {water} g at {temp} °C",
   "@filterRecipeDetail": {
     "placeholders": {
       "dose": {
@@ -562,7 +566,7 @@
       }
     }
   },
-  "filterShareLine": "{dose} g coffee · {water} g water · {temp} °C",
+  "filterShareLine": "{dose} g coffee, {water} g water, {temp} °C",
   "@filterShareLine": {
     "placeholders": {
       "dose": {
@@ -670,7 +674,7 @@
   "settingsImportBad": "That's not a Dial In backup.",
   "settingsImportTooNew": "This backup is from a newer Dial In. Update first.",
   "settingsSource": "Source code",
-  "settingsSourceHint": "github.com/ueen/dial-in · GPL-3.0",
+  "settingsSourceHint": "github.com/ueen/dial-in (GPL-3.0)",
   "tasteActionMoreDose": "More dose",
   "tasteActionLessDose": "Less dose",
   "tasteMoreDoseBody": "Deeper bed, slower flow: a touch more extraction, like a notch finer. Same ratio.",

@@ -269,7 +269,7 @@ class TileDetail extends ConsumerWidget {
           );
     if (age != null) {
       final name = l10n.freshnessName(age.freshness);
-      return '$name · ${l10n.beanAgeShort(age.days)}';
+      return '$name, ${l10n.beanAgeShort(age.days)}';
     }
     final count = ref.watch(beansProvider).value?.length ?? 0;
     return count == 0 ? null : l10n.homeBeanBags(count);

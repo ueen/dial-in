@@ -87,8 +87,8 @@ class _HelpRow extends StatelessWidget {
   );
 }
 
-/// One Taste & Fix round in the brew history: the taste dot, "Sour ·
-/// watery" and "→ Grind finer · 2.1 → 2" (§7).
+/// One Taste & Fix round in the brew history: the taste dot, "Sour,
+/// watery" and "→ Grind finer: 2.1 → 2" (§7).
 class TasteRoundRow extends StatelessWidget {
   const TasteRoundRow({
     required this.round,
@@ -100,7 +100,7 @@ class TasteRoundRow extends StatelessWidget {
   final TasteRound round;
   final List<Grinder> grinders;
 
-  /// Shown at the end of the row, e.g. for a round tasted without a brew.
+  /// Shown at the end of the row.
   final String? time;
 
   @override
@@ -139,7 +139,7 @@ class TasteRoundRow extends StatelessWidget {
     final to = round.toTicks;
     if (grinder == null || from == null || to == null) return '→ $action';
     final scale = grinder.scale;
-    return '→ $action · ${l10n.grind(scale, from)} → ${l10n.grind(scale, to)}';
+    return '→ $action: ${l10n.grind(scale, from)} → ${l10n.grind(scale, to)}';
   }
 }
 

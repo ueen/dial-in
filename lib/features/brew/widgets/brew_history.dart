@@ -153,41 +153,31 @@ class BrewHistorySheet extends ConsumerWidget {
       return bean == null ? l10n.beanNone : l10n.beanName(bean);
     }
 
-    Widget card(HistoryEntry entry) => switch (entry) {
-      BrewEntry(:final brew, :final rounds) => ChunkyCard(
-        padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-        color: brew.id == currentId ? DialInColors.yellow : null,
-        semanticLabel: l10n.brewHistoryLoad,
-        onTap: () => _pick(context, ref, brew),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _BrewRow(
-              brew: brew,
-              detail: [
-                if (!methodOn) l10n.methodName(brew.method),
-                if (!beanOn) beanOf(brew),
-                ?_detail(l10n, brew, grinders),
-              ].join(' · '),
-              time: time.format(brew.brewedAt),
+    Widget card(HistoryEntry entry) => ChunkyCard(
+      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+      color: entry.brew.id == currentId ? DialInColors.yellow : null,
+      semanticLabel: l10n.brewHistoryLoad,
+      onTap: () => _pick(context, ref, entry.brew),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _BrewRow(
+            brew: entry.brew,
+            detail: [
+              if (!methodOn) l10n.methodName(entry.brew.method),
+              if (!beanOn) beanOf(entry.brew),
+              ?_detail(l10n, entry.brew, grinders),
+            ].join(', '),
+            time: time.format(entry.brew.brewedAt),
+          ),
+          for (final round in entry.rounds)
+            Padding(
+              padding: const EdgeInsets.only(left: 30, top: 8),
+              child: TasteRoundRow(round: round, grinders: grinders),
             ),
-            for (final round in rounds)
-              Padding(
-                padding: const EdgeInsets.only(left: 30, top: 8),
-                child: TasteRoundRow(round: round, grinders: grinders),
-              ),
-          ],
-        ),
+        ],
       ),
-      RoundEntry(:final round) => ChunkyCard(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-        child: TasteRoundRow(
-          round: round,
-          grinders: grinders,
-          time: time.format(round.tastedAt),
-        ),
-      ),
-    };
+    );
 
     return ListView(
       shrinkWrap: true,
@@ -268,7 +258,7 @@ class BrewHistorySheet extends ConsumerWidget {
     unawaited(work.useGrindOf(brew));
   }
 
-  /// `2.1 · Comandante · 28.4 s`.
+  /// `2.1 on Comandante, 28.4 s`.
   static String? _detail(
     AppLocalizations l10n,
     Brew brew,
@@ -279,11 +269,11 @@ class BrewHistorySheet extends ConsumerWidget {
     final time = brew.shotTime;
     final parts = [
       if (grinder != null && ticks != null)
-        '${l10n.grind(grinder.scale, ticks)} · ${grinder.name}',
+        l10n.grindOn(l10n.grind(grinder.scale, ticks), grinder.name),
       if (time != null)
         l10n.brewSeconds((time.inMilliseconds / 1000).toStringAsFixed(1)),
     ];
-    return parts.isEmpty ? null : parts.join(' · ');
+    return parts.isEmpty ? null : parts.join(', ');
   }
 }
 
@@ -433,55 +423,31 @@ class _BrewRow extends StatelessWidget {
   }
 }
 
-/// One line of the brew history.
-sealed class HistoryEntry {
-  const HistoryEntry(this.at);
-
-  final DateTime at;
-
-  /// Stays the same while the list is filtered.
-  String get key => switch (this) {
-    BrewEntry(:final brew) => 'brew-${brew.id}',
-    RoundEntry(:final round) => 'round-${round.id}',
-  };
-}
-
-/// A brew and the taste rounds that followed it, oldest round first.
-final class BrewEntry extends HistoryEntry {
-  BrewEntry(this.brew, this.rounds) : super(brew.brewedAt);
+/// One card of the brew history: a brew and the taste rounds that
+/// followed it, oldest round first.
+final class HistoryEntry {
+  HistoryEntry(this.brew, this.rounds);
 
   final Brew brew;
   final List<TasteRound> rounds;
+
+  DateTime get at => brew.brewedAt;
+
+  /// Stays the same while the list is filtered.
+  String get key => 'brew-${brew.id}';
 }
 
-/// A round tasted without one of the listed brews.
-final class RoundEntry extends HistoryEntry {
-  RoundEntry(this.round) : super(round.tastedAt);
-
-  final TasteRound round;
-}
-
-/// [brews] and [rounds] (both newest first) as one timeline, newest
-/// first. Rounds go under their brew; a round without a listed brew is
-/// kept only if it is newer than the oldest listed brew, so the history
-/// does not reach further back than the brews do.
+/// [brews] (newest first), each with its [rounds] under it. A round
+/// without one of these brews is not shown: the history lists brews, and
+/// a fix only ever belongs to one.
 @visibleForTesting
 List<HistoryEntry> historyEntries(
   List<Brew> brews,
   List<TasteRound> rounds,
-) {
-  final ids = {for (final b in brews) b.id};
-  final oldest = brews.isEmpty ? null : brews.last.brewedAt;
-  final entries = <HistoryEntry>[
-    for (final b in brews)
-      BrewEntry(b, [
-        for (final r in rounds.reversed)
-          if (r.brewId == b.id) r,
-      ]),
-    for (final r in rounds)
-      if (!ids.contains(r.brewId) &&
-          (oldest == null || !r.tastedAt.isBefore(oldest)))
-        RoundEntry(r),
-  ]..sort((a, b) => b.at.compareTo(a.at));
-  return entries;
-}
+) => [
+  for (final b in brews)
+    HistoryEntry(b, [
+      for (final r in rounds.reversed)
+        if (r.brewId == b.id) r,
+    ]),
+];

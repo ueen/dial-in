@@ -81,7 +81,7 @@ extension WorkflowL10n on AppLocalizations {
   String tenths(int value) =>
       NumberFormat('0.#', localeName).format(value / 10);
 
-  /// `16 g → 32 g · 1:2`.
+  /// `16 g → 32 g (1:2)`.
   String recipeSummary(BrewRecipe r) => brewSummary(
     tenths(r.doseDg),
     tenths(r.yieldDg),
@@ -148,7 +148,7 @@ extension WorkflowL10n on AppLocalizations {
       tasteFilterBitterWeak,
   };
 
-  /// "Sour · watery", or "Sour and bitter at once?".
+  /// "Sour, watery", or "Sour and bitter at once?".
   String tasteName(BrewMethod m, Taste t) => switch (t) {
     Channeling() => tasteChanneling,
     CupTaste(:final extraction, :final strength) => tasteRoundTaste(

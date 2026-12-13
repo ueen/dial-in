@@ -122,7 +122,8 @@ class TasteController extends _$TasteController {
   /// Picks [taste]; picking it again clears it.
   void pick(Taste? taste) => state = taste == state ? null : taste;
 
-  /// Logs the round and applies the fix for the picked taste:
+  /// Logs the round under its brew and applies the fix for the picked
+  /// taste:
   ///
   /// * a grind fix plans the new setting for this bean, so Grind suggests
   ///   it, and turns the grinder there with [setGrinder] ("Set & brew";
@@ -134,7 +135,7 @@ class TasteController extends _$TasteController {
   /// [fix] is the one the card shows: the cell's, or its dose alternative
   /// (advice only, the grind stays). The note for the next brew is saved by
   /// the screen on its own (§21.6).
-  Future<TasteRound> apply(
+  Future<TasteRound?> apply(
     TasteContext c, {
     TasteFix? fix,
     bool setGrinder = true,
@@ -143,20 +144,25 @@ class TasteController extends _$TasteController {
     final chosen = fix ?? c.fixFor(taste);
     final grinder = c.grinder;
     final to = c.grindAfter(chosen);
-    final round = await ref
-        .read(tasteRepositoryProvider)
-        .add(
-          TasteRoundDraft(
-            brewId: c.brew?.id,
-            beanId: c.beanId,
-            grinderId: grinder?.id,
-            method: c.method,
-            taste: taste,
-            action: chosen.action,
-            fromTicks: c.ticks,
-            toTicks: to,
-          ),
-        );
+    // A fix is logged only under the brew it fixes: without one, the
+    // advice and the planned grind still apply, but no round is kept.
+    final brewId = c.brew?.id;
+    final round = brewId == null
+        ? null
+        : await ref
+              .read(tasteRepositoryProvider)
+              .add(
+                TasteRoundDraft(
+                  brewId: brewId,
+                  beanId: c.beanId,
+                  grinderId: grinder?.id,
+                  method: c.method,
+                  taste: taste,
+                  action: chosen.action,
+                  fromTicks: c.ticks,
+                  toTicks: to,
+                ),
+              );
     if (grinder != null && to != null) {
       await ref
           .read(grindSettingRepositoryProvider)

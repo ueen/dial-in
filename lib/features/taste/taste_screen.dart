@@ -662,12 +662,12 @@ class BrewProcessBar extends ConsumerWidget {
     final time = brew.shotTime;
     final parts = [
       if (grinder != null && ticks != null)
-        '${l10n.grind(grinder.scale, ticks)} · ${grinder.name}',
+        l10n.grindOn(l10n.grind(grinder.scale, ticks), grinder.name),
       if (time != null)
         l10n.brewSeconds(
           (time.inMilliseconds / 1000).toStringAsFixed(1),
         ),
     ];
-    return parts.isEmpty ? null : parts.join(' · ');
+    return parts.isEmpty ? null : parts.join(', ');
   }
 }

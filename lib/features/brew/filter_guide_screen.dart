@@ -297,7 +297,10 @@ class _DrawdownLine extends ConsumerWidget {
               border: Border.all(color: DialInColors.ink, width: 2),
             ),
             child: Text(
-              '${l10n.drawdownName(drawdown)} · ${clockText(drained)}',
+              l10n.drainedAt(
+                l10n.drawdownName(drawdown),
+                clockText(drained),
+              ),
               style: text.titleMedium,
             ),
           ),

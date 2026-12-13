@@ -149,7 +149,7 @@ class _BeanPickerSheet extends ConsumerWidget {
                   leading: BeanSwatch(bean: b),
                   title: l10n.beanName(b),
                   subtitle: b.empty
-                      ? '${l10n.roastName(b.roastLevel)} · ${l10n.beanEmpty}'
+                      ? '${l10n.roastName(b.roastLevel)}, ${l10n.beanEmpty}'
                       : l10n.roastName(b.roastLevel),
                   selected: b.id == selectedId,
                   onTap: () => pick(b.id),

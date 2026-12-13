@@ -194,7 +194,7 @@ class _RecipeRow extends ConsumerWidget {
       title: r.title,
       subtitle: dense
           ? l10n.filterRecipeSummary(r)
-          : '${BrewMethods.label(r.method)} · ${l10n.filterRecipeSummary(r)}',
+          : '${BrewMethods.label(r.method)}, ${l10n.filterRecipeSummary(r)}',
       onTap: () =>
           ref.read(filterControllerProvider(bean?.id).notifier).select(saved),
       trailing: _SavedMenu(

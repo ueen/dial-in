@@ -67,7 +67,7 @@ class _PasteDialogState extends State<_PasteDialog> {
               : null,
           helperText: recipe == null
               ? null
-              : '${recipe.title} · '
+              : '${recipe.title}\n'
                     '${l10n.filterRecipeSummary(recipe)}',
           helperMaxLines: 2,
         ),
@@ -332,7 +332,7 @@ class RecipePreview extends StatelessWidget {
         children: [
           Text(recipe.title, style: text.headlineSmall),
           Text(
-            '${BrewMethods.label(recipe.method)} · '
+            '${BrewMethods.label(recipe.method)}, '
             '${l10n.filterRecipeSummary(recipe)}',
             style: text.bodyMedium,
           ),

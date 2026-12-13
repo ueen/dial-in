@@ -32,7 +32,7 @@ String recipeShareText(
 ) {
   final method = BrewMethods.label(recipe.method);
   return [
-    if (recipe.title == method) method else '${recipe.title} · $method',
+    if (recipe.title == method) method else '${recipe.title} ($method)',
     l10n.filterShareLine(
       l10n.tenths(recipe.doseDg),
       recipe.waterG,
@@ -52,7 +52,7 @@ String recipeStepLine(AppLocalizations l10n, FilterRecipe recipe, int i) {
   final s = recipe.steps[i];
   final start = clockText(Duration(seconds: recipe.startOf(i)));
   final to = s.toGrams != null && !FilterRecipe.hasAmount(s.text)
-      ? ' · ${l10n.filterToGrams(s.toGrams!)}'
+      ? ', ${l10n.filterToGrams(s.toGrams!)}'
       : '';
   final length = clockText(Duration(seconds: s.seconds));
   return '$start  ${recipe.fill(s.text)}$to ($length)';
@@ -88,7 +88,7 @@ class _ShareSheet extends StatelessWidget {
           Text(l10n.filterShareTitle, style: text.headlineSmall),
           const SizedBox(height: 2),
           Text(
-            '${recipe.title} · '
+            '${recipe.title}, '
             '${l10n.filterRecipeSummary(recipe)}',
             style: text.bodyMedium,
           ),

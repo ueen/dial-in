@@ -173,7 +173,7 @@ class ChainLinkButton extends StatelessWidget {
       child: Semantics(
         toggled: active,
         child: Tooltip(
-          message: active ? '$label · ${l10n.brewLinked}' : label,
+          message: active ? '$label (${l10n.brewLinked})' : label,
           child: InkResponse(
             onTap: onPressed,
             radius: 22,

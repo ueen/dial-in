@@ -30,30 +30,22 @@ void main() {
       [round(3, 10, brewId: 2), round(2, 9, brewId: 1), round(1, 8, brewId: 1)],
     );
     expect(entries, hasLength(2));
-    final newest = entries.first as BrewEntry;
+    final newest = entries.first;
     expect(newest.brew.id, 2);
     expect(newest.rounds.map((r) => r.id), [3]);
-    expect((entries.last as BrewEntry).rounds.map((r) => r.id), [1, 2]);
+    expect(entries.last.rounds.map((r) => r.id), [1, 2]);
   });
 
-  test('rounds without a listed brew stay in time, not further back', () {
+  test('rounds without a listed brew are not shown', () {
     final entries = historyEntries(
       [brew(2, 10), brew(1, 8)],
       [round(9, 11), round(8, 9, brewId: 99), round(7, 6)],
     );
-    expect(
-      [
-        for (final e in entries)
-          switch (e) {
-            BrewEntry(:final brew) => 'b${brew.id}',
-            RoundEntry(:final round) => 'r${round.id}',
-          },
-      ],
-      ['r9', 'b2', 'r8', 'b1'],
-    );
+    expect([for (final e in entries) e.brew.id], [2, 1]);
+    expect(entries.every((e) => e.rounds.isEmpty), isTrue);
   });
 
-  test('no brews keeps every round', () {
-    expect(historyEntries([], [round(1, 6), round(2, 5)]), hasLength(2));
+  test('no brews, no entries', () {
+    expect(historyEntries([], [round(1, 6), round(2, 5)]), isEmpty);
   });
 }

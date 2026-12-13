@@ -109,8 +109,8 @@ void main() {
     await settleDrift(tester);
 
     expect(find.byType(TasteScreen), findsOneWidget);
-    expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
-    expect(find.textContaining('2.1 · $testGrinder'), findsOneWidget);
+    expect(find.text('16 g → 40 g (1:2.5)'), findsOneWidget);
+    expect(find.textContaining('2.1 on $testGrinder'), findsOneWidget);
     final settings = await tester.runAsync(
       () => db.select(db.grindSettings).get(),
     );
@@ -136,7 +136,7 @@ void main() {
     );
     await settleDrift(tester);
     expect(find.text('No brew yet'), findsNothing);
-    expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
+    expect(find.text('16 g → 40 g (1:2.5)'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 
@@ -196,8 +196,8 @@ void main() {
     expect(find.byType(BrewScreen), findsOneWidget);
     await tester.tap(find.byTooltip('Last brews'));
     await tester.pumpAndSettle();
-    expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
-    expect(find.textContaining('2.1 · $testGrinder'), findsOneWidget);
+    expect(find.text('16 g → 40 g (1:2.5)'), findsOneWidget);
+    expect(find.textContaining('2.1 on $testGrinder'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 
@@ -224,19 +224,19 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('history-method')));
     await settleDrift(tester);
     expect(find.text('No brews yet.'), findsNothing);
-    expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
-    expect(find.textContaining('Espresso · 2.1'), findsOneWidget);
+    expect(find.text('16 g → 40 g (1:2.5)'), findsOneWidget);
+    expect(find.textContaining('Espresso, 2.1'), findsOneWidget);
 
     // Letting go of the bean too keeps it, with the bean's name.
     await tester.tap(find.byKey(const ValueKey('history-bean')));
     await settleDrift(tester);
-    expect(find.textContaining('Espresso · $testBean'), findsOneWidget);
+    expect(find.textContaining('Espresso, $testBean'), findsOneWidget);
 
     // Both back on: gone again.
     await tester.tap(find.byKey(const ValueKey('history-bean')));
     await tester.tap(find.byKey(const ValueKey('history-method')));
     await settleDrift(tester);
-    expect(find.text('16 g → 40 g · 1:2.5'), findsNothing);
+    expect(find.text('16 g → 40 g (1:2.5)'), findsNothing);
     expect(find.text('No brews yet.'), findsOneWidget);
 
     // Let go and closed: the next opening starts with both on again.
@@ -267,16 +267,16 @@ void main() {
     await tester.tap(find.widgetWithText(ChunkyButton, 'Fix taste'));
     await settleDrift(tester);
     expect(find.byType(TasteScreen), findsOneWidget);
-    expect(find.text('16 g → 56 g · 1:3.5'), findsOneWidget);
+    expect(find.text('16 g → 56 g (1:3.5)'), findsOneWidget);
 
-    await tester.tap(find.text('16 g → 56 g · 1:3.5'));
+    await tester.tap(find.text('16 g → 56 g (1:3.5)'));
     await settleDrift(tester);
-    expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
-    await tester.tap(find.text('16 g → 40 g · 1:2.5'));
+    expect(find.text('16 g → 40 g (1:2.5)'), findsOneWidget);
+    await tester.tap(find.text('16 g → 40 g (1:2.5)'));
     await settleDrift(tester);
     expect(find.byType(TasteScreen), findsOneWidget);
-    expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
-    expect(find.text('16 g → 56 g · 1:3.5'), findsNothing);
+    expect(find.text('16 g → 40 g (1:2.5)'), findsOneWidget);
+    expect(find.text('16 g → 56 g (1:3.5)'), findsNothing);
     await tester.disposeDialIn(db);
   });
 

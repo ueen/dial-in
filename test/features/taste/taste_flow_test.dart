@@ -181,7 +181,7 @@ void main() {
     // The round shows under its brew in the brew history.
     await tester.tap(find.byTooltip('Last brews'));
     await tester.pumpAndSettle();
-    expect(find.text('Sour · Thick'), findsOneWidget);
+    expect(find.text('Sour, Thick'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 

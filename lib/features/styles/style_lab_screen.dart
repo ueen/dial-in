@@ -133,7 +133,7 @@ class _StyleLabBodyState extends State<StyleLabBody> {
                   children: [
                     Text('16 → 32 g', style: text.titleLarge),
                     const SizedBox(height: 4),
-                    Text('1 : 2.0 · 25–35 s', style: text.bodySmall),
+                    Text('1:2.0, 25–35 s', style: text.bodySmall),
                   ],
                 ),
               ),

@@ -402,7 +402,7 @@ class _StepRow extends StatelessWidget {
                     [
                       clockText(Duration(seconds: s.seconds)),
                       if (s.toGrams != null) l10n.filterToGrams(s.toGrams!),
-                    ].join(' · '),
+                    ].join(', '),
                     style: text.bodySmall,
                   ),
                 ],
