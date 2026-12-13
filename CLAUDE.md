@@ -48,8 +48,8 @@ empty bag with a floor line); under the photo the name and the roast behind its 
   the front/bottom, finer arrow on the cap pointing where it goes finer, haptic per click (throttled on fast
   flings). Tap the cap (3D press) → back to the opening setting, else the newest other saved one. One suggestion
   line with a round Set button (tap spins the wheel there, fast ease-out) and a round history button.
-- **Suggestions** are learned: last good setting for bean × grinder × method (sub-clicks kept on continuous dials), else the median of other beans,
-  shifted for roast. A Taste & Fix sweet spot **confirms** a grind (counts twice); Finish alone is good but unconfirmed, and a later grind fix of that brew takes it back (ADR 0016). **Shotgun plot** on the wheel: espresso dots by roast colour (inner band), filter amber
+- **Suggestions** are learned: last good setting for bean × grinder × method (sub-clicks kept on continuous dials), else the median of other beans'
+  grinds that make the wheel's range (recent, no strays), shifted for roast. A Taste & Fix sweet spot **confirms** a grind (counts twice); Finish alone is good but unconfirmed, and a later grind fix of that brew takes it back (ADR 0016). **Shotgun plot** on the wheel: espresso dots by roast colour (inner band), filter amber
   (outer), only good grinds count. Range arcs: filter amber, espresso a light → dark roast gradient; only recent grinds make them (newest 10, however old, plus the last 60 days), older ones fade; from 5 good grinds, strays (roast-adjusted, beyond 3 robust SDs of the recent ones and at least a number off) fade and stay out of the arc, old strays go.
 
 ## Brew

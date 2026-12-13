@@ -20,10 +20,14 @@ accident. One wild setting should not stretch the range arc or move the guess.
   (`roastOffset`, so a light and a dark bean are not strays for their roast), and a grind more than
   3 × 1.4826 × MAD from the recent median, and at least one number (two clicks or more) away, is a stray
   (`grindSpread`). Its dot is drawn pale and the range arc skips it. The median and MAD are robust to a
-  skewed mix of roasts; no normal distribution is assumed. The median suggestion needs no outlier rule.
+  skewed mix of roasts; no normal distribution is assumed.
 - **Recent grinds make the range.** Recent are the newest 10 good grinds, however old, plus all from the
   last 60 days. The count keeps a once-a-week brewer's range intact; the days let a daily brewer's range
   follow a drift (new burrs, a new bag). Older grinds fade and leave the arc; an old stray is hidden.
+- **The guess uses the same grinds.** For a bean without its own setting, the other-beans median is taken
+  only from the grinds that make the range (`rangeGrinds`: the newest 40 at most, recent, no strays), so the
+  guess and the arc agree and follow a drift together. This bean's own setting still wins, and the guess
+  still shifts for this bean's roast, so a very light bean may land just past the arc.
 
 ## Consequences
 - Taste & Fix gains weight without becoming mandatory; Finish-only users still get suggestions and arcs.

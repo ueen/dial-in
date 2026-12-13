@@ -7,8 +7,35 @@ import 'package:dial_in/domain/roast_level.dart';
 /// fades (a pale dot, left out of the range arc) and the ones it hides.
 typedef GrindSpread = ({Set<int> faded, Set<int> hidden});
 
+/// The most good grinds the range looks at (enough dots to show a range
+/// without turning the dial into noise); older ones are hidden.
+const maxRangeGrinds = 40;
+
+/// The good grinds in [settings] that make the range, newest first: recent
+/// and not strays ([grindSpread]). The dial draws its arc around them and
+/// the grind suggestion takes its median from them, so the two agree.
+List<GrindSetting> rangeGrinds({
+  required GrinderScale scale,
+  required Iterable<GrindSetting> settings,
+  required DateTime now,
+  RoastLevel? Function(int? beanId)? roastOf,
+}) {
+  final spread = grindSpread(
+    scale: scale,
+    settings: settings,
+    now: now,
+    roastOf: roastOf,
+  );
+  return _newestGood(settings)
+      .where(
+        (s) => !spread.faded.contains(s.id) && !spread.hidden.contains(s.id),
+      )
+      .toList();
+}
+
 /// Sorts the good grinds in [settings] (one grinder × method) for the dial,
-/// with a bias to recent ones (ADR 0016).
+/// with a bias to recent ones (ADR 0016). Only the newest [maxRangeGrinds]
+/// are looked at; older ones are hidden.
 ///
 /// **Recent** are the newest [recentCount] good grinds, however long ago,
 /// plus every one from the last [recentDays]: someone who brews once a
@@ -32,14 +59,15 @@ GrindSpread grindSpread({
   int recentCount = 10,
   int recentDays = 60,
 }) {
-  final good = settings.where((s) => s.good).toList()
-    ..sort((a, b) => b.savedAt.compareTo(a.savedAt));
+  final all = _newestGood(settings);
+  final good = all.take(maxRangeGrinds).toList();
+  final gone = {for (final s in all.skip(maxRangeGrinds)) s.id};
   final since = now.subtract(Duration(days: recentDays));
   final old = {
     for (final (i, s) in good.indexed)
       if (i >= recentCount && s.savedAt.isBefore(since)) s.id,
   };
-  if (good.length < minCount) return (faded: old, hidden: const {});
+  if (good.length < minCount) return (faded: old, hidden: gone);
   final value = {
     for (final s in good)
       s.id:
@@ -66,8 +94,15 @@ GrindSpread grindSpread({
       if ((v - mid).abs() > (limit < floor ? floor : limit)) key,
   };
   final hidden = old.intersection(strays);
-  return (faded: {...old, ...strays}.difference(hidden), hidden: hidden);
+  return (
+    faded: {...old, ...strays}.difference(hidden),
+    hidden: {...hidden, ...gone},
+  );
 }
+
+List<GrindSetting> _newestGood(Iterable<GrindSetting> settings) =>
+    settings.where((s) => s.good).toList()
+      ..sort((a, b) => b.savedAt.compareTo(a.savedAt));
 
 double _median(Iterable<num> values) {
   final sorted = values.toList()..sort();

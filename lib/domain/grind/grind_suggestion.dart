@@ -1,3 +1,4 @@
+import 'package:dial_in/domain/grind/grind_range.dart';
 import 'package:dial_in/domain/grind/grind_setting.dart';
 import 'package:dial_in/domain/grind/grinder_scale.dart';
 import 'package:dial_in/domain/roast_level.dart';
@@ -51,15 +52,17 @@ class GrindSuggestion {
 ///    where to go next), else its newest try (you pick up where you left
 ///    off while dialing in).
 ///    It is kept as saved, between clicks too on a continuous dial.
-/// 2. Otherwise the newest *good* setting of every other bean, shifted by
-///    the roast difference ([roastOffset]), and the median of those, on a
-///    whole click (a guess, not a reading). A confirmed one (a tasted sweet
-///    spot) counts twice; a plain Finish may not have been tasty. The
-///    median shrugs off a stray setting saved by accident.
+/// 2. Otherwise the newest *good* setting of every other bean among the
+///    grinds that make the dial's range ([rangeGrinds]: recent, no strays,
+///    ADR 0016), shifted by the roast difference ([roastOffset]), and the
+///    median of those, on a whole click (a guess, not a reading). A
+///    confirmed one (a tasted sweet spot) counts twice; a plain Finish may
+///    not have been tasty.
 GrindSuggestion? suggestGrind({
   required GrinderScale scale,
   required List<GrindSetting> history,
   required int? beanId,
+  required DateTime now,
   RoastLevel? roast,
   RoastLevel? Function(int? beanId)? roastOf,
 }) {
@@ -72,8 +75,13 @@ GrindSuggestion? suggestGrind({
     return GrindSuggestion(scale.snap(mine.ticks), SuggestionSource.thisBean);
   }
   final latestPerBean = <int?, GrindSetting>{};
-  for (final s in history) {
-    if (s.good) latestPerBean.putIfAbsent(s.beanId, () => s);
+  for (final s in rangeGrinds(
+    scale: scale,
+    settings: history,
+    now: now,
+    roastOf: roastOf,
+  )) {
+    latestPerBean.putIfAbsent(s.beanId, () => s);
   }
   if (latestPerBean.isEmpty) return null;
   final adjusted = [

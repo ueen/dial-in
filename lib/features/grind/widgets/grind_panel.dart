@@ -115,7 +115,7 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
     final marks = <DialMark>[];
     final now = DateTime.now();
     for (final m in BrewMethod.values) {
-      final good = saved[m]!.where((s) => s.good).take(_maxMarks).toList();
+      final good = saved[m]!.where((s) => s.good).toList();
       final spread = grindSpread(
         scale: scale,
         settings: good,
@@ -141,6 +141,7 @@ class _GrindPanelState extends ConsumerState<GrindPanel> {
     final suggestion = suggestGrind(
       scale: scale,
       history: saved[method]!,
+      now: now,
       beanId: bean.id,
       roast: bean.roastLevel,
       roastOf: (id) => roastOf[id],
@@ -314,9 +315,6 @@ int? capResetTarget({
   if (current != openedAt) return openedAt;
   return history.where((t) => t != current).firstOrNull;
 }
-
-/// Enough dots to show a range without turning the face into noise.
-const _maxMarks = 40;
 
 /// One line under the wheel: the suggestion and where it comes from. A tap
 /// on the line turns the wheel there; the round button makes the current
