@@ -16,10 +16,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _size = Size(620, 320);
+const _size = Size(640, 380);
 const _scale = 2.0;
 const Color _ink = DialInColors.ink;
-const _word = 'Dıalyn';
+
+/// Dotless i and dotless j: the i takes the grinder dial for a dot, the j
+/// a coffee splash, and a coffee drop for an arm turns it into a y.
+const _word = 'Dıalȷn';
 const _origin = Offset(14, 62);
 const _fontSize = 200.0;
 
@@ -27,8 +30,14 @@ const _fontSize = 200.0;
 const _tilt = [-5.0, 4.0, -3.0, 5.0, -4.0, 3.0];
 const _hop = [0.0, -8.0, 3.0, -7.0, 4.0, -3.0];
 
+/// Extra room before the j, for its coffee arm.
+const _shift = [0.0, 0.0, 0.0, 0.0, 70.0, 80.0];
+
 /// The grinder dial that dots the first i.
 const _dialSize = 84.0;
+
+/// How far the j's stem middle sits in from its box's right edge.
+const _stemInset = 21.0;
 
 TextPainter _text(String s, double size, Color color) => TextPainter(
   text: TextSpan(
@@ -56,7 +65,7 @@ List<Rect> _boxes() {
           )
           .first
           .toRect()
-          .shift(_origin),
+          .shift(_origin + Offset(_shift[i], 0)),
   ];
 }
 
@@ -91,10 +100,10 @@ Offset _dialCenter() {
 }
 
 /// "Dialyn" over "Brew", the letters hopping a little. The first i is
-/// dotted with the grinder dial (drawn on top as a widget); the y wears a
-/// coffee splash for a dot, so "yn" reads as "in", and its bowl holds the
-/// dial's orange marker as a wedge. "Brew" leans on the yellow marker
-/// stroke of Brew's method tabs.
+/// dotted with the grinder dial (drawn on top as a widget); the y is an
+/// ink j dotted with a coffee splash, its left arm a drop of coffee, so it
+/// reads as an i and a y at once. "Brew" leans on the yellow marker stroke
+/// of Brew's method tabs.
 class WordmarkPainter extends CustomPainter {
   const WordmarkPainter({required this.letters});
 
@@ -134,37 +143,73 @@ class WordmarkPainter extends CustomPainter {
     }
     for (final (i, box) in boxes.indexed) {
       _inLetter(canvas, i, box, () {
+        if (i == 4) _arm(canvas, box);
         _text(_word[i], _fontSize, letters).paint(canvas, box.topLeft);
-        if (_word[i] == 'y') _dressY(canvas, box, xHeight);
+        if (i == 4) _dot(canvas, box, xHeight);
       });
     }
-    _brew(canvas, boxes.first.left, _baseline());
+    _brew(canvas, boxes.last.right, _baseline());
   }
 
-  /// The y: a wedge in its bowl, a coffee splash for a dot.
-  void _dressY(Canvas canvas, Rect y, double xHeight) {
-    final cx = y.center.dx + 2;
-    final wedge = inkWobble(
-      Path()
-        ..moveTo(cx - 22, xHeight - 14)
-        ..lineTo(cx + 22, xHeight - 14)
-        ..lineTo(cx, xHeight + 40)
-        ..close(),
-      amplitude: 0.6,
-      seed: 3,
-    );
+  /// The j's stem, where its dot sits and its coffee arm runs in.
+  double _stemX(Rect j) => j.right - _stemInset;
+
+  /// A coffee splash for the j's dot, so "jn" reads as "in".
+  void _dot(Canvas canvas, Rect j, double xHeight) =>
+      _splash(canvas, Offset(_stemX(j) + 4, xHeight - 50), 21);
+
+  /// The y's left arm as a drop of coffee sliding into the j's stem, so the
+  /// coffee-coloured word reads "Dialyn" and the ink alone "Dialin".
+  void _arm(Canvas canvas, Rect j) {
+    final stem = _stemX(j);
+    // _xHeight and _baseline sit a little low on the glyphs; these hit the
+    // drawn x-height and baseline.
+    final tip = Offset(stem - 92, _xHeight() - 42);
+    final bulb = Offset(stem - 22, _baseline() - 60);
+    final drop = inkWobble(_teardrop(tip, bulb, 21), amplitude: 0.7, seed: 5);
     canvas
-      ..drawPath(wedge, Paint()..color = DialInColors.orange)
-      ..drawPath(wedge, _stroke(5));
-    _splash(canvas, Offset(cx + 4, xHeight - 52), 21);
+      ..drawPath(drop.shift(const Offset(4, 4)), Paint()..color = _ink)
+      ..drawPath(drop, Paint()..color = DialInColors.roast)
+      ..drawPath(drop, _stroke(4.5));
+    final swash = Path()
+      ..moveTo(bulb.dx - 12, bulb.dy + 3)
+      ..quadraticBezierTo(
+        bulb.dx - 13,
+        bulb.dy - 10,
+        bulb.dx - 5,
+        bulb.dy - 14,
+      );
+    canvas.drawPath(
+      swash,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.85)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4.5
+        ..strokeCap = StrokeCap.round,
+    );
   }
 
-  /// "Brew", leaning back, on a yellow marker stroke tucked under "Dia"
-  /// (left of the y's tail).
-  void _brew(Canvas canvas, double left, double baseline) {
+  /// A drop pointing at [tip], its round end around [c] with radius [r].
+  Path _teardrop(Offset tip, Offset c, double r) {
+    final toTip = tip - c;
+    final phi = math.atan2(toTip.dy, toTip.dx);
+    final theta = math.acos(r / toTip.distance);
+    return Path()
+      ..moveTo(tip.dx, tip.dy)
+      ..arcTo(
+        Rect.fromCircle(center: c, radius: r),
+        phi + theta,
+        2 * math.pi - 2 * theta,
+        false,
+      )
+      ..close();
+  }
+
+  /// "Brew", leaning back, on a yellow marker stroke under "lyn".
+  void _brew(Canvas canvas, double right, double baseline) {
     // Ink on the yellow, in both themes.
-    final brew = _text('Brew', 96, _ink);
-    final at = Offset(left + 44, baseline + 6);
+    final brew = _text('Brew', 104, _ink);
+    final at = Offset(right - brew.width - 4, baseline + 34);
     final c = at + Offset(brew.width / 2, brew.height / 2);
     canvas
       ..save()
