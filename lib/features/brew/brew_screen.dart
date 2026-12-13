@@ -7,6 +7,7 @@ import 'package:dial_in/domain/beans/bean.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/domain/brew/espresso_recipe.dart';
 import 'package:dial_in/domain/workflow.dart';
+import 'package:dial_in/features/beans/widgets/bean_bar.dart';
 import 'package:dial_in/features/brew/espresso_controller.dart';
 import 'package:dial_in/features/brew/filter_body.dart';
 import 'package:dial_in/features/brew/widgets/brew_actions.dart';
@@ -68,6 +69,8 @@ class BrewScreen extends ConsumerWidget {
 
     return WorkflowScaffold(
       workflow: Workflow.brew,
+      // The bean bar scrolls away with the recipe.
+      showBeanBar: false,
       actions: [
         Padding(
           padding: const EdgeInsets.only(right: 12),
@@ -77,6 +80,8 @@ class BrewScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 8),
         children: [
+          const BeanBar(),
+          const SizedBox(height: 12),
           tabs,
           const SizedBox(height: 12),
           if (method == BrewMethod.filter)

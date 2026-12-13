@@ -24,6 +24,7 @@ import 'package:dial_in/domain/grind/grinder.dart';
 import 'package:dial_in/domain/taste/taste.dart';
 import 'package:dial_in/domain/taste/taste_fix.dart';
 import 'package:dial_in/domain/workflow.dart';
+import 'package:dial_in/features/beans/widgets/bean_bar.dart';
 import 'package:dial_in/features/brew/espresso_controller.dart';
 import 'package:dial_in/features/brew/filter_controller.dart';
 import 'package:dial_in/features/brew/widgets/brew_history.dart';
@@ -163,10 +164,8 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
           target,
           duration: const Duration(milliseconds: 350),
           curve: Curves.easeOutCubic,
-          // On top of the grid its start counts; channeling's sits below.
-          alignmentPolicy: taste is Channeling
-              ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
-              : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+          // It sits below the grid: scroll until its end shows.
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
         ),
       );
     });
@@ -240,6 +239,8 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
 
     return WorkflowScaffold(
       workflow: Workflow.taste,
+      // The bean bar scrolls away with the grid.
+      showBeanBar: false,
       bottom: shown == null
           ? const SizedBox.shrink()
           : _FixActions(
@@ -256,6 +257,8 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const BeanBar(),
+            const SizedBox(height: 12),
             const BrewProcessBar(),
             const SizedBox(height: 14),
             if (work.brew == null)
@@ -270,18 +273,6 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
                     .selectMethod,
               ),
             const SizedBox(height: 14),
-            // The fix on top; channeling's stays by its pill.
-            AnimatedSize(
-              duration: const Duration(milliseconds: 260),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
-              child: card != null && taste is! Channeling
-                  ? Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: card,
-                    )
-                  : const SizedBox(width: double.infinity),
-            ),
             TasteGrid(
               method: method,
               turbo: work.turbo,
@@ -323,7 +314,8 @@ class _TasteScreenState extends ConsumerState<TasteScreen> {
                     )
                   : const SizedBox(width: double.infinity),
             ),
-            if (card != null && taste is Channeling) ...[
+            // The fix under the grid's legend and the Channeling pill.
+            if (card != null) ...[
               const SizedBox(height: 16),
               card,
             ],
