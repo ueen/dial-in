@@ -3,7 +3,8 @@ name: Release APK
 # Builds the release APK for a `v*` tag, reproducibly: F-Droid rebuilds it
 # from the same commit (reading the Flutter version below) and checks that
 # the result matches the signed APK on the GitHub release. Keep the Flutter
-# version quoted and the build command in step with F-Droid's metadata.
+# version quoted, and the NDK and the build command in step with F-Droid's
+# metadata.
 
 on:
   push:
@@ -23,6 +24,15 @@ jobs:
         with:
           channel: stable
           flutter-version: '3.41.8'
+      # Native code built by Dart build hooks (flutter_zxing's libfzx) uses
+      # ANDROID_NDK_HOME, which the runner points at an older NDK, and keeps
+      # source paths from the pub cache. Use F-Droid's NDK (Flutter's own,
+      # as Gradle does) and F-Droid's pub cache path, inside the checkout.
+      - run: |
+          ndk=28.2.13676358
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
+          echo "PUB_CACHE=$GITHUB_WORKSPACE/.pub-cache" >> "$GITHUB_ENV"
       - run: flutter config --no-analytics
       - run: flutter pub get --enforce-lockfile
       # No build id in jni's native library, so the build is reproducible.
