@@ -593,7 +593,7 @@ class _FixActions extends ConsumerWidget {
 }
 
 /// The previous brew process, selector-like, with a button to clear it.
-/// Without one, it points to Brew.
+/// Tapping it, empty or not, opens the last brews to pick one to fix.
 class BrewProcessBar extends ConsumerWidget {
   const BrewProcessBar({super.key});
 
@@ -608,10 +608,23 @@ class BrewProcessBar extends ConsumerWidget {
         label: l10n.tasteProcess,
         title: l10n.tasteProcessNone,
         detail: l10n.tasteProcessNoneHint,
-        onPressed: () => context.go(Routes.workflow(Workflow.brew)),
+        // No brew this session: pick one from this bean × method's last.
+        onPressed: () {
+          final work = ref.read(workContextControllerProvider);
+          unawaited(
+            showBrewHistory(
+              context,
+              beanId: work.beanId,
+              method: work.method,
+              onPick: (b) => ref
+                  .read(workContextControllerProvider.notifier)
+                  .selectBrew(b.id),
+            ),
+          );
+        },
         trailing: const Padding(
           padding: EdgeInsets.only(right: 8),
-          child: Icon(Icons.chevron_right_rounded, color: DialInColors.ink),
+          child: Icon(Icons.expand_more_rounded, color: DialInColors.ink),
         ),
       );
     }

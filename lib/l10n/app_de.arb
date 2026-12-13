@@ -164,7 +164,7 @@
   "brewSummary": "{dose} g → {out} g · 1:{ratio}",
   "tasteProcess": "Bezug zum Fixen",
   "tasteProcessNone": "Noch kein Bezug",
-  "tasteProcessNoneHint": "Brühen, dann „Geschmack fixen“ tippen.",
+  "tasteProcessNoneHint": "Tippen, um einen der letzten Bezüge zu wählen.",
   "tasteProcessClear": "Bezug entfernen",
   "tasteSour": "Sauer",
   "tasteBalanced": "Ausgewogen",

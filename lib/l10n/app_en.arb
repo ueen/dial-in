@@ -373,7 +373,7 @@
   },
   "tasteProcess": "Brew to fix",
   "tasteProcessNone": "No brew yet",
-  "tasteProcessNoneHint": "Brew, then tap Fix taste.",
+  "tasteProcessNoneHint": "Tap to pick one of your last brews.",
   "tasteProcessClear": "Clear brew",
   "tasteSour": "Sour",
   "tasteBalanced": "Balanced",

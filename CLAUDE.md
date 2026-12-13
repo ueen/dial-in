@@ -74,7 +74,7 @@ chips can each be let go (remembered, list changes in place); no bean → all).
   sharing uses Timer.Coffee's JSON shape (link, QR, text), import in the new-recipe sheet.
 
 ## Taste & Fix
-Previous brew (this session only) in a selector-like box with a clear button; tapping it opens the history
+Previous brew (this session only) in a selector-like box with a clear button; tapping it (empty too) opens the history
 to pick which brew to fix. 3×3 grid: Sour · Balanced · Bitter
 × Thick/Silky/Watery (espresso, cheat-sheet cells) or Strong/Medium/Weak (filter, approved table); body label in
 the silky band; dashed "Channeling" pill → puck prep / even bed, grind stays. Cheat-sheet wording ("**grind**

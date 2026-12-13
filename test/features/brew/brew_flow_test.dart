@@ -3,6 +3,7 @@ import 'package:dial_in/data/local/drift_repositories.dart';
 import 'package:dial_in/domain/brew/brew.dart';
 import 'package:dial_in/domain/brew/brew_method.dart';
 import 'package:dial_in/features/brew/brew_screen.dart';
+import 'package:dial_in/features/brew/widgets/brew_history.dart';
 import 'package:dial_in/features/brew/widgets/grind_row.dart';
 import 'package:dial_in/features/brew/widgets/recipe_editor.dart';
 import 'package:dial_in/features/grind/widgets/grind_panel.dart';
@@ -120,6 +121,22 @@ void main() {
     await tester.tap(find.byTooltip('Clear brew'));
     await tester.pumpAndSettle();
     expect(find.text('No brew yet'), findsOneWidget);
+
+    // The empty box opens the last brews; picking one brings it back.
+    await tester.tap(find.text('No brew yet'));
+    await settleDrift(tester);
+    expect(find.byType(BrewHistorySheet), findsOneWidget);
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(BrewHistorySheet),
+            matching: find.textContaining('1:2.5'),
+          )
+          .first,
+    );
+    await settleDrift(tester);
+    expect(find.text('No brew yet'), findsNothing);
+    expect(find.text('16 g → 40 g · 1:2.5'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 
@@ -320,7 +337,7 @@ void main() {
     await tester.tap(find.widgetWithText(WorkflowTile, 'Taste & Fix'));
     await tester.pumpAndSettle();
     expect(find.text('No brew yet'), findsOneWidget);
-    expect(find.text('Brew, then tap Fix taste.'), findsOneWidget);
+    expect(find.text('Tap to pick one of your last brews.'), findsOneWidget);
     await tester.disposeDialIn(db);
   });
 }
